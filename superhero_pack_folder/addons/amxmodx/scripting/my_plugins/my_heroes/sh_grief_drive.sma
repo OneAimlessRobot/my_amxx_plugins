@@ -66,6 +66,7 @@ new GRIEF_DRIVE_WARCRIES[][]={
   "shmod/grief_drive/Yuyoyuppe_-_Kyakkya.wav",
   "shmod/grief_drive/Yuyoyuppe_-_MAKKA.wav",
   "shmod/grief_drive/ozoi_x_yakui_maid_lanterns.wav",
+  "shmod/grief_drive/Teamaid_Seduced_By_Bleeding_Guilt.wav",
   ""
   
 }
@@ -74,9 +75,12 @@ new melancholy_sounds[][]={
 
   "shmod/grief_drive/ozoi_x_yakui_maid_Y_X_O.wav",
   "shmod/grief_drive/Shinda_boku_no_kanojo_Hades_end_song.wav",
+  "shmod/grief_drive/Teamaid_Welcome_Home_My_Master.wav",
+  "shmod/grief_drive/YAKUITHEMAID_Gravity_Defying.wav",
   ""
   
 }
+
 stock curr_player_sound[SH_MAXSLOTS+1],
 		curr_melancholy_sound[SH_MAXSLOTS+1]
 

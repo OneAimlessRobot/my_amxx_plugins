@@ -226,7 +226,7 @@ public Ham_Weapon_Pokemon_Reload_Speed_Post_Reload(iEnt)
 											
 																:
 											
-											(floatpower(0.5,float(clamped_number_of_stages)))
+											(floatpower(0.8,float(clamped_number_of_stages)))
 											
 											)
 
@@ -345,7 +345,7 @@ public Ham_Weapon_Pokemon_Pre_Shoot(weapon_ent)
 																				
 																									:
 																				
-																				(floatpower(0.5,float(clamped_number_of_speed_stages)))
+																				(floatpower(0.8,float(clamped_number_of_speed_stages)))
 																				
 																				)
 }

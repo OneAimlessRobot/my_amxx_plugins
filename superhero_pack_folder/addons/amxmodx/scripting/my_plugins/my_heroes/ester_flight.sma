@@ -57,6 +57,7 @@ new ester_blowup_sounds[][]={
 	"shmod/ester/flight/No_More_Words.wav",
 	"shmod/ester/flight/shitai_maid_overdrinking.wav",
 	"shmod/ester/flight/ozoi_x_yakui_maids_-_frontier.wav",
+	"shmod/ester/flight/Anjos_-_Eu_Estou_Aqui.wav",
 	""
 
 }

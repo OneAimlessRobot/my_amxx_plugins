@@ -20,6 +20,8 @@ new grief_drive_pain_sounds[][]={
 	"shmod/grief_drive/Yakui_the_maid-bodies_everywhere.wav",
 	"shmod/grief_drive/Yakui_the_maid-46.wav",
 	"shmod/grief_drive/Yakui_the_maid-Chloramine.wav",
+	"shmod/grief_drive/LOONA_hiHigh_sewerslvt_rmix.wav",
+	"shmod/grief_drive/YAKUITHEMAID_Refracted.wav",
 	""
 	
 	
