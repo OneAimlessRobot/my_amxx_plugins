@@ -52,7 +52,8 @@ enum main_menu_constants{
     CHANGE_BOT_DIFFICULTY,
     CHECK_BOT_DIFFICULTY,
     COUNT_ENTITIES_OF_TYPE,
-    TOGGLE_ENTITY_CAP_MONITOR,
+    TOGGLE_ENTITY_CAP_MONITOR_CONSOLE,
+    TOGGLE_ENTITY_CAP_MONITOR_HUD,
     PRODUCE_ROUND_RESTART,
     SET_NUMBER_OF_BOTS,
     SET_BOT_JOINED_TEAM,
@@ -857,7 +858,8 @@ public menu_display_inittializer(id,level,cid){
     menu_additem(gMenuID,"Change Bot Difficulty")
     menu_additem(gMenuID,"Check Bot Difficulty")
     menu_additem(gMenuID,"Count entities of a type")
-    menu_additem(gMenuID,"Toggle entity cap monitor")
+    menu_additem(gMenuID,"Toggle entity cap monitor server console")
+    menu_additem(gMenuID,"Toggle entity cap monitor hud of admins")
     menu_additem(gMenuID,"Produce game restart")
     menu_additem(gMenuID,"Set number of bots")
     menu_additem(gMenuID,"Set bot join team")
@@ -1077,9 +1079,13 @@ public menu_function_example(id, menu, item)
 
             client_cmd(id, "messagemode amx_countentities")
         }
-        case TOGGLE_ENTITY_CAP_MONITOR:{
+        case TOGGLE_ENTITY_CAP_MONITOR_CONSOLE:{
 
-            server_cmd("toggle_print_num_ents_cycle")
+            server_cmd("num_ents_console_print_toggle")
+        }
+        case TOGGLE_ENTITY_CAP_MONITOR_HUD:{
+
+            server_cmd("num_ents_hud_print_toggle")
         }
         case PRODUCE_ROUND_RESTART:{
 

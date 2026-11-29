@@ -235,7 +235,7 @@ public return_to_past_now(id){
 	gJeremyPowerUsedTimes[id]++
 	gTeamUseCount[gUserTeam[id]]++
 	gGameUseCount++;
-	setScreenFlash(id, 255, 255, 255, 255, 200)
+	sh_screen_fade(id, 1.0,1.0,255, 255, 255, 200)
 	
 
 

@@ -145,9 +145,23 @@ public weaponChange(id)
 {
 	if ( !sh_get_user_has_hero(id,gHeroID) ||!sh_is_active()) return PLUGIN_CONTINUE
 	
-	new wpnid = read_data(2)
-	if ((wpnid == CSW_KNIFE)&&g_slit_kills[id]) {
-		entity_set_string(id, EV_SZ_viewmodel, SLITTER_V_MODEL)
+	static wpnid = 0;
+		
+	wpnid = read_data(2)
+
+	if(is_valid_ent(g_player_slitter[id])) {
+		
+		if(wpnid!=CSW_KNIFE){
+			
+		
+			sh_switch_weapon(id,CSW_KNIFE)
+		
+		}
+		if(wpnid==CSW_KNIFE){
+			
+			entity_set_string(id, EV_SZ_viewmodel, SLITTER_V_MODEL)
+		
+		}
 	}
 	return PLUGIN_CONTINUE
 	
@@ -234,35 +248,49 @@ public slitter_think(ent)
 	
 	
 	}
-	new wpnid=get_user_weapon(id)
-	if(wpnid!=CSW_KNIFE){
-		sh_switch_weapon(id,CSW_KNIFE)
-	}
+	
 	static Float:aimvec[3],Float:vAngle[3],Float:vAngles[3],Float:eOrigin[3],Float:vOrigin[3]
 	pev(id,pev_origin,vOrigin)
 	pev(vic,pev_origin,eOrigin)
 	entity_get_vector(id, EV_VEC_v_angle, vAngle)
-	new Float:direction[3],Float:fl_Velocity[3], Float:length
-	velocity_by_aim(id,9999,aimvec)
+	entity_get_vector(id, EV_VEC_angles, vAngles)
+	static Float:direction[3],Float:fl_Velocity[3], Float:length
+	my_velocity_by_aim(id,9999.0,aimvec,dummy_vector)
 	
 	static Float:vTrace[3], tr
 	static Float:vEnd[3],Float:newVec[3]
 	for(new i=0;i<3;i++){
+	
 		vEnd[i]=vOrigin[i]+aimvec[i]
+	
 	}
-	tr = 0
+
+	tr = create_tr2()
+	
+	if(tr<=0){
+
+	
+		return
+	
+	}
+	
 	engfunc(EngFunc_TraceLine, vOrigin, vEnd, 0, id, tr)
 	get_tr2(tr, TR_vecEndPos, vTrace)
+	free_tr2(tr)
+		
 	
+	tr = 0
+
 	direction[0] = vTrace[0]-vOrigin[0]
 	direction[1] = vTrace[1]-vOrigin[1]
 	direction[2] = vTrace[2]-vOrigin[2]
 
 	length = vector_distance(aimvec, vOrigin)
-	if (length==0.0) length = 1.0        // avoid division by 0
-
-	newVec[0] = vOrigin[0]+direction[0]*cvar_val(float, pcvar_slitter_distance)/length
-	newVec[1] = vOrigin[1]+direction[1]*cvar_val(float, pcvar_slitter_distance)/length
+	if (length==0.0){
+		length = 1.0        // avoid division by 0
+	}
+	newVec[0] = vOrigin[0]+direction[0]*(cvar_val(float, pcvar_slitter_distance)/length)
+	newVec[1] = vOrigin[1]+direction[1]*(cvar_val(float, pcvar_slitter_distance)/length)
 
 	fl_Velocity[0] = (newVec[0]-eOrigin[0])*DRAG_FORCE
 	fl_Velocity[1] = (newVec[1]-eOrigin[1])*DRAG_FORCE

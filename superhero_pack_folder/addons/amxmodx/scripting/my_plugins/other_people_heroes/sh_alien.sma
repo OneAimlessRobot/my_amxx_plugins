@@ -149,7 +149,7 @@ alien_vision_on(id)
 		message_end()
 
 		// Set once before loop task
-		setScreenFlash(id, 0, 200, 0, 13, get_pcvar_num(CvarTint))
+		sh_screen_fade(id, 1.3,1.3, 0, 200, 0, get_pcvar_num(CvarTint))
 		set_render_with_color_const(id,INVIS,1,get_pcvar_num(CvarAlphaValue),
 							0,
 							_,_,
@@ -171,7 +171,7 @@ public alien_loop(id)
 
 	if ( sh_get_user_has_hero(id,gHeroID) && is_user_alive(id) )
 	{
-		setScreenFlash(id, 0, 200, 0, 13, get_pcvar_num(CvarTint))
+		sh_screen_fade(id, 1.3,1.3, 0, 200, 0, get_pcvar_num(CvarTint))
 		set_render_with_color_const(id,INVIS,1,get_pcvar_num(CvarAlphaValue),
 							20,
 							_,_,

@@ -338,7 +338,7 @@ public Ham_Weapon_PrimaryAttack_Pre(weapon_ent)
 		}
 		case COCAINE:{
 			
-			return do_fast_shot(weapon_ent,weapon_class_id,COCAINE_FIRE_RATE_MULT)
+			return do_fast_shot(weapon_ent,weapon_class_id,COCAINE_FIRE_RATE_MULT,false)
 		}
 		
 		

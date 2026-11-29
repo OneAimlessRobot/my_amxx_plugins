@@ -126,7 +126,8 @@ public blink_kd(id)
 	origBlinkSpot[id][2] = blinkSpot[id][2]
 
 	if (get_cvar_num("blink_delaystuck")) {
-		shStun(id, floatround(blinkdelay, floatround_floor) + 1)
+		
+		sh_set_stun(id, blinkdelay+1.0)
 		set_user_maxspeed(id, 1.0)
 	}
 

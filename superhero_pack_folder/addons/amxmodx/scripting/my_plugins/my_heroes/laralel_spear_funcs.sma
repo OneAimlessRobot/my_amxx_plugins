@@ -1,5 +1,6 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_CUSTOM_COLORS
@@ -27,18 +28,25 @@ new const DEBUG = 0
 
 #define SPEAR_SPEED 3000.0
 
-#define SPEAR_SHOOT_PERIOD 1.0
+#define SPEAR_DESTROY_DELAY 5.0
 
 #define SPEAR_LAUNCH_DAMAGE 500.0
 #define SPEAR_LAUNCH_FORCE 1600.0
-#define SPEAR_LAUNCH_EXPLODE_RADIUS 200.0
+#define SPEAR_LAUNCH_EXPLODE_RADIUS 140.0
 
 #define SPEAR_SMASH_DAMAGE 500.0
 #define SPEAR_SMASH_FORCE 3000.0
-#define SPEAR_SMASH_EXPLODE_RADIUS 500.0
+#define SPEAR_SMASH_EXPLODE_RADIUS 80.0
 
+#define SPEAR_PROJECTILE_GRAVITY_MULT 1.0
+#define SPEAR_PROJECTILE_PHYS_UPDATE_TIME 0.05
 
-#define SPEAR_SHOOT_RANDOMNESS 0.0
+#define SPEAR_PROJECTILE_MASS 1.0
+#define SPEAR_PROJECTILE_CAR 0.1073
+#define SPEAR_PROJECTILE_DIAMETER 1.0
+#define SPEAR_PROJECTILE_AREA ((SPEAR_PROJECTILE_DIAMETER*SPEAR_PROJECTILE_DIAMETER)*M_PI)
+#define SPEAR_AIR_RESISTANCE 0.20
+#define SPEAR_PROJECTILE_DRAG_CONST (SPEAR_PROJECTILE_AREA*SPEAR_PROJECTILE_CAR*SPEAR_AIR_RESISTANCE)
 
 #define SPEAR_CHARGE_PERIOD 0.1
 
@@ -112,7 +120,7 @@ public plugin_init(){
 	register_custom_touchable(SPEAR_CLASSNAME,"spaaaaeer_touch_player",player_vector,1)
 	RegisterHam(Ham_TakeDamage,"player","Laralel_ham_damage",1,true)
 	
-	
+	init_gravity_pcvar()
 
 		
 }
@@ -216,7 +224,10 @@ public fm_UpdateClientDataPost(player, sendWeapons, cd)
 
 		return FMRES_IGNORED
 	}
-	new weapon = get_user_weapon(player);
+	static weapon;
+	
+	weapon = get_user_weapon(player);
+	
 	if(weapon!=CSW_KNIFE){
 		return FMRES_IGNORED
 	}
@@ -238,7 +249,6 @@ public FwdTouchWorld( Spaaaaeerr, World ) {
 	
 	if(!pickability){
 		entity_set_int(Spaaaaeerr,EV_INT_iuser2,true)
-		entity_set_float( Spaaaaeerr, EV_FL_nextthink, floatadd(get_gametime( ) ,SPEAR_SHOOT_PERIOD));
 	}
 }
 public spaar_thaank(ent){
@@ -247,8 +257,35 @@ public spaar_thaank(ent){
 	if (!is_valid_ent(ent) ) return
 	
 	
+	static owner,
+			Float:life_time_curr_here = 0.0;
+	
+	owner = entity_get_edict(ent, EV_ENT_euser1)
 
-	remove_entity_safe(ent)
+	life_time_curr_here = 0.0
+
+	if(!is_user_alive(owner)){
+
+		remove_entity_safe(ent)	
+		return
+	}
+	life_time_curr_here = entity_get_float(ent, EV_FL_fuser2)
+
+	if(life_time_curr_here <= 0.0){
+
+		remove_entity_safe(ent)
+		return
+	}
+	
+	orient_entity_with_move_vector(ent)
+
+	
+	projectile_air_drag_update_speed(ent, SPEAR_PROJECTILE_DRAG_CONST, SPEAR_PROJECTILE_GRAVITY_MULT, SPEAR_PROJECTILE_PHYS_UPDATE_TIME)
+	
+	entity_set_float(ent, EV_FL_fuser2, life_time_curr_here- SPEAR_PROJECTILE_PHYS_UPDATE_TIME)
+
+
+	entity_set_float( ent, EV_FL_nextthink, floatadd(get_gametime( ) , SPEAR_PROJECTILE_PHYS_UPDATE_TIME));
 
 
 }
@@ -441,6 +478,7 @@ public spear_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_spe
 	//has touched ENEMY player
 	entity_set_int(Ent, EV_INT_iuser1, false)
 	entity_set_float(Ent, EV_FL_fuser1, get_charge_index_from_id(id))
+	entity_set_float(Ent, EV_FL_fuser2, SPEAR_DESTROY_DELAY)
 
 	//set pickability status
 	entity_set_int(Ent,EV_INT_iuser2,false)
@@ -463,7 +501,7 @@ launch_spear(id)
 
 	launch_projectile_native(id,
 		SPEAR_SPEED*(get_charge_index_from_id(id)),
-		SPEAR_SHOOT_PERIOD,
+		SPEAR_PROJECTILE_PHYS_UPDATE_TIME,
 		SPEAR_CLASSNAME,
 		SPEAR_W_MODEL,
 		"info_target",
@@ -534,10 +572,18 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 	static oid,
 		Float:charge_index
 		
-	oid = entity_get_edict(pToucher, EV_ENT_euser1),
+	oid = entity_get_edict(pToucher, EV_ENT_euser1)
+
 	charge_index = entity_get_float(pToucher, EV_FL_fuser1)
 
-	//new Float:origin[3],dist
+	static Float:speed[3]
+
+
+	entity_get_vector(pToucher, EV_VEC_velocity, speed)
+
+	charge_index *= max_macro(0.1,vector_length(speed)/SPEAR_SPEED)
+
+
 	
 	if(is_user_alive(pTouched))
 	{
@@ -584,7 +630,6 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 			}
 			//set pickability status
 			entity_set_int(pToucher,EV_INT_iuser2,true)
-			entity_set_float( pToucher, EV_FL_nextthink, floatadd(get_gametime( ) ,SPEAR_SHOOT_PERIOD));
 		}
 	}
 }

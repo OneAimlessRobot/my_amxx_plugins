@@ -347,7 +347,7 @@ public Ham_Weapon_Pokemon_Pre_Shoot(weapon_ent)
 																				
 																				(floatpower(0.8,float(clamped_number_of_speed_stages)))
 																				
-																				)
+																				,false)
 }
 public curweapon(id){
 	

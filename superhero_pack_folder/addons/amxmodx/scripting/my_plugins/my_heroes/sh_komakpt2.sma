@@ -175,7 +175,7 @@ public Komak_Fire_Weapon_Pre(entity)
 	}
 	entity_get_vector(id, EV_VEC_punchangle,komakeria_recoil_vector[id])
 	
-	return do_fast_shot(entity,weapon_class_id, gCurrFireRatio[id])
+	return do_fast_shot(entity,weapon_class_id, gCurrFireRatio[id],false)
 
 }
 

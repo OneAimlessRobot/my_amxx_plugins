@@ -141,7 +141,7 @@ public scorpion_hookOn(id)
 			if ( mode >= 2 ) {
 				if ( !get_user_godmode(hooktarget) ) blood_spurt(hooktarget, id)
 				sh_extra_damage(hooktarget, id, get_cvar_num("scorpion_speardmg"))
-				shStun(hooktarget, get_cvar_num("scorpion_stuntime"))
+				sh_set_stun(hooktarget, float(get_cvar_num("scorpion_stuntime")))
 				set_user_maxspeed(hooktarget, 100.0)
 			}
 
@@ -160,7 +160,7 @@ public scorpion_hookOn(id)
 			if ( ffOn && mode >= 2 ) {
 				if ( !get_user_godmode(hooktarget) ) blood_spurt(hooktarget, id)
 				sh_extra_damage(hooktarget, id, get_cvar_num("scorpion_speardmg"))
-				shStun(hooktarget, get_cvar_num("scorpion_stuntime"))
+				sh_set_stun(hooktarget, float(get_cvar_num("scorpion_stuntime")))
 				set_user_maxspeed(hooktarget, 100.0)
 			}
 		}

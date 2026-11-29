@@ -145,14 +145,14 @@ public styropyro_ku(id)
 //----------------------------------------------------------------------------------------------
 public fire_laser(id)
 {
-	new aimvec[3]
+	static aimvec[3]
 	new tid, tbody
 	new FFOn = get_cvar_num("mp_friendlyfire")
 
 	if ( !is_user_alive(id) ) return
 
 	sh_screen_shake(id, 100.0, 25.0, 100.0)
-	setScreenFlash(id, 255, 255, 255, 10, 200)
+	sh_screen_fade(id, 1.0,1.0,255, 255, 255, 200)
 	
 	if ( gLaserShots[id] == 0 ) {
 		

@@ -186,12 +186,25 @@ stock my_hitpoint_enum:get_projectile_hit_hitpoint(hitting_entity,
 				Float:threshold_distance_for_hit,
 				Float:projectile_speed){
 
+	static my_hitpoint_enum:the_hitpoint = MY_HIT_GENERIC;
+	the_hitpoint = MY_HIT_GENERIC
+
+	static tr_handle = 0;
+
 	static Float:trace_vector_direction[3],
 		Float:trace_vector_end[3],
 		Float:hitter_origin[3]
 
 	entity_get_vector(hitting_entity,EV_VEC_origin,hitter_origin)
-	new tr_handle=create_tr2()
+
+	tr_handle = create_tr2()
+
+	if(tr_handle<=0){
+
+		
+		return the_hitpoint;
+
+	}
 	multiply_3d_vector_by_scalar(velocity,
 					(threshold_distance_for_hit)/projectile_speed,
 					trace_vector_direction)
@@ -205,12 +218,11 @@ stock my_hitpoint_enum:get_projectile_hit_hitpoint(hitting_entity,
 		hitting_entity,
 		tr_handle
 	)
-	new my_hitpoint_enum:hitpoint =
-				my_hitpoint_enum:get_tr2(tr_handle, TR_iHitgroup)
+	the_hitpoint =	my_hitpoint_enum:get_tr2(tr_handle, TR_iHitgroup)
 	
 	free_tr2(tr_handle)
 
-	return hitpoint;
+	return the_hitpoint;
 }
 stock orient_entity_with_move_vector(ent){
 
@@ -319,11 +331,17 @@ stock my_user_kill(index, flag = 0) {
 	return 1;
 }
 //https://huggingface.co/datasets/RichieBurundi/Amxxprogramer/blob/main/EngFunc_TraceLine%20Explanation.txt
-stock is_wall_between_points(Float:start[3], Float:end[3], Float:hit_end[3], &Float:stored_frac,ignore_ent)
+stock bool:is_wall_between_points(Float:start[3], Float:end[3], Float:hit_end[3], &Float:stored_frac,ignore_ent)
 {
 	// Create the trace handle! It is best to create it!
-	new ptr = create_tr2()
+	static ptr;
+	ptr = create_tr2()
 
+
+	if(ptr <= 0){
+
+		return false
+	}
 	// --- 1. Trace HULL (volume check) ---
 	engfunc(EngFunc_TraceHull,
 		start,
@@ -466,7 +484,7 @@ stock bool:my_is_ent_visible(index, entity, ignoremonsters = 0) {
 
 	return false;
 }
-stock do_fast_shot(Ent, my_weapon_ids:weapon_id,Float:speed=1.0){
+stock do_fast_shot(Ent, my_weapon_ids:weapon_id,Float:speed=1.0, bool:do_scnd_attck_also= false){
 	
 	static secret_code = -1;
 	secret_code= get_weapon_secret_code(Ent)
@@ -475,16 +493,20 @@ stock do_fast_shot(Ent, my_weapon_ids:weapon_id,Float:speed=1.0){
 		ExecuteHam(Ham_Weapon_PrimaryAttack,Ent)
 	}
 	static Float:Delay,Float:M_Delay
+
 	Delay =floatdiv(wlt_get_def_prim_atk_delay(weapon_id) ,speed)
-	M_Delay =floatdiv(wlt_get_def_scnd_atk_delay(weapon_id)  ,speed)
 
 	if (Delay > 0.0)
 	{
 		set_pdata_float( Ent, m_flNextPrimaryAttack, Delay, XO_WEAPON)
 	}
-	if (M_Delay > 0.0)
-	{
-		set_pdata_float( Ent, m_flNextSecondaryAttack, M_Delay, XO_WEAPON)
+	if(do_scnd_attck_also){
+		M_Delay =floatdiv(wlt_get_def_scnd_atk_delay(weapon_id)  ,speed)
+
+		if (M_Delay > 0.0)
+		{
+			set_pdata_float( Ent, m_flNextSecondaryAttack, M_Delay, XO_WEAPON)
+		}
 	}
 	
 	return HAM_SUPERCEDE

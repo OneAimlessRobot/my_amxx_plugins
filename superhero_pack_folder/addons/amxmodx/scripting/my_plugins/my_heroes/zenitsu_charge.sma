@@ -332,14 +332,21 @@ bool:zenitsu_init_battery_aux(id, bool:self_triggered = false){
 	fl_TraceEnd[2] = fl_Origin[2] + 8000.0
 
 	if ( get_pcvar_num(pcvar_zenitsu_emboldened_inside) <=0 ) {
-		new ptr = create_tr2()
-		engfunc(EngFunc_TraceLine, fl_Origin, fl_TraceEnd, IGNORE_MONSTERS, id, ptr)
-		get_tr2(ptr, TR_vecEndPos, fl_EndPos)
-		free_tr2(ptr)
+		static ptr = 0;
+
 		
-		// Check if the victim is under the sky or not
-		if ( engfunc(EngFunc_PointContents, fl_EndPos) == CONTENTS_SKY ){
-			thunder_effects(fl_Origin)
+		ptr = create_tr2()
+		
+		if(ptr>0){
+		
+			engfunc(EngFunc_TraceLine, fl_Origin, fl_TraceEnd, IGNORE_MONSTERS, id, ptr)
+			get_tr2(ptr, TR_vecEndPos, fl_EndPos)
+			free_tr2(ptr)
+			
+			// Check if the victim is under the sky or not
+			if ( engfunc(EngFunc_PointContents, fl_EndPos) == CONTENTS_SKY ){
+				thunder_effects(fl_Origin)
+			}
 		}
 	}
 	else{

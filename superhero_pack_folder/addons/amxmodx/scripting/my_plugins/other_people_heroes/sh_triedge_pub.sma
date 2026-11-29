@@ -70,7 +70,7 @@ public plugin_init()
 	create_cvar("triedge_godsecs", "4")
 	
 	// FIRE THE EVENT TO CREATE THIS SUPERHERO!
-	gHeroID=shCreateHero(g_heroName, "Tri-Strike", "Perform a combo on your enemies", true, "triedge_level")
+	gHeroID=shCreateHero(g_HeroName, "Tri-Strike", "Perform a combo on your enemies", true, "triedge_level")
 	
 	register_custom_touchable("player","tri_edge_beat_down",player_vector,1)
 	
@@ -183,9 +183,11 @@ public triedge_hookOn(id)
             emit_sound(hooktarget, CHAN_BODY, "weapons/xbow_hitbod1.wav", 0.6, ATTN_NORM, 0, PITCH_HIGH)
 
             if ( mode >= 2 ) {
-                if ( !get_user_godmode(hooktarget) ) blood_spurt(hooktarget, id)
+                if ( !get_user_godmode(hooktarget) ){
+                    blood_spurt(hooktarget, id)
+                }
                 sh_extra_damage(hooktarget, id, get_cvar_num("triedge_markdmg"))
-                shStun(hooktarget, get_cvar_num("triedge_stuntime"))
+                sh_set_stun(hooktarget, float(get_cvar_num("triedge_stuntime")))
                 set_user_maxspeed(hooktarget, 100.0)
             }
         }
@@ -195,9 +197,11 @@ public triedge_hookOn(id)
 
             new ffOn = get_cvar_num("mp_friendlyfire")
             if ( ffOn && mode >= 2 ) {
-                if ( !get_user_godmode(hooktarget) ) blood_spurt(hooktarget, id)
+                if ( !get_user_godmode(hooktarget) ){
+                    blood_spurt(hooktarget, id)
+                }
                 sh_extra_damage(hooktarget, id, get_cvar_num("triedge_markdmg"))
-                shStun(hooktarget, get_cvar_num("triedge_stuntime"))
+                sh_set_stun(hooktarget, float(get_cvar_num("triedge_stuntime")))
                 set_user_maxspeed(hooktarget, 100.0)
             }
         }
@@ -241,7 +245,7 @@ public triedge_reelin(parm[])  //Reverse
 
     new distance = get_distance(idOrigin, vicOrigin)
 
-    shSetGodMode(id,get_cvar_num("triedge_godsecs"))
+    sh_set_godmode(id, float(get_cvar_num("triedge_godsecs")))
 
     if ( distance > 5 ) {
         new Float:fl_Time = distance / ( get_cvar_float("triedge_reelspeed") * 2 )

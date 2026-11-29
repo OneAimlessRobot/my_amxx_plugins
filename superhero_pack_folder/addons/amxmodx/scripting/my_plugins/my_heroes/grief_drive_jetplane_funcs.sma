@@ -7,6 +7,7 @@
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_INIT_UTILITIES
 
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
@@ -118,9 +119,11 @@ pcvar_stabilizer_mushyness
 //cvar_val(float, pcvar_
 
 stock JET_LOAD_TASKID,
-		JET_CHARGE_TASKID,
-		JET_HUD_TASKID,
-		JET_SOUND_TASKID
+		JET_CHARGE_TASKID
+
+new buff_for_jetplane_sound_task_struct[init_timer_entity_struct] = {"Jetplane_global_sound_monitor","jet_sound_task",JET_HUD_PERIOD,-1,-1},
+	buff_for_jetplane_hud_task_struct[init_timer_entity_struct] = {"Jetplane_global_hud_monitor","jet_hud_task",JET_HUD_PERIOD,-1,-1}
+
 
 //----------------------------------------------------------------------------------------------
 public plugin_init()
@@ -152,9 +155,28 @@ public plugin_init()
 
 	JET_LOAD_TASKID=allocate_typed_task_id(player_task)
 	JET_CHARGE_TASKID=allocate_typed_task_id(player_task)
-	JET_HUD_TASKID=allocate_typed_task_id(player_task)
-	JET_SOUND_TASKID=allocate_typed_task_id(player_task)
 
+	init_monitor_entity_based_global_struct(buff_for_jetplane_hud_task_struct)
+	init_monitor_entity_based_global_struct(buff_for_jetplane_sound_task_struct)
+
+	register_event("CurWeapon", "Jetplane_force_knife", "be", "1=1")
+
+}
+public Jetplane_force_knife(id){
+	
+	if(!sh_is_active()) return
+
+	if(Get_BitVar(g_jetplane_deployed_mask,id)){
+		
+		static wpnid = 0;
+		
+		wpnid = read_data(2)
+		
+		if(wpnid!=CSW_KNIFE){
+			sh_switch_weapon(id,CSW_KNIFE)
+		
+		}
+	}
 }
 public plugin_natives(){
 	
@@ -379,35 +401,39 @@ uncharge_user(id){
 	
 }
 
-public jet_deploy_task(parm[],id){
-	
-	new attacker=parm[0];
-	new jetplane_id=parm[1];
+public jet_deploy(id, jetplane_id){
+
 	if(!is_valid_ent(jetplane_id)){
 		
 		return;
 	}
-	if(!is_user_alive(attacker)){
+	if(!is_user_alive(id)){
 		
 		return
 	}
-	if(!sh_get_user_has_hero(attacker,gHeroID)){
+	if(!sh_get_user_has_hero(id,gHeroID)){
 		
 		return
 	}
+
+	Set_BitVar(g_jetplane_deployed_mask,id);
+	set_pev(g_jetplane[id],pev_health,1000.0+pev(g_jetplane[id],pev_health))
+	
 	set_pev(jetplane_id, pev_takedamage, DAMAGE_YES)
 	set_pev(jetplane_id, pev_movetype, cvar_val(bool, pcvar_jetplane_enable_gravity)?MOVETYPE_BOUNCE:MOVETYPE_BOUNCEMISSILE) 
 	set_pev(jetplane_id, pev_solid, SOLID_BBOX)
-	if(get_user_gravity(attacker)>0.0){
-		set_user_gravity(attacker,0.0)
+	if(get_user_gravity(id)>0.0){
+		set_user_gravity(id,0.0)
 	
 	}
 	set_pev(jetplane_id,pev_gravity,cvar_val(bool, pcvar_jetplane_enable_gravity)?JETPLANE_GRAVITY_MULT*0.15:0.0)
-	new alpha=255
-	set_pev(jetplane_id,pev_renderamt,float(alpha))
-	set_pev(attacker, pev_takedamage, DAMAGE_NO)
-	set_pev(attacker, pev_solid, SOLID_NOT)
-	set_pev(attacker, pev_movetype, MOVETYPE_NONE) 
+
+	set_pev(jetplane_id,pev_renderamt,255.0)
+	set_pev(id, pev_takedamage, DAMAGE_NO)
+	set_pev(id, pev_solid, SOLID_NOT)
+	set_pev(id, pev_movetype, MOVETYPE_NONE)
+	set_pev(id, pev_effects, EF_NODRAW)
+
 	reset_jet_fuel(jetplane_id)
 	reset_jet_bombs(jetplane_id)
 	reset_jet_shells(jetplane_id)
@@ -415,7 +441,7 @@ public jet_deploy_task(parm[],id){
 	reset_jet_scans(jetplane_id)
 	Set_BitVar(g_jetplane_armed_mask, id)
 	sh_assign_id_bit(id,SH_CONTROLLING_VEHICLE,true)
-	sh_chat_message(attacker,gHeroID,"jet armed!");
+	
 	camera[id] = create_entity("info_target")
 	static Float:origin[3],
 			Float:init_speed[3],
@@ -434,7 +460,7 @@ public jet_deploy_task(parm[],id){
 	v_angle[0] = - v_angle[0]
 	if(camera[id] > 0)
 	{
-		entity_set_string(camera[id], EV_SZ_classname, "camera")
+		entity_set_string(camera[id], EV_SZ_classname, "grief_drive_jetplane_camera")
 		entity_set_int(camera[id], EV_INT_solid, SOLID_NOT)
 		entity_set_int(camera[id], EV_INT_movetype, MOVETYPE_NOCLIP)
 		entity_set_size(camera[id], Float:{-1.0,-1.0,-1.0}, Float:{1.0,1.0,1.0})
@@ -448,8 +474,8 @@ public jet_deploy_task(parm[],id){
 		attach_view(id, camera[id])
 	}
 	set_pev(jetplane_id,pev_velocity,init_speed)
-	spawn_jetplane_mg(attacker)
-	spawn_jetplane_law(attacker)
+	spawn_jetplane_mg(id)
+	spawn_jetplane_law(id)
 	if(!ham_is_here){
 		the_damage_ham_hook=RegisterHam(Ham_TakeDamage,"func_breakable","jet_itself_Damage",_,true)
 		ham_is_here=1;
@@ -458,14 +484,15 @@ public jet_deploy_task(parm[],id){
 		EnableHamForward(the_damage_ham_hook)
 		ham_is_on=1;
 	}
-	if(!is_user_bot(attacker)){
-		set_task(JET_HUD_PERIOD,"jet_hud_task",attacker+JET_HUD_TASKID)
-	}
-	arrayset(g_jetplane_telemetry_data[attacker],0.0,sizeof g_jetplane_telemetry_data[]);
-	arrayset(g_jetplane_turn_data[attacker],0.0,sizeof g_jetplane_turn_data[]);
+	arrayset(g_jetplane_telemetry_data[id],0.0,sizeof g_jetplane_telemetry_data[]);
+	arrayset(g_jetplane_turn_data[id],0.0,sizeof g_jetplane_turn_data[]);
 	set_jet_engine(id,1);
-	UnSet_BitVar(g_jetplane_trail_engaged_mask, attacker);
-	set_task(JET_SOUND_PERIOD,"jet_sound_task",attacker+JET_SOUND_TASKID)
+	UnSet_BitVar(g_jetplane_trail_engaged_mask, id);
+	
+	if(!task_exists(id+JET_LOAD_TASKID)){
+		set_task(cvar_val(float, pcvar_jetplane_cooldown),"load_jet",id+JET_LOAD_TASKID)
+	}
+
 	set_pev(jetplane_id, pev_nextthink, get_gametime() + JET_THINK_PERIOD)
 }
 public load_jet(id){
@@ -565,12 +592,7 @@ public jet_think(ent)
 		return 
 	}
 	if(Get_BitVar(g_jetplane_deployed_mask,owner)){
-		
-		new wpnid=get_user_weapon(owner)
-		if(wpnid!=CSW_KNIFE){
-			sh_switch_weapon(owner,CSW_KNIFE)
-		}
-		
+
 		static Float:vOrigin[3],
 				Float:v_angle[3],
 				Float:velocity[3],
@@ -831,12 +853,7 @@ public charge_task(id){
 	emit_sound(g_jetplane[id], CHAN_ITEM,JETPLANE_FLY_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	if((pev(g_jetplane[id],pev_health))>=floatround(cvar_val(float, pcvar_jetplane_hp))){
 		
-		Set_BitVar(g_jetplane_deployed_mask,id);
-		set_pev(g_jetplane[id],pev_health,1000.0+pev(g_jetplane[id],pev_health))
-		jet_deploy_task(parm,id)
-		if(!task_exists(id+JET_LOAD_TASKID)){
-			set_task(cvar_val(float, pcvar_jetplane_cooldown),"load_jet",id+JET_LOAD_TASKID)
-		}
+		jet_deploy(id,g_jetplane[id])
 		return
 	}
 	
@@ -869,54 +886,148 @@ public sh_round_end(){
 	}
 
 }
-public jet_sound_task(id){
-	new owner=id-JET_SOUND_TASKID
-	if(!is_user_alive(owner)){
-		
-		return
+
+//-----------------------------------------------------------------------------------------------
+public jet_hud_task(ent_id){
+	
+	if(!is_valid_ent(ent_id)){
+
+		return PLUGIN_CONTINUE
 	}
-	if(!Get_BitVar(g_jetplane_deployed_mask,owner)){
-		
-		return
+	if(!sh_is_active()){
+
+		entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + JET_HUD_PERIOD)
+		return PLUGIN_CONTINUE
 	}
-	if(get_jet_engine(owner)&&get_jet_throttle(owner)){
-		Set_BitVar(g_jetplane_sound_on_mask,owner);
+	if(sh_is_freezetime()){
+		
+		entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + JET_HUD_PERIOD)
+		return PLUGIN_CONTINUE
 	}
-	else{
-		if(Get_BitVar(g_jetplane_sound_on_mask,owner)){
+
+	static the_players[SH_MAXSLOTS], pnum, owner		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
 		
-			emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_IDLE_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM);
-			emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_FLY_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM);
-			emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_BLOW_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM);
-			UnSet_BitVar(g_jetplane_sound_on_mask,owner);
-		
+		owner = the_players[i]
+
+		if(!is_user_connected(owner)){
+			continue
 		}
-	}
-	if(Get_BitVar(g_jetplane_sound_on_mask,owner)){
-		new Float:this_jet_speed=get_entity_velocity(g_jetplane[owner])
-		if(this_jet_speed>(cvar_val(float, pcvar_jetplane_speed)*0.5)){
+		if((pev_valid(g_jetplane[owner])<=0)||!is_valid_ent(g_jetplane[owner])){
+			continue
+		}
+		if(!is_user_alive(owner)){
 			
-			if(generate_int(0, SoundRate) == (SoundRate-1)){ //make random chance to draw flame & play sound to reduce lag, send MSG_PVS instead of MSG_BROADCAST
-				if(get_user_fuel_ammount(owner) > 160.0){
-					emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_FLY_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_LOW+floatround(float(PITCH_HIGH-PITCH_LOW)*(this_jet_speed/cvar_val(float, pcvar_jetplane_speed))));
-				}
-				else{
-					emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_BLOW_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_LOW+floatround(float(PITCH_HIGH-PITCH_LOW)*(this_jet_speed/cvar_val(float, pcvar_jetplane_speed))));
-				}
-			}
+			continue
+		}
+		if(!Get_BitVar(g_jetplane_deployed_mask,owner)){
+			
+			continue
+		}
+		static Float:abs_velocity;
+		abs_velocity=get_entity_velocity(g_jetplane[owner])
+		if(g_jetplane_telemetry_data[owner][0]>JET_AVG_SPEED_CALC_PERIOD){
+			g_jetplane_telemetry_data[owner][2]=g_jetplane_telemetry_data[owner][1]/(g_jetplane_telemetry_data[owner][0]/JET_HUD_PERIOD)
+			g_jetplane_telemetry_data[owner][0]=0.0
+			g_jetplane_telemetry_data[owner][1]=0.0
+			
+		}
+		static Float:the_hp
+		the_hp = 0.0
+		pev(g_jetplane[owner],pev_health, the_hp)
+		static hud_msg[300]
+		formatex(hud_msg,charsmax(hud_msg),"jetplane hp: %0.2f^njetplane fuel: %0.2f^njetplane AVG SPEED (hu/s): %0.2f^njetplane BOMBS: %d^njetplane JETGATLING rounds: %d^njetplane roquetos: %d^nGround scans left: %d^n",
+			the_hp-1000.0,
+			get_user_fuel_ammount(owner),
+			g_jetplane_telemetry_data[owner][2],
+			get_user_jet_bombs(owner),
+			get_user_jet_shells(owner),
+			get_user_jet_rockets(owner),
+			get_user_jet_scans(owner));
+		set_hudmessage(jetplane_color[0], jetplane_color[1], jetplane_color[2], 0.15, 1.9, 1, 0.0,JET_HUD_PERIOD,0.0,0.0)
+		ShowSyncHudMsg(owner,hud_sync_jetplane, "%s", hud_msg)
+		
+		
+		g_jetplane_telemetry_data[owner][0]+=JET_HUD_PERIOD
+		g_jetplane_telemetry_data[owner][1]+=abs_velocity
+
+	}
+	entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + JET_HUD_PERIOD)
+	return PLUGIN_CONTINUE
+}
+public jet_sound_task(ent_id)
+{
+
+	if(!is_valid_ent(ent_id)){
+
+		return PLUGIN_CONTINUE
+	}
+	if(!sh_is_active()){
+
+		entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + JET_SOUND_PERIOD)
+		return PLUGIN_CONTINUE
+	}
+	if(sh_is_freezetime()){
+		
+		entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + JET_SOUND_PERIOD)
+		return PLUGIN_CONTINUE
+	}
+
+	static the_players[SH_MAXSLOTS], pnum, owner		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		
+		owner = the_players[i]
+
+		if(!is_user_alive(owner)){
+			
+			continue
+		}
+		if(!Get_BitVar(g_jetplane_deployed_mask,owner)){
+			
+			continue
+		}
+		if(get_jet_engine(owner)&&get_jet_throttle(owner)){
+			Set_BitVar(g_jetplane_sound_on_mask,owner);
 		}
 		else{
-			emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_IDLE_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_LOW+floatround(float(PITCH_HIGH-PITCH_LOW)*(this_jet_speed/cvar_val(float, pcvar_jetplane_speed))));
+			if(Get_BitVar(g_jetplane_sound_on_mask,owner)){
 			
+				emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_IDLE_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM);
+				emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_FLY_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM);
+				emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_BLOW_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM);
+				UnSet_BitVar(g_jetplane_sound_on_mask,owner);
+			
+			}
+		}
+		if(Get_BitVar(g_jetplane_sound_on_mask,owner)){
+			new Float:this_jet_speed=get_entity_velocity(g_jetplane[owner])
+			if(this_jet_speed>(cvar_val(float, pcvar_jetplane_speed)*0.5)){
+				
+				if(generate_int(0, SoundRate) == (SoundRate-1)){ //make random chance to draw flame & play sound to reduce lag, send MSG_PVS instead of MSG_BROADCAST
+					if(get_user_fuel_ammount(owner) > 160.0){
+						emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_FLY_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_LOW+floatround(float(PITCH_HIGH-PITCH_LOW)*(this_jet_speed/cvar_val(float, pcvar_jetplane_speed))));
+					}
+					else{
+						emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_BLOW_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_LOW+floatround(float(PITCH_HIGH-PITCH_LOW)*(this_jet_speed/cvar_val(float, pcvar_jetplane_speed))));
+					}
+				}
+			}
+			else{
+				emit_sound(g_jetplane[owner], CHAN_WEAPON, JETPLANE_IDLE_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_LOW+floatround(float(PITCH_HIGH-PITCH_LOW)*(this_jet_speed/cvar_val(float, pcvar_jetplane_speed))));
+				
+			}
+		}
+		if(get_jet_throttle(owner)){
+			engage_user_jet_throttle(owner)
+		}
+		else{
+			disengage_user_jet_throttle(owner)
 		}
 	}
-	if(get_jet_throttle(owner)){
-		engage_user_jet_throttle(owner)
-	}
-	else{
-		disengage_user_jet_throttle(owner)
-	}
-	set_task(JET_SOUND_PERIOD,"jet_sound_task",id)
+	entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + JET_SOUND_PERIOD)
+	return PLUGIN_CONTINUE
 }
 //-----------------------------------------------------------------------------------------------
 engage_user_jet_throttle(owner){
@@ -930,52 +1041,6 @@ disengage_user_jet_throttle(owner){
 		UnSet_BitVar(g_jetplane_trail_engaged_mask,owner)
 		kill_all_entity_beams(g_jetplane[owner])
 	}
-}
-//-----------------------------------------------------------------------------------------------
-public jet_hud_task(id){
-	
-	new owner=id-JET_HUD_TASKID
-	if(!is_user_connected(owner)){
-		return
-	}
-	if((pev_valid(g_jetplane[owner])<=0)||!is_valid_ent(g_jetplane[owner])){
-		return
-	}
-	if(!is_user_alive(owner)){
-		
-		return
-	}
-	if(!Get_BitVar(g_jetplane_deployed_mask,owner)){
-		
-		return
-	}
-	static Float:abs_velocity;
-	abs_velocity=get_entity_velocity(g_jetplane[owner])
-	if(g_jetplane_telemetry_data[owner][0]>JET_AVG_SPEED_CALC_PERIOD){
-		g_jetplane_telemetry_data[owner][2]=g_jetplane_telemetry_data[owner][1]/(g_jetplane_telemetry_data[owner][0]/JET_HUD_PERIOD)
-		g_jetplane_telemetry_data[owner][0]=0.0
-		g_jetplane_telemetry_data[owner][1]=0.0
-		
-	}
-	static Float:the_hp
-	the_hp = 0.0
-	pev(g_jetplane[owner],pev_health, the_hp)
-	static hud_msg[300]
-	formatex(hud_msg,charsmax(hud_msg),"jetplane hp: %0.2f^njetplane fuel: %0.2f^njetplane AVG SPEED (hu/s): %0.2f^njetplane BOMBS: %d^njetplane JETGATLING rounds: %d^njetplane roquetos: %d^nGround scans left: %d^n",
-		the_hp-1000.0,
-		get_user_fuel_ammount(owner),
-		g_jetplane_telemetry_data[owner][2],
-		get_user_jet_bombs(owner),
-		get_user_jet_shells(owner),
-		get_user_jet_rockets(owner),
-		get_user_jet_scans(owner));
-	set_hudmessage(jetplane_color[0], jetplane_color[1], jetplane_color[2], 0.15, 1.9, 1, 0.0,JET_HUD_PERIOD,0.0,0.0)
-	ShowSyncHudMsg(owner,hud_sync_jetplane, "%s", hud_msg)
-	
-	
-	g_jetplane_telemetry_data[owner][0]+=JET_HUD_PERIOD
-	g_jetplane_telemetry_data[owner][1]+=abs_velocity
-	set_task(JET_HUD_PERIOD,"jet_hud_task",id)
 }
 public _jet_destroy(iPlugin,iParams){
 	
@@ -998,7 +1063,7 @@ jet_destroy_aux(id,kill_user=false,inflictor=-1){
 	emit_sound(g_jetplane[id], CHAN_WEAPON, JETPLANE_IDLE_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM);
 	emit_sound(g_jetplane[id], CHAN_WEAPON, JETPLANE_FLY_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM);
 	emit_sound(g_jetplane[id], CHAN_WEAPON, JETPLANE_BLOW_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM);
-	remove_task(id+JET_SOUND_TASKID)
+
 	
 	if(is_valid_ent(g_jetplane[id])){
 
@@ -1006,14 +1071,15 @@ jet_destroy_aux(id,kill_user=false,inflictor=-1){
 		if(is_user_connected(id)){
 			set_pev(id, pev_takedamage, DAMAGE_YES)
 			set_pev(id, pev_solid, SOLID_SLIDEBOX)
-			new Float:origin[3],Float:plane_orig[3]
+			static Float:origin[3],
+					Float:plane_orig[3]
 			pev(id,pev_origin,origin)
 			pev(g_jetplane[id],pev_origin,plane_orig)
 			origin[2]=plane_orig[2]+10.0
 			set_pev(id,pev_origin,origin)
 			UnSet_BitVar(g_jetplane_deployed_mask,id)
 			sh_assign_id_bit(id,SH_CONTROLLING_VEHICLE,false)
-			sh_set_rendering(id);
+			set_pev(id,pev_effects,0)
 			if(is_user_alive(id)){
 				if(kill_user){
 

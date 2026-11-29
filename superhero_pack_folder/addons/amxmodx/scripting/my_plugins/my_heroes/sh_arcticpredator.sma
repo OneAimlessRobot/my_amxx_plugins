@@ -352,7 +352,7 @@ public RunNVG(id)
 	message_end()
 	
 	//Darkens it a little
-	setScreenFlash(id, 0, 10, 250, 12, 100)
+	sh_screen_fade(id, 1.2,1.2 ,0, 10, 250, 100)
 }
 public RunRedNVG(id)
 {
@@ -362,15 +362,15 @@ public RunRedNVG(id)
 		return
 	}
 	
-	new origin[3]
-	get_user_origin(id,origin)
+	static Float:origin[3]
+	entity_get_vector(id,EV_VEC_origin,origin)
 	
 	//NVG Entity
 	message_begin(MSG_ONE,SVC_TEMPENTITY,{0,0,0},id)
 	write_byte(27)			//entity type
-	write_coord(origin[0])	//x
-	write_coord(origin[1])	//y
-	write_coord(origin[2])	//z
+	write_coord_f(origin[0])	//x
+	write_coord_f(origin[1])	//y
+	write_coord_f(origin[2])	//z
 	write_byte(125)		//visible distance
 	write_byte(200)			//red
 	write_byte(0)			//blue
@@ -380,7 +380,7 @@ public RunRedNVG(id)
 	message_end()
 	
 	//Darkens it a little
-	setScreenFlash(id, 180, 10, 0, 12, 50)
+	sh_screen_fade(id, 1.2,1.2, 180, 10, 0, 50)
 }
 //I need to use this in the case of self destruction mechanics
 public arctic_predator_death()

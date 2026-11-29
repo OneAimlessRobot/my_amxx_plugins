@@ -374,7 +374,7 @@ public ksun_rifle_fast_shot(entity)
 		
 		return HAM_IGNORED
 	}
-	return do_fast_shot(entity,my_weapon_ids:KSUN_WEAPON_ID,cvar_val(float, pcvar_ksun_ultimate_fire_rate_mult))
+	return do_fast_shot(entity,my_weapon_ids:KSUN_WEAPON_ID,cvar_val(float, pcvar_ksun_ultimate_fire_rate_mult),false)
 
 }
 

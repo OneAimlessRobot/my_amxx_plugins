@@ -809,7 +809,7 @@ public revival(id)
 {
 	ExecuteHamB(Ham_Spawn, id) 
 	if(is_user_alive(id)){
-		setScreenFlash(id, 0, 0, 0, 0, 255 )  //Black flash indicating revival
+		sh_screen_fade(id, 0.0, 0.0, 0, 0, 0, 255 )  //Black flash indicating revival
 	}
 }
 //----------------------------------------------------------------------------------------------

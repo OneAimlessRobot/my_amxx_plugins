@@ -1277,18 +1277,6 @@ stock shSetMinGravity(const heroName[], const heroGravityCVAR[])
 }
 
 
-//stock shStun(id, secs)
-stock shStun(id, secs)
-{
-	sh_set_stun(id, float(secs));
-}
-
-//stock shSetGodMode(id, secs)
-stock shSetGodMode(id, secs)
-{
-	sh_set_godmode(id, float(secs));
-}
-
 //stock debugMessage(const message[], id = 0, level = 1)
 stock debugMessage(const message[], id = 0, level = 1)
 {
@@ -1303,18 +1291,10 @@ stock setScreenFlash(id, red, green, blue, decisecs, alpha)
 	sh_screen_fade(id, float(decisecs)/10.0, float(decisecs)/20.0, red, green, blue, alpha);
 }
 
-//stock setScreenShake(id, amplitude, duration, frequency)
-stock setScreenShake(id, amplitude, duration, frequency)
-{
-	if ( !is_user_connected(id) ) return;
-
-	sh_screen_shake(id, float(amplitude)/10.0, float(duration)/10.0, float(frequency)/10.0);
-}
 
 //This stock was moved to core.
 //Forcing old heroes to throw a compile error so that they are
 //forced to update to sh_extra_damage for better compatibility.
-//stock logKill(id, victim, const weaponDescription[])
 
 
 #endif

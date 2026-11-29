@@ -267,6 +267,7 @@ entity_set_edict(NewEnt, EV_ENT_owner, id)
 static Float:fl_iNewVelocity[3], iNewVelocity[3]
 velocity_by_aim(id, iarg1, fl_iNewVelocity)
 entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)
+orient_entity_with_move_vector(NewEnt)
 iNewVelocity[0] = floatround(fl_iNewVelocity[0])
 iNewVelocity[1] = floatround(fl_iNewVelocity[1])
 iNewVelocity[2] = floatround(fl_iNewVelocity[2])

@@ -468,6 +468,7 @@ public _launch_projectile_native(iPlugins, iParams){
 
 		}
 
+		orient_entity_with_move_vector(Ent)
 
 	}
 

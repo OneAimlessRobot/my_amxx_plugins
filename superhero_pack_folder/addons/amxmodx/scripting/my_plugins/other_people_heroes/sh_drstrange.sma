@@ -134,7 +134,7 @@ public drstrange_loop()
 			new heroLevel = floatround(sh_get_user_lvl(id) * get_cvar_float("drstrange_pctperlev") * 100)
 			//server_print("setting god mode: heroLevel=%d, randNum=%d", heroLevel, randNum)
 			if ( heroLevel >= randNum && !get_user_godmode(id) ) {
-				shSetGodMode(id, get_cvar_num("drstrange_godsecs"))
+				sh_set_godmode(id, float(get_cvar_num("drstrange_godsecs")));
 				setScreenFlash(id, 0, 240, 100, 10, 50 )  //Quick Screen Flash Letting You know about god mode
 			}
 		}

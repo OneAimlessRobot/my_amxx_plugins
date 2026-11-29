@@ -61,6 +61,7 @@ new rehearsed_neurodivergent_inclusivity[][]={
 
 new const DEBUG = 0
 
+
 stock SHINOBU_POISON_KICK_DELAYED_TASKID
 
 // GLOBAL VARIABLES
@@ -74,9 +75,9 @@ new custom_weapon_damage_sharp_poison_kick_id
 new pcvar_shinobu_poison_kick_stun_time,
 	pcvar_shinobu_poison_kick_stun_speed
 
-new pcvar_shinobu_cooldown
 new pcvar_shinobu_poison_kick_delay
 
+new pcvar_shinobu_cooldown
 
 //----------------------------------------------------------------------------------------------
 public plugin_init()
@@ -122,7 +123,6 @@ public plugin_natives(){
 	
 	register_native("shinobu_get_user_tagged_player","_shinobu_get_user_tagged_player")
 	register_native("shinobu_set_user_tagged_player","_shinobu_set_user_tagged_player")
-	register_native("shinobu_get_cooldown","_shinobu_get_cooldown")
 	register_native("shinobu_get_hero_id","_shinobu_get_hero_id")
 	
 	
@@ -157,11 +157,6 @@ public _shinobu_set_user_tagged_player(iPlugin,iParams){
 public _shinobu_get_hero_id(iPlugins, iParms){
 	
 	return gHeroID
-	
-}
-public Float:_shinobu_get_cooldown(iPlugins, iParms){
-	
-	return cvar_val(float, pcvar_shinobu_cooldown)
 	
 }
 shinobu_damage_interaction(attacker,victim){
@@ -272,13 +267,15 @@ public shinobu_burst_damage_task(array[1],attacker){
 
 	new damage_to_cause=floatround((float(enemy_health)/2.0)-1.0,floatround_floor)
 
-	sh_extra_damage(tg,attacker,damage_to_cause,
+	if(sh_extra_damage(tg,attacker,damage_to_cause,
 					_,_,_,_,_,
 					SH_NEW_DMG_DRAIN,
-					custom_weapon_damage_sharp_poison_kick_id)
+					custom_weapon_damage_sharp_poison_kick_id) == SH_DMG_RESULT_DMG_KILLED_OPPONENT){
+
+		return
+	}
 
 	
-	if(!is_user_alive(tg)) return
 
 	user_slap(tg, 0,0)
 
@@ -298,7 +295,11 @@ public shinobu_burst_damage_task(array[1],attacker){
 shinobu_teleport_init(id){
 
 	sh_chat_message(id,gHeroID,"Shinobu teleport initted!");
-	nani_behind_player(id,g_shinobu_tagged_player[id],80.0)
+	if(nani_behind_player(id,g_shinobu_tagged_player[id],80.0)){
+
+		sh_set_cooldown(id, cvar_val(float, pcvar_shinobu_cooldown))
+	
+	}
 
 }
 
@@ -408,12 +409,8 @@ public sh_client_death(id,killer)
 					sh_chat_message(killer,gHeroID,"%s",is_nd? rehearsed_neurodivergent_inclusivity[nd_num]:happy_sentences[happy_num])
 				}
 				remove_task(killer+SHINOBU_POISON_KICK_DELAYED_TASKID)
+				g_shinobu_tagged_player[killer]=0
 			}
-		}
-		if(sh_get_user_has_hero(id,gHeroID) ){
-			
-			remove_task(id+SHINOBU_POISON_KICK_DELAYED_TASKID)
-			g_shinobu_tagged_player[id]=0
 		}
 		
 	}
@@ -427,7 +424,7 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage, &my_h
 		return DMG_FWD_PASS
 	}
 	
-	if ( sh_is_freezetime() ||!sh_is_inround() || !sh_is_active() || !is_user_alive(victim) || !is_user_alive(attacker)){
+	if ( sh_is_freezetime() ||!sh_is_inround() || !sh_is_active() || !is_user_alive(victim)){
 	
 		return DMG_FWD_PASS
 	}
@@ -437,6 +434,11 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage, &my_h
 	if(new_dmg_type==SH_NEW_DMG_DRUG_POISON){
 		if(sh_get_user_has_hero(victim,gHeroID) ){
 			generic_heal(victim,float(damage),_,PURPLE,_,_,50,1,1)
+			if(DEBUG){
+
+				sh_chat_message(victim,gHeroID,"Is this poison damage?")
+
+			}
 			return DMG_FWD_BLOCK
 		}
 	}

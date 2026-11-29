@@ -124,6 +124,25 @@ public plugin_init(){
 	
 	register_think(LARISSA_HOOK_DUMMY_ENTITY_CLASSNAME,"hook_think")
 	register_forward(FM_CmdStart, "CmdStart")
+
+	register_event("CurWeapon", "Larissa_hook_force_knife", "be", "1=1")
+
+}
+public Larissa_hook_force_knife(id){
+	
+	if(!sh_is_active()) return
+
+	if(is_valid_ent(g_player_hook[id])){
+
+		static wpnid = 0;
+		
+		wpnid = read_data(2)
+		
+		if(wpnid!=CSW_KNIFE){
+			sh_switch_weapon(id,CSW_KNIFE)
+		
+		}
+	}
 }
 public plugin_cfg(){
 
@@ -235,21 +254,21 @@ public hook_think(ent)
 	
 	
 	}
-	new wpnid=get_user_weapon(id)
-	if(wpnid!=CSW_KNIFE){
-		sh_switch_weapon(id,CSW_KNIFE)
-	}
+
 	static Float:aimvec[3],Float:eOrigin[3],Float:vOrigin[3],Float:dst_origin[3]
 	pev(vic,pev_origin,vOrigin)
 	pev(id,pev_origin,eOrigin)
-	new Float:fl_Velocity[3]
-	velocity_by_aim(vic,9999,aimvec)
+	static Float:fl_Velocity[3]
+	my_velocity_by_aim(vic,9999.0,aimvec,dummy_vector)
 	
 	xs_vec_normalize(aimvec,aimvec)
 
 	xs_vec_add_scaled(vOrigin,aimvec,-30.0,dst_origin)
 	new Float:curr_dist=get_distance_f(eOrigin,dst_origin)
-
+	
+	if (curr_dist==0.0){
+		curr_dist = 1.0        // avoid division by 0
+	}
 
 	new Float:speed_to_use= (curr_dist<30.0)?40.0:cvar_val(float,hook_drag_speed_pcvar)
 
@@ -261,8 +280,11 @@ public hook_think(ent)
 	entity_set_vector(id,EV_VEC_velocity,fl_Velocity)
 
 	dst_origin[2]+=4.0
-	new Float: dst_angles[3],Float:dst_v_angles[3]
-	new Float: slight_vel[3]
+
+	static Float:dst_angles[3],
+			Float:dst_v_angles[3],
+			Float:slight_vel[3]
+	
 	xs_vec_sub(vOrigin, eOrigin,slight_vel)
 	xs_vec_normalize(slight_vel,slight_vel)
 	xs_vec_mul_scalar(slight_vel,100.0,slight_vel)
@@ -279,7 +301,6 @@ public hook_think(ent)
 	times_left--;
 	entity_set_int(ent,EV_INT_iuser1,times_left)
 	entity_set_float(ent,EV_FL_nextthink,get_gametime()+HOOK_DRAG_THINK_PERIOD)
-	return
 }
 
 //----------------------------------------------------------------------------------------------
