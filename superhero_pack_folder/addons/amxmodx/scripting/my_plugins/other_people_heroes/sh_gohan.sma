@@ -25,8 +25,7 @@ gohan_healmax 400		//Max # HP gohan can heal to
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "../my_include/superheromod.inc"
 
-// GLOBAL VARIABLES
-#define TASKID 100000
+
 #define gHeroName "Gohan"
 new gHealPoints, gHealAmount
 
@@ -56,20 +55,31 @@ public plugin_init()
 	shSetMaxSpeed(gHeroName, "gohan_speed", "[0]")
 
 	//Set Varibles when plugin loads
-	gHealPoints = get_cvar_num("gohan_healpoints")
-	gHealAmount = get_cvar_num("gohan_healmax")
+	gHealPoints = get_cvar_pointer("gohan_healpoints")
+	gHealAmount = get_cvar_pointer("gohan_healmax")
 	
 
 	set_task(1.0, "gohan_loop", _,_,_,"b")
 
 }
 //----------------------------------------------------------------------------------------------
-public gohan_loop(id)
-{
+public gohan_loop(task_id){
+
+	if(!sh_is_active()) return
+
+	if(sh_is_freezetime()) return
+
+
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		id = the_players[i]
+    
 		if ( sh_get_user_has_hero(id,gHeroID) && is_user_alive(id) ) {
 			// Let the server add the hps back since the # of max hps is controlled by it
 			// I.E. Superman has more than 100 hps etc.
-			sh_add_hp(id, gHealPoints, gHealAmount)
+			sh_add_hp(id, cvar_val(num, gHealPoints), cvar_val(num,gHealAmount))
 		}
+	}
 }
 //----------------------------------------------------------------------------------------------

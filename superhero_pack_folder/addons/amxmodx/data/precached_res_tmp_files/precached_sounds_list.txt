@@ -76,9 +76,9 @@ ambience/techamb2.wav
 weapons/egon_off1.wav
 shmod/Grimpt2/Stolen2.wav
 shmod/Grimpt2/Stolen1.wav
-shmod/reika/parry_sfx.wav
+shmod/reika/counter_sfx.wav
 shmod/reika/sword_break.wav
-shmod/reika/parry_on_sound.wav
+shmod/reika/counter_on_sound.wav
 shmod/pokemon_bide.wav
 shmod/roberto_carlos/cheers/round_win.wav
 shmod/roberto_carlos/cheers/round_lose.wav

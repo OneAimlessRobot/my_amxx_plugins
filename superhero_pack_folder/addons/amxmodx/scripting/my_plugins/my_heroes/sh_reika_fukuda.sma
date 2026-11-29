@@ -6,10 +6,10 @@
 #define I_WANT_BASIC_MACROS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_ENTITY_VECTORS
+#define I_WANT_INIT_UTILITIES
 #include <amxconst>
 #include <csx>
 #include "../my_include/superheromod.inc"
-#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_include/my_author_header.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
@@ -17,11 +17,10 @@
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt13.inc"
 #include "custom_grenades/custom_grenades.inc"
 
-#define BLOCK_FRACTION 0.76
 
-#define reika_parry_successful_sfx "shmod/reika/parry_sfx.wav"
-#define reika_parry_knife_blocked_sfx "shmod/reika/sword_break.wav"
-#define reika_parry_equip_sfx "shmod/reika/parry_on_sound.wav"
+#define reika_counter_successful_sfx "shmod/reika/counter_sfx.wav"
+#define reika_counter_knife_blocked_sfx "shmod/reika/sword_break.wav"
+#define reika_counter_equip_sfx "shmod/reika/counter_on_sound.wav"
 #define reika_latch_on_sfx "shmod/pokemon_bide.wav"
 
 // GLOBAL VARIABLES
@@ -31,10 +30,11 @@
 new mode_change_button_pressed_mask = 0
 /*
     reika_mode_blast=0,
-    reika_mode_parry
+    reika_mode_counter
 */
 new mode_mask = 0
-new Float:reika_stored_damage[SH_MAXSLOTS+1] = { 0.0, ...}
+new Float:reika_stored_damage[SH_MAXSLOTS+1] = { 0.0, ...},
+    Float:reika_counter_timer[SH_MAXSLOTS+1] = { 0.0, ...}
 
 //Floats
 new pcvar_reika_counter_mode_time
@@ -51,20 +51,36 @@ new pcvar_reika_recharge_threshold_after_counter
 new pcvar_reika_battery_saturation_value
 new pcvar_reika_discharge_mult //how much damage gets multiplied before getting subtracted from battery
 new pcvar_reika_charge_mult // how much damage gets multiplied before getting added into battery
-
-new REIKA_COUNTER_TURN_OFF_DELAY_TASKID
-
-new const DEBUG = 1
-
-#define REIKA_KNIFE_ONLY
+new pcvar_reika_block_fraction
 
 
-new GLOW_TASKID,
-    DEBUG_HUD_TASKID
+new const DEBUG = 0
+
+//#define REIKA_KNIFE_ONLY
+
 
 #define GLOW_PERIOD 0.33
 
+
 #define DEBUG_HUD_PERIOD 0.1
+
+#define COUNTER_COOLDOWN_MANAGER_PERIOD 1.0
+
+new reika_glow_timer_struct[init_timer_entity_struct] 
+			
+			= {"reika_glow_timer","reika_latch_glow_task",GLOW_PERIOD,-1,-1},
+			
+	reika_debug_hud_timer_struct[init_timer_entity_struct] 
+
+			= {"reika_hud_timer","reika_debug_hud_task",DEBUG_HUD_PERIOD,-1,-1},
+			
+	reika_cooldown_manager_timer_struct[init_timer_entity_struct] 
+
+			= {"reika_cooldown_timer","reika_cooldown_manager_task",COUNTER_COOLDOWN_MANAGER_PERIOD,-1,-1}
+
+
+
+
 
 new debug_hud_sync_obj
 
@@ -93,6 +109,7 @@ public plugin_init()
     pcvar_reika_recharge_threshold_after_counter = create_cvar("reika_recharge_threshold_after_counter","0.0",_,_,true,0.0,true,800.0)
     pcvar_reika_discharge_mult = create_cvar("reika_discharge_mult","1.0",_,_,true,0.1,true,20.0)
     pcvar_reika_charge_mult = create_cvar("reika_charge_mult","3.0",_,_,true,0.1,true,20.0)
+    pcvar_reika_block_fraction = create_cvar("reika_block_fraction", "0.76",_,_,true,0.1,true,0.99)
 
 
     pcvar_reika_max_melee_dmg_mult = create_cvar("reika_max_melee_dmg_mult","2.0",_,_,true,1.5,true,10.0)
@@ -104,7 +121,7 @@ public plugin_init()
 
 
     // FIRE THE EVENT TO CREATE THIS SUPERHERO!
-    gHeroID=shCreateHero(gHeroName, "Kinetic Demon!", "Release blasts or parry melee and retaliate 3-fold! Switch between and trigger them with knife deployed", true, "reika_level" )
+    gHeroID=shCreateHero(gHeroName, "Kinetic Demon!", "Release blasts or counter melee and retaliate n-fold! Switch between and trigger them with knife deployed", true, "reika_level" )
     
     sh_register_hero_with_demonic_prepackage(gHeroID,pcvar_reika_ap, pcvar_reika_hp, pcvar_reika_speed)
 
@@ -115,16 +132,13 @@ public plugin_init()
     
     #endif
 
-    RegisterHam(Ham_TakeDamage,"player","reika_parry_damage_timer_trigger",_,true)
+    RegisterHam(Ham_TakeDamage,"player","reika_counter_damage_timer_trigger",_,true)
 
-    register_forward(FM_CmdStart, "reika_parry_switch_cmdstart_hook");
+    register_forward(FM_CmdStart, "reika_counter_switch_cmdstart_hook");
 
-    REIKA_COUNTER_TURN_OFF_DELAY_TASKID=allocate_typed_task_id(player_task)
+    init_monitor_entity_based_global_struct(reika_glow_timer_struct)
 
-    GLOW_TASKID=allocate_typed_task_id(generic_task)
-
-    set_task(GLOW_PERIOD,"reika_latch_glow_task",GLOW_TASKID,_,_,"b")
-    
+    init_monitor_entity_based_global_struct(reika_cooldown_manager_timer_struct)
 
 
     if(DEBUG){
@@ -132,9 +146,8 @@ public plugin_init()
 
         debug_hud_sync_obj = CreateHudSyncObj()
 
-        DEBUG_HUD_TASKID=allocate_typed_task_id(generic_task)
-        
-        set_task(DEBUG_HUD_PERIOD,"reika_debug_hud_task",DEBUG_HUD_TASKID,_,_,"b")
+
+        init_monitor_entity_based_global_struct(reika_debug_hud_timer_struct)
     }
 
 }
@@ -148,7 +161,11 @@ Float:get_reika_charged_damage(Float:damage){
 
     return (damage * cvar_val(float,pcvar_reika_charge_mult))
 }
+Float:get_reika_battery_space_left(id){
 
+    return max_macro(0.0,cvar_val(float,pcvar_reika_battery_saturation_value)-reika_stored_damage[id])
+
+}
 #if defined REIKA_KNIFE_ONLY
     
 //----------------------------------------------------------------------------------------------
@@ -170,12 +187,22 @@ public weaponChange(id)
 }
 
 #endif
-public reika_latch_glow_task(task_id){
+public reika_latch_glow_task(ent_id){
 
-	
-	static the_players[SH_MAXSLOTS], pnum, id		
-	get_players(the_players, pnum, "ah")
-	for (new i = 0; i < pnum; i++) {
+
+    if(!is_valid_ent(ent_id)){
+
+        return PLUGIN_CONTINUE
+    }
+    if(!sh_is_active()){
+
+        entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + GLOW_PERIOD)
+        return PLUGIN_CONTINUE
+    }
+
+    static the_players[SH_MAXSLOTS], pnum, id		
+    get_players(the_players, pnum, "ah")
+    for (new i = 0; i < pnum; i++) {
 
         id = the_players[i]
 
@@ -188,16 +215,82 @@ public reika_latch_glow_task(task_id){
 
 
 
-	}
+    }
+    entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + GLOW_PERIOD)
+    return PLUGIN_CONTINUE
 
 
 }
-public reika_debug_hud_task(task_id){
+public reika_cooldown_manager_task(ent_id){
 
-	
-	static the_players[SH_MAXSLOTS], pnum, id		
-	get_players(the_players, pnum, "ah")
-	for (new i = 0; i < pnum; i++) {
+
+    if(!is_valid_ent(ent_id)){
+
+        return PLUGIN_CONTINUE
+    }
+    if(!sh_is_active()){
+
+        entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + COUNTER_COOLDOWN_MANAGER_PERIOD)
+        return PLUGIN_CONTINUE
+    }
+
+    static the_players[SH_MAXSLOTS], pnum, id		
+    get_players(the_players, pnum, "ah")
+    for (new i = 0; i < pnum; i++) {
+
+        id = the_players[i]
+
+        if(!sh_get_user_has_hero(id,gHeroID)) continue
+
+        if(!sh_get_id_bit(id, SH_REIKA_IS_STORING_ENERGY)) continue
+
+
+        if(floatround(get_reika_battery_space_left(id))<=0){
+
+            uncounter_user(id,false)
+
+            continue
+
+        }
+
+        if((reika_counter_timer[id]<=0.0)){
+
+            sh_chat_message(id,gHeroID,"Counter mode has ended!")
+
+            uncounter_user(id,false)
+
+            continue
+        }
+
+        reika_counter_timer[id] -= COUNTER_COOLDOWN_MANAGER_PERIOD
+
+
+    }
+
+    entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + COUNTER_COOLDOWN_MANAGER_PERIOD)
+    return PLUGIN_CONTINUE
+
+
+}
+public reika_debug_hud_task(ent_id){
+
+    if(!DEBUG){
+
+        return PLUGIN_CONTINUE
+    }
+    if(!is_valid_ent(ent_id)){
+
+        return PLUGIN_CONTINUE
+    }
+    if(!sh_is_active()){
+
+        entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + DEBUG_HUD_PERIOD)
+        return PLUGIN_CONTINUE
+    }
+
+    static the_players[SH_MAXSLOTS], pnum, id		
+    get_players(the_players, pnum, "ah")
+    for (new i = 0; i < pnum; i++) {
 
         id = the_players[i]
 
@@ -207,16 +300,20 @@ public reika_debug_hud_task(task_id){
 
             static hud_sync_msg_buff[1024]
 
-            formatex(hud_sync_msg_buff,charsmax(hud_sync_msg_buff),"[SH](%s)^nBattery ammount: %0.2f^nCurrent mode: %s^nIs this user Latched? %s^n",
+            formatex(hud_sync_msg_buff,charsmax(hud_sync_msg_buff),
+            
+                    "[SH](%s)^nBattery ammount: %0.2f^nCurrent mode: %s^nIs this user Latched? %s^nIs this user storing energy? %s^nCounter timer: %0.2f^n",
                                                                         gHeroName,
                                                                         reika_stored_damage[id],
-                                                                        Get_BitVar(mode_mask, id)?"Parry!":"Blast!",
-                                                                        sh_get_id_bit(id, SH_REIKA_IS_LATCHED_ON)?"Yes!":"No...")
+                                                                        Get_BitVar(mode_mask, id)?"Counter!":"Blast!",
+                                                                        sh_get_id_bit(id, SH_REIKA_IS_LATCHED_ON)?"Yes!":"No...",
+                                                                        sh_get_id_bit(id, SH_REIKA_IS_STORING_ENERGY)?"Yes!":"No...",
+                                                                        reika_counter_timer[id])
             
             static the_color_for_fx[4]
 
 
-	
+
             for(new i=0; i< ((sizeof the_color_for_fx)-1); i++){
 
                 the_color_for_fx[i] = LineColors[the_color_const_to_use_fx][i]
@@ -242,7 +339,10 @@ public reika_debug_hud_task(task_id){
         }
 
 
-	}
+    }
+
+    entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + DEBUG_HUD_PERIOD)
+    return PLUGIN_CONTINUE
 
 
 }
@@ -258,7 +358,7 @@ Float:absorb_user(id, Float:damage_input, tg){
             Float:ammount_to_actually_fill_up_battery_with = 0.0,
             Float:the_damage_we_block = 0.0
     
-    the_damage_we_block = (BLOCK_FRACTION*damage_input)
+    the_damage_we_block = (cvar_val(float, pcvar_reika_block_fraction)*damage_input)
 
     battery_left_to_fill_up = max_macro(0.0,cvar_val(float,pcvar_reika_battery_saturation_value)-reika_stored_damage[id])
     
@@ -271,8 +371,8 @@ Float:absorb_user(id, Float:damage_input, tg){
         sh_chat_message(id,gHeroID,
                         "Your battery is fulll!")
 
-        counter_mode_turn_off_task(id + REIKA_COUNTER_TURN_OFF_DELAY_TASKID)
-    
+        return -1.0
+
     }
     if(floatround(damage_to_absorb)<=0){
 
@@ -297,14 +397,14 @@ Float:absorb_user(id, Float:damage_input, tg){
                         "You added %0.2f multiplied damage points into the battery!",
                         ammount_to_actually_fill_up_battery_with)
 
-    emit_sound(id,CHAN_WEAPON,reika_parry_successful_sfx,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
+    emit_sound(id,CHAN_WEAPON,reika_counter_successful_sfx,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
 
     if(DEBUG){
         sh_chat_message(tg,gHeroID,
                             "Your melee attack got absorbed! %0.2f damage was blocked",
                             damage_to_absorb)
     }
-    emit_sound(tg,CHAN_WEAPON,reika_parry_knife_blocked_sfx,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
+    emit_sound(tg,CHAN_WEAPON,reika_counter_knife_blocked_sfx,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
     
     return damage_to_absorb
 
@@ -362,7 +462,7 @@ Float:reika_spend_energy_primitive(id, Float:spent){
 
 }
 //----------------------------------------------------------------------------------------------
-public reika_parry_switch_cmdstart_hook(id, uc_handle)
+public reika_counter_switch_cmdstart_hook(id, uc_handle)
 {   
 
     if(!sh_is_active()||sh_is_freezetime()){
@@ -419,11 +519,11 @@ prepare_counter(id){
     if(!sh_get_id_bit(id, SH_REIKA_IS_STORING_ENERGY)){
         
         sh_chat_message(id,gHeroID,"Counter engaged! Absorbing melee damage for %0.2f secs!",cvar_val(float, pcvar_reika_counter_mode_time))
-        emit_sound(id,CHAN_WEAPON,reika_parry_equip_sfx,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
+        emit_sound(id,CHAN_WEAPON,reika_counter_equip_sfx,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
+        
         sh_assign_id_bit(id, SH_REIKA_IS_STORING_ENERGY,true)
-        set_task(
-            cvar_val(float, pcvar_reika_counter_mode_time),"counter_mode_turn_off_task",
-                                id+REIKA_COUNTER_TURN_OFF_DELAY_TASKID)
+
+        reika_counter_timer[id] = cvar_val(float, pcvar_reika_counter_mode_time)
     
     }
     
@@ -431,7 +531,6 @@ prepare_counter(id){
 
 public client_disconnected(id){
 
-    task_safeguard_macro_for_player_task(id,REIKA_COUNTER_TURN_OFF_DELAY_TASKID,SH_MAXSLOTS)
     uncounter_user(id)
     UnSet_BitVar(mode_change_button_pressed_mask, id);
 	
@@ -439,7 +538,6 @@ public client_disconnected(id){
 public client_connect(id){
 
 
-    task_safeguard_macro_for_player_task(id,REIKA_COUNTER_TURN_OFF_DELAY_TASKID,SH_MAXSLOTS)
     uncounter_user(id)
     UnSet_BitVar(mode_change_button_pressed_mask, id);
 }
@@ -447,7 +545,7 @@ uncounter_user(id, bool:delete_battery = true){
 
     if(!is_user_connected(id)) return
     
-    remove_task(id + REIKA_COUNTER_TURN_OFF_DELAY_TASKID)
+    reika_counter_timer[id] = 0.0
     
     sh_assign_id_bit(id,SH_REIKA_IS_STORING_ENERGY,false);
     if(delete_battery){
@@ -456,7 +554,7 @@ uncounter_user(id, bool:delete_battery = true){
     }
 }
 
-public reika_parry_damage_timer_trigger(id, idinflictor, attacker, Float:damage, damagebits)
+public reika_counter_damage_timer_trigger(id, idinflictor, attacker, Float:damage, damagebits)
 {
     if(damage <= 0.0){
 
@@ -516,20 +614,6 @@ public reika_parry_damage_timer_trigger(id, idinflictor, attacker, Float:damage,
     }
     return result
    
-}
-public counter_mode_turn_off_task(id){
-
-    if(!sh_is_active()) return
-
-    id-=REIKA_COUNTER_TURN_OFF_DELAY_TASKID
-
-    if(!is_user_connected(id)) return
-
-    sh_chat_message(id,gHeroID,"Counter mode has ended!")
-    
-
-    uncounter_user(id,false)
-
 }
 //----------------------------------------------------------------------------------------------
 public sh_client_spawn(id)
@@ -679,11 +763,11 @@ public reika_kd(id)
 }
 public plugin_precache(){
 
-    engfunc(EngFunc_PrecacheSound, reika_parry_successful_sfx)
+    engfunc(EngFunc_PrecacheSound, reika_counter_successful_sfx)
     
-    engfunc(EngFunc_PrecacheSound, reika_parry_knife_blocked_sfx)
+    engfunc(EngFunc_PrecacheSound, reika_counter_knife_blocked_sfx)
     
-    engfunc(EngFunc_PrecacheSound, reika_parry_equip_sfx)
+    engfunc(EngFunc_PrecacheSound, reika_counter_equip_sfx)
     
     engfunc(EngFunc_PrecacheSound, reika_latch_on_sfx)
 

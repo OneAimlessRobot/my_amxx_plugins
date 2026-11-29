@@ -142,11 +142,12 @@ if(optional_bool&&!(sh_clients_are_same_team(id,attacker))&&(attacker!=id)){
 		velocity_by_aim(id, 1, vecForward2 ); 
         
 		xs_vec_make2d( vecForward2, vecForward2D );
+		vector_norm2d( vecForward2D, vecForward2D );
 		new damage=(stabbing?stab_damage:slash_damage)
 		new fx_bleed_type:the_type = BLEED_MINI;
 		if(stabbing){
-				new bool:is_good_angle = ((xs_vec_dot( vec2LOS, vecForward2D ) > 0.8))
-				the_type = (xs_vec_dot( vec2LOS, vecForward2D ) > 0.8) ? BLEED_ULTRA : BLEED_NORMAL
+				new bool:is_good_angle = ((dot_product( vec2LOS, vecForward2D,2 ) > 0.8))
+				the_type = (dot_product( vec2LOS, vecForward2D,2 ) > 0.8) ? BLEED_ULTRA : BLEED_NORMAL
 				
 				damage *= is_good_angle? 4 : 1;
 

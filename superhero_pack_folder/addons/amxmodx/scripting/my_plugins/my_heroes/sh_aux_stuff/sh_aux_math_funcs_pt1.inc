@@ -225,12 +225,17 @@ stock vector_norm2d(Float:vec_result[2], Float:vec_in[2]) {
 	
 	new Float:len = vector_length_var(vec_in,2);
 	new Float:inv_len = 1.0 / len;
-	multiply_2d_vector_by_scalar(vec_result, inv_len, vec_in);
+	multiply_2d_vector_by_scalar(vec_in,inv_len,vec_result);
 	
 }
 stock print_vector(Float:vec_in[3]) {
 	
 	server_print("Vector_print: (%0.2f, %0.2f, %0.2f)^n",vec_in[0],vec_in[1],vec_in[2])
+	
+}
+stock print_vector2d(Float:vec_in[2]) {
+	
+	server_print("Vector_print: (%0.2f, %0.2f)^n",vec_in[0],vec_in[1])
 	
 }
 stock rotate_vector3(Float:vec_result[3], Float:vec_input[3], Float:angle_to_rotate_by_in_radians) {

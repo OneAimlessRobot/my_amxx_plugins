@@ -680,17 +680,18 @@ public poison_task(any:array[3],id){
 	id-=fx_task_parameters[array[0]][fx_task_apply_id]
 
 	if ( !sh_is_active() ||!is_user_alive(id)||!is_user_connected(array[1])) return
-	sh_extra_damage(id,array[1],floatround(float(get_user_health(id))*
+	if(sh_extra_damage(id,array[1],floatround(float(get_user_health(id))*
 							(POISON_DAMAGE_PCT*(((sh_get_id_bit(id,SH_IS_BLEEDING)?2.0:1.0)*(sh_get_id_bit(id,SH_IS_FROZEN)?0.5:1.0))))),
 							_,_,_,_,_,
 							SH_NEW_DMG_DRUG_POISON,
-							generic_dmg_poison_id)
+							generic_dmg_poison_id)>enum_zero){
 	
-	sh_set_stun(id,0.33,140.0)
-	emit_sound(id, CHAN_STATIC, PIERCE_WOUND_SFX, 1.0, ATTN_NORM, 0, PITCH_NORM)
+		sh_set_stun(id,0.33,140.0)
+		emit_sound(id, CHAN_STATIC, PIERCE_WOUND_SFX, 1.0, ATTN_NORM, 0, PITCH_NORM)
+	}
+	
 	task_cycle(array,id+fx_task_parameters[array[0]][fx_task_apply_id])
-
-
+	
 }
 
 public radioactive_task(array[3],id){
