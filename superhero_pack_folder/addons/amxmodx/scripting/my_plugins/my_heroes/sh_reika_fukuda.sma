@@ -47,19 +47,34 @@ new pcvar_reika_hp
 new pcvar_reika_ap
 new pcvar_reika_speed
 new pcvar_reika_max_melee_dmg_mult
-new pcvar_reika_battery_saturation_value
 new pcvar_reika_recharge_threshold_after_counter
+new pcvar_reika_battery_saturation_value
+new pcvar_reika_discharge_mult //how much damage gets multiplied before getting subtracted from battery
+new pcvar_reika_charge_mult // how much damage gets multiplied before getting added into battery
 
 new REIKA_COUNTER_TURN_OFF_DELAY_TASKID
 
-new const DEBUG = 0
+new const DEBUG = 1
 
 #define REIKA_KNIFE_ONLY
 
 
-new GLOW_TASKID
+new GLOW_TASKID,
+    DEBUG_HUD_TASKID
 
 #define GLOW_PERIOD 0.33
+
+#define DEBUG_HUD_PERIOD 0.1
+
+new debug_hud_sync_obj
+
+static const sh_custom_color:the_color_const_to_use_main = WHITE,
+		sh_custom_color:the_color_const_to_use_fx = FX_NONE,
+		Float:the_hud_sync_mode_fx_time = 0.0,
+		Float:the_hud_sync_mode_xpos = 0.0125,
+		Float:the_hud_sync_mode_ypos = 0.4,
+		the_hud_sync_mode_fx_type = 0,
+		the_hud_sync_mode_alpha = 255
 
 //----------------------------------------------------------------------------------------------
 public plugin_init()
@@ -76,6 +91,9 @@ public plugin_init()
     pcvar_reika_counter_mode_time = create_cvar("reika_counter_mode_time","20.0")
     pcvar_reika_battery_saturation_value = create_cvar("reika_battery_saturation_value","2000.0",_,_,true,500.0,true,5000.0)
     pcvar_reika_recharge_threshold_after_counter = create_cvar("reika_recharge_threshold_after_counter","0.0",_,_,true,0.0,true,800.0)
+    pcvar_reika_discharge_mult = create_cvar("reika_discharge_mult","1.0",_,_,true,0.1,true,20.0)
+    pcvar_reika_charge_mult = create_cvar("reika_charge_mult","3.0",_,_,true,0.1,true,20.0)
+
 
     pcvar_reika_max_melee_dmg_mult = create_cvar("reika_max_melee_dmg_mult","2.0",_,_,true,1.5,true,10.0)
 
@@ -106,8 +124,29 @@ public plugin_init()
     GLOW_TASKID=allocate_typed_task_id(generic_task)
 
     set_task(GLOW_PERIOD,"reika_latch_glow_task",GLOW_TASKID,_,_,"b")
+    
 
 
+    if(DEBUG){
+
+
+        debug_hud_sync_obj = CreateHudSyncObj()
+
+        DEBUG_HUD_TASKID=allocate_typed_task_id(generic_task)
+        
+        set_task(DEBUG_HUD_PERIOD,"reika_debug_hud_task",DEBUG_HUD_TASKID,_,_,"b")
+    }
+
+}
+Float:get_reika_discharged_damage(Float:damage){
+
+
+    return (damage * cvar_val(float,pcvar_reika_discharge_mult))
+}
+Float:get_reika_charged_damage(Float:damage){
+
+
+    return (damage * cvar_val(float,pcvar_reika_charge_mult))
 }
 
 #if defined REIKA_KNIFE_ONLY
@@ -142,27 +181,156 @@ public reika_latch_glow_task(task_id){
 
         if(!sh_get_user_has_hero(id,gHeroID)) continue
 
+        
         if(!sh_get_id_bit(id, SH_REIKA_IS_LATCHED_ON)) continue
 
         set_render_with_color_const(id,RED,1,INVISIBLE_MAN_GREY,_,0,_,GLOW_PERIOD,0,_,kRenderNormal,PRIO_RENDER_INFORMATIVE,gHeroID)
+
 
 
 	}
 
 
 }
+public reika_debug_hud_task(task_id){
+
+	
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+
+        id = the_players[i]
+
+        if(!sh_get_user_has_hero(id,gHeroID)) continue
+
+        if(DEBUG&&!is_user_bot(id)){
+
+            static hud_sync_msg_buff[1024]
+
+            formatex(hud_sync_msg_buff,charsmax(hud_sync_msg_buff),"[SH](%s)^nBattery ammount: %0.2f^nCurrent mode: %s^nIs this user Latched? %s^n",
+                                                                        gHeroName,
+                                                                        reika_stored_damage[id],
+                                                                        Get_BitVar(mode_mask, id)?"Parry!":"Blast!",
+                                                                        sh_get_id_bit(id, SH_REIKA_IS_LATCHED_ON)?"Yes!":"No...")
+            
+            static the_color_for_fx[4]
+
+
+	
+            for(new i=0; i< ((sizeof the_color_for_fx)-1); i++){
+
+                the_color_for_fx[i] = LineColors[the_color_const_to_use_fx][i]
+            }
+            the_color_for_fx[3] = 100
+
+
+            set_hudmessage(LineColors[the_color_const_to_use_main][0],
+                            LineColors[the_color_const_to_use_main][1],
+                            LineColors[the_color_const_to_use_main][2],
+                            the_hud_sync_mode_xpos,
+                            the_hud_sync_mode_ypos,
+                            the_hud_sync_mode_fx_type,
+                            the_hud_sync_mode_fx_time,
+                            GLOW_PERIOD,
+                            _,_,_,
+                            the_hud_sync_mode_alpha,
+                            the_color_for_fx)
+
+            ShowSyncHudMsg(id,debug_hud_sync_obj,"%s",hud_sync_msg_buff)
+
+
+        }
+
+
+	}
+
+
+}
+
+Float:absorb_user(id, Float:damage_input, tg){
+
+    if(!is_user_connected(id)) return -1.0
+
+    if(!sh_get_user_has_hero(id,gHeroID)) return -1.0
+    
+    static Float:damage_to_absorb,
+            Float:battery_left_to_fill_up,
+            Float:ammount_to_actually_fill_up_battery_with = 0.0,
+            Float:the_damage_we_block = 0.0
+    
+    the_damage_we_block = (BLOCK_FRACTION*damage_input)
+
+    battery_left_to_fill_up = max_macro(0.0,cvar_val(float,pcvar_reika_battery_saturation_value)-reika_stored_damage[id])
+    
+    damage_to_absorb = clamp_macro(the_damage_we_block,0.0,battery_left_to_fill_up)
+
+    ammount_to_actually_fill_up_battery_with = clamp_macro(get_reika_charged_damage(the_damage_we_block),0.0,battery_left_to_fill_up)
+
+    if(floatround(battery_left_to_fill_up)<=0){
+
+        sh_chat_message(id,gHeroID,
+                        "Your battery is fulll!")
+
+        counter_mode_turn_off_task(id + REIKA_COUNTER_TURN_OFF_DELAY_TASKID)
+    
+    }
+    if(floatround(damage_to_absorb)<=0){
+
+        sh_chat_message(id,gHeroID,
+                        "Your battery is saturated at %0.2f damage! No absorption happens!",
+                        reika_stored_damage[id])
+        return -1.0
+    }
+    reika_stored_damage[id]+=ammount_to_actually_fill_up_battery_with
+
+
+    sh_chat_message(id,gHeroID,
+                        "You absorbed their melee strike and stored %0.2f damage!",
+                        damage_to_absorb)
+    
+    sh_chat_message(id,gHeroID,
+                        "You now have %0.2f damage stored on your battery!",
+
+                        reika_stored_damage[id])
+
+    sh_chat_message(id,gHeroID,
+                        "You added %0.2f multiplied damage points into the battery!",
+                        ammount_to_actually_fill_up_battery_with)
+
+    emit_sound(id,CHAN_WEAPON,reika_parry_successful_sfx,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
+
+    if(DEBUG){
+        sh_chat_message(tg,gHeroID,
+                            "Your melee attack got absorbed! %0.2f damage was blocked",
+                            damage_to_absorb)
+    }
+    emit_sound(tg,CHAN_WEAPON,reika_parry_knife_blocked_sfx,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
+    
+    return damage_to_absorb
+
+}
+
 Float:reika_spend_energy_primitive(id, Float:spent){
 
     static Float:damage_to_actually_do,
-        Float:previous_battery = 0.0
+        Float:previous_battery = 0.0,
+        Float:damage_to_actually_discharge = 0.0,
+        Float:raw_value = 0.0
+
 
     previous_battery = reika_stored_damage[id]
     
-    damage_to_actually_do = clamp_macro((cvar_val(float, pcvar_reika_max_melee_dmg_mult)*spent)-spent,0.0,reika_stored_damage[id])
+    raw_value = (cvar_val(float, pcvar_reika_max_melee_dmg_mult)*spent)-spent
+
+
+    damage_to_actually_do = clamp_macro(raw_value,0.0,reika_stored_damage[id])
     
+    damage_to_actually_discharge = clamp_macro(get_reika_discharged_damage(raw_value),0.0,reika_stored_damage[id])
+
+
     if(floatround(damage_to_actually_do)>0){
 
-        reika_stored_damage[id]-=damage_to_actually_do
+        reika_stored_damage[id]-=damage_to_actually_discharge
         
         if(reika_stored_damage[id]<=cvar_val(float, pcvar_reika_recharge_threshold_after_counter)){
 
@@ -183,6 +351,8 @@ Float:reika_spend_energy_primitive(id, Float:spent){
 
 
             sh_chat_message(id,gHeroID,"Your current battery is: %0.2f",reika_stored_damage[id])
+
+            sh_chat_message(id,gHeroID,"You discharged %0.2f damage from battery!", damage_to_actually_discharge)
 
             sh_chat_message(id,gHeroID,"Your previous battery was: %0.2f",previous_battery)
         }
@@ -273,62 +443,6 @@ public client_connect(id){
     uncounter_user(id)
     UnSet_BitVar(mode_change_button_pressed_mask, id);
 }
-/*
-
-    defaults to absorbing into normal damage
-    absorb_normal_or_shero =true -> absorb normal
-    absorb_normal_or_shero =false -> absorb shero
-
-*/
-Float:absorb_user(id, Float:the_damage, tg){
-
-    if(!is_user_connected(id)) return -1.0
-
-    if(!sh_get_user_has_hero(id,gHeroID)) return -1.0
-    
-    static Float:damage_to_absorb,
-            Float:battery_left_to_fill_up;
-    
-    battery_left_to_fill_up = max_macro(0.0,cvar_val(float,pcvar_reika_battery_saturation_value)-reika_stored_damage[id])
-    damage_to_absorb = clamp_macro(the_damage,0.0,battery_left_to_fill_up)
-    if(floatround(battery_left_to_fill_up)<=0){
-
-        sh_chat_message(id,gHeroID,
-                        "Your battery is fulll!")
-
-        counter_mode_turn_off_task(id + REIKA_COUNTER_TURN_OFF_DELAY_TASKID)
-    
-    }
-    if(floatround(damage_to_absorb)<=0){
-
-        sh_chat_message(id,gHeroID,
-                        "Your battery is saturated at %0.2f damage! No absorption happens!",
-                        reika_stored_damage[id])
-        return -1.0
-    }
-    reika_stored_damage[id]+=damage_to_absorb
-
-
-    sh_chat_message(id,gHeroID,
-                        "You absorbed their melee strike and stored %0.2f damage!",
-                        damage_to_absorb)
-    
-    sh_chat_message(id,gHeroID,
-                        "You now have %0.2f damage stored on your battery!",
-                        reika_stored_damage[id])
-
-    emit_sound(id,CHAN_WEAPON,reika_parry_successful_sfx,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
-
-    if(DEBUG){
-        sh_chat_message(tg,gHeroID,
-                            "Your melee attack got absorbed! %0.2f damage was blocked",
-                            damage_to_absorb)
-    }
-    emit_sound(tg,CHAN_WEAPON,reika_parry_knife_blocked_sfx,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
-    
-    return damage_to_absorb
-
-}
 uncounter_user(id, bool:delete_battery = true){
 
     if(!is_user_connected(id)) return
@@ -338,6 +452,7 @@ uncounter_user(id, bool:delete_battery = true){
     sh_assign_id_bit(id,SH_REIKA_IS_STORING_ENERGY,false);
     if(delete_battery){
         reika_stored_damage[id]=0.0
+        sh_assign_id_bit(id,SH_REIKA_IS_LATCHED_ON,false);
     }
 }
 
@@ -369,13 +484,11 @@ public reika_parry_damage_timer_trigger(id, idinflictor, attacker, Float:damage,
 
             if(weapon==CSW_KNIFE){
                 
-                static Float:blocked_damage,
-                        Float:actual_absorption = 0.0;
+                static Float:actual_absorption = 0.0;
                 
                 actual_absorption = 0.0
-                blocked_damage = (BLOCK_FRACTION*damage)
                 
-                actual_absorption = absorb_user(id, blocked_damage, attacker)
+                actual_absorption = absorb_user(id, damage, attacker)
                 if(floatround(actual_absorption)>0){
 
                     damage-=actual_absorption // keep this reduction in the code until the very end
@@ -491,20 +604,18 @@ public reika_kd(id)
 
 
         }
-        if((floatround(reika_stored_damage[id])>0)&&floatround(reika_stored_damage[id])<floatround(cvar_val(float, pcvar_reika_explosion_damage))){
+        if((floatround(reika_stored_damage[id])>0)&&floatround(reika_stored_damage[id])<floatround(get_reika_discharged_damage((cvar_val(float, pcvar_reika_explosion_damage))))){
 
-            sh_chat_message(id,gHeroID,"There is not enough damage in the battery for a full explosion!")
+            sh_chat_message(id,gHeroID,"There is not enough damage points in the battery for a full explosion!")
             sh_sound_deny(id)
             return
 
 
         }
-        static Float:damage_to_actually_do;
-        damage_to_actually_do = clamp_macro((cvar_val(float, pcvar_reika_explosion_damage)),0.0,reika_stored_damage[id])
 
         static Float:damage_consumed;
 
-        damage_consumed = reika_spend_energy_primitive(id, damage_to_actually_do)
+        damage_consumed = reika_spend_energy_primitive(id, cvar_val(float, pcvar_reika_explosion_damage))
         
         if(floatround(damage_consumed)>0){
         
@@ -618,9 +729,8 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_
             if(is_melee){
                 
                 static Float:absorb_result = 0.0;
-                static blocked_damage;
-                blocked_damage = floatround((BLOCK_FRACTION*float(damage)))
-                absorb_result = absorb_user(victim, float(blocked_damage), attacker)
+                
+                absorb_result = absorb_user(victim, float(damage), attacker)
 
                 if(floatround(absorb_result)>0){
 

@@ -43,6 +43,7 @@ new wpn_name_for_future_lookup[50]
 new g_teliko_enemies_masks[SH_MAXSLOTS+1]
 
 new generic_dmg_super_bullet = -1
+new generic_dmg_super_melee = -1
 
 new bool:sound_t_played= false,
 	bool:sound_ct_played= false
@@ -101,7 +102,7 @@ public plugin_init()
 public plugin_cfg(){
 	
 	generic_dmg_super_bullet = get_weapon_id_for_generic_dmg_source(SH_NEW_DMG_SUPER_BULLET)
-
+	generic_dmg_super_melee = get_weapon_id_for_generic_dmg_source(SH_NEW_DMG_SUPER_MELEE) 
 }
 public plugin_natives(){
 
@@ -345,8 +346,8 @@ public Teliko_damage(id, idinflictor, attacker, Float:damage, damagebits)
 			sh_extra_damage(id, attacker, floatround(extraDamage),
 				the_hitpoint,
 				_,_,_,_,
-				SH_NEW_DMG_SUPER_BULLET,
-				generic_dmg_super_bullet)
+				(weapon==CSW_KNIFE)?SH_NEW_DMG_SUPER_MELEE:SH_NEW_DMG_SUPER_BULLET,
+				(weapon==CSW_KNIFE)?generic_dmg_super_melee:generic_dmg_super_bullet)
 		}
 		if(headshot){
 			emit_sound(attacker, CHAN_WEAPON, COUNTER_MEGA_SFX, 1.0, 0.0, 0, PITCH_NORM)
