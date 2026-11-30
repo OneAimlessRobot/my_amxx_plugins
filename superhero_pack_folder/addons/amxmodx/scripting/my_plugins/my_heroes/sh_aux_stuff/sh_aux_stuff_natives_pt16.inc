@@ -49,7 +49,7 @@ native remove_glow_user(id,
                   rendering_priority_consts:priority_threshold = PRIO_RENDER_NONE,
                   removed_alpha = 255,
                   the_default_mode = kRenderTransColor,
-                  Float:delay = 0.0,
+                  Float:delay = 0.05,
                   heroID = -1)
 
 

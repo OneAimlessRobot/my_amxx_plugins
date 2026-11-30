@@ -468,10 +468,9 @@ remove_glow_user_aux(id,
 	}
 	if(delay > 0.0){
 		entity_set_float(player_rendering_priority_structs_array[server_slot_idx:id][player_renderer_entity],
-							EV_FL_nextthink, get_gametime()+delay)
+						EV_FL_nextthink, get_gametime()+delay)
 
 	}
-
 
 }
 public _remove_glow_user(iPlugin,iParams){

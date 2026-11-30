@@ -126,7 +126,7 @@ public checkButtons()
 
 			default: {
 				//Check speed of player against the checkmove cvar
-				new Float:velocity[3]
+				static Float:velocity[3]
 				pev(id, pev_velocity, velocity)
 				if ( vector_length(velocity) >= checkmove ) setVisible = true
 			}
