@@ -219,7 +219,7 @@ public plugin_init()
 
 	register_event("CurWeapon", "on_Weapon_Change", "be", "1=1")
 
-	sh_assign_hero_bit(gHeroID, SH_ANTI_GRENADES_HERO, true)
+	sh_assign_hero_bit(gHeroID,SH_BOT_RESTRICTED, true)
 
 	register_think(SABLINA_SPIKER_CLASSNAME,"sablina_spike_think")
 

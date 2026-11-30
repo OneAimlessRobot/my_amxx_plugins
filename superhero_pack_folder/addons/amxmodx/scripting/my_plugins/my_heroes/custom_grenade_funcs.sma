@@ -937,7 +937,8 @@ else{
 }
 grenade_flags_and_fields[Ent][has_touched_a_player] = false
 
-engclient_cmd(id, "weapon_knife")
+sh_switch_weapon(id,CSW_KNIFE)
+
 emit_sound(id, CHAN_WEAPON, THROWABLE_LAUNCH_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 gren_trail_fx(Ent,the_type)
 

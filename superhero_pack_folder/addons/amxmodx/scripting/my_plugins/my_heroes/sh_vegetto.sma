@@ -265,7 +265,7 @@ public vegetto_kd(id)
 	g_weaponSwitched[id] = true
 
 	// Switch to knife
-	engclient_cmd(id, "weapon_knife")
+	sh_switch_weapon(id,CSW_KNIFE)
 
 	if ( userArmor >= g_ssjLevel[0] && userArmor < g_ssjLevel[1] ) {
 		client_print(id,print_chat,"[SH](Vegetto) Galitgun!")

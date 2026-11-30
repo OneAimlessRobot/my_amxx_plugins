@@ -600,10 +600,8 @@ public flora_checks(entity_id){
 					continue
 				}
 			}
-			else if(!(CSW_KNIFE==get_user_weapon(id))){
-			
-				engclient_cmd(id, "weapon_knife")
-			
+			else if(user_has_weapon(id, CSW_KNIFE)&&(get_user_weapon(id)!=CSW_KNIFE)){
+				sh_switch_weapon(id,CSW_KNIFE)
 			}
 		}
 		
@@ -1067,8 +1065,9 @@ public charge_iteration(owner,field_id){
 	
 	// switch to knife
 	
-	if(!(CSW_KNIFE==get_user_weapon(owner))){
-		engclient_cmd(owner, "weapon_knife")
+	
+	if(user_has_weapon(owner, CSW_KNIFE)&&(get_user_weapon(owner)!=CSW_KNIFE)){
+		sh_switch_weapon(owner,CSW_KNIFE)
 	}
 	
 	static hud_msg[128];

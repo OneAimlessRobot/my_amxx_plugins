@@ -125,6 +125,8 @@ new buff_for_jetplane_sound_task_struct[init_timer_entity_struct] = {"Jetplane_g
 	buff_for_jetplane_hud_task_struct[init_timer_entity_struct] = {"Jetplane_global_hud_monitor","jet_hud_task",JET_HUD_PERIOD,-1,-1}
 
 
+//new const DEBUG = 0
+
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -159,24 +161,6 @@ public plugin_init()
 	init_monitor_entity_based_global_struct(buff_for_jetplane_hud_task_struct)
 	init_monitor_entity_based_global_struct(buff_for_jetplane_sound_task_struct)
 
-	register_event("CurWeapon", "Jetplane_force_knife", "be", "1=1")
-
-}
-public Jetplane_force_knife(id){
-	
-	if(!sh_is_active()) return
-
-	if(Get_BitVar(g_jetplane_deployed_mask,id)){
-		
-		static wpnid = 0;
-		
-		wpnid = read_data(2)
-		
-		if(wpnid!=CSW_KNIFE){
-			sh_switch_weapon(id,CSW_KNIFE)
-		
-		}
-	}
 }
 public plugin_natives(){
 	
@@ -493,6 +477,8 @@ public jet_deploy(id, jetplane_id){
 		set_task(cvar_val(float, pcvar_jetplane_cooldown),"load_jet",id+JET_LOAD_TASKID)
 	}
 
+	sh_switch_weapon(id,CSW_KNIFE)
+
 	set_pev(jetplane_id, pev_nextthink, get_gametime() + JET_THINK_PERIOD)
 }
 public load_jet(id){
@@ -792,6 +778,10 @@ public jet_think(ent)
 			new Float:new_speed=raw_speed+low_speed_capper_thingie;
 			multiply_3d_vector_by_scalar(raw_velocity,new_speed,raw_velocity)
 		}
+		if(user_has_weapon(owner, CSW_KNIFE)&&(get_user_weapon(owner)!=CSW_KNIFE)){
+			sh_switch_weapon(owner,CSW_KNIFE)
+		}
+
 		set_pev(ent, pev_velocity, raw_velocity)
 		set_pev(ent, pev_nextthink, gametime + JET_THINK_PERIOD)
 	}

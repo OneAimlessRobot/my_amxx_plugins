@@ -142,18 +142,11 @@ public weaponChange(id)
 {
 	if ( !sh_get_user_has_hero(id,gHeroID) ||!sh_is_active()) return PLUGIN_CONTINUE
 	
-	static wpnid = 0;
-		
-	wpnid = read_data(2)
 
 	if(is_valid_ent(g_player_slitter[id])) {
 		
-		if(wpnid!=CSW_KNIFE){
+		entity_set_string(id, EV_SZ_viewmodel, SLITTER_V_MODEL)
 			
-			sh_switch_weapon(id, CSW_KNIFE)
-			entity_set_string(id, EV_SZ_viewmodel, SLITTER_V_MODEL)
-			
-		}
 	}
 	return PLUGIN_CONTINUE
 	
@@ -293,6 +286,10 @@ public slitter_think(ent)
 	orient_user(vic,vAngles,vAngle)
 	sh_set_stun(vic,2.0)
 	set_user_maxspeed(id,cvar_val(float, pcvar_slitter_drag_speed))
+
+	if(user_has_weapon(id, CSW_KNIFE)&&(get_user_weapon(id)!=CSW_KNIFE)){
+		sh_switch_weapon(id,CSW_KNIFE)
+	}
 
 	times_left--;
 	entity_set_int(ent,EV_INT_iuser1,times_left)

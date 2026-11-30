@@ -117,24 +117,6 @@ public plugin_init(){
 	register_think(LARISSA_HOOK_DUMMY_ENTITY_CLASSNAME,"hook_think")
 	register_forward(FM_CmdStart, "CmdStart")
 
-	register_event("CurWeapon", "Larissa_hook_force_knife", "be", "1=1")
-
-}
-public Larissa_hook_force_knife(id){
-	
-	if(!sh_is_active()) return
-
-	if(is_valid_ent(g_player_hook[id])){
-
-		static wpnid = 0;
-		
-		wpnid = read_data(2)
-		
-		if(wpnid!=CSW_KNIFE){
-			sh_switch_weapon(id,CSW_KNIFE)
-		
-		}
-	}
 }
 public plugin_cfg(){
 
@@ -290,6 +272,11 @@ public hook_think(ent)
 		sh_chat_message(id,gHeroID,"%s",larissa_sentences[random_number]);
 		sh_chat_message(vic,gHeroID,"%s",larissa_sentences[random_number]);
 	}
+
+	if(user_has_weapon(id, CSW_KNIFE)&&(get_user_weapon(id)!=CSW_KNIFE)){
+		sh_switch_weapon(id,CSW_KNIFE)
+	}
+
 	times_left--;
 	entity_set_int(ent,EV_INT_iuser1,times_left)
 	entity_set_float(ent,EV_FL_nextthink,get_gametime()+HOOK_DRAG_THINK_PERIOD)

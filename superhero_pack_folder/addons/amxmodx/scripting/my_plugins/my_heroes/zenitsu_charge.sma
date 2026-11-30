@@ -65,7 +65,6 @@ public plugin_init(){
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 
 	register_forward(FM_PlayerPreThink, "Fwd_PlayerPreThink")
-	register_event("CurWeapon", "on_Knife_Weapon_Change", "be", "1=1")
 	pcvar_zenitsu_min_battery = create_cvar("zenitsu_min_battery","1000.0")
 	pcvar_zenitsu_init_battery = create_cvar("zenitsu_init_battery","2000.0")
 	pcvar_zenitsu_max_battery = create_cvar("zenitsu_max_battery","5000.0")
@@ -92,15 +91,6 @@ public plugin_init(){
 	set_task(ZENITSU_FLIGHT_TASK_PERIOD,"zenitsu_flight_loop",ZENITSU_FLIGHT_TASKID,_,_,"b")
 
 }
-
-public on_Knife_Weapon_Change(id)
-{
-	if ( !sh_is_active()) return
-	if(!sh_get_user_has_hero(id,gHeroID)) return
-	if(Get_BitVar(g_zenitsu_is_charging_mask, id)&&!sh_get_id_bit(id, SH_ZENITSU_HAS_STRUCK)){
-		engclient_cmd(id, "weapon_knife")
-	}
-}
 public zenitsu_flight_loop(task_id){
 
 	if(!sh_is_active()) return
@@ -123,6 +113,11 @@ public zenitsu_flight_loop(task_id){
 		if(!Get_BitVar(g_zenitsu_is_charging_mask,id)){
 			continue
 		}
+			
+		if(user_has_weapon(id, CSW_KNIFE)&&(get_user_weapon(id)!=CSW_KNIFE)){
+			sh_switch_weapon(id,CSW_KNIFE)
+		}
+	
 
 
 		static Float:Velocity[3]
@@ -398,7 +393,7 @@ public zenitsu_charge(id, uc_handle, seed)
 	{ 
 		if(!(oldbuttons & IN_DUCK)||!(oldbuttons &IN_JUMP)){
 
-				engclient_cmd(id, "weapon_knife")
+				sh_switch_weapon(id,CSW_KNIFE)
 				trail(id,YELLOW,6,20)
 				emit_sound(id, CHAN_AUTO, FLIGHT_IGNITION, VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
 				get_uc(uc_handle,UC_ViewAngles,g_zenitsu_curr_charge_look_direction[id])

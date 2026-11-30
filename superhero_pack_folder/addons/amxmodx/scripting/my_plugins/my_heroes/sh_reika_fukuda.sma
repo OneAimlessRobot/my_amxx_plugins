@@ -126,11 +126,7 @@ public plugin_init()
     sh_register_hero_with_demonic_prepackage(gHeroID,pcvar_reika_ap, pcvar_reika_hp, pcvar_reika_speed)
 
     sh_assign_hero_bit(gHeroID,SH_EXPLOSION_POWERS, true)
-    #if defined REIKA_KNIFE_ONLY
-    
-        register_event("CurWeapon", "weaponChange", "be", "1=1")
-    
-    #endif
+
 
     RegisterHam(Ham_TakeDamage,"player","reika_counter_damage_timer_trigger",_,true)
 
@@ -166,27 +162,7 @@ Float:get_reika_battery_space_left(id){
     return max_macro(0.0,cvar_val(float,pcvar_reika_battery_saturation_value)-reika_stored_damage[id])
 
 }
-#if defined REIKA_KNIFE_ONLY
-    
-//----------------------------------------------------------------------------------------------
-public weaponChange(id)
-{
 
-    if(!sh_is_active()) return
-
-    if(!sh_get_user_has_hero(id,gHeroID)) return
-
-    if(!sh_get_id_bit(id, SH_REIKA_IS_LATCHED_ON)) return
-
-    if(user_has_weapon(id,CSW_KNIFE)){
-        
-        sh_switch_weapon(id, CSW_KNIFE)
-
-    }
-
-}
-
-#endif
 public reika_latch_glow_task(ent_id){
 
 
@@ -213,6 +189,12 @@ public reika_latch_glow_task(ent_id){
 
         set_render_with_color_const(id,RED,1,INVISIBLE_MAN_GREY,_,0,_,GLOW_PERIOD,0,_,kRenderNormal,PRIO_RENDER_INFORMATIVE,gHeroID)
 
+#if defined REIKA_KNIFE_ONLY
+
+        if(user_has_weapon(id, CSW_KNIFE)&&(get_user_weapon(id)!=CSW_KNIFE)){
+            sh_switch_weapon(id,CSW_KNIFE)
+        }
+#endif
 
 
     }

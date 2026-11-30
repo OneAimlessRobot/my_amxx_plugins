@@ -231,8 +231,8 @@ public girlb_skating_loop(ent_id){
 			Set_BitVar(is_glowing_mask,id)
 			
 		}
-		if(!(CSW_KNIFE==get_user_weapon(id))){
-			engclient_cmd(id, "weapon_knife")
+		if(user_has_weapon(id, CSW_KNIFE)&&(get_user_weapon(id)!=CSW_KNIFE)){
+			sh_switch_weapon(id,CSW_KNIFE)
 		}
 	}
 

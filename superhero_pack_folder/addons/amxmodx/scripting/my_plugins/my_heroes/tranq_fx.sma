@@ -39,20 +39,11 @@ register_plugin(PLUGIN, VERSION, AUTHOR);
 register_forward(FM_CmdStart, "CmdStart");
 RegisterHam(Ham_Player_PreThink,"player","Ham_PlayerPreThink",_,true)
 register_forward(FM_UpdateClientData, "fm_UpdateClientDataPost", 1)
-register_event("CurWeapon", "weaponChange", "be", "1=1")
 
 on_sleep_start_fwd = CreateMultiForward("sh_on_sleep_start_fwd",ET_CONTINUE ,FP_CELL,FP_CELL, FP_FLOAT, FP_CELL)
 on_sleep_end_fwd = CreateMultiForward("sh_on_sleep_end_fwd",ET_CONTINUE ,FP_CELL,FP_CELL, FP_FLOAT, FP_CELL)
 
 SLEEP_TASKID=allocate_typed_task_id(player_task)
-
-}
-public weaponChange(id){
-
-	if(!sh_is_active()) return 
-
-
-	weapon_change_routine(id)
 
 }
 
@@ -214,6 +205,10 @@ public sleep_task(any:array[5],id){
 
 	set_render_with_color_const(id,BLACK,1,255,255,(array[4]<=0),1,SLEEP_PERIOD,_,_,kRenderNormal,PRIO_RENDER_DELETE_ASLEEP)
 	
+	if(user_has_weapon(id, CSW_KNIFE)&&(get_user_weapon(id)!=CSW_KNIFE)){
+		sh_switch_weapon(id,CSW_KNIFE)
+	}
+
 	if(sh_get_id_bit(id,SH_IS_SLEEPING)&&(array[0]>0)){
 		array[0]--
 
