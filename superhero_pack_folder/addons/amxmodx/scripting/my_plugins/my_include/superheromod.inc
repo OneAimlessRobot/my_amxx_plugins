@@ -534,7 +534,8 @@ native sh_extra_damage_result:sh_extra_damage(victim,
 				const Float:dmgOrigin[3] = {0.0,0.0,0.0},
 				dmg_type=DMG_GENERIC,
 				const sh_thrash_brat_dmg_type:new_dmg_type=SH_NEW_DMG_NONE,
-				custom_wpn_id=-1);
+				custom_wpn_id=-1,
+				gore_on_kill_threshold = -1);
 
 /**
  * Speed stuns client for time specified. Bind powers are not usable when stunned.

@@ -58,7 +58,7 @@ public client_damage(attacker, victim, damage, wpnindex)
 	{ 	
 		new my_weapon_slots:slot=enum_zero;
 		if(wpnindex < CSW_P90){
-			slot = wlt_get_def_slot(wpnindex) 
+			slot = wlt_get_def_slot(my_weapon_ids:wpnindex) 
 		}
 		else if(xmod_is_melee_wpn(wpnindex)){
 			slot=enum_minus_one;

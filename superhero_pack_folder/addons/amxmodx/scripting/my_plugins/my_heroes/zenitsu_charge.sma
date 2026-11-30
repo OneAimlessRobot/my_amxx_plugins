@@ -11,7 +11,6 @@
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt4.inc"
 #include "special_fx_inc/sh_gatling_special_fx.inc"
 #include "tranq_gun_inc/sh_tranq_fx.inc"
@@ -485,19 +484,13 @@ public zenitsu_ele_cuerte_de_la_spada(pToucher, pTouched) {
 	}
 
 	
-	static sh_extra_damage_result:dmg_result; dmg_result = sh_extra_damage(pTouched,pToucher,floatround(damage_to_do),
+	sh_extra_damage(pTouched,pToucher,floatround(damage_to_do),
 				MY_HIT_HEAD,
 				_,_,_,_,
 				SH_NEW_DMG_ENERGY_BLADE,
-				generic_super_emo)
+				generic_super_emo,1)
 
-	if((dmg_result == SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
-		static Float:vic_origin[3],Float:origin[3]
-		entity_get_vector(pTouched,EV_VEC_origin,vic_origin)
-		entity_get_vector(pToucher,EV_VEC_origin,origin)
-		gross_kill_gibs_fx(pTouched,vic_origin,origin)
-
-	}
+	
 	sh_assign_id_bit(pToucher, SH_ZENITSU_HAS_STRUCK, true)
 	sh_assign_id_bit(pToucher, SH_ZENITSU_CHARGE_IS_ON, false)
 	sh_assign_id_bit(pToucher, SH_ZENITSU_HAS_BEEN_SLEEP_TRIGGERED, false)

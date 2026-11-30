@@ -175,7 +175,7 @@ public Ham_Think_Post(id) {
 			if(Get_BitVar(g_graciete_power_landing_mask,id)){
 				
 				explosion(gHeroID,id,
-						cvar_val(float,pcvar_land_explosion_radius),g_graciete_land_power[id],_,1,1,_,_,_,_,_,_,true)
+						cvar_val(float,pcvar_land_explosion_radius),g_graciete_land_power[id],_,1,1,_,_,_,_,_,_,100)
 				UnSet_BitVar(g_graciete_power_landing_mask,id);
 				g_graciete_land_power[id]=0.0
 				

@@ -281,9 +281,10 @@ public _explosion_with_origin(iPlugins,iParams){
 	}
 
 
-	static bool:gore_on_kill;
 	
-	gore_on_kill = bool:get_param(13)
+	static gore_on_kill_threshold;
+	
+	gore_on_kill_threshold = get_param(14)
 
 	static Float:fOrigin[3];
 	get_array_f(3,fOrigin,3)
@@ -316,7 +317,7 @@ public _explosion_with_origin(iPlugins,iParams){
 		else if(ignore_owner){
 			continue
 		}
-		damage_player_origin(hero_id,fOrigin,explosion_author_id,pid,explosion_radius,peak_power,optional_force,set_stun,damage_frac_ignore_owner,custom_weapon_id,dmg_type_to_use, gore_on_kill)
+		damage_player_origin(hero_id,fOrigin,explosion_author_id,pid,explosion_radius,peak_power,optional_force,set_stun,damage_frac_ignore_owner,custom_weapon_id,dmg_type_to_use, gore_on_kill_threshold)
 
 	}
 }
@@ -355,9 +356,9 @@ public _explosion(iPlugins,iParams){
 
 	}
 	
-	static bool:gore_on_kill;
+	static gore_on_kill_threshold;
 	
-	gore_on_kill = bool:get_param(13)
+	gore_on_kill_threshold = get_param(14)
 	
 	static Float:fOrigin[3];
 	entity_get_vector( ent_id, EV_VEC_origin, fOrigin);
@@ -399,7 +400,7 @@ public _explosion(iPlugins,iParams){
 				continue
 			}
 		}
-		damage_player(hero_id,ent_id,owner_id,pid,explosion_radius,peak_power,optional_force,set_stun,damage_frac_ignore_owner,custom_weapon_id,dmg_type_to_use,gore_on_kill)
+		damage_player(hero_id,ent_id,owner_id,pid,explosion_radius,peak_power,optional_force,set_stun,damage_frac_ignore_owner,custom_weapon_id,dmg_type_to_use,gore_on_kill_threshold)
 
 	}
 }
@@ -523,7 +524,7 @@ public _explosion_custom_entity_with_origin(iPlugins,iParams){
 		damage_entity_origin(fOrigin,explosion_owner_id,eid,explosion_radius,peak_power,_,optional_force)
 	}
 }
-damage_player(hero_id,ent_id,owner_id,pid,Float:radius,Float:peak_power,Float:optional_force=0.0,set_stun=0,Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,custom_weapon_id=-1, sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST, bool:gore_on_kill = false){
+damage_player(hero_id,ent_id,owner_id,pid,Float:radius,Float:peak_power,Float:optional_force=0.0,set_stun=0,Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,custom_weapon_id=-1, sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST, gore_on_kill_threshold = -1){
 	
 	
 	if((pev_valid(ent_id)!=2)){
@@ -582,14 +583,11 @@ damage_player(hero_id,ent_id,owner_id,pid,Float:radius,Float:peak_power,Float:op
 	static sh_extra_damage_result:dmg_result; dmg_result = sh_extra_damage(pid,owner_id,idamage,
 			_,_,_,_,_,
 			dmg_type_to_use,
-			custom_weapon_id)
+			custom_weapon_id,gore_on_kill_threshold)
 
 	if((dmg_result == SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
 
-		if(gore_on_kill){
-			gross_kill_gibs_fx(pid,vic_origin,mine_origin)
-			return
-		}
+		return
 	}
 	if(dmg_result> enum_zero){
 		set_velocity_from_origin(pid,mine_origin,force)
@@ -656,7 +654,7 @@ damage_entity(ent_id,owner_id,tg_id,Float:radius,Float:peak_power,ignore_owner=1
 }
 
 
-damage_player_origin(hero_id,Float:mine_origin[3],owner_id,pid,Float:radius,Float:peak_power,Float:optional_force=0.0,set_stun=0,Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,custom_weapon_id=-1, sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST, bool:gore_on_kill = false){
+damage_player_origin(hero_id,Float:mine_origin[3],owner_id,pid,Float:radius,Float:peak_power,Float:optional_force=0.0,set_stun=0,Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,custom_weapon_id=-1, sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST, gore_on_kill_threshold = -1){
 	
 	if(!is_user_connected(owner_id)){
 	
@@ -708,14 +706,12 @@ damage_player_origin(hero_id,Float:mine_origin[3],owner_id,pid,Float:radius,Floa
 	static sh_extra_damage_result:dmg_result; dmg_result = sh_extra_damage(pid,owner_id,idamage,
 			_,_,_,_,_,
 			dmg_type_to_use,
-			custom_weapon_id)
+			custom_weapon_id,gore_on_kill_threshold)
 
 	if((dmg_result == SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
 
-		if(gore_on_kill){
-			gross_kill_gibs_fx(pid,vic_origin,mine_origin)
-			return
-		}
+		return
+	
 	}
 	if(dmg_result> enum_zero){
 		set_velocity_from_origin(pid,mine_origin,force)

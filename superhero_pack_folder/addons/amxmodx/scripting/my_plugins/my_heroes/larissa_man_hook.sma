@@ -493,11 +493,11 @@ if(sh_get_user_has_hero(attacker,gHeroID)&&!(cs_get_user_team(id)==att_team)&&is
 					get_user_name(attacker,att_name,127)
 					get_user_name(id,vic_name,127)
 						
-					static sh_extra_damage_result:dmg_result; dmg_result = sh_extra_damage(target,attacker,floatround(1.0+damage*cvar_val(float,gutting_dmg_mult_pcvar)),
+					sh_extra_damage(target,attacker,floatround(1.0+damage*cvar_val(float,gutting_dmg_mult_pcvar)),
 								MY_HIT_HEAD
 								,_,_,_,_,
 								SH_NEW_DMG_SUPER_MELEE,
-								custom_dmg_id_gutting)
+								custom_dmg_id_gutting,10)
 					
 					new random_number=generate_int(0,num_sentences-1);
 					
@@ -508,20 +508,6 @@ if(sh_get_user_has_hero(attacker,gHeroID)&&!(cs_get_user_team(id)==att_team)&&is
 						sh_chat_message(attacker,gHeroID,"%s",larissa_sentences[random_number]);
 					}
 					sh_bleed_user(target,attacker,BLEED_ULTRA,gHeroID)
-					static Float:tg_origin[3],
-							tg_i_origin[3]
-
-					pev(target,pev_origin,tg_origin)
-
-					blood_spray(tg_origin,4)
-					
-					FVecIVec(tg_origin,tg_i_origin)
-
-					fx_blood_large(tg_i_origin,2)
-
-					if((dmg_result == SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
-						process_manhook_manslaughter( attacker, target)
-					}
 				}
 				stop_dragging(attacker,true)
 			}	
@@ -561,19 +547,4 @@ public sh_client_death(id)
 	
 	}
 	
-}
-process_manhook_manslaughter(iAgressor, iVictim)
-{
-	static Float:Origin[3], Float:Origin2[3]
-	//Check to make sure its a valid entity
-	if (!pev_valid(iAgressor)) {
-		iAgressor = iVictim
-	}
-
-	if (!is_user_connected(iVictim)) return
-
-	pev(iVictim,pev_origin,Origin)
-	pev(iAgressor,pev_origin,Origin2)
-
-	gross_kill_gibs_fx(iVictim,Origin,Origin2)
 }

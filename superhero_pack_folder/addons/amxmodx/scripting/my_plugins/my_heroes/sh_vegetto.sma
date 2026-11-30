@@ -11,7 +11,6 @@
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
 #include "vegetto_inc/vegetto_inc.inc"
 #include "../my_include/my_author_header.inc"
@@ -44,11 +43,11 @@ new g_armorPts, g_spriteSmoke, g_spriteTrailY, g_spriteTrailB, g_spriteTrailZ
 new g_spriteExplosionG, g_spriteExplosionB, g_spriteExplosionR, g_spriteExplosionO, g_spritePowerUp
 
 new vegetto_dmgs_arr[5][sh_extra_damage_struct] = {
-	{"", "", -1},
-	{"vegetto_galick_gun", "vegetto_galick_gun", -1},
-	{"vegetto_big_bang_attack", "vegetto_big_bang_attack", -1},
-	{"vegetto_final_flash", "vegetto_final_flash", -1},
-	{"vegetto_death_ball", "vegetto_death_ball", -1}
+	{"", "", -1, false, -1},
+	{"vegetto_galick_gun", "vegetto_galick_gun", -1, false, 5000},
+	{"vegetto_big_bang_attack", "vegetto_big_bang_attack", -1, false, 100},
+	{"vegetto_final_flash", "vegetto_final_flash", -1, false, 30},
+	{"vegetto_death_ball", "vegetto_death_ball", -1, false, 10}
 
 }
 
@@ -640,18 +639,12 @@ public vegetto_power_touch(pToucher, pTouched) {
 				damage = floatround(damage / 2.0)
 			}
 		
-			static sh_extra_damage_result:dmg_result; dmg_result = sh_extra_damage(vic, id, damage,
+			sh_extra_damage(vic, id, damage,
 								_,_,_,_,_,
 								SH_NEW_DMG_ENERGY_BLAST,
-								vegetto_dmgs_arr[g_powerNum[id]][the_wpn_id])
+								vegetto_dmgs_arr[g_powerNum[id]][the_wpn_id],
+								vegetto_dmgs_arr[g_powerNum[id]][gore_threshold])
 
-
-			if((g_powerNum[id]>=3)&&is_user_connected(vic)&&(dmg_result == SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
-
-					static Float:vic_origin_f[3]
-					IVecFVec(vicOrigin,vic_origin_f)
-					gross_kill_gibs_fx(vic,vic_origin_f,fl_vExplodeAt)
-			}
 			// Make them feel it
 			sh_screen_shake(vic, 10.0, 10.0, 10.0)
 			emit_sound(vic, CHAN_BODY, "player/pl_pain2.wav", 1.0, ATTN_NORM, 0, PITCH_NORM)
@@ -935,7 +928,7 @@ public shake_n_stun(id)
 	}
 
 	explosion(gHeroID,id,float(cvar_val(num,pcvar_powerup_explode_radius_ssj4)),100.0,_,_,1,
-			_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,true)
+			_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,100)
 }
 //----------------------------------------------------------------------------------------------
 public powerup_effect(parm[])

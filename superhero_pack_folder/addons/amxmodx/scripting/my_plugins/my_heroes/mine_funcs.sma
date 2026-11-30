@@ -261,7 +261,7 @@ public blow_mine_up(ent, id)
 		entity_get_vector( ent, EV_VEC_origin, fOrigin);
 		
 		explosion(gHeroID,ent,EXPLODE_RADIUS,MINE_DAMAGE,
-		_,_,_,_,_,_,_,_,_,true)
+		_,_,_,_,_,_,_,_,_,100)
 		
 		remove_entity_safe(ent)
 }

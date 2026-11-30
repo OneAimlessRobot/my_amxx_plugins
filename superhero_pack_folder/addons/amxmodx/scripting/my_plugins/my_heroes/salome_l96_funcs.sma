@@ -588,12 +588,12 @@ public bulletina_touque_playor(pToucher, pTouched)
 	new CsTeams:att_team=cs_get_user_team(owner)
 	new CsTeams:vic_team=cs_get_user_team(pTouched)
 	if(att_team!=vic_team){
-		static sh_extra_damage_result:dmg_result; dmg_result = sh_extra_damage(pTouched,owner,floatround(damage),
+		sh_extra_damage(pTouched,owner,floatround(damage),
 			the_hitpoint,
 			_,_,_,
 			DMG_BULLET,
 			SH_NEW_DMG_SUPER_BULLET,
-			custom_dmg_id_l96);
+			custom_dmg_id_l96,10);
 			
 
 		sh_screen_shake(pTouched,14.5,the_time/3.0,20.0)
@@ -612,12 +612,6 @@ public bulletina_touque_playor(pToucher, pTouched)
 		
 		if(!is_user_bot(pTouched)){
 			send_poem_function(pTouched, poem_idx:random_number);
-		}
-		
-		if(dmg_result == SH_DMG_RESULT_DMG_KILLED_OPPONENT){
-
-			gross_kill_gibs_fx(pTouched,origin,origin)
-
 		}
 	}
 	new CsArmorType:armor_type;

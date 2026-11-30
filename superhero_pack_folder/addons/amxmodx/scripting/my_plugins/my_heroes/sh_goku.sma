@@ -64,7 +64,6 @@ goku_blast_decals 1		//Show the burn decals on the walls (0-no 1-yes)
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
 #include "goku_inc/goku_inc.inc"
@@ -101,11 +100,11 @@ new g_spriteExplosionY, g_spriteExplosionB, g_spriteExplosionR, g_spritePowerUp
 
 
 new goku_dmgs_arr[5][sh_extra_damage_struct] = {
-	{"", "", -1},
-	{"goku_ki_blast", "goku_ki_blast", -1},
-	{"goku_kamehameha", "goku_kamehameha", -1},
-	{"goku_super_kamehameha", "goku_super_kamehameha", -1},
-	{"spirit_bomb", "spirit_bomb", -1}
+	{"", "", -1, false, 0},
+	{"goku_ki_blast", "goku_ki_blast", -1, false, 5000},
+	{"goku_kamehameha", "goku_kamehameha", -1, false, 50},
+	{"goku_super_kamehameha", "goku_super_kamehameha", -1, false, 20},
+	{"spirit_bomb", "spirit_bomb", -1, false, 10}
 
 }
 
@@ -173,7 +172,7 @@ public plugin_init()
 		goku_dmgs_arr[i][the_wpn_id] = sh_log_custom_damage_source(gHeroID,
 				goku_dmgs_arr[i][short_dmg_name],
 				goku_dmgs_arr[i][long_dmg_name],
-				0)
+				goku_dmgs_arr[i][is_a_melee])
 	}
 	register_entity_as_wall_touchable(GOKU_POWER_ENTITY_CLASSNAME,"goku_power_touch")
 	register_custom_touchable(GOKU_POWER_ENTITY_CLASSNAME,"goku_power_touch",player_vector,1)
@@ -697,17 +696,12 @@ public goku_power_touch(pToucher, pTouched) {
 			if ( vic == id ){
 				damage = floatround(damage / 2.0)
 			}
-			static sh_extra_damage_result:dmg_result; dmg_result = sh_extra_damage(vic, id, damage,
+			sh_extra_damage(vic, id, damage,
 								_,_,_,_,_,
 								SH_NEW_DMG_ENERGY_BLAST,
-								goku_dmgs_arr[g_powerNum[id]][the_wpn_id])
-			
-			if((g_powerNum[id]>=3)&&is_user_connected(vic)&&(dmg_result == SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
-
-					static Float:vic_origin_f[3]
-					IVecFVec(vicOrigin,vic_origin_f)
-					gross_kill_gibs_fx(vic,vic_origin_f,fl_vExplodeAt)
-			}
+								goku_dmgs_arr[g_powerNum[id]][the_wpn_id],
+								goku_dmgs_arr[g_powerNum[id]][gore_threshold])
+								
 
 			// Make them feel it
 			sh_screen_shake(vic, 10.0, 10.0, 10.0)
@@ -990,7 +984,7 @@ public shake_n_stun(id)
 		}
 	}
 	explosion(gHeroID,id,float(cvar_val(num, pcvar_powerup_explode_radius_ssj4)),100.0,_,_,1,
-			_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,true)
+			_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,100)
 }
 //----------------------------------------------------------------------------------------------
 public powerup_effect(parm[])

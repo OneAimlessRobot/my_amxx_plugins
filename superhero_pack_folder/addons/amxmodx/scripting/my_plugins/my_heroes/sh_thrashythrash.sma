@@ -388,7 +388,7 @@ public BlowUp(id,bool:died)
 					float(damradius),
 					float(maxdamage),
 					_,1,1,
-					_,_,_,_,_,_,true)
+					_,_,_,_,_,_,100)
 	
 	return PLUGIN_CONTINUE;
 }

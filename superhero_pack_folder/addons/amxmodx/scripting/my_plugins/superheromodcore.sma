@@ -25,6 +25,7 @@
 #include "my_include/auxiliar_stuff_weapons.inc"
 #include "my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt12.inc"
 #include "my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
+#include "my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
 #include "my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "my_include/my_author_header.inc"
 
@@ -136,7 +137,7 @@ new gMemoryTablePowers[gMemoryTableSize][SH_MAXLEVELS+1]		// 0=# of powers, 1=he
 new gSHConfigDir[128], gBanFile[128], gSHConfig[128], gHelpMotd[1024]
 
 //PCVARs
-new sv_superheros, sh_adminaccess, sh_alivedrop, sh_autobalance, sh_objectivexp
+new sv_superheros, sh_adminaccess, sh_alivedrop, sh_autobalance, sh_objectivexp, sh_gore_enabled, sh_damage_minimum_gore_threshold
 new sh_cmdprojector, sh_debug_messages, sh_endroundsave, sh_hsmult, sh_loadimmediate, sh_lvllimit
 new sh_botsearnxp, sh_botsminlevel,sh_botsmaxlevel
 new sh_maxbinds, sh_maxpowers, sh_menumode, sh_mercyxp, sh_mercyxpmode, sh_minlevel
@@ -244,6 +245,9 @@ public plugin_init()
 	sh_endroundsave = create_cvar("sh_endroundsave", "1")
 	sh_hsmult = create_cvar("sh_hsmult", "1.0")
 	sh_botsearnxp = create_cvar("sh_botsearnxp", "1")
+	sh_gore_enabled = create_cvar("sh_damage_gore_enabled", "0")
+	sh_damage_minimum_gore_threshold = create_cvar("sh_damage_minimum_gore_threshold", "1")
+	
 	sh_botsminlevel = create_cvar("sh_botsminlevel", "5")
 	sh_botsmaxlevel = create_cvar("sh_botsmaxlevel", "10")
 	sh_loadimmediate = create_cvar("sh_loadimmediate", "0")
@@ -2962,7 +2966,6 @@ public sh_extra_damage_result:_sh_extra_damage()
 
 	static wpnDescription[32]
 
-	bzero(wpnDescription);
 
 	bodypart = my_hitpoint_enum:get_param(4)
 	mode = sh_damage_mode:get_param(5)
@@ -2977,9 +2980,17 @@ public sh_extra_damage_result:_sh_extra_damage()
 	thrashbrat_dmg_type=sh_thrash_brat_dmg_type:get_param(9)
 	custom_wpn_id=get_param(10)
 
+	static Float:vic_origin[3],
+			Float:attacker_origin[3],
+			damage_gore_threshold;
+
 	custom_wpn_id = (is_valid_custom_dmg_source(custom_wpn_id))?custom_wpn_id:generic_weapon_id
 
+
+				
 	xmod_get_wpnlogname(custom_wpn_id,wpnDescription,charsmax(wpnDescription))
+
+
 
 	
 	/*
@@ -3212,9 +3223,6 @@ public sh_extra_damage_result:_sh_extra_damage()
 		static victim_name[128],
 			attacker_name[128];
 
-		bzero(victim_name);
-		bzero(attacker_name);
-
 
 		get_user_name(victim,victim_name,charsmax(victim_name))
 		get_user_name(attacker,attacker_name,charsmax(attacker_name))
@@ -3245,6 +3253,57 @@ public sh_extra_damage_result:_sh_extra_damage()
 			// Damage origin is attacker
 			pev(attacker, pev_origin, dmgOrigin)
 		}
+
+		damage_gore_threshold = get_param(11)
+
+		static bool:gore_enabled_here,
+				gore_threshold_threshold_here,
+				newHealthHere
+
+		
+		/*
+		
+			we know that "newHealth" it is non positive
+		
+		*/
+
+		newHealthHere = abs_macro(newHealth)
+
+		gore_enabled_here = bool:( cvar_val(num, sh_gore_enabled ) > 0 )
+
+		gore_threshold_threshold_here = cvar_val(num, sh_damage_minimum_gore_threshold)
+
+
+		if(DEBUG){
+
+			server_print(
+				
+	"We got a kill... Will we gore?!^nGore threshold here: %d^nVictim health (should be negative) %d^nabsolute value of victim health: %d^nIs gore enabled? %s^nHow high does gore threshold need to be at least? %d^n",
+														damage_gore_threshold,
+														newHealth,
+														newHealthHere,
+														gore_enabled_here?"Yes!":"No...",
+														gore_threshold_threshold_here)
+		}
+
+		if( (( damage_gore_threshold > 0 ) &&( (damage_gore_threshold>=gore_threshold_threshold_here) || (gore_threshold_threshold_here<=0))) && (newHealthHere > damage_gore_threshold) && ( gore_enabled_here) ){
+			
+			pev(attacker,pev_origin,attacker_origin)
+			
+			pev(victim,pev_origin,vic_origin)
+
+			static vic_i_origin[3]
+
+			blood_spray(vic_origin,4)
+			
+			FVecIVec(vic_origin,vic_i_origin)
+
+			fx_blood_large(vic_i_origin,2)
+			
+			gross_kill_gibs_fx(victim,vic_origin,attacker_origin)
+
+
+		} 
 
 		return SH_DMG_RESULT_DMG_KILLED_OPPONENT
 	}

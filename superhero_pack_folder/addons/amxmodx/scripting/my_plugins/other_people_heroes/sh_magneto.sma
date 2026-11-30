@@ -50,7 +50,7 @@ public client_damage(attacker, victim, damage, wpnindex)
 	if ( !is_user_alive(victim) || !is_user_alive(attacker) ) return
 	if ( !sh_get_user_has_hero(victim,gHeroID) || sh_get_cooldown_flag(victim)) return
 
-	new my_weapon_slots:slot = wlt_get_def_slot(wpnindex)
+	new my_weapon_slots:slot = wlt_get_def_slot(my_weapon_ids:wpnindex)
 
 	if ( slot == MY_SLOT_PRIMARY || slot == MY_SLOT_SECONDARY ) {
 
