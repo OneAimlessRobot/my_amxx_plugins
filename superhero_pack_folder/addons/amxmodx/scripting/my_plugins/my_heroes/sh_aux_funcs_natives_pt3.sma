@@ -274,12 +274,11 @@ public _explosion_with_origin(iPlugins,iParams){
 	new custom_weapon_id = get_param(12)
 	new sh_thrash_brat_dmg_type:dmg_type_to_use = sh_thrash_brat_dmg_type:get_param(13)
 
-	if((!is_user_alive(explosion_author_id))){
-
+	if(!is_user_connected(explosion_author_id)){
+	
 		return 
-
+	
 	}
-
 
 	
 	static gore_on_kill_threshold;
@@ -537,7 +536,7 @@ damage_player(hero_id,ent_id,owner_id,pid,Float:radius,Float:peak_power,Float:op
 		return 
 	
 	}
-	if(!is_user_connected(pid)){
+	if(!is_user_alive(pid)){
 	
 		return 
 	
@@ -585,10 +584,7 @@ damage_player(hero_id,ent_id,owner_id,pid,Float:radius,Float:peak_power,Float:op
 			dmg_type_to_use,
 			custom_weapon_id,gore_on_kill_threshold)
 
-	if((dmg_result == SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
 
-		return
-	}
 	if(dmg_result> enum_zero){
 		set_velocity_from_origin(pid,mine_origin,force)
 
@@ -661,7 +657,7 @@ damage_player_origin(hero_id,Float:mine_origin[3],owner_id,pid,Float:radius,Floa
 		return 
 	
 	}
-	if(!is_user_connected(pid)){
+	if(!is_user_alive(pid)){
 	
 		return 
 	
@@ -708,11 +704,6 @@ damage_player_origin(hero_id,Float:mine_origin[3],owner_id,pid,Float:radius,Floa
 			dmg_type_to_use,
 			custom_weapon_id,gore_on_kill_threshold)
 
-	if((dmg_result == SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
-
-		return
-	
-	}
 	if(dmg_result> enum_zero){
 		set_velocity_from_origin(pid,mine_origin,force)
 

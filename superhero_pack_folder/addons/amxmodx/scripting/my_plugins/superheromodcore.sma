@@ -3084,7 +3084,7 @@ public sh_extra_damage_result:_sh_extra_damage()
 	health = get_user_health(victim)
 
 	if ( mode == SH_DMG_KILL ) {
-		damage_after = health
+		damage_after = (health +1)
 	}
 	else {
 

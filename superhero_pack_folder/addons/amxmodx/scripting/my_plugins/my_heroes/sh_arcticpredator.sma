@@ -43,7 +43,8 @@ new bool:NightVisionUse[SH_MAXSLOTS+1]
 
 new TASKID_LOOP,
 	TASKID_REVENGE,
-	TASKID_NVG
+	TASKID_NVG,
+	TASKID_BLOWUP
 
 new dmg_source_name_short_predgun[SAFE_BUFFER_SIZE+1]="predgun"
 new dmg_source_name_log_predgun[SAFE_BUFFER_SIZE+1]="predgun"
@@ -90,7 +91,7 @@ public plugin_init()
 							"",
 							"")
 
-	sh_assign_hero_bit(gHeroID, SH_BOT_RESTRICTED, true)
+	sh_assign_hero_bit(gHeroID, SH_BOT_RESTRICTED, false)
 
 	sh_assign_hero_bit(gHeroID, SH_EXPLOSION_POWERS, true)
 	
@@ -111,8 +112,6 @@ public plugin_init()
 	// REGISTER EVENTS THIS HERO WILL RESPOND TO! (AND SERVER COMMANDS)
 	register_event("CurWeapon", "weaponChange", "be", "1=1")
 	register_event("Damage", "predator_damage", "b", "2!0")
-	
-	register_event("DeathMsg","arctic_predator_death","a");
 
 	register_touch("pred_disc", "player", "touch_event")
 	
@@ -127,6 +126,7 @@ public plugin_init()
 	TASKID_LOOP = allocate_typed_task_id(player_task)
 	TASKID_REVENGE = allocate_typed_task_id(player_task)
 	TASKID_NVG = allocate_typed_task_id(player_task)
+	TASKID_BLOWUP = allocate_typed_task_id(player_task)
 
 
 	set_task( 1.0, "arcticPredator_loop", TASKID_LOOP, _, _, "b")
@@ -382,17 +382,12 @@ public RunRedNVG(id)
 	//Darkens it a little
 	sh_screen_fade(id, 1.2,1.2, 180, 10, 0, 50)
 }
-//I need to use this in the case of self destruction mechanics
-public arctic_predator_death()
-{	
-	new attacker = read_data(1)
-	new id = read_data(2)
-
+public sh_client_death(id,attacker,my_hitpoint_enum:bodypart, custom_wpn_id){
 
 	g_huntTimer[id] = 0;
 	if ( sh_get_user_has_hero(id,gHeroID) )
 	{
-		BlowUp(id)
+		set_task(0.1,"BlowUp",id+TASKID_BLOWUP)
 		gHuntMode[id] = false
 	}
 	killer[id]=attacker
@@ -587,6 +582,20 @@ return PLUGIN_CONTINUE
 //----------------------------------------------------------------------------------------------
 public BlowUp(id)
 {
+
+if ( !sh_is_active() || sh_is_freezetime() || !sh_is_inround()){
+	
+	return
+}	
+
+id-=TASKID_BLOWUP
+
+if (!sh_get_user_has_hero(id,gHeroID)){
+		
+	return
+		
+}
+
 new damradius = get_cvar_num("arcticPredator_explode_radius")
 new maxdamage = get_cvar_num("arcticPredator_explode_maxdamage")
 
@@ -596,7 +605,10 @@ sh_set_rendering(id)
 set_hudmessage(0, 100, 200, 0.05, 0.65, 2, 0.02, 1.0, 0.01, 0.1)
 show_hudmessage(0,"%s has exploded.",name)
 
-explosion(gHeroID,id,float(damradius),float(maxdamage),_,1,_,_,_,BLUE,_,arctic_predator_self_destroy_id)
+static Float:origin[3]
+
+pev(id,pev_origin,origin)
+explosion_with_origin(gHeroID,id,origin,float(damradius),float(maxdamage),_,1,_,_,_,BLUE,arctic_predator_self_destroy_id)
 
 }
 //----------------------------------------------------------------------------------------------

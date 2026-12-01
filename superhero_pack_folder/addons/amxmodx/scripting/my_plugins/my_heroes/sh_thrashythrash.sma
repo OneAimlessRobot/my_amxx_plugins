@@ -18,6 +18,7 @@
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_RESOURCE_ALIASES
 #include "../my_include/superheromod.inc"
+#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt14.inc"
@@ -47,6 +48,7 @@ new dmg_source_name_log_SUPACANNON[SAFE_BUFFER_SIZE+1]="SUPACANNON"
 new custom_dmg_id_SUPACANNON
 
 new blast_shroom
+new TASKID_BLOWUP
 
 new xplodedmg,xplode_radius,xplodeoddmg,xplodeod_radius,Float:ak_dmgmult,ndynamites,cooldown
 
@@ -87,12 +89,13 @@ public plugin_init()
 					dmg_source_name_log_SUPACANNON,0)
 
 
+	TASKID_BLOWUP = allocate_typed_task_id(player_task)
+
 	sh_register_superheromod_weapon_model(gHeroID,THRASHER_WEAPON_ID,Model_Weapon_V,Model_Weapon_P)
 
 	register_event("CurWeapon", "weaponChange", "be", "1=1")
 	RegisterHam(Ham_TakeDamage, "player","thrashy_damage",1,true)
 
-	register_event("DeathMsg","thrash_brat_death","a");
 
 	register_forward( FM_CmdStart, "fw_CmdStart" )
 
@@ -280,14 +283,19 @@ public thrashy_weapons(id)
 		sh_give_weapon(id,THRASHER_WEAPON_ID)
 	}
 }
-//I need to use this in the case of self destruction mechanics
-public thrash_brat_death()
-{	
-	new id = read_data(2)
 
+public sh_client_death(id,attacker,my_hitpoint_enum:bodypart, custom_wpn_id){
+
+	if(!is_user_connected(id)){
+
+		return
+	}if(is_user_alive(id)){
+
+		return
+	}
 	if ( sh_get_user_has_hero(id,gHeroID) )
 	{
-		BlowUp(id,true)
+		set_task(0.1, "blowup_self_destruct_task",id+TASKID_BLOWUP)
 	}
 }
 public thrashy_damage(id, idinflictor, attacker, Float:damage, damagebits)
@@ -362,10 +370,33 @@ public thrashy_damage(id, idinflictor, attacker, Float:damage, damagebits)
 	return HAM_IGNORED;
 }
 
+public blowup_self_destruct_task(id){
+
+	if ( !sh_is_active() || sh_is_freezetime() || !sh_is_inround()){
+
+		return
+	}	
+	id-=TASKID_BLOWUP
+
+	if (!sh_get_user_has_hero(id,gHeroID)){	
+		return
+			
+			
+	}
+	BlowUp(id,true)
+
+
+}
 //----------------------------------------------------------------------------------------------
 public BlowUp(id,bool:died)
 {
-	if ( !sh_is_active() ||!sh_get_user_has_hero(id,gHeroID)){	
+	if ( !sh_is_active() || sh_is_freezetime() || !sh_is_inround()){
+
+		return PLUGIN_CONTINUE;
+	}	
+
+
+	if (!sh_get_user_has_hero(id,gHeroID)){	
 		return PLUGIN_CONTINUE;
 			
 			
@@ -383,12 +414,15 @@ public BlowUp(id,bool:died)
 		maxdamage= xplodedmg
 	}
 
-	
-	explosion(gHeroID,id,
+	static Float:origin[3]
+
+	pev(id,pev_origin,origin)
+
+	explosion_with_origin(gHeroID,id,origin,
 					float(damradius),
 					float(maxdamage),
 					_,1,1,
-					_,_,_,_,_,_,100)
+					_,_,_,_,_,100)
 	
 	return PLUGIN_CONTINUE;
 }

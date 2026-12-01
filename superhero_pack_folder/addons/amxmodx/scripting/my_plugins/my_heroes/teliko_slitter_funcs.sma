@@ -316,6 +316,9 @@ public CmdStart(attacker, uc_handle)
 		return FMRES_IGNORED
 
 	}
+
+	if(sh_get_id_bit(attacker, SH_IS_SLEEPING)) return FMRES_IGNORED;
+
 	if ( !sh_get_user_has_hero(attacker,gHeroID)||!Get_BitVar(slitter_on_mask,attacker)||(g_slit_kills[attacker]<=0)){
 		return FMRES_IGNORED
 	}

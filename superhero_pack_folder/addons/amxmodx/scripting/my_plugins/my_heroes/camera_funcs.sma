@@ -230,6 +230,8 @@ public camera_controls(id, uc_handle)
 	if(sh_get_stun(id)) return FMRES_IGNORED
 
 	if(!Get_BitVar(looking_with_camera_mask, id)) return FMRES_IGNORED
+
+	if(sh_get_id_bit(id, SH_IS_SLEEPING)) return FMRES_IGNORED;
 	
 	new Float:zoom = entity_get_float(id,EV_FL_fov)
 	

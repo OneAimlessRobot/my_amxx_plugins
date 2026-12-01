@@ -473,6 +473,8 @@ public OnCmdStart(id, uc_handle)
 			return FMRES_IGNORED;
 	}
 
+	if(sh_get_id_bit(id, SH_IS_SLEEPING)) return FMRES_IGNORED;
+	
 	if(sh_get_stun(id)||sh_get_id_bit(id, SH_CONTROLLING_VEHICLE)||((sh_get_id_bit(id,SH_USER_IS_FLYING))&&!Get_BitVar(g_flying_mask,id))){
 		if(Get_BitVar(g_flying_mask,id)){
 			remove_user_flight_fx(id,_,false)

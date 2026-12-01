@@ -662,6 +662,8 @@ public CmdStart(id, uc_handle)
 		return FMRES_IGNORED
 	}
 	if (!is_user_alive(id)) return FMRES_IGNORED;
+
+	if(sh_get_id_bit(id, SH_IS_SLEEPING)) return FMRES_IGNORED;
 	
 	new sh_grenade_type:gren_type=curr_user_grenade[id]
 	new my_weapon_ids:wpn_id=my_weapon_ids:-1
