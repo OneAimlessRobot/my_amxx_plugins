@@ -47,6 +47,7 @@ public plugin_init()
 	gHeroID=shCreateHero(gHeroName, "Super Power-Up", "Start with more HP, gain even more each second. Also, has Ultra Speed and Low Gravity!", false, "gohan_level")
 
 
+	sh_assign_hero_bit(gHeroID,SH_BOT_RESTRICTED, true)
 	// HEAL LOOP
 
 	// Let Server know about Gohan's Variables

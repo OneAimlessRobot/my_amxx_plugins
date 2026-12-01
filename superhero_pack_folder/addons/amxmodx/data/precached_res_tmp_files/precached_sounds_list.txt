@@ -215,7 +215,8 @@ shmod/flora/fields/flora_teleport.wav
 shmod/flora/fields/flora_heal.wav
 shmod/ksun/launcher/scanner_wash.wav
 shmod/ksun/launcher/spore_notification.wav
-shmod/ksun/ultimate/ksun_ultimate_deploy_sound.wav
+shmod/ksun/ultimate/cynthoni_-_ANNIHILATION.wav
+shmod/ksun/ultimate/cynthoni_-_lvstlove.wav
 shmod/larissa/silent_tranq/mga_soccom_pistol_sound.wav
 shmod/camman/camera/camera_booting.wav
 shmod/camman/camera/camera_click.wav
@@ -422,6 +423,10 @@ weapons/ric5.wav
 weapons/ric_metal-1.wav
 weapons/ric_metal-2.wav
 weapons/ric_conc-2.wav
+debris/bustcrate1.wav
+debris/bustcrate2.wav
+debris/bustglass1.wav
+debris/bustglass2.wav
 squeek/sqk_blast1.wav
 squeek/sqk_die1.wav
 squeek/sqk_hunt1.wav

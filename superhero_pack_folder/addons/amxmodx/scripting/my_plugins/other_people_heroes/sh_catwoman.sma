@@ -71,6 +71,7 @@ public plugin_init()
 	// FIRE THE EVENT TO CREATE THIS SUPERHERO!
 	gHeroID=shCreateHero(gHeroName, "Sneak Into Enemies Base", "Chance Of Sneaking Into Enemies Base", false, "catwoman_level")
 
+	sh_assign_hero_bit(gHeroID,SH_BOT_RESTRICTED, true)
 }
 //----------------------------------------------------------------------------------------------
 public sh_client_spawn(id)

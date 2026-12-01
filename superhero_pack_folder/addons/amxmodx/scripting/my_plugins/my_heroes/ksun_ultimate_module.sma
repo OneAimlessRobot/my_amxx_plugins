@@ -6,6 +6,7 @@
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_BASIC_MACROS
+#define I_WANT_PRECACHE_UTILITIES
 
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
@@ -24,9 +25,18 @@
 
 
 
+new num_sounds = 0
 
-#define KSUN_ULTIMATE_SOUND "shmod/ksun/ultimate/ksun_ultimate_deploy_sound.wav"
 
+new ksun_ultimate_sounds[][]={
+
+	"shmod/ksun/ultimate/cynthoni_-_ANNIHILATION.wav",
+	"shmod/ksun/ultimate/cynthoni_-_lvstlove.wav",
+	""
+
+}
+
+stock curr_ultimate_sound[SH_MAXSLOTS+1]
 
 new pcvar_ksun_supply_capacity;
 new pcvar_ksun_health_to_supply_ratio
@@ -51,6 +61,7 @@ new g_player_supply_amount[SH_MAXSLOTS+1]
 
 stock KSUN_ULTIMATE_TASKID
 
+new const DEBUG = 0
 
 public plugin_init()
 {
@@ -82,6 +93,18 @@ public plugin_init()
 	set_task(KSUN_ULTIMATE_LOOP_PERIOD,"ksun_ultimate_task",KSUN_ULTIMATE_TASKID,_,_,"b")
 }
 
+public plugin_precache()
+{
+
+	num_sounds = count_null_terminated_string_array(ksun_ultimate_sounds,
+															"ksun ultimate sounds",
+															"Filename",
+															DEBUG)
+
+	precache_null_terminated_resource_list(ksun_ultimate_sounds,PRECACHE_SOUNDS, DEBUG)
+
+	engfunc(EngFunc_PrecacheSound, "shmod/frostnova.wav")
+}
 public ksun_ultimate_task(task_id){
 
 	if ( !sh_is_active() || sh_is_freezetime() ) return
@@ -93,8 +116,10 @@ public ksun_ultimate_task(task_id){
 		id = the_players[i]
 		
 		if(!sh_get_id_bit(id, SH_KSUN_IN_ULTIMATE)||!sh_get_user_has_hero(id,gHeroID)) continue
+
+
 		static hud_msg[128];
-		g_player_supply_amount[id]= max(0,g_player_supply_amount[id]-KSUN_ULTIMATE_LOOP_DEC)
+		g_player_supply_amount[id]= max_macro(0,g_player_supply_amount[id]-KSUN_ULTIMATE_LOOP_DEC)
 		ksun_glisten(id)
 		
 		if(!is_user_bot(id)){
@@ -291,11 +316,6 @@ public _ksun_inc_player_supply_points(iPlugins, iParams){
 	sound_fiscalization(id)
 }
 
-public plugin_precache()
-{
-	engfunc(EngFunc_PrecacheSound, KSUN_ULTIMATE_SOUND)
-	engfunc(EngFunc_PrecacheSound, "shmod/frostnova.wav")
-}
 
 public _ksun_get_player_supply_points(iPlugins, iParams){
 	
@@ -313,7 +333,9 @@ public _ksun_player_engage_ultimate(iPlugins, iParams){
 	if(!sh_get_user_has_hero(id,gHeroID)) return
 	sh_assign_id_bit(id, SH_KSUN_IN_ULTIMATE, true)
 
-	emit_sound(id, CHAN_AUTO, KSUN_ULTIMATE_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+	curr_ultimate_sound[id] = generate_int(0, num_sounds-1,40)
+
+	emit_sound(id, CHAN_AUTO, ksun_ultimate_sounds[curr_ultimate_sound[id]], VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 }
 public _ksun_unultimate_user(iPlugin,iParams){
 	new id=get_param(1)
@@ -325,7 +347,8 @@ public _ksun_unultimate_user(iPlugin,iParams){
 	
 }
 unultimate_user(id,take_away_supply=1){
-	emit_sound(id, CHAN_AUTO, KSUN_ULTIMATE_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM)
+	
+	emit_sound(id, CHAN_AUTO, ksun_ultimate_sounds[curr_ultimate_sound[id]], VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM)
 	
 	sh_assign_id_bit(id, SH_KSUN_IN_ULTIMATE, false)
 	Assign_BitVar(g_played_sound_mask, id, false_for_macro);
