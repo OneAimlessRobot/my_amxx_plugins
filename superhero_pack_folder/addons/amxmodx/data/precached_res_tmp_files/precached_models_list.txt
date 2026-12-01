@@ -314,7 +314,6 @@ models/player/ester/ester.mdl
 models/player/thrash/thrash.mdl
 models/player/jaqueo/jaqueo.mdl
 models/player/haloune/haloune.mdl
-models/player/graciete/graciete.mdl
 models/player/L96/L96.mdl
 models/player/swat/swat.mdl
 models/player/sh_darkpredator/sh_darkpredator.mdl

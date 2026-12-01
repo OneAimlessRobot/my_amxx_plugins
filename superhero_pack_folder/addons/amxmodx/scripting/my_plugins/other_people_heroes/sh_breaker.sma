@@ -57,19 +57,17 @@ public client_damage(attacker, victim, damage, wpnindex)
 	if (sh_get_user_has_hero(attacker,gHeroID) && generate_float(0.01, 1.00) <= get_pcvar_float(pCvarChance)) 
 	{ 	
 		new my_weapon_slots:slot=enum_zero;
-		if(wpnindex < CSW_P90){
+		if(is_weaponid_valid(wpnindex)){
 			slot = wlt_get_def_slot(my_weapon_ids:wpnindex) 
 		}
-		else if(xmod_is_melee_wpn(wpnindex)){
-			slot=enum_minus_one;
-		}
-		else{
-			slot=MY_SLOT_PRIMARY;
+		else if(is_valid_custom_dmg_source(wpnindex)&&!is_unused_def_weapon(wpnindex)){
 
+			slot=xmod_is_melee_wpn(wpnindex)?enum_minus_one:MY_SLOT_PRIMARY;
+		
 		}
 		if (slot == MY_SLOT_PRIMARY || slot == MY_SLOT_SECONDARY) 
 		{     
-			cs_set_user_armor (victim, max(armor - get_pcvar_num(pCvarDeduct), 0), armortype)
+			cs_set_user_armor (victim, max_macro(armor - get_pcvar_num(pCvarDeduct), 0), armortype)
 			
 			set_render_with_color_const(victim,BREAKER_BLUE,1,50,_,0,1,1.0,_,_, kRenderNormal,PRIO_RENDER_POWERUP)
 			

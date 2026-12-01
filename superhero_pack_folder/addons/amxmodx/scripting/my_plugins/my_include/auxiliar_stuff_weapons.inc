@@ -116,6 +116,8 @@ stock const event_files_elite[NUM_OF_HANDS_IN_A_HUMAN][] = {
 
 #define is_weaponid_valid(%1) ((%1>0)&&(%1<=CSW_LAST_WEAPON)&&(%1!=CSW_GLOCK))
 
+#define is_unused_def_weapon(%1) ((%1==CSW_GLOCK)||(%1==0))
+
 #define wpn_id_in_bs(%1,%2) ((%2 & (1 << %1)))
 
 #define single_wpn_bs(%1) ((1 << %1))
