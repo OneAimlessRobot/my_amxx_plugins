@@ -991,7 +991,7 @@ public sequoia_beam_terminal_think(ent_id){
         explosion(gHeroID,ent_id,the_radius,the_damage,10.0,1,1,_,
                         /*(explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave|explosion_sfx_show_fireball),*/
                         (explosion_sfx_show_shockwave|explosion_sfx_show_custom_sound),
-                        CHUCKY_BLUE,HYDROCVTTR_TORRENT_PULSE_SOUND,HYDROCVTTR_wpn_id,_,_,true)
+                        CHUCKY_BLUE,HYDROCVTTR_TORRENT_PULSE_SOUND,HYDROCVTTR_wpn_id,_,_,false)
 
         explosion_custom_entity(ent_id,the_radius,the_damage,"func_breakable",10.0,enum_zero)
 
@@ -1000,7 +1000,7 @@ public sequoia_beam_terminal_think(ent_id){
         explosion(gHeroID,ent_id,the_radius,the_damage,10.0,1,1,_,
                         /*(explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave|explosion_sfx_show_fireball),*/
                         (explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_fireball),
-                        CHUCKY_BLUE,_,HYDROCVTTR_wpn_id,_,_,true)
+                        CHUCKY_BLUE,_,HYDROCVTTR_wpn_id,_,_,false)
         explosion_custom_entity_with_origin(owner,aim_dest_coords,the_radius,the_damage,"func_breakable",10.0,enum_zero)
     }
     emit_sound(owner,CHAN_VOICE,HYDROCVTTR_TORRENT_PULSE_SOUND,VOL_NORM,ATTN_STATIC,0,PITCH_HIGH)

@@ -1059,7 +1059,7 @@ public BlowUp(id)
 		cvar_val(float,pcvar_explode_radius),
 		cvar_val(float,pcvar_explode_maxdamage)
 		,_,1,
-		_,_,_,_,_,_,_,_,true)
+		_,_,_,_,_,_,_,_,false)
 	
 }
 //----------------------------------------------------------------------------------------------

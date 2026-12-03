@@ -662,7 +662,7 @@ public sablina_spike_think(ent_id){
 	
 	explosion(gHeroID,ent_id,the_radius,the_damage,0.0,1,1,_,
 				explosion_sfx_show_shockwave|explosion_sfx_show_smoke,
-										LAVENDER,_,stone_spike_wpn_id,_,_,true)
+										LAVENDER,_,stone_spike_wpn_id,_,_,false)
 
 	explosion_custom_entity(ent_id,
 							the_radius,

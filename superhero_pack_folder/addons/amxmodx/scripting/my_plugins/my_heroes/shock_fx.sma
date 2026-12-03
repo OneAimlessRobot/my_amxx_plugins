@@ -140,8 +140,8 @@ shock_user(id,attacker, Float:the_time, bool:should_spread, Float:damage_to_do, 
 			if( (pid == attacker) && !spread_to_og_shocker) continue
 			
 			if( sh_get_id_bit(pid,SH_IS_SHOCKED)) continue
-
-			if(!id,pid)){
+			
+			if(!ExecuteHam( Ham_FVisible,id,pid)){
 				
 				continue
 

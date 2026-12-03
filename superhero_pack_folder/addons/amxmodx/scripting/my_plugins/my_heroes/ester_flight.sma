@@ -909,7 +909,7 @@ killer_speed=max_macro(1.0,vector_length(killer_velocity))
 explosion(gHeroID,pToucher,150.0,(0.2*killer_speed),
 		cvar_val(float, pcvar_ester_fly_knock_enemies_force),1,
 			_,_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,
-			_,true)
+			_,false)
 
 pev(pToucher, pev_velocity,killer_velocity)
 multiply_3d_vector_by_scalar(killer_velocity,0.5,killer_velocity)

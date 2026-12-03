@@ -324,12 +324,7 @@ public Ham_Weapon_PrimaryAttack_Pre(weapon_ent)
 
 	static my_weapon_ids:weapon_class_id; weapon_class_id = my_weapon_ids:get_pdata_int(weapon_ent, m_iId, XO_WEAPON)
 	
-	if(sh_get_player_has_hero_projectile_weapon(owner, weapon_class_id)){
-		
-		return HAM_IGNORED
-
-
-	}
+	
 	new fx_id:fx_num_of_owner=gatling_get_fx_num(owner)
 	switch(fx_num_of_owner){
 		case METYLPHENIDATE:{
@@ -338,7 +333,7 @@ public Ham_Weapon_PrimaryAttack_Pre(weapon_ent)
 		}
 		case COCAINE:{
 			
-			return do_fast_shot(weapon_ent,weapon_class_id,COCAINE_FIRE_RATE_MULT,false)
+			return do_fast_shot(weapon_ent,weapon_class_id,COCAINE_FIRE_RATE_MULT,false,sh_get_player_has_hero_projectile_weapon(owner, weapon_class_id))
 		}
 		
 		

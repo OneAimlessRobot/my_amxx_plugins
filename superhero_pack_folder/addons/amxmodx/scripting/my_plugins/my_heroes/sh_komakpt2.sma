@@ -167,15 +167,10 @@ public Komak_Fire_Weapon_Pre(entity)
 	}
 
 	static my_weapon_ids:weapon_class_id; weapon_class_id = my_weapon_ids:get_pdata_int(entity, m_iId, XO_WEAPON)
-	if(sh_get_player_has_hero_projectile_weapon(id,weapon_class_id)){
-		
-		return HAM_IGNORED
-
-
-	}
+	
 	entity_get_vector(id, EV_VEC_punchangle,komakeria_recoil_vector[id])
 	
-	return do_fast_shot(entity,weapon_class_id, gCurrFireRatio[id],false)
+	return do_fast_shot(entity,weapon_class_id, gCurrFireRatio[id],false,sh_get_player_has_hero_projectile_weapon(id,weapon_class_id))
 
 }
 
@@ -235,7 +230,6 @@ public trace_komakery_hit_on_right_arm(this, idattacker, Float:damage, Float:dir
 			switch(hitgroup){
 				case HIT_RIGHTARM:{
 					set_tr2(Ptr,TR_iHitgroup,HIT_SHIELD);
-					SetHamParamTraceResult(5,Ptr)
 					return_result=HAM_IGNORED
 				}
 			}

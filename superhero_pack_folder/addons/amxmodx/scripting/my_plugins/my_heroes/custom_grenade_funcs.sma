@@ -61,6 +61,8 @@
 
 #define BOT_PLAYER_IS_GRENADE_READY(%1) ((EVERY_USER_IS_BOT||is_user_bot(%1))&&(custom_grenade_cooldown[%1]<=0.0))
 
+#define GRENADE_BOUNCE_MAX_TIMES 5
+
 enum sh_grenade_struct{
 
     sh_grenade_name[64],
@@ -77,6 +79,12 @@ enum sh_grenade_struct{
 	Float:after_touch_fuse,
 	Float:grenade_total_cooldown,
 	bool:bot_allowed,
+	bool:create_effect_field,
+	Float:effect_field_think_period,
+	Float:effect_field_duration,
+	field_think_payload_callback_name[50],
+	bool:has_callback,
+	callback_id,
 	description[230]
 
 
@@ -86,10 +94,10 @@ enum sh_grenade_struct{
 enum grenade_flags{
 
 	fx_id:grenade_fx,
+	bounces_left,
 	bool:has_touched_a_player
 
 }
-
 
 new grenade_flags_and_fields[NUM_ENTITIES][grenade_flags]
 
@@ -108,6 +116,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					12211.0,
 					0.0,
 					false,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					""},
 	
 	
@@ -117,7 +131,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_HEGRENADE,
 					PINK,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -125,6 +139,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					true,
+					true,
+					0.33,
+					30.0,
+					"remove_freeze_fields_callback",
+					false,
+					-1,
 					"Puts players on fire!"},
 
 	{"chaff_grenade","models/shmod/custom_nades_hackaround/w_smokegrenade.mdl",
@@ -132,7 +152,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					WHITE,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -140,6 +160,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					true,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"Shields players from detection!"},
 
 
@@ -148,7 +174,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					BLUE,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -156,6 +182,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.0,
 					10.0,
 					false,
+					true,
+					10.33,
+					100.0,
+					"",
+					false,
+					-1,
 					"Puts players asleep!"},
 
 	{"CO2_grenade",
@@ -164,7 +196,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					LTGREEN,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -172,6 +204,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.9,
 					10.0,
 					true,
+					true,
+					1.0,
+					40.0,
+					"remove_fire_grenade_field_callback",
+					false,
+					-1,
 					"Gives players fire immunity and puts them out!"},
 
 	{"shock_grenade",
@@ -180,7 +218,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_FLASHBANG,
 					LTBLUE,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -188,6 +226,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					false,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"Shocks players. it may propagate!"},
 
 	{"freeze_grenade",
@@ -196,7 +240,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					FROZEN_BLUE,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -204,6 +248,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.66,
 					10.0,
 					true,
+					true,
+					1.0,
+					40.0,
+					"",
+					false,
+					-1,
 					"Freezes players"},
 
 	{"disrupt_grenade",
@@ -212,7 +262,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_FLASHBANG,
 					YELLOW,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -220,6 +270,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					false,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"Causes disorientation"},
 
 	{"shrapnel_grenade",
@@ -228,7 +284,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_HEGRENADE,
 					RED,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -236,6 +292,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					true,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"makes players bleed"},
 
 	{"marker_grenade",
@@ -244,7 +306,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_HEGRENADE,
 					ORANGE,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -252,6 +314,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					true,
+					true,
+					0.5,
+					150.0,
+					"",
+					false,
+					-1,
 					"makes players visible on the radar of the team of who launches it!"},
 
 	{"conc_grenade",
@@ -260,7 +328,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_HEGRENADE,
 					BLACK,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -268,6 +336,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.25,
 					10.0,
 					true,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"Concusses and projects players away"},
 
 	{"wet_grenade",
@@ -276,7 +350,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_FLASHBANG,
 					BABY_BLUE,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -284,6 +358,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					true,
+					true,
+					1.0,
+					20.0,
+					"remove_fire_grenade_field_callback",
+					false,
+					-1,
 					"Makes players wet (pause)"},
 
 	{"random_fx_grenade",
@@ -292,7 +372,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					CUSTOM,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -300,6 +380,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					true,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"Gives a player a random yakui effect"},
 
 	{"haze_grenade",
@@ -308,7 +394,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					FX_COLOR_OFFSET(_:STUN),
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -316,6 +402,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					true,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"Resets the status effects of a player"},
 
 	//do whatever you want here
@@ -325,7 +417,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -333,6 +425,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					false,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"These are supposed to lower a player's attack stat by one stage"},
 
 	//do whatever you want here
@@ -342,7 +440,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -350,6 +448,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					false,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"These are supposed to increase a player's defense stat by one stage"},
 
 	//do whatever you want here
@@ -359,7 +463,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -367,6 +471,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					false,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"These are supposed to reduce a player's attack stat by 6 stages!"},
 
 	//do whatever you want here
@@ -376,7 +486,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -384,6 +494,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					false,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"These are supposed to reduce a player's attack stat by 5 stages!"},
 
 	//do whatever you want here
@@ -393,7 +509,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -401,6 +517,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					false,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"These are supposed to reduce a player's attack stat by 4 stages!"},
 
 	//do whatever you want here
@@ -410,7 +532,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
-					250.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -418,6 +540,12 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.5,
 					10.0,
 					false,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
 					"These are supposed to reduce a player's attack stat by 3 stages!"}
 
 }
@@ -431,9 +559,9 @@ enum player_charging_struct{
 
 }
 
-new const DEBUG = 0
+stock const DEBUG = 0
 
-new const EVERY_USER_IS_BOT = 1
+new const EVERY_USER_IS_BOT = 0
 
 new curr_grenade_charge[SH_MAXSLOTS+1][player_charging_struct]
 
@@ -509,6 +637,10 @@ bool:user_has_grenade_on(id,&my_weapon_ids:weapon_id=my_weapon_ids:0){
 
 }
 
+#define EFFECT_FIELD_CLASSNAME "sh_grenade_effect_field_class"
+
+
+
 new PLUGIN_ID_HERE
 public plugin_init(){
 	
@@ -522,7 +654,17 @@ public plugin_init(){
 						sh_grenade_structs_arr[i][sh_grenade_def_wpn_name]
 						
 						,49)
+		
+		sh_grenade_structs_arr[i][has_callback] = (strlen(sh_grenade_structs_arr[i][field_think_payload_callback_name])>0)
 
+
+		if(sh_grenade_structs_arr[i][has_callback]){
+
+			sh_grenade_structs_arr[i][callback_id] =
+			
+				get_func_id(sh_grenade_structs_arr[i][field_think_payload_callback_name] )
+			
+		}
 
 	}
 
@@ -530,6 +672,8 @@ public plugin_init(){
 	
 	
 	register_think(SH_CUSTOM_GRENADE_CLASSNAME,"sh_grenade_think")
+	
+	register_think(EFFECT_FIELD_CLASSNAME,"sh_effect_field_think")
 
 	register_concmd("give_grenades", "give_grenades", ADMIN_IMMUNITY, "Give someone some test grenades. Parm1: part of playername. parm2: grenade type id, parm3: ammount")
 
@@ -559,6 +703,334 @@ public plugin_natives(){
 	
 	
 }
+bool:user_has_any_custom_nades(id){
+
+	if(!client_is_within_range(id)){
+
+		return false
+	}
+
+	for(new sh_grenade_type:i = enum_one; i< sh_grenade_type; i++){
+		
+		if(curr_grenade_ammo[id][i]<=0){
+
+			continue
+		}
+
+		return true
+	
+	}
+	return false
+
+}
+bool:grenade_type_should_spawn_field(sh_grenade_type:the_gren_type){
+
+
+	if(!sh_grenade_structs_arr[the_gren_type][create_effect_field]){
+
+		return false
+
+	}
+
+	if((sh_grenade_structs_arr[the_gren_type][effect_field_duration] <
+		sh_grenade_structs_arr[the_gren_type][effect_field_think_period])
+		
+						||
+		
+		(sh_grenade_structs_arr[the_gren_type][effect_field_think_period]<=0.0)
+		
+						||
+		
+		(sh_grenade_structs_arr[the_gren_type][effect_field_duration]<=0.0)){
+
+
+		return false
+
+
+	}
+	return true
+}
+bool:spawn_grenade_entity_field(grenade_id, sh_grenade_type:the_gren_type){
+
+	if(!sh_grenade_structs_arr[the_gren_type][create_effect_field]){
+
+		return false
+
+	}
+
+	if((sh_grenade_structs_arr[the_gren_type][effect_field_duration] <
+		sh_grenade_structs_arr[the_gren_type][effect_field_think_period])
+		
+						||
+		
+		(sh_grenade_structs_arr[the_gren_type][effect_field_think_period]<=0.0)
+		
+						||
+		
+		(sh_grenade_structs_arr[the_gren_type][effect_field_duration]<=0.0)){
+
+
+		return false
+
+
+	}
+	static owner_ent = -1
+
+	owner_ent = -1
+
+	owner_ent = entity_get_edict(grenade_id, EV_ENT_owner)
+
+	if(!is_user_connected(owner_ent)){
+
+		return false
+
+	}
+	if(!is_valid_ent(grenade_id)){
+
+		return false
+	}
+
+	static Float:gren_origin[3]
+
+	static field_ent = -1;
+
+	field_ent = -1
+	field_ent = create_entity("info_target")
+
+	if(field_ent<=0){
+
+
+		return false
+	}
+
+	entity_set_string(field_ent, EV_SZ_classname, EFFECT_FIELD_CLASSNAME)
+
+	
+	entity_set_edict(field_ent, EV_ENT_owner, owner_ent)
+
+	entity_set_model(field_ent, SPHERE_MODEL)
+
+	entity_set_int(field_ent, EV_INT_solid, SOLID_TRIGGER)
+
+	entity_set_int(field_ent, EV_INT_effects, EF_INVLIGHT|EF_BRIGHTLIGHT)
+
+	glow(field_ent,LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][0],
+				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][1],
+				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][2],40,1)
+	
+	entity_set_int(field_ent, EV_INT_movetype, MOVETYPE_NONE)
+	
+	entity_set_int(field_ent,EV_INT_iuser1,the_gren_type)
+
+	entity_set_float(field_ent, EV_FL_fuser1, sh_grenade_structs_arr[the_gren_type][effect_field_duration])
+
+	entity_get_vector(grenade_id,EV_VEC_origin,gren_origin)
+
+
+	entity_set_origin(field_ent,gren_origin)
+	
+
+	entity_set_float(field_ent, EV_FL_nextthink, get_gametime() + sh_grenade_structs_arr[the_gren_type][effect_field_think_period])
+
+	
+	return true
+	
+}
+
+grenade_apply_radius_effect(entity_id,owner_entity,sh_grenade_type:the_gren_type){
+
+	if(!is_valid_ent(entity_id)){
+
+		return
+	}
+
+	static entlist[33];
+	new numfound = find_sphere_class(entity_id,"player",
+					sh_grenade_structs_arr[the_gren_type][blast_radius],
+					entlist,
+					charsmax(entlist));
+
+	for( new i= 0;(i< numfound);i++){
+
+		new pid = entlist[i];
+		if( !is_user_alive(pid) ) continue
+		
+		if(!ExecuteHam( Ham_FVisible,entity_id,pid)){
+			
+			continue
+
+		}
+		gren_effect_user(entity_id,pid,owner_entity,the_gren_type)
+	}
+}
+public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gren_type){
+
+
+	static entlist[33];
+	new numfound = find_sphere_class(field_ent,EFFECT_FIELD_CLASSNAME,
+					sh_grenade_structs_arr[the_gren_type][blast_radius],
+					entlist,
+					charsmax(entlist));
+
+	for( new i= 0;(i< numfound);i++){
+
+		new eid = entlist[i];
+		if( !is_valid_ent(eid) ) continue
+		
+		if(!ExecuteHam( Ham_FVisible,field_ent,eid)){
+			
+			continue
+
+		}
+
+
+		static sh_grenade_type:the_gren_type_looped = enum_zero;
+		
+		the_gren_type_looped = sh_grenade_type:entity_get_int(eid,EV_INT_iuser1)
+
+		if(the_gren_type_looped == GREN_FREEZE){
+
+			remove_entity_safe(eid)
+			continue
+		}
+
+	}
+
+}
+
+
+public remove_fire_grenade_field_callback(field_ent,owner_ent,sh_grenade_type:the_gren_type){
+
+
+	static entlist[33];
+	new numfound = find_sphere_class(field_ent,EFFECT_FIELD_CLASSNAME,
+					sh_grenade_structs_arr[the_gren_type][blast_radius],
+					entlist,
+					charsmax(entlist));
+
+	for( new i= 0;(i< numfound);i++){
+
+		new eid = entlist[i];
+		if( !is_valid_ent(eid) ) continue
+		
+		if(!ExecuteHam( Ham_FVisible,field_ent,eid)){
+			
+			continue
+
+		}
+
+
+		static sh_grenade_type:the_gren_type_looped = enum_zero;
+		
+		the_gren_type_looped = sh_grenade_type:entity_get_int(eid,EV_INT_iuser1)
+
+		if(the_gren_type_looped == GREN_MOLLY){
+
+			remove_entity_safe(eid)
+			continue
+		}
+
+	}
+
+}
+public sh_effect_field_think(field_ent){
+
+	if(!is_valid_ent(field_ent)){
+
+		return PLUGIN_CONTINUE
+	}
+
+	static sh_grenade_type:the_gren_type = enum_zero;
+	
+	the_gren_type = sh_grenade_type:entity_get_int(field_ent,EV_INT_iuser1)
+
+	if(!sh_grenade_structs_arr[the_gren_type][create_effect_field]){
+
+		remove_entity_safe(field_ent)
+		return PLUGIN_CONTINUE
+
+	}
+
+	if((sh_grenade_structs_arr[the_gren_type][effect_field_duration] <
+		sh_grenade_structs_arr[the_gren_type][effect_field_think_period])
+		
+						||
+		
+		(sh_grenade_structs_arr[the_gren_type][effect_field_think_period]<=0.0)
+		
+						||
+		
+		(sh_grenade_structs_arr[the_gren_type][effect_field_duration]<=0.0)){
+
+		remove_entity_safe(field_ent)
+
+		return PLUGIN_CONTINUE
+
+
+	}
+	static owner_ent = -1
+
+	owner_ent = -1
+
+	owner_ent = entity_get_edict(field_ent, EV_ENT_owner)
+
+	if(!is_user_connected(owner_ent)){
+
+		remove_entity_safe(field_ent)
+
+		return PLUGIN_CONTINUE
+
+	}
+
+	static Float:remaining_time = 0.0;
+
+	remaining_time = 0.0
+
+	
+	remaining_time = entity_get_float(field_ent, EV_FL_fuser1)
+
+	if(remaining_time<=0.0){
+
+
+		remove_entity_safe(field_ent)
+
+		return PLUGIN_CONTINUE
+
+	}
+	static Float:origin_field[3]
+
+
+	entity_get_vector(field_ent, EV_VEC_origin, origin_field)
+
+	new bool:result_neutral_fx= gren_effect_neutral(field_ent,the_gren_type,origin_field,false)
+
+	if(!result_neutral_fx){
+
+		remove_entity_safe(field_ent)
+
+		return PLUGIN_CONTINUE
+
+	}
+	grenade_apply_radius_effect(field_ent,owner_ent,the_gren_type)
+	if(sh_grenade_structs_arr[the_gren_type][callback_id]>=0){
+
+		callfunc_begin_i(sh_grenade_structs_arr[the_gren_type][callback_id])
+		callfunc_push_int(field_ent)
+		callfunc_push_int(owner_ent)
+		callfunc_push_int(the_gren_type)
+		callfunc_end()
+
+	}
+
+	entity_set_float(field_ent, EV_FL_fuser1, max_macro(0.0,remaining_time - sh_grenade_structs_arr[the_gren_type][effect_field_think_period]))
+
+
+	entity_set_float(field_ent, EV_FL_nextthink, get_gametime() + sh_grenade_structs_arr[the_gren_type][effect_field_think_period])
+
+	return PLUGIN_CONTINUE
+	
+}
+
 public nades_primary_attack(ent_id){
 
 	if(pev_valid(ent_id)!=2){
@@ -574,38 +1046,33 @@ public nades_primary_attack(ent_id){
 
 		return FMRES_IGNORED
 	}
+
+	static bool:user_is_bot = false,
+			bool:user_has_custom_nades_on = false
+
+	user_is_bot = false;
+
+	user_has_custom_nades_on = false;
+
+	user_has_custom_nades_on = user_has_any_custom_nades(owner)
+
+
+	if(!user_has_custom_nades_on){
+
+		
+		return HAM_IGNORED
+
+	}
+
 	if(!GRENADE_TYPE_IS_VALID(curr_user_grenade[owner])){
 
 		return FMRES_IGNORED
 
 	}
-	if(!PLAYER_GRENADE_IS_READY(owner,curr_user_grenade[owner])){
+	user_is_bot = bool:is_user_bot(owner)
 
-		
-		if(DEBUG){
+	return (EVERY_USER_IS_BOT||user_is_bot)?(!PLAYER_GRENADE_IS_READY(owner,curr_user_grenade[owner])||(custom_grenade_cooldown[owner]>0.0)?HAM_SUPERCEDE:HAM_IGNORED):HAM_IGNORED
 
-			sh_chat_message(owner,gHeroID,"Are we a bot?")
-		}
-
-
-		return (EVERY_USER_IS_BOT||is_user_bot(owner))?HAM_SUPERCEDE:HAM_IGNORED
-
-	}
-
-	if(custom_grenade_cooldown[owner]<=0.0){
-
-		if(DEBUG){
-
-			sh_chat_message(owner,gHeroID,"Are we a bot? 222222")
-		}
-		return (EVERY_USER_IS_BOT||is_user_bot(owner))?HAM_SUPERCEDE:HAM_IGNORED
-	}
-
-	if(DEBUG){
-
-		sh_chat_message(owner,gHeroID,"Are we a bot? 3333333")
-	}
-	return FMRES_IGNORED
 
 }
 reset_user_grenade_type_cooldown(id, sh_grenade_type:gren_type){
@@ -898,6 +1365,26 @@ bool:handle_grenade_change_button(id,wpn_id, button){
 	}
 	return changed_greande
 }
+recalculate_custom_nades(id,ent,my_weapon_ids:wpn_id){
+	if(ent){
+
+		new total_classid_nades=0
+		for(new sh_grenade_type:i=sh_grenade_type:1;i<sh_grenade_type;i++){
+
+			if((wpn_id==sh_grenade_structs_arr[i][sh_grenade_weapon_classid])&&
+								(curr_grenade_ammo[id][i]>0)){
+					total_classid_nades+=curr_grenade_ammo[id][i]
+			}
+		}
+
+		cs_set_user_bpammo(id,wpn_id,min(total_classid_nades,
+						cs_get_user_bpammo(id,wpn_id)))
+		if(total_classid_nades<=0){
+			strip_weapon_for_my_grenade_heroes(id,_,wpn_id,true)
+		}
+
+	}
+}
 //----------------------------------------------------------------------------------------------
 public CmdStart(id, uc_handle)
 {
@@ -950,7 +1437,7 @@ public CmdStart(id, uc_handle)
 					curr_user_grenade[id]=curr
 					curr_grenade_charge[id][curr_charge_time] = (sh_grenade_structs_arr[gren_type][min_charge_time] +
 									
-									(generate_float(0.1,0.99) *
+									(generate_float(0.5,0.80,60) *
 								
 								(sh_grenade_structs_arr[gren_type][max_charge_time]
 									
@@ -960,6 +1447,7 @@ public CmdStart(id, uc_handle)
 					)
 
 					launch_custom_grenade(id,curr)
+					recalculate_custom_nades(id,ent,wpn_id)
 					return FMRES_SUPERCEDE
 				}
 			}
@@ -1002,30 +1490,18 @@ public CmdStart(id, uc_handle)
 			uncharge_user_primitive(id, cs_grenade_idle)
 		}
 	}
-	if(ent){
-
-		new total_classid_nades=0
-		for(new sh_grenade_type:i=sh_grenade_type:1;i<sh_grenade_type;i++){
-
-			if((wpn_id==sh_grenade_structs_arr[i][sh_grenade_weapon_classid])&&
-								(curr_grenade_ammo[id][i]>0)){
-					total_classid_nades+=curr_grenade_ammo[id][i]
-			}
-		}
-
-		cs_set_user_bpammo(id,wpn_id,min(total_classid_nades,
-						cs_get_user_bpammo(id,wpn_id)))
-		if(total_classid_nades<=0){
-			strip_weapon_for_my_grenade_heroes(id,_,wpn_id,true)
-		}
-
-	}
+	recalculate_custom_nades(id,ent,wpn_id)
 	return FMRES_IGNORED;
 }
 
 public sh_round_new(){
 
 	remove_entity_name(SH_CUSTOM_GRENADE_CLASSNAME)
+
+}
+public sh_round_end(){
+
+	remove_entity_name(EFFECT_FIELD_CLASSNAME)
 
 }
 uncharge_user_primitive(id, cs_grenade_animation_sequences:played_anim = enum_minus_one){
@@ -1180,6 +1656,7 @@ else{
 }
 
 grenade_flags_and_fields[Ent][has_touched_a_player] = false
+grenade_flags_and_fields[Ent][bounces_left] = GRENADE_BOUNCE_MAX_TIMES
 
 emit_sound(id, CHAN_WEAPON, THROWABLE_LAUNCH_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 gren_trail_fx(Ent,the_type)
@@ -1216,8 +1693,8 @@ launch_projectile_native(id,
 	SH_CUSTOM_GRENADE_CLASSNAME,
 	sh_grenade_structs_arr[the_type][sh_grenade_modelname],
 	"info_target",
-	Float:{-1.0,-1.0,-1.0},
-	Float:{1.0,1.0,1.0},
+	Float:{-6.0,-6.0,-6.0},
+	Float:{6.0,6.0,6.0},
 	50.0,
 	SOLID_BBOX,
 	MOVETYPE_BOUNCE,
@@ -1312,25 +1789,14 @@ if(!result_neutral_fx){
 
 
 }
-static entlist[33];
-new numfound = find_sphere_class(id_grenade,"player",
-				sh_grenade_structs_arr[the_type][blast_radius],
-				entlist,
-				charsmax(entlist));
+if(grenade_type_should_spawn_field(the_type)){
 
-for( new i= 0;(i< numfound);i++){
 
-	new pid = entlist[i];
-	if( !is_user_alive(pid) ) continue
-	
-	if(!ExecuteHam( Ham_FVisible,id_grenade,pid)){
-		
-		continue
-
-	}
-	gren_effect_user(id_grenade,pid,owner,the_type)
+	spawn_grenade_entity_field(id_grenade,the_type)
 }
-
+else{
+	grenade_apply_radius_effect(id_grenade,owner,the_type)
+}
 
 remove_entity_safe(id_grenade)
 
@@ -1341,6 +1807,12 @@ public sh_grenade_touch_things(pToucher, pTouched)
 	
 	
 	if(!pev_valid(pToucher)) return PLUGIN_CONTINUE
+
+	if(grenade_flags_and_fields[pToucher][bounces_left]<=0){
+	
+		 return PLUGIN_CONTINUE
+	
+	}
 
 	if(pev_valid(pTouched)){
 
@@ -1355,20 +1827,32 @@ public sh_grenade_touch_things(pToucher, pTouched)
 	
 		}
 	}
+	
+
 	if(!(bool:pev(pToucher, pev_iuser1))){
 
 		set_pev(pToucher, pev_iuser1,1)
 	}
-	new Float:velocity[3]
+	static Float:velocity[3]
 	pev(pToucher, pev_velocity ,velocity)
-	if(!is_user_alive(pTouched)){
-		emit_sound(pToucher, CHAN_WEAPON, CUSTOM_GRENADE_BOUNCE_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+	if(vector_length_var(velocity,3)> 50.0){
+
+		if(!is_user_alive(pTouched)){
+			emit_sound(pToucher, CHAN_WEAPON, CUSTOM_GRENADE_BOUNCE_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+		}
+
+		velocity[0]*=0.33
+		velocity[1]*=0.33
+		velocity[2]*=0.33
+		set_pev(pToucher, pev_velocity ,velocity)
+
+
 	}
-	velocity[0]*=0.5
-	velocity[1]*=0.5
-	velocity[2]*=0.5
-	set_pev(pToucher, pev_velocity ,velocity)
 	
+	if(grenade_flags_and_fields[pToucher][bounces_left]>0){
+		grenade_flags_and_fields[pToucher][bounces_left]--
+	}
+
 	return PLUGIN_CONTINUE
 }
 
@@ -1378,6 +1862,7 @@ public plugin_precache()
 engfunc(EngFunc_PrecacheSound,"ambience/particle_suck2.wav")
 engfunc(EngFunc_PrecacheSound, CUSTOM_GRENADE_BOUNCE_SOUND)
 engfunc(EngFunc_PrecacheSound, THROWABLE_LAUNCH_SFX)
+engfunc(EngFunc_PrecacheModel, SPHERE_MODEL)
 
 for(new sh_grenade_type:i=sh_grenade_type:1;i<sh_grenade_type;i++){
 	
@@ -1406,7 +1891,7 @@ public client_connect(id){
 
 }
 
-random_fx_gren_effect_func(grenade_ent, Float:the_origin_of_expolosion[3]){
+random_fx_gren_effect_func(grenade_ent, Float:the_origin_of_expolosion[3],bool:make_sound=true){
 
 	if ( !is_valid_ent(grenade_ent) || (pev_valid(grenade_ent)<=0) ) return
 
@@ -1431,17 +1916,17 @@ random_fx_gren_effect_func(grenade_ent, Float:the_origin_of_expolosion[3]){
 
 	the_origin_of_expolosion[2] = the_origin_of_expolosion[2]+30.0
 	make_shockwave(the_origin_of_expolosion,
-				sh_grenade_structs_arr[GREN_RANDOM_FX][blast_radius],
+				sh_grenade_structs_arr[GREN_RANDOM_FX][blast_radius]*0.5,
 				LineColors[the_color],1,20,20,1)
 
-	if(strlen(sh_grenade_structs_arr[GREN_RANDOM_FX][sh_grenade_break_sound])>0){
+	if(make_sound&&strlen(sh_grenade_structs_arr[GREN_RANDOM_FX][sh_grenade_break_sound])>0){
 
 		emit_sound(grenade_ent, CHAN_WEAPON,
 						sh_grenade_structs_arr[GREN_RANDOM_FX][sh_grenade_break_sound],
 						VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	}
 }
-default_neutral_effect_func(grenade_ent,sh_grenade_type:gren_type, Float:the_origin_of_expolosion[3]){
+default_neutral_effect_func(grenade_ent,sh_grenade_type:gren_type, Float:the_origin_of_expolosion[3],bool:make_sound=true){
 
 	if ( !is_valid_ent(grenade_ent) ) return
 
@@ -1454,10 +1939,10 @@ default_neutral_effect_func(grenade_ent,sh_grenade_type:gren_type, Float:the_ori
 
 	the_origin_of_expolosion[2] = the_origin_of_expolosion[2]+30.0
 	make_shockwave(the_origin_of_expolosion,
-				sh_grenade_structs_arr[gren_type][blast_radius],
+				sh_grenade_structs_arr[gren_type][blast_radius]*0.5,
 				LineColors[sh_grenade_structs_arr[gren_type][grenade_color_num]],1,20,20,1)
 
-	if(strlen(sh_grenade_structs_arr[gren_type][sh_grenade_break_sound])>0){
+	if(make_sound&&(strlen(sh_grenade_structs_arr[gren_type][sh_grenade_break_sound])>0)){
 
 		emit_sound(grenade_ent, CHAN_WEAPON,
 						sh_grenade_structs_arr[gren_type][sh_grenade_break_sound],
@@ -1510,7 +1995,7 @@ gren_trail_fx(ent_id,sh_grenade_type:gren_type){
 	trail(ent_id,color_const,10,5)
 	
 }
-bool:gren_effect_neutral(grenade_ent, sh_grenade_type:gren_type, Float:the_origin_of_expolosion[3]){
+bool:gren_effect_neutral(grenade_ent, sh_grenade_type:gren_type, Float:the_origin_of_expolosion[3], bool:make_sound=true){
 
 	switch(gren_type){
 
@@ -1519,7 +2004,7 @@ bool:gren_effect_neutral(grenade_ent, sh_grenade_type:gren_type, Float:the_origi
 		}
 		case GREN_RANDOM_FX:{
 
-			random_fx_gren_effect_func(grenade_ent,the_origin_of_expolosion)
+			random_fx_gren_effect_func(grenade_ent,the_origin_of_expolosion,make_sound)
 			return true
 
 		}
@@ -1531,12 +2016,12 @@ bool:gren_effect_neutral(grenade_ent, sh_grenade_type:gren_type, Float:the_origi
 						0.04*sh_grenade_structs_arr[gren_type][blast_radius])
 
 			explosion(-1,grenade_ent,sh_grenade_structs_arr[gren_type][blast_radius],100.0,2000.0,0,1,_,explosion_sfx_show_nothing,
-								_,_,_,_,_,true)
+								_,_,_,_,_,false)
 			return false
 		}
 		default:{
 
-			default_neutral_effect_func(grenade_ent,gren_type,the_origin_of_expolosion)
+			default_neutral_effect_func(grenade_ent,gren_type,the_origin_of_expolosion,make_sound)
 			return true
 		}
 	}
@@ -1581,8 +2066,8 @@ gren_effect_user(grenade_ent,tg,attacker,sh_grenade_type:gren_type){
 		}
 		case GREN_MARKER:{
 			
-			track_user(tg,attacker,1,0.07,0.5,20.0,
-					sh_grenade_structs_arr[gren_type][grenade_color_num],true)
+			track_user(tg,attacker,1,0.1,2.0,20.0,
+					sh_grenade_structs_arr[gren_type][grenade_color_num],true,1.0)
 		}
 		case GREN_WET:{
 			

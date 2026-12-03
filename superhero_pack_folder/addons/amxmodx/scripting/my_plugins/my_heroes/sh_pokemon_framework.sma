@@ -313,13 +313,6 @@ public Ham_Weapon_Pokemon_Pre_Shoot(weapon_ent)
 
 	static my_weapon_ids:weapon_class_id; weapon_class_id = my_weapon_ids:get_pdata_int(weapon_ent, m_iId, XO_WEAPON)
 	
-	if(sh_get_player_has_hero_projectile_weapon(owner, weapon_class_id)){
-		
-		return HAM_IGNORED
-
-
-	}
-	
 	static raw_number_of_speed_stages,
 			clamped_number_of_speed_stages;
 
@@ -347,7 +340,7 @@ public Ham_Weapon_Pokemon_Pre_Shoot(weapon_ent)
 																				
 																				(floatpower(0.8,float(clamped_number_of_speed_stages)))
 																				
-																				,false)
+																				,false,sh_get_player_has_hero_projectile_weapon(owner, weapon_class_id))
 }
 public curweapon(id){
 	

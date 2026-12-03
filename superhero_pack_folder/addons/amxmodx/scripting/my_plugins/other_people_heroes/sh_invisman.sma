@@ -67,7 +67,7 @@ public sh_hero_init(id, heroID, sh_init_mode:mode)
 	sh_debug_message(id, 1, "%s %s", gHeroName, mode ? "ADDED" : "DROPPED")
 }
 //----------------------------------------------------------------------------------------------
-public setInvisibility(id, alpha, stored_alpha)
+public setInvisibility(id, alpha)
 {
 
 	static bool:alpha_mode;
@@ -149,7 +149,7 @@ public checkButtons()
 
 			if ( sysTime - delay >= gStillTime[id] ) {
 				gIsInvisible[id] = 100
-				setInvisibility(id, alpha, gUserStoredAlpha[id] )
+				setInvisibility(id, alpha )
 				gUserStoredAlpha[id] = alpha
 			}
 			else if ( sysTime > gStillTime[id] ) {
@@ -157,7 +157,7 @@ public checkButtons()
 				new rPercent = floatround(prcnt * 100)
 				alpha = floatround( 255 - ((255 - alpha) * prcnt) )
 				gIsInvisible[id] = rPercent
-				setInvisibility(id, alpha,gUserStoredAlpha[id] )
+				setInvisibility(id, alpha )
 				gUserStoredAlpha[id] = alpha
 			}
 		}

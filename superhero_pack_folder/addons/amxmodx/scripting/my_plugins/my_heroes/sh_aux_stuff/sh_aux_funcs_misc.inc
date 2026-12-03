@@ -562,11 +562,11 @@ stock bool:my_is_ent_visible_mkII(index, entity, ignoremonsters = 0, debug_val =
 
 	return false;
 }
-stock do_fast_shot(Ent, my_weapon_ids:weapon_id,Float:speed=1.0, bool:do_scnd_attck_also= false){
+stock do_fast_shot(Ent, my_weapon_ids:weapon_id,Float:speed=1.0, bool:do_scnd_attck_also= false, bool:has_projectile_weapon = false){
 	
 	static secret_code = -1;
 	secret_code= get_weapon_secret_code(Ent)
-	if(secret_code<0){
+	if(!has_projectile_weapon&&(secret_code<0)){
 
 		ExecuteHam(Ham_Weapon_PrimaryAttack,Ent)
 	}

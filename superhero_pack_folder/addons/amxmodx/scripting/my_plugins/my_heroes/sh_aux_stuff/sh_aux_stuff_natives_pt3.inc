@@ -85,6 +85,9 @@ enum explosion_sfx_flags (<<= 1){
 
 }
 
+
+it returns the total number of entities that were affected
+
 */
 native explosion(hero_id,ent_id,Float:explosion_radius,
 					Float:peak_power,
@@ -98,7 +101,8 @@ native explosion(hero_id,ent_id,Float:explosion_radius,
 					custom_weapon_id=-1,
 					sh_thrash_brat_dmg_type:dmg_type_to_use= SH_NEW_DMG_FRAG_BLAST,
 					gore_on_kill_threshold = -1,
-					bool:ignore_between_walls = false);
+					bool:ignore_between_walls = false,
+					field_for_owner = EV_ENT_owner);
 
 native explosion_custom_entity(ent_id,Float:explosion_radius,
 					Float:peak_power,
@@ -108,7 +112,8 @@ native explosion_custom_entity(ent_id,Float:explosion_radius,
 
 					sh_custom_color:color_const=WHITE,
 					const custom_sound_sample[128]=GENERIC_EXPLOSION_SFX,
-					bool:ignore_between_walls = false);
+					bool:ignore_between_walls = false,
+					field_for_owner = EV_ENT_owner);
 
 
 

@@ -139,8 +139,7 @@ public swat_trace_attack(this, attacker, Float:damage, Float:direction[3], Ptr, 
 	if(Get_BitVar(hit_region_not_head,_:the_hitpoint)&&sh_get_user_has_hero(this,gHeroID) ){
 
 		set_tr2(Ptr,TR_iHitgroup,_:MY_HIT_SHIELD)
-
-		SetHamParamTraceResult(5,Ptr)
+		
 
 		damage*=0.3		
 		SetHamParamFloat(3,damage)
@@ -277,7 +276,7 @@ public nuke_hit(pToucher, pTouched) {
 	has_rocket[id] = 0
 
 	explosion(gHeroID,pToucher,float(damradius),float(maxdamage), _,_,1,_,_,RED,
-		_,_,_,100,true)
+		_,_,_,100,false)
 	
 
 	emit_sound(pToucher, CHAN_WEAPON, "weapons/explode3.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)

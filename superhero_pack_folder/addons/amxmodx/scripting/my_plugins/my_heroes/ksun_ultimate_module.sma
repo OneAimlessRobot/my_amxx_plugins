@@ -393,11 +393,8 @@ public ksun_rifle_fast_shot(entity)
 	if(!sh_get_id_bit(id, SH_KSUN_IN_ULTIMATE)){
 		return HAM_IGNORED
 	}
-	if(sh_get_player_has_hero_projectile_weapon(id,my_weapon_ids:KSUN_WEAPON_ID)){
-		
-		return HAM_IGNORED
-	}
-	return do_fast_shot(entity,my_weapon_ids:KSUN_WEAPON_ID,cvar_val(float, pcvar_ksun_ultimate_fire_rate_mult),false)
+	return do_fast_shot(entity,my_weapon_ids:KSUN_WEAPON_ID,cvar_val(float, pcvar_ksun_ultimate_fire_rate_mult),false,
+			sh_get_player_has_hero_projectile_weapon(id,my_weapon_ids:KSUN_WEAPON_ID))
 
 }
 

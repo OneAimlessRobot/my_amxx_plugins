@@ -36,7 +36,7 @@ new const DEBUG = 0
 
 #define SPEAR_SMASH_DAMAGE 500.0
 #define SPEAR_SMASH_FORCE 3000.0
-#define SPEAR_SMASH_EXPLODE_RADIUS 80.0
+#define SPEAR_SMASH_EXPLODE_RADIUS 200.0
 
 #define SPEAR_PROJECTILE_GRAVITY_MULT 1.0
 #define SPEAR_PROJECTILE_PHYS_UPDATE_TIME 0.05
@@ -50,9 +50,17 @@ new const DEBUG = 0
 
 #define SPEAR_CHARGE_PERIOD 0.1
 
+new dmg_source_name_short_laralel_stab[SAFE_BUFFER_SIZE+1]="laralel_stab"
+new dmg_source_name_log_laralel_stab[SAFE_BUFFER_SIZE+1]="laralel_stab"
+new custom_dmg_id_laralel_stab
+
 new dmg_source_name_short_laralel_spear[SAFE_BUFFER_SIZE+1]="laralel_spear"
 new dmg_source_name_log_laralel_spear[SAFE_BUFFER_SIZE+1]="laralel_spear"
 new custom_dmg_id_laralel_spear
+
+new dmg_source_name_short_laralel_blast[SAFE_BUFFER_SIZE+1]="laralel_blast"
+new dmg_source_name_log_laralel_blast[SAFE_BUFFER_SIZE+1]="laralel_blast"
+new custom_dmg_id_laralel_blast
 
 enum spear_mode{
 	spear_mode_off=0,
@@ -144,7 +152,7 @@ public Laralel_ham_damage(id, idinflictor, attacker, Float:damage, damagebits)
 
 	return do_bleed_knife_attack(id,attacker,gHeroID,SPEAR_SLASH_DAMAGE,SPEAR_STAB_DAMAGE,
 						client_is_weapon_user(attacker, SH_LARALEL_HARPOON_SPEAR) ,
-								custom_dmg_id_laralel_spear,_,_,the_hitpoint);
+								custom_dmg_id_laralel_stab,_,_,the_hitpoint);
 	
 }
 public plugin_natives(){
@@ -395,9 +403,17 @@ public loadCVARS()
 	
 	gHeroID = laralel_get_hero_id()
 	
+	custom_dmg_id_laralel_stab=sh_log_custom_damage_source(gHeroID,
+		dmg_source_name_short_laralel_stab,
+		dmg_source_name_log_laralel_stab,1)
+
 	custom_dmg_id_laralel_spear=sh_log_custom_damage_source(gHeroID,
 		dmg_source_name_short_laralel_spear,
-		dmg_source_name_log_laralel_spear,1)
+		dmg_source_name_log_laralel_spear,0)
+
+	custom_dmg_id_laralel_blast=sh_log_custom_damage_source(gHeroID,
+		dmg_source_name_short_laralel_blast,
+		dmg_source_name_log_laralel_blast,0)
 }
 
 
@@ -525,7 +541,7 @@ public lara_spear_decide_func(id){
 
 	new spear_mode:the_mode=player_spear_mode[id],
 		Float:charge_index = get_charge_index_from_id(id)
-
+		
 	switch(the_mode){
 		case spear_mode_launch:{
 			launch_spear(id)
@@ -551,10 +567,10 @@ public lara_spear_decide_func(id){
 
 			
 			explosion(gHeroID,id,
-							charge_index*SPEAR_SMASH_EXPLODE_RADIUS,
-							charge_index*SPEAR_SMASH_DAMAGE,
-							charge_index*SPEAR_SMASH_FORCE,
-							1,_,_,_,_,_,_,_,_,true)
+						charge_index*SPEAR_SMASH_EXPLODE_RADIUS*2,
+						charge_index*SPEAR_SMASH_DAMAGE,
+						charge_index*SPEAR_SMASH_FORCE,
+						1,_,_,_,_,_,custom_dmg_id_laralel_blast,_,_,false)
 		}
 		default:{
 			return
@@ -609,7 +625,7 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 		
 		static bool:has_touched_enemy_player;
 		
-		has_touched_enemy_player = bool:entity_get_int(pTouched, EV_INT_iuser1)
+		has_touched_enemy_player = bool:entity_get_int(pToucher, EV_INT_iuser1)
 
 		if(!sh_clients_are_same_team(pTouched,oid)&&(pTouched!=oid)&&!has_touched_enemy_player){
 			
@@ -618,9 +634,8 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 			entity_set_int(pToucher, EV_INT_iuser1, true)
 
 			sh_bleed_user(pTouched,oid,BLEED_NORMAL,gHeroID)
-
-			explosion(gHeroID,pToucher,charge_index*SPEAR_LAUNCH_EXPLODE_RADIUS,charge_index*SPEAR_LAUNCH_DAMAGE, charge_index*SPEAR_LAUNCH_FORCE,0,
-									_,_,_,_,_,_,_,true)
+			explosion(gHeroID,pToucher,charge_index*SPEAR_LAUNCH_EXPLODE_RADIUS*2,charge_index*SPEAR_LAUNCH_DAMAGE, charge_index*SPEAR_LAUNCH_FORCE,0,
+									_,_,_,_,_,custom_dmg_id_laralel_spear,_,_,false,EV_ENT_euser1)
 			
 			if(!is_valid_ent(pToucher)){
 
@@ -628,6 +643,7 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 			}
 			//set pickability status
 			entity_set_int(pToucher,EV_INT_iuser2,true)
+
 		}
 	}
 }

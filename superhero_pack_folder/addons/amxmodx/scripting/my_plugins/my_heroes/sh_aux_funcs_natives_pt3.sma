@@ -253,6 +253,9 @@ explode_fx_aux( vec1[3] ,radius, sh_custom_color:fx_color=WHITE,alpha=255,
 }
 public _explosion_with_origin(iPlugins,iParams){
 
+	static num_ents_affected = 0
+
+	num_ents_affected = 0
 
 	new hero_id=get_param(1),
 		explosion_author_id=get_param(2),
@@ -279,7 +282,7 @@ public _explosion_with_origin(iPlugins,iParams){
 
 	if(!is_user_connected(explosion_author_id)){
 	
-		return 
+		return num_ents_affected
 	
 	}
 
@@ -323,12 +326,15 @@ public _explosion_with_origin(iPlugins,iParams){
 		else if(ignore_owner){
 			continue
 		}
-		damage_player_origin(hero_id,fOrigin,explosion_author_id,pid,explosion_radius,peak_power,optional_force,set_stun,damage_frac_ignore_owner,custom_weapon_id,dmg_type_to_use, gore_on_kill_threshold)
-
+		num_ents_affected += _:damage_player_origin(hero_id,fOrigin,explosion_author_id,pid,explosion_radius,peak_power,optional_force,set_stun,damage_frac_ignore_owner,custom_weapon_id,dmg_type_to_use, gore_on_kill_threshold)
 	}
+	return num_ents_affected
 }
 public _explosion(iPlugins,iParams){
 
+	static num_ents_affected = 0
+
+	num_ents_affected = 0
 
 	new hero_id=get_param(1),
 		ent_id=get_param(2),
@@ -358,7 +364,7 @@ public _explosion(iPlugins,iParams){
 	
 	if((pev_valid(ent_id)!=2)){
 
-		return 
+		return num_ents_affected
 
 	}
 	
@@ -369,6 +375,13 @@ public _explosion(iPlugins,iParams){
 	static bool:ignore_beyond_walls;
 
 	ignore_beyond_walls = bool:get_param(15)
+
+
+	static field_for_owner;
+
+	
+
+	field_for_owner = get_param(16)
 	
 	static Float:fOrigin[3];
 	entity_get_vector( ent_id, EV_VEC_origin, fOrigin);
@@ -385,15 +398,15 @@ public _explosion(iPlugins,iParams){
 	}
 	static entlist[33], numfound,owner_id
 	numfound = find_sphere_class(ent_id,"player", explosion_radius ,entlist, 32);
-	owner_id =((is_user_connected(ent_id))?ent_id:entity_get_edict(ent_id,EV_ENT_owner))
+	owner_id =((is_user_connected(ent_id))?ent_id:entity_get_edict(ent_id,field_for_owner))
 
 	if(!is_user_connected(owner_id)){
-		return
+		return num_ents_affected
 	}
 	static CsTeams:idTeam;
 
 	idTeam = cs_get_user_team(owner_id)
-		
+	
 	for (new i=0; i < numfound; i++)
 	{		
 		new pid = entlist[i];
@@ -407,7 +420,12 @@ public _explosion(iPlugins,iParams){
 			}
 
 			if(ignore_beyond_walls && !ExecuteHam( Ham_FVisible,ent_id,pid)){
-				
+				if(DEBUG){
+
+
+					sh_chat_message(owner_id,hero_id,"This one was not visible...")
+
+				}
 				continue
 
 			}
@@ -418,16 +436,21 @@ public _explosion(iPlugins,iParams){
 				continue
 			}
 		}
-		damage_player(hero_id,ent_id,owner_id,pid,explosion_radius,peak_power,optional_force,set_stun,damage_frac_ignore_owner,custom_weapon_id,dmg_type_to_use,gore_on_kill_threshold)
-
+		num_ents_affected += _:damage_player(hero_id,ent_id,owner_id,pid,explosion_radius,peak_power,optional_force,set_stun,damage_frac_ignore_owner,custom_weapon_id,dmg_type_to_use,gore_on_kill_threshold)
 	}
+	return num_ents_affected
 }
 
 public _explosion_custom_entity(iPlugins,iParams){
 
-	new ent_classname[128]
+	static num_ents_affected = 0
 
-	get_string(4,ent_classname,128)
+	num_ents_affected = 0
+
+	static ent_classname[128]
+
+	get_string(4,ent_classname,charsmax(ent_classname))
+
 
 	new ent_id=get_param(1),
 		Float:explosion_radius=get_param_f(2),
@@ -442,7 +465,7 @@ public _explosion_custom_entity(iPlugins,iParams){
 
 	if((pev_valid(ent_id)!=2)){
 
-		return 
+		return num_ents_affected
 
 	}
 
@@ -452,6 +475,10 @@ public _explosion_custom_entity(iPlugins,iParams){
 
 	static Float:fOrigin[3];
 	entity_get_vector( ent_id, EV_VEC_origin, fOrigin);
+
+	static field_for_owner;
+
+	field_for_owner = get_param(10)
 
 	static iOrigin[3];
 	for(new i=0;i<3;i++)
@@ -487,7 +514,7 @@ public _explosion_custom_entity(iPlugins,iParams){
 		
 		}
 	}
-	new owner_id=entity_get_edict(ent_id,EV_ENT_owner)
+	new owner_id=entity_get_edict(ent_id,field_for_owner)
 	static Float:entity_hp_left = 0.0
 	for (new i=0; i < numfound; i++)
 	{	
@@ -508,15 +535,20 @@ public _explosion_custom_entity(iPlugins,iParams){
 
 			continue
 		}
-		damage_entity(ent_id,owner_id,eid,explosion_radius,peak_power,_,optional_force)
+		num_ents_affected += _:damage_entity(ent_id,owner_id,eid,explosion_radius,peak_power,_,optional_force)
 	}
+	return num_ents_affected
 }
 
 public _explosion_custom_entity_with_origin(iPlugins,iParams){
 
+	static num_ents_affected = 0
+
+	num_ents_affected = 0
+
 	static ent_classname[128]
 
-	get_string(5,ent_classname,128)
+	get_string(5,ent_classname,charsmax(ent_classname))
 
 	new explosion_owner_id = get_param(1),
 		Float:explosion_radius=get_param_f(3),
@@ -527,7 +559,7 @@ public _explosion_custom_entity_with_origin(iPlugins,iParams){
 
 	if(!is_user_connected(explosion_owner_id)){
 	
-		return 
+		return num_ents_affected
 	
 	}
 	static Float:fOrigin[3];
@@ -560,25 +592,26 @@ public _explosion_custom_entity_with_origin(iPlugins,iParams){
 
 			continue
 		}
-		damage_entity_origin(fOrigin,explosion_owner_id,eid,explosion_radius,peak_power,_,optional_force)
+		num_ents_affected += _:damage_entity_origin(fOrigin,explosion_owner_id,eid,explosion_radius,peak_power,_,optional_force)
 	}
+	return num_ents_affected
 }
-damage_player(hero_id,ent_id,owner_id,pid,Float:radius,Float:peak_power,Float:optional_force=0.0,set_stun=0,Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,custom_weapon_id=-1, sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST, gore_on_kill_threshold = -1){
+bool:damage_player(hero_id,ent_id,owner_id,pid,Float:radius,Float:peak_power,Float:optional_force=0.0,set_stun=0,Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,custom_weapon_id=-1, sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST, gore_on_kill_threshold = -1){
 	
 	
-	if((pev_valid(ent_id)!=2)){
+	if(!is_valid_ent(ent_id)||(pev_valid(ent_id)!=2)){
 	
-		return 
+		return false
 	
 	}
 	if(!is_user_connected(owner_id)){
 	
-		return 
+		return false
 	
 	}
 	if(!is_user_alive(pid)){
 	
-		return 
+		return false
 	
 	}
 	if(is_user_connected(pid)&&(pid==owner_id)){
@@ -643,14 +676,16 @@ damage_player(hero_id,ent_id,owner_id,pid,Float:radius,Float:peak_power,Float:op
 		}
 		
 		unfade_screen_user(pid)
+		return true
 	}
+	return false
 }
-damage_entity(ent_id,owner_id,tg_id,Float:radius,Float:peak_power,ignore_owner=1,Float:optional_force=0.0){
+bool:damage_entity(ent_id,owner_id,tg_id,Float:radius,Float:peak_power,ignore_owner=1,Float:optional_force=0.0){
 
 
-	if((pev_valid(ent_id)!=2)||(pev_valid(tg_id)!=2)){
+	if(!is_valid_ent(tg_id)||(pev_valid(ent_id)!=2)||(pev_valid(tg_id)!=2)){
 	
-		return 
+		return false
 	
 	}
 	
@@ -658,7 +693,7 @@ damage_entity(ent_id,owner_id,tg_id,Float:radius,Float:peak_power,ignore_owner=1
 		
 		if(ignore_owner){
 			
-			return
+			return false
 			
 		}
 		
@@ -683,32 +718,23 @@ damage_entity(ent_id,owner_id,tg_id,Float:radius,Float:peak_power,ignore_owner=1
 		ExecuteHamB(Ham_TakeDamage, tg_id, ent_id, owner_id, damage, 0);
 	}
 	if(entity_get_float(tg_id,EV_FL_health)<=0.0){
-		return
-	}
-	if(!is_valid_ent(tg_id)){
-		
-		return;
-	}
-	if(pev_valid(tg_id)!=2){
-		
-		return
-	
+		return true
 	}
 	set_velocity_from_origin(tg_id,mine_origin,force)
-	
+	return true
 }
 
 
-damage_player_origin(hero_id,Float:mine_origin[3],owner_id,pid,Float:radius,Float:peak_power,Float:optional_force=0.0,set_stun=0,Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,custom_weapon_id=-1, sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST, gore_on_kill_threshold = -1){
+bool:damage_player_origin(hero_id,Float:mine_origin[3],owner_id,pid,Float:radius,Float:peak_power,Float:optional_force=0.0,set_stun=0,Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,custom_weapon_id=-1, sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST, gore_on_kill_threshold = -1){
 	
 	if(!is_user_connected(owner_id)){
 	
-		return 
+		return false
 	
 	}
 	if(!is_user_alive(pid)){
 	
-		return 
+		return false
 	
 	}
 	if(is_user_connected(pid)&&(pid==owner_id)){
@@ -762,14 +788,16 @@ damage_player_origin(hero_id,Float:mine_origin[3],owner_id,pid,Float:radius,Floa
 		}
 		
 		unfade_screen_user(pid)
+		return true
 	}
+	return false
 }
-damage_entity_origin(Float:mine_origin[3],owner_id,tg_id,Float:radius,Float:peak_power,ignore_owner=1,Float:optional_force=0.0){
+bool:damage_entity_origin(Float:mine_origin[3],owner_id,tg_id,Float:radius,Float:peak_power,ignore_owner=1,Float:optional_force=0.0){
 
 
-	if((pev_valid(tg_id)!=2)){
+	if(!is_valid_ent(tg_id)||(pev_valid(tg_id)!=2)){
 	
-		return 
+		return false
 	
 	}
 	
@@ -777,7 +805,7 @@ damage_entity_origin(Float:mine_origin[3],owner_id,tg_id,Float:radius,Float:peak
 		
 		if(ignore_owner){
 			
-			return
+			return false
 			
 		}
 		
@@ -801,19 +829,12 @@ damage_entity_origin(Float:mine_origin[3],owner_id,tg_id,Float:radius,Float:peak
 
 		ExecuteHamB(Ham_TakeDamage, tg_id, owner_id, owner_id, damage, 0);
 	}
+
 	if(entity_get_float(tg_id,EV_FL_health)<=0.0){
-		return
-	}
-	if(!is_valid_ent(tg_id)){
-		
-		return;
-	}
-	if(pev_valid(tg_id)!=2){
-		
-		return
-	
+		return true
 	}
 	set_velocity_from_origin(tg_id,mine_origin,force)
+	return true
 	
 }
 

@@ -35,12 +35,13 @@ darkpred_bullets 6		//How many lazer bullets does he get? Default=6
 
 
 
-#define MAX_PICKED 0
+#define DARKPRED_BUTTON_PERIOD 0.555
 
 // VARIABLES
 #define gHeroName "DarkPredator" 
 
 new gIsInvisible[SH_MAXSLOTS+1]
+new gUserStoredAlpha[SH_MAXSLOTS+1]
 new gStillTime[SH_MAXSLOTS+1]
 new gSpriteWhite, gRadius, gBright
 new gHealPoints
@@ -93,7 +94,7 @@ public plugin_init()
 	shSetMaxArmor(gHeroName, "darkpred_armor" )
 	
 	// CHECK SOME BUTTONS
-	set_task(0.1,"checkButtons",0,"",0,"b")
+	set_task(DARKPRED_BUTTON_PERIOD,"checkButtons",0,"",0,"b")
 	
 	// HEAL LOOP
 	set_task(1.0,"darkpred_loop",0,"",0,"b" )
@@ -132,19 +133,20 @@ public sh_hero_init(id, heroID, sh_init_mode:mode){
 	
 	if ( sh_get_user_has_hero(id,gHeroID) ) //Check if person selected this hero
 	{
-		remInvisibility(id)
+		remInvisibility(id, gUserStoredAlpha[id])
 		sh_give_weapon(id,CSW_DEAGLE)
 	}
 	// Got to slow down DarkPredator that lost his powers...
 	if ( !sh_get_user_has_hero(id,gHeroID)  && is_user_connected(id) ) //Check if person dropped this hero
 	{
-		remInvisibility(id)
+		remInvisibility(id, gUserStoredAlpha[id])
 	}
 }
 //----------------------------------------------------------------------------------------------
 public sh_client_spawn(id)
 {
-	remInvisibility(id)
+	
+	remInvisibility(id,gUserStoredAlpha[id])
 	if (is_user_alive(id) && sh_is_active() ) {
 		if(sh_get_user_has_hero(id,gHeroID)){
 			gBullets[id] = get_cvar_num("darkpred_bullets")
@@ -157,28 +159,28 @@ public sh_client_spawn(id)
 public setInvisibility(id, alpha)
 {
 	
-	set_render_with_color_const(id,INVIS,1,alpha,_,0,_,0.1,_,_,_,PRIO_RENDER_INVISIBILITY,gHeroID)
+	static bool:alpha_mode;
+	alpha_mode = (alpha < 100)
+
+	set_render_with_color_const(id,alpha_mode?INVIS:FX_NONE,1,alpha,
+					_,0,_,
+					0.0,0,alpha_mode?kRenderFxGlowShell:kRenderFxNone,
+					kRenderTransColor,PRIO_RENDER_INVISIBILITY,gHeroID)
 
 }
 //----------------------------------------------------------------------------------------------
-public remInvisibility(id)
+public remInvisibility(id,stored_alpha)
 {
+	gStillTime[id] = -1
+	
 	
 	if (gIsInvisible[id] > 0) {
 		
-		new sysTime = get_systime()
-		new delay = get_cvar_num("darkpred_delay")
-		new alpha = get_cvar_num("darkpred_alpha")
-		new Float:prcnt =  float(sysTime - gStillTime[id]) / float(delay)
-		alpha = floatround(255 - ((255 - alpha) * prcnt) )
-		
-		remove_glow_user(id, PRIO_RENDER_INVISIBILITY,alpha,_,_,gHeroID)
+		remove_glow_user(id,PRIO_RENDER_INVISIBILITY,stored_alpha,kRenderTransColor,_,gHeroID)
 				
 		client_print(id,print_center,"[SH]DarkPredator: You are no longer cloaked")
 	
 	}
-	gStillTime[id] = -1
-	
 	gIsInvisible[id] = 0
 }
 //----------------------------------------------------------------------------------------------
@@ -188,9 +190,15 @@ public checkButtons()
 	
 	new bool:setVisible
 	new butnprs
-	
-	for(new id = 1; id < sh_maxplayers()+1; id++) {
-		if (!is_user_alive(id) || !sh_get_user_has_hero(id,gHeroID)) continue
+
+	static players[SH_MAXSLOTS], playerCount, id
+	get_players(players, playerCount, "ah")
+
+	for( new i = 0; i < playerCount; i++ ) {
+		
+		id = players[i]
+
+		if (!sh_get_user_has_hero(id,gHeroID)) continue
 		
 		setVisible = false
 		butnprs = entity_get_int(id, EV_INT_button)
@@ -205,27 +213,34 @@ public checkButtons()
 			if (butnprs&IN_MOVELEFT || butnprs&IN_MOVERIGHT) setVisible = true
 		}
 		
-		if (setVisible) remInvisibility(id)
+		if (setVisible){
+		
+			remInvisibility(id,gUserStoredAlpha[id])
+		
+		}
 		else {
 			new sysTime = get_systime()
 			new delay = get_cvar_num("darkpred_delay")
-			
+			new alpha = get_cvar_num("darkpred_alpha")
 			if ( gStillTime[id] < 0 ) {
 				gStillTime[id] = sysTime
 			}
 			if ( sysTime - delay >= gStillTime[id] ) {
 				if (gIsInvisible[id] != 100) client_print(id,print_center,"[SH]DarkPredator: 100%s cloaked", "%")
 				gIsInvisible[id] = 100
-				setInvisibility(id, get_cvar_num("darkpred_alpha"))
+				setInvisibility(id, alpha)
+
+				gUserStoredAlpha[id] = alpha
 			}
 			else if ( sysTime > gStillTime[id] ) {
-				new alpha = get_cvar_num("darkpred_alpha")
+
 				new Float:prcnt =  float(sysTime - gStillTime[id]) / float(delay)
 				new rPercent = floatround(prcnt * 100)
 				alpha = floatround(255 - ((255 - alpha) * prcnt) )
 				client_print(id,print_center,"[SH]DarkPredator: %d%s cloaked", rPercent, "%")
 				gIsInvisible[id] = rPercent
 				setInvisibility(id, alpha)
+				gUserStoredAlpha[id] = alpha
 			}
 		}
 	}

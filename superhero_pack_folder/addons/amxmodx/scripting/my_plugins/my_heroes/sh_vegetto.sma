@@ -928,7 +928,7 @@ public shake_n_stun(id)
 	}
 
 	explosion(gHeroID,id,float(cvar_val(num,pcvar_powerup_explode_radius_ssj4)),100.0,_,_,1,
-			_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,100,true)
+			_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,100,false)
 }
 //----------------------------------------------------------------------------------------------
 public powerup_effect(parm[])
