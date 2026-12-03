@@ -3,7 +3,7 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_MATH_FUNCS
-
+#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #define I_WANT_CUSTOM_COLORS
@@ -13,8 +13,6 @@
 #define I_WANT_MATH_VECTORS
 #define I_WANT_MISC_FUNCS_3
 #define I_WANT_INIT_UTILITIES
-#include <float>
-#include <xs>
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "wet_fx_inc/wet_fx.inc"
@@ -993,15 +991,16 @@ public sequoia_beam_terminal_think(ent_id){
         explosion(gHeroID,ent_id,the_radius,the_damage,10.0,1,1,_,
                         /*(explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave|explosion_sfx_show_fireball),*/
                         (explosion_sfx_show_shockwave|explosion_sfx_show_custom_sound),
-                        CHUCKY_BLUE,HYDROCVTTR_TORRENT_PULSE_SOUND,HYDROCVTTR_wpn_id)
+                        CHUCKY_BLUE,HYDROCVTTR_TORRENT_PULSE_SOUND,HYDROCVTTR_wpn_id,_,_,true)
+
         explosion_custom_entity(ent_id,the_radius,the_damage,"func_breakable",10.0,enum_zero)
 
     }
     else{
-        explosion_with_origin(gHeroID,owner,aim_dest_coords,the_radius,the_damage,10.0,1,1,_,
+        explosion(gHeroID,ent_id,the_radius,the_damage,10.0,1,1,_,
                         /*(explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave|explosion_sfx_show_fireball),*/
                         (explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_fireball),
-                        CHUCKY_BLUE,HYDROCVTTR_wpn_id)
+                        CHUCKY_BLUE,_,HYDROCVTTR_wpn_id,_,_,true)
         explosion_custom_entity_with_origin(owner,aim_dest_coords,the_radius,the_damage,"func_breakable",10.0,enum_zero)
     }
     emit_sound(owner,CHAN_VOICE,HYDROCVTTR_TORRENT_PULSE_SOUND,VOL_NORM,ATTN_STATIC,0,PITCH_HIGH)
@@ -1023,7 +1022,12 @@ public sequoia_beam_terminal_think(ent_id){
         new pid = entlist[i];
         if( !is_user_alive(pid) ) continue
         if( pid == owner ) continue
-        
+
+        if(!ExecuteHam( Ham_FVisible,ent_id,pid)){
+
+            continue
+
+        }
         sh_wet_user(pid,owner)
     }
 //native directed_spark(init_id, end_id,girth=10,veins=10,glowing=255,ramming_pace=8,color_constant=GREEN, life=1, make_sound=1)

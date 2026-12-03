@@ -923,10 +923,10 @@ stock bool: can_see_fm( iEntity1, iEntity2 ) {
 		if( iFlags & EF_NODRAW || iFlags & FL_NOTARGET )
 			return false;
 
-		new Float: fLookerOrigin[ 3 ];
-		new Float: fTargetBaseOrigin[ 3 ];
-		new Float: fTargetOrigin[ 3 ];
-		new Float: fTemporary[ 3 ];
+		static Float:fLookerOrigin[ 3 ],
+				Float:fTargetBaseOrigin[ 3 ],
+				Float:fTargetOrigin[ 3 ],
+				Float:fTemporary[ 3 ];
 
 		pev( iEntity1, pev_origin, fLookerOrigin );
 		pev( iEntity1, pev_view_ofs, fTemporary );

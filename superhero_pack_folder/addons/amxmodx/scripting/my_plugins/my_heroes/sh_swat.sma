@@ -277,7 +277,7 @@ public nuke_hit(pToucher, pTouched) {
 	has_rocket[id] = 0
 
 	explosion(gHeroID,pToucher,float(damradius),float(maxdamage), _,_,1,_,_,RED,
-		_,_,_,100)
+		_,_,_,100,true)
 	
 
 	emit_sound(pToucher, CHAN_WEAPON, "weapons/explode3.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)

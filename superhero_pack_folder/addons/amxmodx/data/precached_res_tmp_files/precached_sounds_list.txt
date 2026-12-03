@@ -1,3 +1,5 @@
+media/GENDEMA_-_I_make_plans__she_laughs.wav
+media/GENDEMA_-_sporty_like_a_Supra.wav
 ambience/thunder_clap.wav
 weapons/headshot2.wav
 ambience/flameburst1.wav

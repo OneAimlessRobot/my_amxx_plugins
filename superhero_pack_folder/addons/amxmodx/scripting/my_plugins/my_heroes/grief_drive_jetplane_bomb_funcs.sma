@@ -227,20 +227,20 @@ if((pTouched==jet_get_user_jet(the_owner))){
 explosion(gHeroID,pToucher,
 	cvar_val(float, pcvar_jetplane_bomb_radius),
 	cvar_val(float, pcvar_jetplane_bomb_dmg),
-		_,_,_,_,_,_,_,_,_,100)
+		_,_,_,_,_,_,_,_,_,100,true)
 	
 explosion_custom_entity(pToucher,
 	cvar_val(float, pcvar_jetplane_bomb_radius),
 	cvar_val(float, pcvar_jetplane_bomb_dmg),
 	JETPLANE_FUSELAGE_CLASSNAME,_,
-	explosion_sfx_show_nothing)
+	explosion_sfx_show_nothing,_,_,false)
 
 explosion_custom_entity(pToucher,
 	cvar_val(float, pcvar_jetplane_bomb_radius),
 	cvar_val(float, pcvar_jetplane_bomb_dmg),
 	"func_breakable",
 	_,
-	explosion_sfx_show_nothing)
+	explosion_sfx_show_nothing,_,_,false)
 	
 remove_entity_safe(pToucher)
 

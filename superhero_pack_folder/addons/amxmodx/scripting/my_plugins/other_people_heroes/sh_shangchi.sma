@@ -91,7 +91,7 @@ public plugin_init()
 public client_damage(attacker, victim, damage, wpnindex, hitplace)
 {
 	if ( !sh_is_active() ) return
-	if ( !is_user_alive(victim) ) return
+	if ( !is_user_alive(victim)  || (attacker == victim)  ) return
 
 	if ( sh_get_user_has_hero(attacker,gHeroID) && wpnindex == CSW_KNIFE ) {
 		// Give him back 50% of the lost life

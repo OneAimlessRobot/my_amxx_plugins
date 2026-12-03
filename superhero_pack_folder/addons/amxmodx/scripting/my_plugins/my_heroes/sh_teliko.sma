@@ -45,8 +45,8 @@ new g_teliko_enemies_masks[SH_MAXSLOTS+1]
 new generic_dmg_super_bullet = -1
 new generic_dmg_super_melee = -1
 
-new bool:sound_t_played= false,
-	bool:sound_ct_played= false
+new sound_t_played_player= 0,
+	sound_ct_played_player= 0
 
 
 //floats
@@ -184,31 +184,32 @@ if ( sh_is_active() && is_user_alive(id) &&sh_get_user_has_hero(id,gHeroID)  ) {
 }
 
 //----------------------------------------------------------------------------------------------
-public sh_client_spawn(id)
+public sh_client_spawn(id, bool:newRound)
 {
-if (sh_get_user_has_hero(id,gHeroID) &&is_user_alive(id) && sh_is_active() ) {
+if (sh_get_user_has_hero(id,gHeroID) &&is_user_alive(id) && sh_is_active() &&newRound ) {
 	
 	Teliko_weapons(id)
 	if(sh_is_freezetime()){
 		reset_teliko_user(id)
 		update_max_bullets(id)
 		give_start_counters(id)
-		if(sound_ct_played&&sound_ct_played){
+		if(client_is_within_range(sound_ct_played_player)&&client_is_within_range(sound_t_played_player)){
 			return
 		}
-		new CsTeams:the_team=cs_get_user_team(id)
+		static CsTeams:the_team;
+		the_team=cs_get_user_team(id)
 		switch(the_team){
 			case CS_TEAM_CT:{
 
-				if(!sound_ct_played){
-					emit_sound(id, CHAN_AUTO, PRE_FIRST_BLOOD_SFX, 1.0, 0.0, 0, PITCH_NORM)
-					sound_ct_played = true
+				if(!client_is_within_range(sound_ct_played_player)){
+					sound_ct_played_player = id
+					emit_sound(id, CHAN_STATIC, PRE_FIRST_BLOOD_SFX, 1.0, 0.0, 0, PITCH_NORM)
 				}
 			}
 			case CS_TEAM_T:{
-				if(!sound_t_played){
-					emit_sound(id, CHAN_AUTO, PRE_FIRST_BLOOD_SFX, 1.0, 0.0, 0, PITCH_NORM)
-					sound_t_played = true
+				if(!client_is_within_range(sound_t_played_player)){
+					sound_t_played_player = id
+					emit_sound(id, CHAN_STATIC, PRE_FIRST_BLOOD_SFX, 1.0, 0.0, 0, PITCH_NORM)
 				}
 			}
 		}
@@ -216,9 +217,18 @@ if (sh_get_user_has_hero(id,gHeroID) &&is_user_alive(id) && sh_is_active() ) {
 }
 
 }
+public sh_round_start(){
+	
+
+	emit_sound(0, CHAN_STATIC, PRE_FIRST_BLOOD_SFX, 1.0, 0.0, SND_STOP, PITCH_NORM)
+	emit_sound(0, CHAN_STATIC, PRE_FIRST_BLOOD_SFX, 1.0, 0.0, SND_STOP, PITCH_NORM)
+}
+
 public sh_round_end(){
 
-	sound_t_played=sound_ct_played= false
+	sound_ct_played_player= -1
+	sound_ct_played_player= -1
+
 }
 Teliko_counter_drop_weapon(enemy){
 

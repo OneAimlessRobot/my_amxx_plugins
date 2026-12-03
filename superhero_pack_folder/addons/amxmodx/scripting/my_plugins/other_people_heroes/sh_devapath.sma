@@ -43,7 +43,7 @@ public plugin_init()
 public client_damage ( attacker, victim, damage, wpnindex, hitplace, TA )
 {
 	// if sh is not active, return rest of the code in this function is not called
-	if ( !sh_is_active() ) return
+	if ( !sh_is_active()  || (attacker == victim)  ) return
 	new Float:cooldown = get_pcvar_float(gPcvarCooldown)
 	new Float:percentage = get_pcvar_float(gPcvarPercentage)
 	new damage = get_pcvar_num(gPcvarDamage)

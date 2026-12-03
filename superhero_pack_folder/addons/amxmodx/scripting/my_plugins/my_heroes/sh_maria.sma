@@ -4,6 +4,7 @@
 #define I_WANT_BASIC_MACROS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_CUSTOM_COLORS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_PDATA_ALIASES
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
@@ -234,6 +235,12 @@ maria_heal_loop(id){
 
 	for(new p=0;p<num_found;p++){
 		new i=entlist[p]
+
+		if(!ExecuteHam( Ham_FVisible,id,i)){
+			
+			continue
+
+		}
 		if(!is_user_alive(i)||(i==id)) continue;
 
 		new max_hp_to_check= sh_get_max_hp(i)

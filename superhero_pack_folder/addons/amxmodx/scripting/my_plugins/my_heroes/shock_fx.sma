@@ -1,7 +1,9 @@
 #define I_WANT_CONSTANTS
+#define I_WANT_MISC_FUNCS
 #define I_WANT_BASIC_MACROS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_CUSTOM_COLORS
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "shock_fx_inc/shock_fx.inc"
@@ -139,6 +141,11 @@ shock_user(id,attacker, Float:the_time, bool:should_spread, Float:damage_to_do, 
 			
 			if( sh_get_id_bit(pid,SH_IS_SHOCKED)) continue
 
+			if(!id,pid)){
+				
+				continue
+
+			}
 			directed_spark(id, pid,clamp_macro(floatround(damage_to_do),23,two_fifty_five),60,200,50,LTBLUE,24,0)
 			shock_user(pid,attacker,the_time,should_spread,damage_to_do,spread_radius, spread_to_og_shocker, custom_weapon_id, played_sound)
 		}

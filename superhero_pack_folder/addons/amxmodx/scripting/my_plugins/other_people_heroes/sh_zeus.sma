@@ -72,7 +72,7 @@ public sh_client_spawn(id)
 //----------------------------------------------------------------------------------------------
 public client_damage(attacker, victim, damage, wpnindex)
 {
-	if ( !sh_is_active() ) return
+	if ( !sh_is_active()  || (attacker == victim) ) return
 	if ( !is_user_connected(victim) || !is_user_alive(attacker) ) return
 
 	if ( sh_get_user_has_hero(attacker,gHeroID) && wpnindex != (CSW_KNIFE | CSW_HEGRENADE) && generate_float(0.0, 1.0) <= get_pcvar_float(gPcvarChance) ) {

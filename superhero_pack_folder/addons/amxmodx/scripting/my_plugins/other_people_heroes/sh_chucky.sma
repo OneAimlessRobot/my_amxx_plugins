@@ -270,11 +270,8 @@ public chucky_respawn(parm[])
 
 	client_print(id, print_chat, "[SH](%s) You used %s's Voodoo power to come back to life!", HeroName, HeroName)
 
-	// Double spawn prevents the no HUD glitch
-	// This should eventually be changed to use a better method
 	HasStabbedWithKnife[id]=false
-	spawn(id)
-	spawn(id)
+	ExecuteHamB(Ham_CS_RoundRespawn, id)
 
 	// Respawned by Chucky, it's ok to set cooldown now.
 	new Float:chuckyCooldown = get_pcvar_float(CvarCooldown)

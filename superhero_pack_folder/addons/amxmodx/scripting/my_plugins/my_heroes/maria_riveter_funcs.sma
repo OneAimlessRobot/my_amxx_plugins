@@ -30,7 +30,7 @@
 #define MARIA_RIVETER_WALLHIT_SOUND "weapons/xbow_hit1.wav"
 
 
-#define MARIA_PROJECTILE_EXPLODE_RADIUS 90.0
+#define MARIA_PROJECTILE_EXPLODE_RADIUS 200.0
 #define MARIA_PROJECTILE_EXPLODE_FORCE 2000.0
 #define MARIA_PROJECTILE_KNOCKBCK_DIRECT_RED_PCT 50.0
 #define MARIA_PROJECTILE_KNOCKBACK_DIRECT_REDUCED (MARIA_PROJECTILE_EXPLODE_FORCE* ((MARIA_PROJECTILE_KNOCKBCK_DIRECT_RED_PCT)/100.0))
@@ -522,18 +522,18 @@ public rrrrroovvetoooo_touque_playor(pToucher, pTouched)
 									is_direct_hit,
 									is_direct_hit,
 									_,_,_,_,
-									maria_riveter_wpn_id,_,100)
+									maria_riveter_wpn_id,_,100,true)
 	explosion_custom_entity(pToucher,
 									MARIA_PROJECTILE_EXPLODE_RADIUS,damage,
 									"func_breakable",
 									MARIA_PROJECTILE_EXPLODE_FORCE,
-									explosion_sfx_show_nothing)
+									explosion_sfx_show_nothing,_,_,false)
 	if(is_hostage_map){
 		explosion_custom_entity(pToucher,
 										MARIA_PROJECTILE_EXPLODE_RADIUS,damage,
 										"hostage_entity",
 										MARIA_PROJECTILE_EXPLODE_FORCE,
-										explosion_sfx_show_nothing)
+										explosion_sfx_show_nothing,_,_,true)
 	}
 	remove_entity_safe(pToucher)
 

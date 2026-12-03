@@ -1,8 +1,10 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MATH_FUNCS
+#define I_WANT_MISC_FUNCS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_PDATA_ALIASES
+#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "grim_reaper_inc/grim_reaper_inc.inc"
@@ -142,25 +144,24 @@ return;
 
 swing_connected(Att){
 
-new Vic,att_orig[3],att_aim[3],Float:att_orig_f[3],Float:att_aim_f[3]
+static Vic,Float:att_orig_f[3],Float:att_aim_f[3]
 
-get_user_origin(Att,att_orig);
-get_user_origin(Att,att_aim,3);
-IVecFVec(att_orig,att_orig_f);
-IVecFVec(att_aim,att_aim_f);
-new Float:aim_beam_f[3];
+entity_get_vector(Att, EV_VEC_origin,att_orig_f);
+my_get_aim_origin(Att,att_aim_f);
+static Float:aim_beam_f[3];
 sub_3d_vectors(att_aim_f,att_orig_f,aim_beam_f);
-new Float:aim_len=vector_length(aim_beam_f);
+static Float:aim_len;
+aim_len=vector_length(aim_beam_f);
 multiply_3d_vector_by_scalar(aim_beam_f,1.0/aim_len,aim_beam_f);
 multiply_3d_vector_by_scalar(aim_beam_f,g_reaper_range,aim_beam_f);
 
 add_3d_vectors(att_orig_f,aim_beam_f,att_aim_f);
 
-new num_ents=SH_MAXSLOTS+1
-new ent_list[SH_MAXSLOTS+1];
-#define className "player"
-find_sphere_class(-1, className, (g_reaper_range), ent_list, num_ents,att_aim_f);
-new att_team=get_user_team(Att);
+static ent_list[SH_MAXSLOTS+1], num_ents
+
+num_ents = find_sphere_class(-1, "player", (g_reaper_range), ent_list, num_ents,att_aim_f);
+static att_team;
+att_team = get_user_team(Att);
 for(new i=0;i<num_ents;i++){
 
 	Vic=ent_list[i];
@@ -174,6 +175,12 @@ for(new i=0;i<num_ents;i++){
 	
 		continue
 	}
+	if(!ExecuteHam( Ham_FVisible,Att,Vic)){
+		
+		continue
+
+	}
+	
 	greaper_damage(Vic,Att);
 	return
 }

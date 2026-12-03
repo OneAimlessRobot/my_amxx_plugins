@@ -468,19 +468,97 @@ stock my_get_aim_origin(index, Float:origin[3]) {
 }
 #define my_remove_entity_safe(%1) engfunc(EngFunc_RemoveEntity, %1)
 
-stock bool:my_is_ent_visible(index, entity, ignoremonsters = 0) {
-	new Float:start[3], Float:dest[3];
+stock bool:my_is_ent_visible(index, entity, ignoremonsters = 0, debug_val = 0) {
+	static Float:start[3], Float:dest[3];
 	pev(index, pev_origin, start);
 	pev(index, pev_view_ofs, dest);
 	xs_vec_add(start, dest, start);
 
 	pev(entity, pev_origin, dest);
-	engfunc(EngFunc_TraceLine, start, dest, ignoremonsters, index, 0);
+	static tr;
+	tr = create_tr2()
+	if(tr<=0){
 
-	new Float:fraction;
-	get_tr2(0, TR_flFraction, fraction);
-	if (fraction == 1.0 || get_tr2(0, TR_pHit) == entity)
+		return false
+	}
+	engfunc(EngFunc_TraceLine, start, dest, ignoremonsters, index, tr);
+
+	static Float:fraction;
+	get_tr2(tr, TR_flFraction, fraction);
+	
+	static the_hit_entity;
+	
+	the_hit_entity = get_tr2(tr, TR_pHit)
+
+	free_tr2(tr)
+
+	if(debug_val){
+
+		server_print("Obtained fraction: %0.2f^nIndex entity: %d^nOther entity: %d^nThe hit entity: %d^n",
+																		fraction,
+																		index,
+																		entity,
+																		the_hit_entity)
+	}
+	if (fraction == 1.0 || (the_hit_entity == entity))
 		return true;
+
+	return false;
+}
+stock bool:my_is_ent_visible_mkII(index, entity, ignoremonsters = 0, debug_val = 0) {
+	static Float:start[3], Float:dest[3],
+			Float:direction_vector[3],
+			Float:dest_for_this_crap[3],
+			Float:length_of_direction = 0.0
+
+	entity_get_vector(index, EV_VEC_origin, start);
+
+	entity_get_vector(entity, EV_VEC_origin, dest);
+
+	sub_3d_vectors(dest,start,direction_vector)
+
+
+	length_of_direction = vector_length(direction_vector)
+
+	if(length_of_direction<=0.0){
+
+		length_of_direction = 1.0
+
+	}
+
+	multiply_3d_vector_by_scalar(direction_vector,(1/length_of_direction)*999.0,direction_vector)
+	
+
+	add_3d_vectors(start,direction_vector,dest_for_this_crap)
+	static tr;
+	tr = create_tr2()
+	if(tr<=0){
+
+		return false
+	}
+	engfunc(EngFunc_TraceLine, start, dest_for_this_crap, ignoremonsters, index, tr);
+
+	static Float:fraction;
+	get_tr2(tr, TR_flFraction, fraction);
+	
+	static the_hit_entity;
+	
+	the_hit_entity = get_tr2(tr, TR_pHit)
+
+	free_tr2(tr)
+
+	if(debug_val){
+
+		server_print("Entity visibility mkII: Obtained fraction: %0.2f^nIndex entity: %d^nOther entity: %d^nThe hit entity: %d^n",
+																		fraction,
+																		index,
+																		entity,
+																		the_hit_entity)
+
+	}
+	if ((fraction == 1.0) || (the_hit_entity == entity)){
+		return true;
+	}
 
 	return false;
 }

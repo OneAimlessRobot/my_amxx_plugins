@@ -5,6 +5,7 @@
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_BASIC_MACROS
+#define I_WANT_MATH_FUNCS
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_damage_sources_inc/sh_damage_sources_aux_code.inc"
 #include "sh_aux_stuff/sh_aux_fx_natives_const_pt3.inc"
@@ -33,6 +34,7 @@ new white, smoke;
 
 new precached_explosion_sprite1,precached_explosion_sprite2
 
+new const DEBUG = 0
 public plugin_init(){
 	
 	
@@ -44,6 +46,7 @@ public plugin_init(){
     
 	
 }
+
 
 public plugin_cfg(){
 
@@ -295,10 +298,13 @@ public _explosion_with_origin(iPlugins,iParams){
 	if(sfx_mask>explosion_sfx_show_nothing){
 		explode_fx_aux(iOrigin,floatround(explosion_radius),fx_color,_,sfx_mask)
 	}
-	static entlist[33];
-	new numfound = find_sphere_class(0,"player", explosion_radius ,entlist, 32,fOrigin);
+	static entlist[33], numfound;
+	
+	numfound = find_sphere_class(0,"player", explosion_radius ,entlist, 32,fOrigin);
 
-	new CsTeams:idTeam = cs_get_user_team(explosion_author_id)
+	static CsTeams:idTeam;
+	
+	idTeam = cs_get_user_team(explosion_author_id)
 	
 	for (new i=0; i < numfound; i++)
 	{		
@@ -311,6 +317,7 @@ public _explosion_with_origin(iPlugins,iParams){
 			if(cs_get_user_team(pid)==idTeam){
 				continue
 			}
+			
 			sh_screen_shake(pid,10.0,3.0,10.0)
 		}
 		else if(ignore_owner){
@@ -358,6 +365,10 @@ public _explosion(iPlugins,iParams){
 	static gore_on_kill_threshold;
 	
 	gore_on_kill_threshold = get_param(14)
+
+	static bool:ignore_beyond_walls;
+
+	ignore_beyond_walls = bool:get_param(15)
 	
 	static Float:fOrigin[3];
 	entity_get_vector( ent_id, EV_VEC_origin, fOrigin);
@@ -372,14 +383,16 @@ public _explosion(iPlugins,iParams){
 			emit_sound(ent_id, CHAN_VOICE, custom_sound_sample, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 		}
 	}
-	static entlist[33];
-	new numfound = find_sphere_class(ent_id,"player", explosion_radius ,entlist, 32);
-	new owner_id=((is_user_connected(ent_id))?ent_id:entity_get_edict(ent_id,EV_ENT_owner))
+	static entlist[33], numfound,owner_id
+	numfound = find_sphere_class(ent_id,"player", explosion_radius ,entlist, 32);
+	owner_id =((is_user_connected(ent_id))?ent_id:entity_get_edict(ent_id,EV_ENT_owner))
 
 	if(!is_user_connected(owner_id)){
 		return
 	}
-	new CsTeams:idTeam = cs_get_user_team(owner_id)
+	static CsTeams:idTeam;
+
+	idTeam = cs_get_user_team(owner_id)
 		
 	for (new i=0; i < numfound; i++)
 	{		
@@ -391,6 +404,12 @@ public _explosion(iPlugins,iParams){
 		if(pid!=owner_id){
 			if(cs_get_user_team(pid)==idTeam){
 				continue
+			}
+
+			if(ignore_beyond_walls && !ExecuteHam( Ham_FVisible,ent_id,pid)){
+				
+				continue
+
 			}
 			sh_screen_shake(pid,10.0,3.0,10.0)
 		}
@@ -427,6 +446,10 @@ public _explosion_custom_entity(iPlugins,iParams){
 
 	}
 
+	static bool:ignore_beyond_walls;
+
+	ignore_beyond_walls = bool:get_param(9)
+
 	static Float:fOrigin[3];
 	entity_get_vector( ent_id, EV_VEC_origin, fOrigin);
 
@@ -441,9 +464,29 @@ public _explosion_custom_entity(iPlugins,iParams){
 		}
 	}
 
+	if(DEBUG){
+	
+		server_print("The classname we are looking for in this explosion is: %s^n", ent_classname)
+	
+	}
 	static entlist[33];
 	new numfound = find_sphere_class(ent_id,ent_classname, explosion_radius ,entlist, 32);
-
+	for (new i=0; i < numfound; i++)
+	{	
+		new eid = entlist[i];
+		
+		if(!is_valid_ent(eid)){
+			continue
+		
+		}
+		if(DEBUG){
+			
+			static Float:eorigin[3]
+			entity_get_vector(eid,EV_VEC_origin,eorigin)
+			laser_line(ent_id,fOrigin,eorigin,false,sh_custom_color:{RED,RED,RED},false,true,false)
+		
+		}
+	}
 	new owner_id=entity_get_edict(ent_id,EV_ENT_owner)
 	static Float:entity_hp_left = 0.0
 	for (new i=0; i < numfound; i++)
@@ -452,14 +495,15 @@ public _explosion_custom_entity(iPlugins,iParams){
 		new eid = entlist[i];
 		
 		if(!is_valid_ent(eid)){
-			
-			continue;
-		}
-		if(pev_valid(eid)!=2){
 			continue
 		
 		}
-		pev(eid,pev_health,entity_hp_left)
+		if(ignore_beyond_walls && !ExecuteHam( Ham_FVisible,ent_id,eid)){
+			
+			continue
+
+		}
+		entity_hp_left = entity_get_float(eid,EV_FL_health)
 		if(entity_hp_left <= 0.0){
 
 			continue
@@ -508,14 +552,10 @@ public _explosion_custom_entity_with_origin(iPlugins,iParams){
 		new eid = entlist[i];
 		
 		if(!is_valid_ent(eid)){
-			
-			continue;
-		}
-		if(pev_valid(eid)!=2){
 			continue
 		
 		}
-		pev(eid,pev_health,entity_hp_left)
+		entity_hp_left = entity_get_float(eid,EV_FL_health)
 		if(entity_hp_left <= 0.0){
 
 			continue
@@ -584,6 +624,15 @@ damage_player(hero_id,ent_id,owner_id,pid,Float:radius,Float:peak_power,Float:op
 			dmg_type_to_use,
 			custom_weapon_id,gore_on_kill_threshold)
 
+	if(DEBUG){
+		
+		if(dmg_result == SH_DMG_RESULT_VICTIM_IS_IN_GODMODE){
+
+			sh_chat_message(owner_id,hero_id,"They were in godmode!")
+		}
+
+
+	}
 
 	if(dmg_result> enum_zero){
 		set_velocity_from_origin(pid,mine_origin,force)

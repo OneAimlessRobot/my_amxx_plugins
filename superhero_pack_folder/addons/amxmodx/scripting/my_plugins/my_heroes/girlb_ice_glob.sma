@@ -8,6 +8,7 @@
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_INIT_UTILITIES
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "freeze_fx/freeze_fx.inc"
 #include "girlb_includes/girlb_get_set.inc"
@@ -371,7 +372,7 @@ public player_on_ice_glob_checks(ent_id){
 		pev(id, pev_friction, curr_player_friction)
 		num_found = find_sphere_class(id,GLOB_CLASSNAME,GLOB_SKATING_RADIUS,entlist,charsmax(entlist))
 		if((num_found>0)){
-
+			
 			static count;
 			count = 0
 			for(new fid=0;fid < num_found;fid++){
@@ -384,6 +385,12 @@ public player_on_ice_glob_checks(ent_id){
 				if(!has_landed){
 					
 					continue
+				}
+
+				if(!ExecuteHam( Ham_FVisible,field,id)){
+					
+					continue
+
 				}
 				count++
 				

@@ -8,7 +8,7 @@
 #define I_WANT_BASIC_MACROS
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_MISC_FUNCS_3
-
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
@@ -209,6 +209,11 @@ public seringa_toqueta_de_entiteta(pToucher, pTouched) {
 		new pid = entlist[i];
 		if( !is_user_alive(pid) ) continue
 		
+		if(!ExecuteHam( Ham_FVisible,pToucher,pid)){
+			
+			continue
+
+		}
 		make_effect(pid,id,5.0,gHeroID,fx_num,false)
 	}
 	

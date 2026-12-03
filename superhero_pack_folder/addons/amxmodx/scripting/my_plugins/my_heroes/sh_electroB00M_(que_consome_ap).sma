@@ -1,7 +1,9 @@
 #define I_WANT_CONSTANTS
+#define I_WANT_MISC_FUNCS 
+#define I_WANT_MATH_FUNCS
 #define I_WANT_CUSTOM_COLORS
-#include "sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_include/superheromod.inc"
+#include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
 #include "../my_include/my_author_header.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt4.inc"
@@ -125,7 +127,12 @@ public ElectroB00M_loop(task_id)
 				for ( new j = 0; j < pnum_attacked; j++) {
 					
 					x_attacked = the_players_attacked[j]
+					
+					if(!ExecuteHam( Ham_FVisible,id,x_attacked)){
+						
+						continue
 
+					}
 					if ( (is_user_alive(x_attacked) && get_user_team(id)!=get_user_team(x_attacked)) && x_attacked!=id )
 					{
 						

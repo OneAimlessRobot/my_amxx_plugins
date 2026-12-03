@@ -126,10 +126,10 @@ wildcard_weapons(id)
 //----------------------------------------------------------------------------------------------
 public client_damage(attacker, victim, damage, wpnindex, hitplace)
 {
-	if ( !sh_is_active() ) return
+	if ( !sh_is_active()  || (victim==attacker) ) return
 	if ( !is_user_alive(victim) || !is_user_connected(attacker) ) return
 
-	if ( sh_get_user_has_hero(attacker,gHeroID)&& (wpnindex == CSW_AK47) && (victim!=attacker) ) {
+	if ( sh_get_user_has_hero(attacker,gHeroID)&& (wpnindex == CSW_AK47)) {
 		// do extra damage
 		new extraDamage = floatround(damage * get_pcvar_float(pCvarAK47Mult) - damage)
 		if ( extraDamage > 0){

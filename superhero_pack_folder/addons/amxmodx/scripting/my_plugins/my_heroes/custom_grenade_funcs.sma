@@ -4,7 +4,6 @@
 #include "../include/amxmisc.inc"
 #include "../include/amxconst.inc"
 #include "../my_include/superheromod.inc"
-#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "custom_grenades/custom_grenades.inc"
 
 #include "chaff_fx_inc/chaff_fx.inc"
@@ -34,6 +33,8 @@
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_BASIC_MACROS
 #define I_WANT_MATH_FUNCS
+#define I_WANT_PDATA_ALIASES
+#define I_WANT_INIT_UTILITIES
 #include "sh_aux_stuff/sh_aux_inc.inc"
 
 #include "track_fx_inc/track_fx.inc"
@@ -52,7 +53,14 @@
 
 #define SH_CUSTOM_GRENADE_CLASSNAME "sh_custom_grenade"
 
-new SH_CUSTOM_GRENADE_CHARGE_TASKID
+#define CUSTOM_GRENADE_BOUNCE_SOUND "shmod/custom_grenades/grenade_bounce_sound.wav"
+
+#define GRENADE_TYPE_IS_VALID(%1) (((%1)>enum_zero)&&((%1)<sh_grenade_type))
+
+#define PLAYER_GRENADE_IS_READY(%1,%2) (((grenade_curr_cooldown[%1][%2]<=0.0)))
+
+#define BOT_PLAYER_IS_GRENADE_READY(%1) ((EVERY_USER_IS_BOT||is_user_bot(%1))&&(custom_grenade_cooldown[%1]<=0.0))
+
 enum sh_grenade_struct{
 
     sh_grenade_name[64],
@@ -67,6 +75,7 @@ enum sh_grenade_struct{
 	Float:max_charge_time,
 	Float:throw_period,
 	Float:after_touch_fuse,
+	Float:grenade_total_cooldown,
 	bool:bot_allowed,
 	description[230]
 
@@ -97,6 +106,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.0,
 					9999999.0,
 					12211.0,
+					0.0,
 					false,
 					""},
 	
@@ -113,6 +123,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					true,
 					"Puts players on fire!"},
 
@@ -127,6 +138,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					true,
 					"Shields players from detection!"},
 
@@ -142,6 +154,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					1.0,
+					10.0,
 					false,
 					"Puts players asleep!"},
 
@@ -157,6 +170,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.9,
+					10.0,
 					true,
 					"Gives players fire immunity and puts them out!"},
 
@@ -172,6 +186,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					false,
 					"Shocks players. it may propagate!"},
 
@@ -187,6 +202,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.66,
+					10.0,
 					true,
 					"Freezes players"},
 
@@ -202,6 +218,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					false,
 					"Causes disorientation"},
 
@@ -217,6 +234,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					true,
 					"makes players bleed"},
 
@@ -232,6 +250,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					true,
 					"makes players visible on the radar of the team of who launches it!"},
 
@@ -247,6 +266,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.25,
+					10.0,
 					true,
 					"Concusses and projects players away"},
 
@@ -262,6 +282,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					true,
 					"Makes players wet (pause)"},
 
@@ -277,6 +298,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					true,
 					"Gives a player a random yakui effect"},
 
@@ -292,6 +314,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					true,
 					"Resets the status effects of a player"},
 
@@ -308,6 +331,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					false,
 					"These are supposed to lower a player's attack stat by one stage"},
 
@@ -324,6 +348,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					false,
 					"These are supposed to increase a player's defense stat by one stage"},
 
@@ -340,6 +365,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					false,
 					"These are supposed to reduce a player's attack stat by 6 stages!"},
 
@@ -356,6 +382,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					false,
 					"These are supposed to reduce a player's attack stat by 5 stages!"},
 
@@ -372,6 +399,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					false,
 					"These are supposed to reduce a player's attack stat by 4 stages!"},
 
@@ -388,10 +416,50 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					5.0,
 					1.5,
 					0.5,
+					10.0,
 					false,
 					"These are supposed to reduce a player's attack stat by 3 stages!"}
 
 }
+
+#define GLOBAL_COOLDOWN_PERIOD 0.1
+
+enum player_charging_struct{
+
+	Float:curr_charge_time,
+	sh_grenade_type:the_grenade_type
+
+}
+
+new const DEBUG = 0
+
+new const EVERY_USER_IS_BOT = 1
+
+new curr_grenade_charge[SH_MAXSLOTS+1][player_charging_struct]
+
+#define GLOBAL_CHARGE_PERIOD 0.1
+
+#define CUSTOM_GRENADE_COOLDOWN_TIME 5.0
+
+new Float:grenade_curr_cooldown[SH_MAXSLOTS+1][sh_grenade_type]
+
+new Float:custom_grenade_cooldown[SH_MAXSLOTS+1]
+
+
+new curr_grenade_ammo[SH_MAXSLOTS+1][sh_grenade_type]
+
+new grenade_cooldown_timer_timerstruct[init_timer_entity_struct] 
+			
+			= {"grenade_cooldown_timer","grenade_cooldown_timer_timerstruct_task",GLOBAL_COOLDOWN_PERIOD,-1,-1}
+
+
+
+new grenade_charge_timer_timerstruct[init_timer_entity_struct] 
+			
+			= {"grenade_charge_timer","grenade_charge_timer_timerstruct_task",GLOBAL_CHARGE_PERIOD,-1,-1}
+
+
+
 
 new sh_grenade_type:curr_user_grenade[SH_MAXSLOTS+1] = {sh_grenade_type:0, ...},
 	sh_grenade_type:prev_user_grenade[SH_MAXSLOTS+1] = {sh_grenade_type:0, ...}
@@ -400,15 +468,8 @@ new grenade_change_button_pressed_mask = 0
 new bot_grenade_change_button_pressed_mask = 0
 
 new sh_grenade_armed_mask = 0
-enum player_charging_struct{
 
-	Float:curr_charge_time,
-	sh_grenade_type:the_grenade_type
 
-}
-new curr_charge[SH_MAXSLOTS+1][player_charging_struct]
-
-new curr_grenade_ammo[SH_MAXSLOTS+1][sh_grenade_type]
 
 
 enum cs_grenade_animation_sequences{
@@ -467,7 +528,6 @@ public plugin_init(){
 
 	register_forward(FM_CmdStart, "CmdStart");
 	
-	SH_CUSTOM_GRENADE_CHARGE_TASKID=allocate_typed_task_id(player_task)
 	
 	register_think(SH_CUSTOM_GRENADE_CLASSNAME,"sh_grenade_think")
 
@@ -478,9 +538,15 @@ public plugin_init(){
 	register_entity_as_wall_touchable(SH_CUSTOM_GRENADE_CLASSNAME,"sh_grenade_touch_things")
 	register_custom_touchable(SH_CUSTOM_GRENADE_CLASSNAME,"sh_grenade_touch_things",player_vector,1)
 	
+
+	register_ham_for_weapon_bitsum(Ham_Weapon_PrimaryAttack,NADES_BITSUM,"nades_primary_attack",_,true,true)
 	init_progress_bar_msg_var()
 
 	register_event("CurWeapon","event_curr_grenade","be", "1=1")
+
+	init_monitor_entity_based_global_struct(grenade_cooldown_timer_timerstruct)
+
+	init_monitor_entity_based_global_struct(grenade_charge_timer_timerstruct)
 	
 
 }
@@ -492,6 +558,189 @@ public plugin_natives(){
 	register_native( "give_custom_grenades","_give_custom_grenades")
 	
 	
+}
+public nades_primary_attack(ent_id){
+
+	if(pev_valid(ent_id)!=2){
+
+		return FMRES_IGNORED
+	}
+	
+	static owner;
+
+	owner =  get_pdata_cbase(ent_id, m_pPlayer, XO_WEAPON)
+
+	if(!is_user_alive(owner)){
+
+		return FMRES_IGNORED
+	}
+	if(!GRENADE_TYPE_IS_VALID(curr_user_grenade[owner])){
+
+		return FMRES_IGNORED
+
+	}
+	if(!PLAYER_GRENADE_IS_READY(owner,curr_user_grenade[owner])){
+
+		
+		if(DEBUG){
+
+			sh_chat_message(owner,gHeroID,"Are we a bot?")
+		}
+
+
+		return (EVERY_USER_IS_BOT||is_user_bot(owner))?HAM_SUPERCEDE:HAM_IGNORED
+
+	}
+
+	if(custom_grenade_cooldown[owner]<=0.0){
+
+		if(DEBUG){
+
+			sh_chat_message(owner,gHeroID,"Are we a bot? 222222")
+		}
+		return (EVERY_USER_IS_BOT||is_user_bot(owner))?HAM_SUPERCEDE:HAM_IGNORED
+	}
+
+	if(DEBUG){
+
+		sh_chat_message(owner,gHeroID,"Are we a bot? 3333333")
+	}
+	return FMRES_IGNORED
+
+}
+reset_user_grenade_type_cooldown(id, sh_grenade_type:gren_type){
+	if(GRENADE_TYPE_IS_VALID(gren_type)){
+		grenade_curr_cooldown[id][gren_type]  = sh_grenade_structs_arr[gren_type][grenade_total_cooldown] 
+	}
+}
+reset_grenade_cooldowns(id){
+
+	if(client_is_within_range(id)){
+
+		for(new sh_grenade_type:i = enum_one; i<sh_grenade_type; i++){
+			reset_user_grenade_type_cooldown(id,i)
+		}
+		custom_grenade_cooldown[id] = CUSTOM_GRENADE_COOLDOWN_TIME
+	}
+
+}
+reset_user_custom_grenades(id){
+	if(!sh_is_active()) return
+
+	if(!is_user_connected(id)) return
+	
+	arrayset(curr_grenade_ammo[id],0,sh_grenade_type)
+	
+	curr_user_grenade[id]=enum_zero
+	prev_user_grenade[id]=enum_zero
+
+	for(new sh_grenade_type:i=enum_one;i<sh_grenade_type;i++){
+		
+		strip_weapon_for_my_grenade_heroes(id,_,
+					sh_grenade_structs_arr[i][sh_grenade_weapon_classid],true)	
+	}
+
+	reset_grenade_cooldowns(id)
+
+	uncharge_user_primitive(id)
+}
+public grenade_cooldown_timer_timerstruct_task(entity_id){
+
+	if(!is_valid_ent(entity_id)){
+
+		return PLUGIN_CONTINUE
+	}
+	if(!sh_is_active()){
+
+		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + GLOBAL_COOLDOWN_PERIOD)
+		return PLUGIN_CONTINUE
+	}
+	if(sh_is_freezetime()){
+		
+		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + GLOBAL_COOLDOWN_PERIOD)
+		return PLUGIN_CONTINUE
+	}
+
+	
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		
+		id = the_players[i]
+
+		for(new sh_grenade_type:i = enum_one; i< sh_grenade_type;i++){
+		
+			if(grenade_curr_cooldown[id][i] >0.0){
+		
+				grenade_curr_cooldown[id][i]  =
+				
+								max_macro(0.0, grenade_curr_cooldown[id][i] - GLOBAL_COOLDOWN_PERIOD)
+		
+			}
+
+		}
+
+		if(custom_grenade_cooldown[id] > 0.0){
+
+			custom_grenade_cooldown[id] =
+							max_macro(0.0, custom_grenade_cooldown[id] - GLOBAL_COOLDOWN_PERIOD)
+		}
+	
+	}
+	
+
+	entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + GLOBAL_COOLDOWN_PERIOD)
+	return PLUGIN_CONTINUE
+
+
+}
+public grenade_charge_timer_timerstruct_task(entity_id){
+
+	if(!is_valid_ent(entity_id)){
+
+		return PLUGIN_CONTINUE
+	}
+	if(!sh_is_active()){
+
+		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + GLOBAL_CHARGE_PERIOD)
+		return PLUGIN_CONTINUE
+	}
+	if(sh_is_freezetime()){
+		
+		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + GLOBAL_CHARGE_PERIOD)
+		return PLUGIN_CONTINUE
+	}
+
+	
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		
+		id = the_players[i]
+
+
+
+			
+		new my_weapon_ids:wpn_id=my_weapon_ids:get_user_weapon(id)
+		if((wpn_id==sh_grenade_structs_arr[curr_user_grenade[id]][sh_grenade_weapon_classid])&&
+					Get_BitVar(sh_grenade_armed_mask,id)){
+			
+			curr_grenade_charge[id][curr_charge_time]=floatadd(curr_grenade_charge[id][curr_charge_time],GLOBAL_CHARGE_PERIOD)
+
+			if(((100.0*(curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[curr_user_grenade[id]][max_charge_time])))>100.0){
+				
+				launch_custom_grenade(id,curr_user_grenade[id])
+				continue
+			}
+
+			
+		}
+	}
+
+	entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + GLOBAL_CHARGE_PERIOD)
+	return PLUGIN_CONTINUE
+
+
 }
 public print_grenades(id,level,cid){
 
@@ -551,28 +800,26 @@ grenade_switch_notification(id){
 			sh_grenade_structs_arr[curr_user_grenade[id]][sh_grenade_name]);
 	}
 }
-
-uncharge_user_primitive(id){
-	if(is_user_connected(id)&&!is_user_bot(id)){
-
-		progressBar(id,0)
-	}
-
-	curr_charge[id][curr_charge_time]=0.0;
-	UnSet_BitVar(sh_grenade_armed_mask ,id)
-}
 public event_curr_grenade(id){
 	
 	if(!sh_is_active()) return PLUGIN_CONTINUE;	
 	
 	new my_weapon_ids:wpn_id=my_weapon_ids:0
-	new bool:user_has_grenade=user_has_grenade_on(id, wpn_id)
+	static bool:user_has_grenade = false,
+			bool:user_had_grenade = false
+
+	user_had_grenade = user_has_grenade
+
+	user_has_grenade=user_has_grenade_on(id, wpn_id)
 
 	prev_user_grenade[id]=curr_user_grenade[id]
 	
 	if(!user_has_grenade){
 		
-		uncharge_user_primitive(id)
+		if(user_had_grenade){
+		
+			uncharge_user_primitive(id)
+		}
 		return PLUGIN_CONTINUE
 	
 	}
@@ -589,7 +836,7 @@ public event_curr_grenade(id){
 				if(curr_user_grenade[id]!=prev_user_grenade[id]){
 					
 					grenade_switch_notification(id)
-					uncharge_user_primitive(id)
+					uncharge_user_primitive(id, cs_grenade_deploy)
 				}
 				return PLUGIN_CONTINUE
 		}
@@ -597,7 +844,6 @@ public event_curr_grenade(id){
 	curr_user_grenade[id]=sh_grenade_type:0
 	return PLUGIN_CONTINUE
 }
-
 bool:switch_grenade_logic(id,my_weapon_ids:wpn_id){
 	
 	static bool:changed_greande;
@@ -621,12 +867,10 @@ bool:switch_grenade_logic(id,my_weapon_ids:wpn_id){
 		prev_user_grenade[id]=curr_user_grenade[id]
 		curr_user_grenade[id]=curr
 
-		switch_grenade_animation_on_player(id,
-						cs_grenade_deploy)
 		if(prev_user_grenade[id]>GREN_NONE){
 			grenade_switch_notification(id)
 		}
-		uncharge_user_primitive(id)
+		uncharge_user_primitive(id,cs_grenade_deploy)
 		break;
 	}
 	return changed_greande;
@@ -678,7 +922,7 @@ public CmdStart(id, uc_handle)
 	
 	prev_button = entity_get_int(id, EV_INT_oldbuttons)
 
-	if(is_user_bot(id)){
+	if(BOT_PLAYER_IS_GRENADE_READY(id)){
 
 		if((button & IN_ATTACK)&&(!(prev_button & IN_ATTACK))){
 
@@ -696,14 +940,15 @@ public CmdStart(id, uc_handle)
 					
 					
 					if(wpn_id!=sh_grenade_structs_arr[curr][sh_grenade_weapon_classid]||
-								(curr_grenade_ammo[id][curr]<=0) || !sh_grenade_structs_arr[curr][bot_allowed]){
+								(curr_grenade_ammo[id][curr]<=0) || !sh_grenade_structs_arr[curr][bot_allowed] 
+								|| !PLAYER_GRENADE_IS_READY(id,curr)){
 						
 						curr= ((curr+sh_grenade_type:1)%sh_grenade_type)
 						continue
 					}
 					prev_user_grenade[id]=curr_user_grenade[id]
 					curr_user_grenade[id]=curr
-					curr_charge[id][curr_charge_time] = (sh_grenade_structs_arr[gren_type][min_charge_time] +
+					curr_grenade_charge[id][curr_charge_time] = (sh_grenade_structs_arr[gren_type][min_charge_time] +
 									
 									(generate_float(0.1,0.99) *
 								
@@ -723,7 +968,7 @@ public CmdStart(id, uc_handle)
 
 			UnSet_BitVar(bot_grenade_change_button_pressed_mask,id)
 		}
-		return FMRES_IGNORED
+		return FMRES_SUPERCEDE
 
 	}
 	
@@ -731,38 +976,31 @@ public CmdStart(id, uc_handle)
 	changed_custom_grenade=handle_grenade_change_button(id,wpn_id,button)
 	is_same_grenade=(!changed_custom_grenade)
 	
-	attk2_pressed= bool:(button & IN_ATTACK2)
 
 	if(!is_same_grenade) return FMRES_IGNORED
-	
-	if(attk2_pressed&&(prev_button & IN_ATTACK2))
+
+
+	attk2_pressed= bool:(button & IN_ATTACK2)
+
+	if(attk2_pressed&&(prev_button & IN_ATTACK2)&&PLAYER_GRENADE_IS_READY(id,gren_type))
 	{
 		//no need to consume attack2. cs doesnt use it with grenades!
 
 		if( !(is_user_alive(id))) return FMRES_IGNORED
 		
 		if(!Get_BitVar(sh_grenade_armed_mask,id)){
-			Set_BitVar(sh_grenade_armed_mask,id)
-			curr_charge[id][curr_charge_time]=0.0
-			switch_grenade_animation_on_player(id,cs_grenade_pullpin)
-			progressBar(id,
-					floatround(sh_grenade_structs_arr[gren_type][max_charge_time]))
-			charge_user(id,gren_type)
-
+			
+			charge_user_primitive(id,gren_type)
 		}
 	}
 	else if(Get_BitVar(sh_grenade_armed_mask,id)){
-		if((curr_charge[id][curr_charge_time]>=sh_grenade_structs_arr[gren_type][min_charge_time])){
+		if((curr_grenade_charge[id][curr_charge_time]>=sh_grenade_structs_arr[gren_type][min_charge_time])){
 			launch_custom_grenade(id,gren_type)
 			
 		}
-		else if(curr_charge[id][curr_charge_time]>0.0){
-
-			uncharge_user_primitive(id)
-			switch_grenade_animation_on_player(id,
-											cs_grenade_idle)
+		else{
+			uncharge_user_primitive(id, cs_grenade_idle)
 		}
-
 	}
 	if(ent){
 
@@ -790,7 +1028,42 @@ public sh_round_new(){
 	remove_entity_name(SH_CUSTOM_GRENADE_CLASSNAME)
 
 }
+uncharge_user_primitive(id, cs_grenade_animation_sequences:played_anim = enum_minus_one){
 
+	if(!client_is_within_range(id)){
+
+		return
+	}
+	curr_grenade_charge[id][curr_charge_time] = 0.0;
+	
+	progressBar(id, 0)
+
+	UnSet_BitVar(sh_grenade_armed_mask,id)
+
+	if((played_anim>enum_minus_one)&&(played_anim<cs_grenade_animation_sequences)){
+
+		switch_grenade_animation_on_player(id,
+										played_anim)
+	
+	}
+}
+charge_user_primitive(id, sh_grenade_type:gren_type){
+
+	if(!client_is_within_range(id)){
+
+		return
+	}
+
+
+	curr_grenade_charge[id][curr_charge_time]=0.0;
+	Set_BitVar(sh_grenade_armed_mask,id)
+
+	progressBar(id,
+			floatround(sh_grenade_structs_arr[gren_type][max_charge_time]))
+
+	switch_grenade_animation_on_player(id,cs_grenade_pullpin)
+
+}
 public _give_custom_grenades(iPlugin, iParams){
 	new id=get_param(1)
 	new sh_grenade_type:gren_type= sh_grenade_type:get_param(2)
@@ -815,45 +1088,6 @@ give_custom_grenades_aux(id,sh_grenade_type:gren_type, grenade_ammount){
 		curr_grenade_ammo[id][gren_type]=grenade_ammount
 	}
 
-}
-public charge_task(any:param[1],id){
-	if(!sh_is_active()||sh_is_freezetime()) return
-
-	new sh_grenade_type:the_type= sh_grenade_type:param[0]
-	id-=SH_CUSTOM_GRENADE_CHARGE_TASKID
-
-	if(!is_user_alive(id)) return
-
-
-	new my_weapon_ids:wpn_id=my_weapon_ids:get_user_weapon(id)
-
-	curr_charge[id][curr_charge_time]=floatadd(curr_charge[id][curr_charge_time],SH_CUSTOM_GRENADE_CHARGE_PERIOD)
-	
-	if(((wpn_id==sh_grenade_structs_arr[the_type][sh_grenade_weapon_classid])&&
-				curr_user_grenade[id]==the_type)&&
-				Get_BitVar(sh_grenade_armed_mask,id)){
-
-		if(((100.0*(curr_charge[id][curr_charge_time]/sh_grenade_structs_arr[the_type][max_charge_time])))>100.0){
-
-			launch_custom_grenade(id,the_type)
-
-		}
-		else{
-			set_task(SH_CUSTOM_GRENADE_CHARGE_PERIOD,"charge_task",id+SH_CUSTOM_GRENADE_CHARGE_TASKID,param,sizeof(param))
-		}
-	}
-	
-	
-	
-}
-charge_user(id,sh_grenade_type:the_type){
-	new parm[1]
-	parm[0]=the_type
-	if(task_exists(id+SH_CUSTOM_GRENADE_CHARGE_TASKID)){
-
-		return
-	}
-	charge_task(parm,id+SH_CUSTOM_GRENADE_CHARGE_TASKID)
 }
 public _set_custom_grenade_ammo(iPlugin,iParams){
 	new id=get_param(1)
@@ -888,7 +1122,11 @@ if(!is_user_alive(id)){
 static Float:user_vel[3],
 	sh_grenade_type:the_type
 
-the_type = curr_charge[id][the_grenade_type]
+the_type = curr_grenade_charge[id][the_grenade_type]
+
+reset_user_grenade_type_cooldown(id, the_type)
+
+custom_grenade_cooldown[id] = CUSTOM_GRENADE_COOLDOWN_TIME
 /*
 
 set grenade type!
@@ -906,7 +1144,6 @@ add_3d_vectors(Velocity,user_vel,Velocity)
 
 set_pev(Ent, pev_velocity ,Velocity)
 
-uncharge_user_primitive(id)
 
 new my_weapon_ids:the_wpn_gren_id = sh_grenade_structs_arr[the_type][sh_grenade_weapon_classid]
 
@@ -927,7 +1164,10 @@ if(curr_grenade_ammo[id][the_type]<=0)
 		client_print(id, print_center, "You are out of %s grenades.",
 								sh_grenade_structs_arr[the_type][sh_grenade_name])
 	}
-	switch_grenade_logic(id, the_wpn_gren_id)
+	if(!switch_grenade_logic(id, the_wpn_gren_id)&&user_has_weapon(id, CSW_KNIFE)){
+
+		sh_switch_weapon(id, CSW_KNIFE)
+	}
 }
 else{
 	if(!is_user_bot(id)){
@@ -935,11 +1175,11 @@ else{
 								get_custom_grenade_ammo(id,the_type),
 								sh_grenade_structs_arr[the_type][sh_grenade_name])
 	}
+	uncharge_user_primitive(id, cs_grenade_idle)
 
 }
-grenade_flags_and_fields[Ent][has_touched_a_player] = false
 
-sh_switch_weapon(id,CSW_KNIFE)
+grenade_flags_and_fields[Ent][has_touched_a_player] = false
 
 emit_sound(id, CHAN_WEAPON, THROWABLE_LAUNCH_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 gren_trail_fx(Ent,the_type)
@@ -960,16 +1200,18 @@ if(!is_user_alive(id)){
 
 	return
 }
+
 switch_grenade_animation_on_player(id,cs_grenade_throw)
 
 static func_id;
 func_id = get_func_id("custom_grenade_post_launch_callback",PLUGIN_ID_HERE)
 
-curr_charge[id][the_grenade_type] = the_type
+curr_grenade_charge[id][the_grenade_type] = the_type;
+
 
 launch_projectile_native(id,
 	sh_grenade_structs_arr[the_type][sh_grenade_throw_speed]*
-				(curr_charge[id][curr_charge_time]/sh_grenade_structs_arr[the_type][max_charge_time]),
+				(curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[the_type][max_charge_time]),
 	1.0,
 	SH_CUSTOM_GRENADE_CLASSNAME,
 	sh_grenade_structs_arr[the_type][sh_grenade_modelname],
@@ -1081,6 +1323,11 @@ for( new i= 0;(i< numfound);i++){
 	new pid = entlist[i];
 	if( !is_user_alive(pid) ) continue
 	
+	if(!ExecuteHam( Ham_FVisible,id_grenade,pid)){
+		
+		continue
+
+	}
 	gren_effect_user(id_grenade,pid,owner,the_type)
 }
 
@@ -1142,27 +1389,16 @@ for(new sh_grenade_type:i=sh_grenade_type:1;i<sh_grenade_type;i++){
 
 
 }
-reset_user_custom_grenades(id){
-	if(!sh_is_active()) return
-
-	if(!is_user_connected(id)) return
-	
-	arrayset(curr_grenade_ammo[id],0,sh_grenade_type)
-	
-	curr_user_grenade[id]=enum_zero
-	prev_user_grenade[id]=enum_zero
-
-	for(new sh_grenade_type:i=enum_one;i<sh_grenade_type;i++){
-		
-		strip_weapon_for_my_grenade_heroes(id,_,
-					sh_grenade_structs_arr[i][sh_grenade_weapon_classid],true)	
-	}
-
-	uncharge_user_primitive(id)
-}
 public sh_client_death(id)
 {
 	reset_user_custom_grenades(id)
+}
+
+public sh_client_spawn(id)
+{
+	
+	reset_grenade_cooldowns(id)
+
 }
 public client_connect(id){
 
@@ -1294,7 +1530,8 @@ bool:gren_effect_neutral(grenade_ent, sh_grenade_type:gren_type, Float:the_origi
 						255,
 						0.04*sh_grenade_structs_arr[gren_type][blast_radius])
 
-			explosion(-1,grenade_ent,sh_grenade_structs_arr[gren_type][blast_radius],100.0,2000.0,0,1,_,explosion_sfx_show_nothing)
+			explosion(-1,grenade_ent,sh_grenade_structs_arr[gren_type][blast_radius],100.0,2000.0,0,1,_,explosion_sfx_show_nothing,
+								_,_,_,_,_,true)
 			return false
 		}
 		default:{

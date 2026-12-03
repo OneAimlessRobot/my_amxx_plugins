@@ -689,7 +689,7 @@ public reika_kd(id)
                             cvar_val(float, pcvar_reika_explosion_radius),
                             damage_consumed,
                             cvar_val(float, pcvar_reika_explosion_force)
-                            ,1,1)
+                            ,1,1,_,_,_,_,_,_,_,true)
             
         }
         else{

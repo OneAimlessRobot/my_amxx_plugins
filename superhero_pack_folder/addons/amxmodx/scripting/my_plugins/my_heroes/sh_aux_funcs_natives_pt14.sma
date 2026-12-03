@@ -102,7 +102,7 @@ public bool:_generic_weapon_tracer_logic(iPlugins, iParams){
 		get_user_origin(Attacker, vec2, 3) // termina; where your bullet goes (4 is cs-only)
 		IVecFVec(vec1,fvec1)
 		IVecFVec(vec2,fvec2)
-		laser_line(Attacker,fvec1, fvec2,true,color_vector_indices,false,
+		laser_line(Attacker,fvec1, fvec2,true,color_vector_indices,false,false,
 					bool:(the_bitsum_flags & tracer_sfx_show_play_shoot_sound),
 					shoot_sound_sample)
 	}

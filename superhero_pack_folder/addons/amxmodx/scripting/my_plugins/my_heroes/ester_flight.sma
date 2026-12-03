@@ -676,9 +676,7 @@ public ester_respawn(parm[2])
 	sh_chat_message(id,gHeroID, "%d attempts to change left",
 			cvar_val(num,pcvar_ester_total_respawn_attempts)-g_ester_respawned_attempts[id])
 
-	// Double spawn prevents the no HUD glitch
 	
-	revival(id)
 	revival(id)
 	ester_set_reborn_mode_primitive(id,1)
 	if(g_ester_respawned_attempts[id]<=0){
@@ -798,7 +796,8 @@ public BlowUp(param[1],id)
 			cvar_val(float,pcvar_ester_explosion_damage)
 			,_,
 			cvar_val(bool,pcvar_ester_explosion_ignore_user),
-			_,_,_,_,_,ester_rebirth_wpn_id,SH_NEW_DMG_ENERGY_BLAST)
+			_,_,_,_,_,ester_rebirth_wpn_id,SH_NEW_DMG_ENERGY_BLAST,
+			_,false)
 		set_task(ESTER_REBORN_EXPLOSION_PERIOD,"BlowUp",id+ESTER_REBORN_EXPLOSION_DELAY_TASKID,param,1)
 	}
 	else{
@@ -807,9 +806,9 @@ public BlowUp(param[1],id)
 		
 	
 }
-public revival(id)
+revival(id)
 {
-	ExecuteHamB(Ham_Spawn, id) 
+	ExecuteHamB(Ham_CS_RoundRespawn, id) 
 	if(is_user_alive(id)){
 		sh_screen_fade(id, 0.0, 0.0, 0, 0, 0, 255 )  //Black flash indicating revival
 	}
@@ -851,7 +850,7 @@ public ester_break_shit(pToucher,pTouched){
 	explosion_custom_entity(pToucher,
 							150.0,(0.2*killer_speed),
 							"func_breakable",
-							cvar_val(float, pcvar_ester_fly_knock_enemies_force))
+							cvar_val(float, pcvar_ester_fly_knock_enemies_force),_,_,_,false)
 
 	pev(pToucher, pev_velocity,killer_velocity)
 	multiply_3d_vector_by_scalar(killer_velocity,0.5,killer_velocity)
@@ -909,7 +908,8 @@ killer_speed=max_macro(1.0,vector_length(killer_velocity))
 
 explosion(gHeroID,pToucher,150.0,(0.2*killer_speed),
 		cvar_val(float, pcvar_ester_fly_knock_enemies_force),1,
-			_,_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST)
+			_,_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,
+			_,true)
 
 pev(pToucher, pev_velocity,killer_velocity)
 multiply_3d_vector_by_scalar(killer_velocity,0.5,killer_velocity)

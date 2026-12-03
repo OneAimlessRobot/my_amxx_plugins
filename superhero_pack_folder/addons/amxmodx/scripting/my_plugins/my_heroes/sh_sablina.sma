@@ -3,8 +3,8 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_MISC_FUNCS
-#include <float>
-#include <xs>
+#define I_WANT_XS_FUNCS
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #define I_WANT_CUSTOM_COLORS
@@ -634,6 +634,12 @@ public sablina_spike_think(ent_id){
 			continue
 		
 		}
+
+		if(!ExecuteHam( Ham_FVisible,ent_id,pid)){
+			
+			continue
+
+		}
 		hit_someone=true
 		directed_spark(ent_id,pid,10,1,200,20,WHITE,5,0)
 		sh_set_stun(pid,the_stun_duration,50.0)
@@ -656,13 +662,13 @@ public sablina_spike_think(ent_id){
 	
 	explosion(gHeroID,ent_id,the_radius,the_damage,0.0,1,1,_,
 				explosion_sfx_show_shockwave|explosion_sfx_show_smoke,
-										LAVENDER,_,stone_spike_wpn_id)
+										LAVENDER,_,stone_spike_wpn_id,_,_,true)
 
 	explosion_custom_entity(ent_id,
 							the_radius,
 							the_damage,
 							"func_breakable",
-							0.0,explosion_sfx_flags:0)
+							0.0,explosion_sfx_flags:0,_,_,false)
 	
 
 

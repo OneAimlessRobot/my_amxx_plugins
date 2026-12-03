@@ -49,7 +49,7 @@ public plugin_init()
 public client_damage(attacker, victim, damage, wpnindex) 
 { 
 	if ( !sh_is_active() ) return 
-	if ( !is_user_connected(victim) || !is_user_alive(attacker) ) return 
+	if ( !is_user_connected(victim) || !is_user_alive(attacker) || (victim==attacker) ) return 
 	
 	new armor, CsArmorType:armortype 
 	armor = cs_get_user_armor(victim, armortype) 

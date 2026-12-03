@@ -41,7 +41,7 @@ public plugin_init()
 //----------------------------------------------------------------------------------------------
 public client_damage(attacker, victim, damage, wpnindex)
 {
-	if ( !sh_is_active() || victim==attacker ) return
+	if ( !sh_is_active() || (victim==attacker) ) return
 	if ( !is_user_connected(victim) || !is_user_alive(attacker) ) return
 
 	// Should nades not count? maybe remove them later

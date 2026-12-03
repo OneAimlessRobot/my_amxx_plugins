@@ -1,4 +1,6 @@
 #define I_WANT_QUICK_CHECKS
+#define I_WANT_MISC_FUNCS
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "tomie_yu_inc/tomie_yu.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
@@ -76,6 +78,11 @@ public sh_gore_effect_pre(&gored_id, Float:vic_origin[3],Float:origin[3]){
 		
 		if(sh_clients_are_same_team(pid,gored_id)||((gored_id==pid)&&gored_id_has_tomie)) continue
 
+		if(!ExecuteHam( Ham_FVisible,gored_id,pid)){
+			
+			continue
+
+		}
 		if(sh_get_user_has_hero(pid,gHeroID)){
 			
 			sh_chat_message(pid,gHeroID,"(reacting to gore): Wooow! Thats so coool... I- I mean-- oh nooo")

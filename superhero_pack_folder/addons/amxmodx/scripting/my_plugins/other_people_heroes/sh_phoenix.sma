@@ -154,10 +154,7 @@ public positionChangeTimer(id)
 		return
 	}
 
-
-	// Double spawn prevents the no HUD glitch
-	ExecuteHamB(Ham_Spawn, id) 
-	ExecuteHamB(Ham_Spawn, id)
+	ExecuteHamB(Ham_CS_RoundRespawn, id)
 
 	// Teleport the player
 	set_pev(id, pev_origin, g_savedOrigin[id])
@@ -195,7 +192,7 @@ public BlowUp(id)
 	remove_glow_user(id, PRIO_RENDER_POWERUP,16,kRenderNormal,_,gHeroID)
 	set_hudmessage(192, 80, 100, 0.05, 0.65, 2, 0.02, 3.0, 0.01, 0.1,-1,200)
 	ShowSyncHudMsg(0,gPhoenixHudSync,"%s was Re-Born using the power of the Phoenix!",name)
-	explosion(gHeroID,id,float(dmgRadius),float(maxDamage),_,1,_,_,_,RED)
+	explosion(gHeroID,id,float(dmgRadius),float(maxDamage),_,1,_,_,_,RED,_,_,_,_,true)
 
 }
 //----------------------------------------------------------------------------------------------

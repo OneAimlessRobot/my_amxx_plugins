@@ -45,7 +45,7 @@ public sh_client_spawn(id)
 
 public client_damage(attacker, victim)
 {
-	if(!is_user_alive(attacker) ||!is_user_alive(victim)|| victim==attacker) return
+	if(!is_user_alive(attacker) ||!is_user_alive(victim)  || (victim==attacker)) return
 
 	if(!sh_is_active()) return
 	

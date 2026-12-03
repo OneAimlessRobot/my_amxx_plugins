@@ -7,6 +7,7 @@
 #define I_WANT_MATH_VECTORS
 #define I_WANT_INIT_UTILITIES
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
@@ -886,6 +887,12 @@ public apply_teleport(id,field_inside) {
 
 					continue
 				}
+
+				if(!ExecuteHam( Ham_FVisible,field_id,pid)){
+					
+					continue
+
+				}
 				if(sh_clients_are_same_team(id,pid)){
 
 					sh_chat_message(pid, gHeroID,"Flora asks: ^"Hey! Do you like bugs?^"")
@@ -956,6 +963,12 @@ public field_think(ent)
 			if(pid==owner){
 
 				continue
+			}
+
+			if(!ExecuteHam( Ham_FVisible,ent,pid)){
+				
+				continue
+
 			}
 			if(!is_user_alive(pid)){
 				if(is_user_connected(pid)){

@@ -7,12 +7,15 @@
 #define VERSION "1.0.0"
 #include "../my_include/my_author_header.inc"
 #include "sh_aux_stuff/sh_aux_fx_natives_const_pt8.inc"
+#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt8.inc"
 #include "../my_include/auxiliar_stuff.inc"
 
 new gMessageId_curweapon,
 	gMessageId_Armor
 
+
+new NUM_PLAYERS_TASKID
 
 public plugin_init(){
 
@@ -30,6 +33,9 @@ public plugin_init(){
 	register_message(gMessageId_Armor, "on_Battery_msg")
 	register_forward(FM_UpdateClientData, "fm_UpdateClientDataPost", 1)
 	
+	NUM_PLAYERS_TASKID = allocate_typed_task_id(generic_task)
+
+	set_task(0.1,"num_players_task",)
 }
 
 public plugin_cfg(){
@@ -129,8 +135,17 @@ public CmdStart(id, uc_handle)
 }
 public sh_client_spawn(id){
 
-	sh_give_weapon(id,CSW_KNIFE)
-		
+	give_item(id,"weapon_knife")
+	if (get_user_team(id)==1){
+		give_item(id,"weapon_glock18")
+		give_item(id,"ammo_9mm")
+		give_item(id,"ammo_9mm")
+	}
+	else{
+		give_item(id,"weapon_usp")
+		give_item(id,"ammo_45acp")
+		give_item(id,"ammo_45acp")
+	}
 	if(client_is_within_range(id)){
 
 		sh_assign_id_bit(id,SH_USER_IS_FLYING, false)

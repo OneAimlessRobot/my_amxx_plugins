@@ -86,6 +86,7 @@ native fade_screen_user(id)
 native laser_line(ent_id,Float:Pos[3], Float:vEnd[3],killbeam,
       sh_custom_color:color_constants[3]={RED,BLUE,CUSTOM},
       bool:for_one=false,
+      bool:reliable=false,
       bool:make_sound=false,
       const default_sound_sample[]=LASER_LINE_DEFAULT_SOUND);
 

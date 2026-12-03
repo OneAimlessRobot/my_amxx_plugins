@@ -361,7 +361,7 @@ public CmdStart(attacker, uc_handle)
 						return FMRES_IGNORED
 					}
 					engfunc(EngFunc_TraceLine, vOrigin, vEnd, 0, attacker, tr)
-					laser_line(attacker,vOrigin,vEnd,false, sh_custom_color:{RED,RED,RED},true,false)
+					laser_line(attacker,vOrigin,vEnd,false, sh_custom_color:{RED,RED,RED},true,false,false)
 					get_tr2(tr, TR_vecEndPos, vTrace)
 					id = get_tr2(tr, TR_pHit)
 					

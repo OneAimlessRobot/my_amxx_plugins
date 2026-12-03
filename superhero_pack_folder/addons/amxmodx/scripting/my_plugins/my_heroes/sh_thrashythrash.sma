@@ -414,15 +414,12 @@ public BlowUp(id,bool:died)
 		maxdamage= xplodedmg
 	}
 
-	static Float:origin[3]
 
-	pev(id,pev_origin,origin)
-
-	explosion_with_origin(gHeroID,id,origin,
+	explosion(gHeroID,id,
 					float(damradius),
 					float(maxdamage),
 					_,1,1,
-					_,_,_,_,_,100)
+					_,_,_,_,_,_,100,true)
 	
 	return PLUGIN_CONTINUE;
 }

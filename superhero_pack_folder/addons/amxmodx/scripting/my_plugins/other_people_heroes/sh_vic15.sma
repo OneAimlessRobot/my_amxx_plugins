@@ -38,7 +38,7 @@ public plugin_init()
 	create_cvar("vic15_auraradius", "300")
 
 	// FIRE THE EVENT TO CREATE THIS SUPERHERO!
-	gHeroID=shCreateHero(g_heroName, "15th Sacrament", "Deal damage to enemies merely by standing near them and always come back to life. Be careful of triggered deaths!", false, "vic15_level")
+	gHeroID=shCreateHero(g_HeroName, "15th Sacrament", "Deal damage to enemies merely by standing near them and always come back to life. Be careful of triggered deaths!", false, "vic15_level")
 
 	sh_assign_hero_bit(gHeroID,SH_ANNOYING_HERO,true);
 
@@ -95,11 +95,8 @@ public vic15_respawn(parm[])
 	if(Get_BitVar(already_respawn_died,id)){
 		return
 	}
-	// Double spawn prevents the no HUD glitch
-	//user_spawn(id)
-	//user_spawn(id)
+
 	set_task(0.1, "revival", id)
-	set_task(0.3, "revival", id)
 
 
 	set_task(0.4, "vic15_teleport", id)
@@ -124,18 +121,7 @@ public vic15_teleport(id)
 {
 	if(is_user_connected(id)){// Teleport the player
 		set_pev(id, pev_origin, g_savedOrigin[id])
-		if (get_user_team(id)==1){
-			give_item(id,"weapon_knife")
-			give_item(id,"weapon_glock18")
-			give_item(id,"ammo_9mm")
-			give_item(id,"ammo_9mm")
-		}
-		else{
-			give_item(id,"weapon_knife")
-			give_item(id,"weapon_usp")
-			give_item(id,"ammo_45acp")
-			give_item(id,"ammo_45acp")
-		}
+		
 		emit_sound(id, CHAN_STATIC, "misc/victim15_revive.wav", 0.8, ATTN_NORM, 0, PITCH_NORM)
 
 		positionChangeTimer(id)
@@ -221,8 +207,8 @@ public revival(id)
 			sh_chat_message(id,gHeroID,"You already died by respawning in a wall once! You won't be spawned again")
 			return
 		}
-		ExecuteHamB(Ham_Spawn, id) 
-		setScreenFlash(id, 0, 0, 0, 10, 255 )  //Black flash indicating revival
+		ExecuteHamB(Ham_CS_RoundRespawn, id) 
+		setScreenFlash(id, 0, 0, 0, 10, 255 )
 	}
 }
 //----------------------------------------------------------------------------------------------

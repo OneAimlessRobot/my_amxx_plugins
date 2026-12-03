@@ -20,6 +20,11 @@ DEFINES FOR COMPILE TIME OPTIMIZATION:
 #include <fakemeta_util>
 #endif
 
+#if defined I_WANT_XS_FUNCS
+#include <xs>
+#include <float>
+#endif
+
 #if defined I_WANT_CONSTANTS
 #include "sh_aux_consts.inc"
 #endif

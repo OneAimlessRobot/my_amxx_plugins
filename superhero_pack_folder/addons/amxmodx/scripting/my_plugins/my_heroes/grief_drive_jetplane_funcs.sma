@@ -175,18 +175,18 @@ public plugin_natives(){
 	
 }
 explode_jet_entity(jet){
-	explosion(gHeroID,jet,cvar_val(float, pcvar_jetplane_hp),cvar_val(float, pcvar_jetplane_hp),-1.0,1,_,1.1,_,_,_,custom_dmg_id_grief_drive_mayday,_,100)
+	explosion(gHeroID,jet,cvar_val(float, pcvar_jetplane_hp),cvar_val(float, pcvar_jetplane_hp),-1.0,1,_,1.1,_,_,_,custom_dmg_id_grief_drive_mayday,_,100,true)
 
 	explosion_custom_entity(jet,cvar_val(float, pcvar_jetplane_hp),cvar_val(float, pcvar_jetplane_hp),JETPLANE_FUSELAGE_CLASSNAME,
 				_,
-				explosion_sfx_show_nothing)
+				explosion_sfx_show_nothing,_,_,false)
 
 	explosion_custom_entity(jet,
 		cvar_val(float, pcvar_jetplane_hp),
 		cvar_val(float, pcvar_jetplane_hp),
 		"func_breakable",
 		_,
-		explosion_sfx_show_nothing)
+		explosion_sfx_show_nothing,_,_,false)
 	
 }
 public plugin_cfg(){

@@ -1,5 +1,5 @@
-#include <amxconst>
-#include <engine>
+#include <xs>
+#include <float>
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #define I_WANT_CUSTOM_COLORS
@@ -524,25 +524,16 @@ public _unfade_screen_user(iPlugins, iParams){
 }
 //(ent_id,Float:Pos[3], Float:vEnd[3],killbeam,color_constants[3]={RED,BLUE,CUSTOM},bool:for_one=false);
 
-//----------------------------------------------------------------------------------------------
-public _laser_line(iPlugins, iParams){
+laser_line_aux(ent_id,Float:Pos[3], Float:vEnd[3],killbeam,
+      sh_custom_color:color_constants[3]={RED,BLUE,CUSTOM},
+      bool:for_one=false,
+	  bool:reliable=false,
+      bool:make_sound=false,
+      default_sound_sample[]=LASER_LINE_DEFAULT_SOUND){
 
-	new ent_id=get_param(1),
-		Float:Pos[3],
-		Float:vEnd[3],
-		killbeam=get_param(4),
-		sh_custom_color:color_constants[3],
-		for_one=get_param(6),
-		make_sound=get_param(7)
 
-	static sound_sample[128]
-		
+
 	if(!is_valid_ent(ent_id)) return
-	
-	get_array_f(2,Pos,3)
-	get_array_f(3,vEnd,3)
-	get_array(5,color_constants,3)
-	get_string(8,sound_sample,charsmax(sound_sample))
 	
 	static  colors[3]
 	static owner;
@@ -570,15 +561,15 @@ public _laser_line(iPlugins, iParams){
 	//This is a little cleaner but not much
 	if ( killbeam ) {
 		//Kill the Beams
-		message_begin(for_one?MSG_ONE_UNRELIABLE:MSG_BROADCAST, SVC_TEMPENTITY,_,for_one?ent_id:0) //message begin
+		message_begin((reliable)?(for_one?MSG_ONE:MSG_ALL):(for_one?MSG_ONE_UNRELIABLE:MSG_BROADCAST), SVC_TEMPENTITY,_,for_one?ent_id:0) //message begin
 		write_byte(TE_KILLBEAM)
 		write_short(ent_id) // entity
 		message_end()
 	}
 	if(make_sound){
-		emit_sound(ent_id,CHAN_ITEM, sound_sample, 1.0, ATTN_NORM, 0, PITCH_NORM)
+		emit_sound(ent_id,CHAN_ITEM, default_sound_sample, 1.0, ATTN_NORM, 0, PITCH_NORM)
 	}
-	message_begin(for_one?MSG_ONE_UNRELIABLE:MSG_BROADCAST, SVC_TEMPENTITY,_,for_one?ent_id:0) //message begin
+	message_begin((reliable)?(for_one?MSG_ONE:MSG_ALL):(for_one?MSG_ONE_UNRELIABLE:MSG_BROADCAST), SVC_TEMPENTITY,_,for_one?ent_id:0) //message begin
 	write_byte (0)     //TE_BEAMENTPOINTS 0
 	write_coord_f(Pos[0])
 	write_coord_f(Pos[1])
@@ -598,6 +589,35 @@ public _laser_line(iPlugins, iParams){
 	write_byte(255)	// brightness
 	write_byte(0)		// scroll speed in 0.1's
 	message_end()
+
+	
+}
+//----------------------------------------------------------------------------------------------
+public _laser_line(iPlugins, iParams){
+
+	new ent_id=get_param(1),
+		Float:Pos[3],
+		Float:vEnd[3],
+		killbeam=get_param(4),
+		sh_custom_color:color_constants[3],
+		bool:for_one=bool:get_param(6),
+		bool:reliable=bool:get_param(7),
+		bool:make_sound= bool:get_param(8)
+
+	static sound_sample[128]
+
+	
+	get_array_f(2,Pos,3)
+	get_array_f(3,vEnd,3)
+	get_array(5,color_constants,3)
+	get_string(9,sound_sample,charsmax(sound_sample))
+	
+	laser_line_aux(ent_id,Pos,vEnd,killbeam,
+					color_constants,
+					for_one,
+					reliable,
+					make_sound,
+					sound_sample)
 }
 //(ent_id,killbeam)
 public _draw_bbox(iPlugins, iParams){
@@ -605,7 +625,7 @@ public _draw_bbox(iPlugins, iParams){
 	new ent_id=get_param(1),
 		killbeam=get_param(2)
 	if(!is_valid_ent(ent_id)) return
-	new Float:bbox_mins[3],Float:bbox_maxs[3],Float:ent_orig[3]
+	static Float:bbox_mins[3],Float:bbox_maxs[3],Float:ent_orig[3]
 		
 	//Example: vex_rld = vex rear left down (z, y, x)
 	//left= min
@@ -614,8 +634,9 @@ public _draw_bbox(iPlugins, iParams){
 	entity_get_vector(ent_id, EV_VEC_mins,bbox_mins)
 	entity_get_vector(ent_id, EV_VEC_maxs,bbox_maxs)
 	pev(ent_id,pev_origin,ent_orig)
-	new Float:vex_rld[3],Float:vex_rlu[3],Float:vex_rrd[3],Float:vex_rru[3];
-	new Float:vex_fld[3],Float:vex_flu[3],Float:vex_frd[3],Float:vex_fru[3];
+	static Float:vex_rld[3],Float:vex_rlu[3],Float:vex_rrd[3],Float:vex_rru[3],
+	
+		Float:vex_fld[3],Float:vex_flu[3],Float:vex_frd[3],Float:vex_fru[3];
 	
 	// Rear left down
 	vex_rld[0] = ent_orig[0] + bbox_mins[0];
@@ -659,28 +680,27 @@ public _draw_bbox(iPlugins, iParams){
 	
 	//draw lines
 	
-	laser_line(ent_id, vex_rld, vex_rrd, killbeam);
-	laser_line(ent_id, vex_rld, vex_rlu, killbeam);
-	laser_line(ent_id, vex_rrd, vex_rru, killbeam);
-	laser_line(ent_id, vex_rlu, vex_rru, killbeam);
+	laser_line_aux(ent_id, vex_rld, vex_rrd, killbeam);
+	laser_line_aux(ent_id, vex_rld, vex_rlu, killbeam);
+	laser_line_aux(ent_id, vex_rrd, vex_rru, killbeam);
+	laser_line_aux(ent_id, vex_rlu, vex_rru, killbeam);
 	
 	// Front face
-	laser_line(ent_id, vex_fld, vex_frd, killbeam);
-	laser_line(ent_id, vex_fld, vex_flu, killbeam);
-	laser_line(ent_id, vex_frd, vex_fru, killbeam);
-	laser_line(ent_id, vex_flu, vex_fru, killbeam);
+	laser_line_aux(ent_id, vex_fld, vex_frd, killbeam);
+	laser_line_aux(ent_id, vex_fld, vex_flu, killbeam);
+	laser_line_aux(ent_id, vex_frd, vex_fru, killbeam);
+	laser_line_aux(ent_id, vex_flu, vex_fru, killbeam);
 	
 	// Connecting lines
-	laser_line(ent_id, vex_rld, vex_fld, killbeam);
-	laser_line(ent_id, vex_rlu, vex_flu, killbeam);
-	laser_line(ent_id, vex_rrd, vex_frd, killbeam);
-	laser_line(ent_id, vex_rru, vex_fru, killbeam);
+	laser_line_aux(ent_id, vex_rld, vex_fld, killbeam);
+	laser_line_aux(ent_id, vex_rlu, vex_flu, killbeam);
+	laser_line_aux(ent_id, vex_rrd, vex_frd, killbeam);
+	laser_line_aux(ent_id, vex_rru, vex_fru, killbeam);
 	
 	
 
 
 }
-
 public _big_gun_shot_decal(iPlugins, iParams){
 
 		new Float:origin[3]
@@ -843,7 +863,7 @@ public _suck_in_fx(iPlugins, iParams){
 
 	if(!is_valid_ent(ent_id)) return PLUGIN_CONTINUE
 	
-	new Float:fl_origin[3]
+	static Float:fl_origin[3]
 	entity_get_vector(ent_id, EV_VEC_origin, fl_origin)
 
 	message_begin(MSG_BROADCAST,SVC_TEMPENTITY)
@@ -908,12 +928,11 @@ public _draw_aim_vector(iPlugin,iParams){
 	new sh_custom_color:color_vector_indices[3]
 	get_array(2,color_vector_indices,3)
 
-	new Float:fvec1[3], Float:fvec2[3],vec1[3],vec2[3]
-	get_user_origin(id, vec1, 1) // origin; your camera point.
-	get_user_origin(id, vec2, 3) // termina; where your bullet goes (4 is cs-only)
-	IVecFVec(vec1,fvec1)
-	IVecFVec(vec2,fvec2)
-	laser_line(id,fvec1, fvec2,true,color_vector_indices,false)
+	static Float:fvec1[3], Float:fvec2[3]
+
+	entity_get_vector(id,EV_VEC_origin, fvec1)
+	my_get_aim_origin(id, fvec2)
+	laser_line_aux(id,fvec1, fvec2,true,color_vector_indices,false)
 
 }
 unset_damage_icon(id, damage_icon_types:the_icon_to_remove, Float:delay=1.0){

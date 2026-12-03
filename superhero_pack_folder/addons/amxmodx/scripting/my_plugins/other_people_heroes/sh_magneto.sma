@@ -46,7 +46,7 @@ public plugin_precache()
 public client_damage(attacker, victim, damage, wpnindex)
 {
 	if ( !sh_is_active() ) return
-	if ( damage <= 0 || victim == attacker ) return
+	if ( ( damage <= 0 ) || (victim==attacker) ) return
 	if ( !is_user_alive(victim) || !is_user_alive(attacker) ) return
 	if ( !sh_get_user_has_hero(victim,gHeroID) || sh_get_cooldown_flag(victim)) return
 

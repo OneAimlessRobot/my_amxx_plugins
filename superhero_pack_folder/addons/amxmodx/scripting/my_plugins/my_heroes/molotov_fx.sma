@@ -1,10 +1,12 @@
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_CONSTANTS
 #define I_WANT_RESOURCE_ALIASES
+#define I_WANT_MISC_FUNCS
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_BASIC_MACROS
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "co2_fx_inc/co2_fx.inc"
@@ -111,6 +113,11 @@ public global_molly_fx_task(task_id){
 				if(sh_get_id_bit(pid, SH_IS_BURNING)) continue
 				if(sh_clients_are_same_team(pid,burn_structs[id][burn_og_burner])&&(!sh_friendlyfire_on())) continue
 
+				if(!ExecuteHam( Ham_FVisible,id,pid)){
+					
+					continue
+
+				}
 				sh_molly_user_fast(pid,burn_structs[id][burn_og_burner],
 								burn_structs[id][burn_og_burner],
 								burn_structs[id][burn_times_left],

@@ -97,7 +97,8 @@ native explosion(hero_id,ent_id,Float:explosion_radius,
 					const custom_sound_sample[128]=GENERIC_EXPLOSION_SFX,
 					custom_weapon_id=-1,
 					sh_thrash_brat_dmg_type:dmg_type_to_use= SH_NEW_DMG_FRAG_BLAST,
-					gore_on_kill_threshold = -1);
+					gore_on_kill_threshold = -1,
+					bool:ignore_between_walls = false);
 
 native explosion_custom_entity(ent_id,Float:explosion_radius,
 					Float:peak_power,
@@ -106,7 +107,8 @@ native explosion_custom_entity(ent_id,Float:explosion_radius,
 					explosion_sfx_flags:sfx_mask=(DEFAULT_EXPLOSION_SFX_MASK),
 
 					sh_custom_color:color_const=WHITE,
-					const custom_sound_sample[128]=GENERIC_EXPLOSION_SFX);
+					const custom_sound_sample[128]=GENERIC_EXPLOSION_SFX,
+					bool:ignore_between_walls = false);
 
 
 

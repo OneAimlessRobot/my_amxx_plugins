@@ -219,9 +219,7 @@ public stealth_respawn(parm[])
 
 	emit_sound(id, CHAN_STATIC, "shmod/stealthrevive.wav", 1.0, ATTN_NORM, 0, PITCH_NORM)
 
-	// Double spawn prevents the no HUD glitch
-	ExecuteHamB(Ham_Spawn, id) 
-	ExecuteHamB(Ham_Spawn, id)
+	ExecuteHamB(Ham_CS_RoundRespawn, id)
 }
 //----------------------------------------------------------------------------------------------
 public curweapon(id)

@@ -143,6 +143,7 @@ naruto_hitchance 65	//How often the shadow clone hits its target the given perce
 #define I_WANT_MISC_FUNCS
 #define I_WANT_BASIC_MACROS
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_MATH_FUNCS
 #include <float>
 #include <xs>
 #include "../my_include/superheromod.inc"
@@ -917,7 +918,7 @@ public find_target(ent,i)
 					entity_set_aim(ent,TargetOrigin)
 					aimtargetfound[i] = true
 					new Float:gun_cooldown = get_pcvar_float(pCvarGunCooldown)
-					if (my_is_ent_visible(ent,nearestPlayer) && !sh_get_cooldown_flag(i))
+					if (ExecuteHam( Ham_FVisible,ent,nearestPlayer) && !sh_get_cooldown_flag(i))
 					{
 						target_found(ent,i,nearestPlayer )
 						if ( gun_cooldown > 0.0 ) sh_set_cooldown(i, gun_cooldown)

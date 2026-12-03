@@ -16,8 +16,7 @@ ricochet_extradamage 5	//Additional damage (not a damage mult)
 */
 #define I_WANT_CONSTANTS
 #define I_WANT_RESOURCE_ALIASES
-#include <float>
-#include <xs>
+#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 
@@ -279,7 +278,7 @@ public fwTraceLine(const Float:start[3], const Float:dest[3], ignore_monsters, i
 public client_damage(attacker, victim, damage, wpnindex, hitplace)
 {
 	if ( !sh_is_active() ) return
-	if ( !is_user_alive(victim) || !is_user_connected(attacker) ) return
+	if ( !is_user_alive(victim) || !is_user_connected(attacker) || (attacker == victim) ) return
 
 	if ( sh_get_user_has_hero(attacker, gHeroID)&& CSW_P228 <= wpnindex <= CSW_P90 ) {
 		new wpn[32]

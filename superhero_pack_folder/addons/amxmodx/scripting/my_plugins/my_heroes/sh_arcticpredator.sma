@@ -605,10 +605,7 @@ sh_set_rendering(id)
 set_hudmessage(0, 100, 200, 0.05, 0.65, 2, 0.02, 1.0, 0.01, 0.1)
 show_hudmessage(0,"%s has exploded.",name)
 
-static Float:origin[3]
-
-pev(id,pev_origin,origin)
-explosion_with_origin(gHeroID,id,origin,float(damradius),float(maxdamage),_,1,_,_,_,BLUE,arctic_predator_self_destroy_id)
+explosion(gHeroID,id,float(damradius),float(maxdamage),_,1,_,_,_,BLUE,_,arctic_predator_self_destroy_id)
 
 }
 //----------------------------------------------------------------------------------------------

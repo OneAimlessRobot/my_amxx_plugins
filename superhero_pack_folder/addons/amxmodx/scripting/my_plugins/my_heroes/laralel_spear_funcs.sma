@@ -356,7 +356,6 @@ public CmdStart(id, uc_handle)
 				return FMRES_IGNORED
 			}
 			if(!Get_BitVar(spear_armed_mask,id)){
-				Set_BitVar(spear_armed_mask,id)
 				charge_user(id)
 				
 			}
@@ -377,7 +376,7 @@ public CmdStart(id, uc_handle)
 		
 		}
 	}
-	else{
+	else if(Get_BitVar(spear_armed_mask,id)){
 	
 		uncharge_user(id)
 	}
@@ -428,12 +427,14 @@ public charge_task(id){
 
 }
 charge_user(id){
-	curr_charge[id]=0.0
 	if(task_exists(id+SPEAR_CHARGE_TASKID)){
 		
 		return
 		
 	}
+	curr_charge[id]=0.0;
+
+	Set_BitVar(spear_armed_mask,id)
 	charge_task(id+SPEAR_CHARGE_TASKID)
 
 
@@ -553,7 +554,7 @@ public lara_spear_decide_func(id){
 							charge_index*SPEAR_SMASH_EXPLODE_RADIUS,
 							charge_index*SPEAR_SMASH_DAMAGE,
 							charge_index*SPEAR_SMASH_FORCE,
-							1)
+							1,_,_,_,_,_,_,_,_,true)
 		}
 		default:{
 			return
@@ -617,12 +618,9 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 			entity_set_int(pToucher, EV_INT_iuser1, true)
 
 			sh_bleed_user(pTouched,oid,BLEED_NORMAL,gHeroID)
-			static Float:here_origin_of_explosion[3]
 
-			entity_get_vector(pToucher, EV_VEC_origin, here_origin_of_explosion)
-
-			explosion_with_origin(gHeroID,oid,here_origin_of_explosion,charge_index*SPEAR_LAUNCH_EXPLODE_RADIUS,charge_index*SPEAR_LAUNCH_DAMAGE, charge_index*SPEAR_LAUNCH_FORCE,0,
-									_,_,_,_,_,_,true)
+			explosion(gHeroID,pToucher,charge_index*SPEAR_LAUNCH_EXPLODE_RADIUS,charge_index*SPEAR_LAUNCH_DAMAGE, charge_index*SPEAR_LAUNCH_FORCE,0,
+									_,_,_,_,_,_,_,true)
 			
 			if(!is_valid_ent(pToucher)){
 

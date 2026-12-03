@@ -604,7 +604,7 @@ public vegetto_power_touch(pToucher, pTouched) {
 										float(dmgRadius),float(maxDamage),
 										"hostage_entity",
 										_,
-										explosion_sfx_show_nothing)
+										explosion_sfx_show_nothing,_,_,true)
 	}
 
 
@@ -613,7 +613,7 @@ public vegetto_power_touch(pToucher, pTouched) {
 									float(dmgRadius),float(maxDamage),
 									"func_breakable",
 									_,
-									explosion_sfx_show_nothing)
+									explosion_sfx_show_nothing,_,_,false)
 
 	// Cause the Damage
 	static vicOrigin[3], Float:dRatio,  distance, damage
@@ -928,7 +928,7 @@ public shake_n_stun(id)
 	}
 
 	explosion(gHeroID,id,float(cvar_val(num,pcvar_powerup_explode_radius_ssj4)),100.0,_,_,1,
-			_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,100)
+			_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,100,true)
 }
 //----------------------------------------------------------------------------------------------
 public powerup_effect(parm[])

@@ -4,6 +4,7 @@
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_MATH_FUNCS
 #define I_WANT_PDATA_ALIASES
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
@@ -235,6 +236,11 @@ public mine_think(mine_id){
 		if((get_user_team(attacker) == get_user_team(pid))){
 			continue;
 		}
+		if(!ExecuteHam( Ham_FVisible,mine_id,pid)){
+			
+			continue
+
+		}
 		if(!(entity_get_int( pid, EV_INT_flags ) & FL_ONGROUND  )){
 
 			continue
@@ -261,7 +267,7 @@ public blow_mine_up(ent, id)
 		entity_get_vector( ent, EV_VEC_origin, fOrigin);
 		
 		explosion(gHeroID,ent,EXPLODE_RADIUS,MINE_DAMAGE,
-		_,_,_,_,_,_,_,_,_,100)
+		_,_,_,_,_,_,_,_,_,100,true)
 		
 		remove_entity_safe(ent)
 }
