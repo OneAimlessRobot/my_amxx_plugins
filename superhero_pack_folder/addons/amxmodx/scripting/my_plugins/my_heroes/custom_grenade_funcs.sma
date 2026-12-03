@@ -63,6 +63,18 @@
 
 #define GRENADE_BOUNCE_MAX_TIMES 5
 
+#define GRENADE_PROJECTILE_GRAVITY_MULT 1.0
+#define GRENADE_PROJECTILE_PHYS_UPDATE_TIME 0.1
+
+#define GRENADE_PROJECTILE_MASS 1.0
+#define GRENADE_PROJECTILE_CAR 0.3073
+#define GRENADE_PROJECTILE_DIAMETER 2.0
+#define GRENADE_PROJECTILE_AREA ((GRENADE_PROJECTILE_DIAMETER*GRENADE_PROJECTILE_DIAMETER)*M_PI)
+#define GRENADE_AIR_RESISTANCE 0.3
+#define GRENADE_PROJECTILE_DRAG_CONST (GRENADE_PROJECTILE_AREA*GRENADE_PROJECTILE_CAR*GRENADE_AIR_RESISTANCE)
+
+
+
 enum sh_grenade_struct{
 
     sh_grenade_name[64],
@@ -90,6 +102,8 @@ enum sh_grenade_struct{
 
 }
 #define NUM_ENTITIES 1500
+
+new const LAG_MINIMIZE_MODE = 1
 
 enum grenade_flags{
 
@@ -561,6 +575,12 @@ enum player_charging_struct{
 
 stock const DEBUG = 0
 
+new const H_E_A_V_Y__DEBUG = 0
+
+new const AIR_DRAG_FOR_NADES_ENABLED = 1
+
+#define GRENADE_REAL_THINK_TIME (((AIR_DRAG_FOR_NADES_ENABLED>0)?(GRENADE_PROJECTILE_PHYS_UPDATE_TIME):(0.1)))
+
 new const EVERY_USER_IS_BOT = 0
 
 new curr_grenade_charge[SH_MAXSLOTS+1][player_charging_struct]
@@ -685,6 +705,9 @@ public plugin_init(){
 
 	register_ham_for_weapon_bitsum(Ham_Weapon_PrimaryAttack,NADES_BITSUM,"nades_primary_attack",_,true,true)
 	init_progress_bar_msg_var()
+
+	init_gravity_pcvar()
+
 
 	register_event("CurWeapon","event_curr_grenade","be", "1=1")
 
@@ -812,7 +835,7 @@ bool:spawn_grenade_entity_field(grenade_id, sh_grenade_type:the_gren_type){
 
 	entity_set_int(field_ent, EV_INT_solid, SOLID_TRIGGER)
 
-	entity_set_int(field_ent, EV_INT_effects, EF_INVLIGHT|EF_BRIGHTLIGHT)
+	entity_set_int(field_ent, EV_INT_effects, LAG_MINIMIZE_MODE?0:EF_BRIGHTLIGHT)
 
 	glow(field_ent,LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][0],
 				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][1],
@@ -1272,29 +1295,31 @@ public event_curr_grenade(id){
 	if(!sh_is_active()) return PLUGIN_CONTINUE;	
 	
 	new my_weapon_ids:wpn_id=my_weapon_ids:0
-	static bool:user_has_grenade = false,
-			bool:user_had_grenade = false
+	static bool:user_has_grenade = false
 
-	user_had_grenade = user_has_grenade
 
 	user_has_grenade=user_has_grenade_on(id, wpn_id)
 
-	prev_user_grenade[id]=curr_user_grenade[id]
 	
 	if(!user_has_grenade){
 		
-		if(user_had_grenade){
+		if(Get_BitVar(sh_grenade_armed_mask,id)){
 		
 			uncharge_user_primitive(id)
 		}
 		return PLUGIN_CONTINUE
 	
 	}
+
+	prev_user_grenade[id]=curr_user_grenade[id]
+
 	if(wpn_id==sh_grenade_structs_arr[prev_user_grenade[id]][sh_grenade_weapon_classid]){
 
 		curr_user_grenade[id]=prev_user_grenade[id]
 		return PLUGIN_CONTINUE
 	}
+
+
 	for(new sh_grenade_type:i=sh_grenade_type:1;i<sh_grenade_type;i++){
 
 		if((wpn_id==sh_grenade_structs_arr[i][sh_grenade_weapon_classid])&&(curr_grenade_ammo[id][i]>0)){
@@ -1689,7 +1714,7 @@ curr_grenade_charge[id][the_grenade_type] = the_type;
 launch_projectile_native(id,
 	sh_grenade_structs_arr[the_type][sh_grenade_throw_speed]*
 				(curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[the_type][max_charge_time]),
-	1.0,
+	GRENADE_REAL_THINK_TIME,
 	SH_CUSTOM_GRENADE_CLASSNAME,
 	sh_grenade_structs_arr[the_type][sh_grenade_modelname],
 	"info_target",
@@ -1698,7 +1723,7 @@ launch_projectile_native(id,
 	50.0,
 	SOLID_BBOX,
 	MOVETYPE_BOUNCE,
-	EF_DIMLIGHT,
+	LAG_MINIMIZE_MODE?0:EF_DIMLIGHT,
 	1.0,
 	PLUGIN_ID_HERE,
 	func_id)
@@ -1748,7 +1773,27 @@ keep waiting for the flag to be set by the touch hook
 for the fuse to activate
 */
 
-set_pev(id_grenade, pev_nextthink,get_gametime()+1.0)
+/*
+also they follow air drag logic now. neat
+
+*/
+if(H_E_A_V_Y__DEBUG){
+
+	static Float:velocity[3]
+	entity_get_vector(id_grenade,EV_VEC_velocity, velocity)
+	server_print("This grenade currently travels at %0.2f speed!",vector_length_var(velocity,3))
+
+}
+if(AIR_DRAG_FOR_NADES_ENABLED>0){
+
+	projectile_air_drag_update_speed(id_grenade,
+			GRENADE_PROJECTILE_DRAG_CONST,
+			GRENADE_PROJECTILE_GRAVITY_MULT,
+			GRENADE_PROJECTILE_PHYS_UPDATE_TIME)
+
+}
+
+set_pev(id_grenade, pev_nextthink,get_gametime() + GRENADE_REAL_THINK_TIME)
 return
 
 

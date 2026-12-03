@@ -593,7 +593,7 @@ public bulletina_touque_playor(pToucher, pTouched)
 			_,_,_,
 			DMG_BULLET,
 			SH_NEW_DMG_SUPER_BULLET,
-			custom_dmg_id_l96,10);
+			custom_dmg_id_l96,100);
 			
 
 		sh_screen_shake(pTouched,14.5,the_time/3.0,20.0)

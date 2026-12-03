@@ -30,11 +30,11 @@ new const DEBUG = 0
 
 #define SPEAR_DESTROY_DELAY 5.0
 
-#define SPEAR_LAUNCH_DAMAGE 500.0
+#define SPEAR_LAUNCH_DAMAGE 900.0
 #define SPEAR_LAUNCH_FORCE 1600.0
 #define SPEAR_LAUNCH_EXPLODE_RADIUS 140.0
 
-#define SPEAR_SMASH_DAMAGE 500.0
+#define SPEAR_SMASH_DAMAGE 600.0
 #define SPEAR_SMASH_FORCE 3000.0
 #define SPEAR_SMASH_EXPLODE_RADIUS 200.0
 
@@ -48,7 +48,7 @@ new const DEBUG = 0
 #define SPEAR_AIR_RESISTANCE 0.20
 #define SPEAR_PROJECTILE_DRAG_CONST (SPEAR_PROJECTILE_AREA*SPEAR_PROJECTILE_CAR*SPEAR_AIR_RESISTANCE)
 
-#define SPEAR_CHARGE_PERIOD 0.1
+#define SPEAR_CHARGE_PERIOD 0.6
 
 new dmg_source_name_short_laralel_stab[SAFE_BUFFER_SIZE+1]="laralel_stab"
 new dmg_source_name_log_laralel_stab[SAFE_BUFFER_SIZE+1]="laralel_stab"
@@ -84,7 +84,10 @@ new player_mode_button_pressed_mask
 
 new gNumSpears[SH_MAXSLOTS+1]
 
+new Float:user_last_maxspeed[SH_MAXSLOTS+1]
+
 new spear_armed_mask
+
 new Float:curr_charge[SH_MAXSLOTS+1]
 
 
@@ -122,6 +125,8 @@ public plugin_init(){
 	SPEAR_CHARGE_TASKID=allocate_typed_task_id(player_task)
 
 	register_event("CurWeapon", "weaponChange", "be", "1=1")
+
+	init_progress_bar_msg_var()
 
 	
 	register_entity_as_wall_touchable(SPEAR_CLASSNAME,"FwdTouchWorld")
@@ -252,6 +257,18 @@ public FwdTouchWorld( Spaaaaeerr, World ) {
 
 	emit_sound(Spaaaaeerr, CHAN_WEAPON, SPEAR_HIT_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	entity_set_vector(Spaaaaeerr, EV_VEC_velocity ,NULL_VECTOR)
+	entity_set_int(Spaaaaeerr, EV_INT_movetype, MOVETYPE_NONE)
+	
+	static Float:charge_index;
+	
+	charge_index = entity_get_float(Spaaaaeerr, EV_FL_fuser1)
+
+	static Float:fl_vExplodeAt[3]
+	pev(Spaaaaeerr, pev_origin, fl_vExplodeAt)
+
+	big_gun_shot_decal(fl_vExplodeAt,
+				floatround(SPEAR_LAUNCH_EXPLODE_RADIUS*charge_index))
+				
 	//set pickability status
 	new pickability = entity_get_int(Spaaaaeerr,EV_INT_iuser2)
 	
@@ -284,14 +301,16 @@ public spaar_thaank(ent){
 		remove_entity_safe(ent)
 		return
 	}
-	
-	orient_entity_with_move_vector(ent)
+	if(entity_get_int(ent,EV_INT_movetype) != MOVETYPE_NONE){
+		orient_entity_with_move_vector(ent)
 
-	
-	projectile_air_drag_update_speed(ent, SPEAR_PROJECTILE_DRAG_CONST, SPEAR_PROJECTILE_GRAVITY_MULT, SPEAR_PROJECTILE_PHYS_UPDATE_TIME)
-	
+		
+		projectile_air_drag_update_speed(ent, SPEAR_PROJECTILE_DRAG_CONST, SPEAR_PROJECTILE_GRAVITY_MULT, SPEAR_PROJECTILE_PHYS_UPDATE_TIME)
+		
+		
+	}
 	entity_set_float(ent, EV_FL_fuser2, life_time_curr_here- SPEAR_PROJECTILE_PHYS_UPDATE_TIME)
-
+	
 
 	entity_set_float( ent, EV_FL_nextthink, floatadd(get_gametime( ) , SPEAR_PROJECTILE_PHYS_UPDATE_TIME));
 
@@ -419,13 +438,9 @@ public loadCVARS()
 
 public charge_task(id){
 	id-=SPEAR_CHARGE_TASKID
-	static hud_msg[128];
 	curr_charge[id]=floatadd(curr_charge[id],SPEAR_CHARGE_PERIOD)
-	formatex(hud_msg,127,"[SH]: Curr charge: %0.2f^n",
-					100.0*(curr_charge[id]/cvar_val(float, pcvar_max_charge_time))
-					);
-	client_print(id,print_center,"%s",hud_msg)
 	
+
 	if(Get_BitVar(spear_armed_mask,id)){
 		if((100.0*(curr_charge[id]/cvar_val(float, pcvar_max_charge_time)))>100.0){
 				
@@ -433,6 +448,7 @@ public charge_task(id){
 				uncharge_user(id)
 		}
 		else{	
+			set_user_maxspeed_controlled(id, 100.0,true, false)
 			set_task(SPEAR_CHARGE_PERIOD,"charge_task",id+SPEAR_CHARGE_TASKID)
 		}
 	}
@@ -443,11 +459,22 @@ public charge_task(id){
 
 }
 charge_user(id){
+
+	if(!client_is_within_range(id)){
+		return
+	}
 	if(task_exists(id+SPEAR_CHARGE_TASKID)){
 		
 		return
 		
 	}
+
+	user_last_maxspeed[id] = get_user_maxspeed(id)
+
+	sh_assign_id_bit(id, SH_IS_CHARGING_HEAVY_ATTACK, true)
+
+	progressBar(id,
+		floatround(cvar_val(float, pcvar_max_charge_time)))
 	curr_charge[id]=0.0;
 
 	Set_BitVar(spear_armed_mask,id)
@@ -458,7 +485,16 @@ charge_user(id){
 
 uncharge_user(id){
 
+	if(!client_is_within_range(id)){
+		return
+	}
 	
+	set_user_maxspeed_controlled(id, user_last_maxspeed[id],true, true)
+
+	sh_assign_id_bit(id, SH_IS_CHARGING_HEAVY_ATTACK, false)
+
+
+	progressBar(id,0)
 	UnSet_BitVar(spear_armed_mask,id)
 }
 

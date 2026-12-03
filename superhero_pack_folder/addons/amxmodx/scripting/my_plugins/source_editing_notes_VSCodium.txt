@@ -76,3 +76,98 @@ in this,
 
 
 */
+
+/*
+
+no air drag
+
+This grenade currently travels at 1338.34 speed!
+This grenade currently travels at 1309.93 speed!
+This grenade currently travels at 1282.53 speed!
+This grenade currently travels at 1260.42 speed!
+This grenade currently travels at 1244.73 speed!
+This grenade currently travels at 1232.09 speed!
+This grenade currently travels at 1225.72 speed!
+This grenade currently travels at 1224.14 speed!
+This grenade currently travels at 1227.59 speed!
+This grenade currently travels at 1236.75 speed!
+This grenade currently travels at 1249.70 speed!
+This grenade currently travels at 1269.38 speed!
+This grenade currently travels at 1291.55 speed!
+This grenade currently travels at 1320.22 speed!
+This grenade currently travels at 1353.49 speed!
+
+
+This grenade currently travels at 1338.37 speed!
+This grenade currently travels at 1242.53 speed!
+This grenade currently travels at 1162.50 speed!
+This grenade currently travels at 1092.61 speed!
+This grenade currently travels at 1035.36 speed!
+This grenade currently travels at 987.26 speed!
+This grenade currently travels at 949.84 speed!
+This grenade currently travels at 922.09 speed!
+This grenade currently travels at 903.52 speed!
+This grenade currently travels at 891.79 speed!
+This grenade currently travels at 889.38 speed!
+This grenade currently travels at 890.91 speed!
+This grenade currently travels at 901.54 speed!
+This grenade currently travels at 913.30 speed!
+This grenade currently travels at 932.70 speed!
+This grenade currently travels at 950.48 speed!
+
+
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+parametros para ter este comportamento:
+
+-------------------------------------------------------------
+
+
+#define GRENADE_PROJECTILE_GRAVITY_MULT 1.0
+#define GRENADE_PROJECTILE_PHYS_UPDATE_TIME 0.1
+
+#define GRENADE_PROJECTILE_MASS 1.0
+#define GRENADE_PROJECTILE_CAR 0.3073
+#define GRENADE_PROJECTILE_DIAMETER 2.0
+#define GRENADE_PROJECTILE_AREA ((GRENADE_PROJECTILE_DIAMETER*GRENADE_PROJECTILE_DIAMETER)*M_PI)
+#define GRENADE_AIR_RESISTANCE 0.3
+#define GRENADE_PROJECTILE_DRAG_CONST (GRENADE_PROJECTILE_AREA*GRENADE_PROJECTILE_CAR*GRENADE_AIR_RESISTANCE)
+
+
+------------------------------------------------------------
+
+This grenade currently travels at 1355.60 speed!
+This grenade currently travels at 1308.14 speed!
+This grenade currently travels at 1260.72 speed!
+This grenade currently travels at 1216.71 speed!
+This grenade currently travels at 1176.11 speed!
+This grenade currently travels at 1138.65 speed!
+This grenade currently travels at 1103.91 speed!
+This grenade currently travels at 1074.01 speed!
+This grenade currently travels at 1044.26 speed!
+This grenade currently travels at 1017.36 speed!
+This grenade currently travels at 994.40 speed!
+This grenade currently travels at 972.74 speed!
+This grenade currently travels at 953.61 speed!
+This grenade currently travels at 937.07 speed!
+This grenade currently travels at 922.63 speed!
+This grenade currently travels at 910.57 speed!
+This grenade currently travels at 901.11 speed!
+This grenade currently travels at 893.49 speed!
+This grenade currently travels at 886.04 speed!
+This grenade currently travels at 882.38 speed!
+This grenade currently travels at 881.53 speed!
+This grenade currently travels at 879.49 speed!
+This grenade currently travels at 881.85 speed!
+This grenade currently travels at 884.95 speed!
+This grenade currently travels at 890.12 speed!
+This grenade currently travels at 892.27 speed!
+This grenade currently travels at 900.07 speed!
+This grenade currently travels at 908.50 speed!
+This grenade currently travels at 917.68 speed!
+This grenade currently travels at 928.20 speed!
+This grenade currently travels at 933.87 speed!
+This grenade currently travels at 945.46 speed!
+
+
+
+*/
