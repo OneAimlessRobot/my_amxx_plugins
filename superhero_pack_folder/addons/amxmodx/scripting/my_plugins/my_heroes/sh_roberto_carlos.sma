@@ -11,7 +11,6 @@
 
 #define gHeroName "Roberto Carlos"
 
-new gNumBalls[SH_MAXSLOTS+1]
 
 #define round_win  "shmod/roberto_carlos/cheers/round_win.wav"
 #define round_lose  "shmod/roberto_carlos/cheers/round_lose.wav"
@@ -91,9 +90,6 @@ public ev_SendAudio(){
 public plugin_natives(){
 	
 	
-	register_native("roberto_dec_num_balls","_roberto_dec_num_balls");
-	register_native("roberto_get_num_balls","_roberto_get_num_balls");
-	register_native("roberto_set_num_balls","_roberto_set_num_balls");
 	
 	register_native("roberto_get_hero_id","_roberto_get_hero_id");
 	
@@ -103,38 +99,13 @@ public plugin_natives(){
 public _roberto_get_hero_id(iPlugin,iParams){
 	return gHeroID
 }
-public _roberto_set_num_balls(iPlugin,iParams){
-	new id= get_param(1)
-	new value_to_set=get_param(2)
-	gNumBalls[id]=value_to_set;
-}
-public _roberto_get_num_balls(iPlugin,iParams){
-	
-	
-	new id= get_param(1)
-	return gNumBalls[id]
-	
-}
-
-public _roberto_dec_num_balls(iPlugin,iParams){
-	
-	
-	new id= get_param(1)
-	gNumBalls[id]-= (gNumBalls[id]>0)? 1:0
-	
-}
 
 //----------------------------------------------------------------------------------------------
 public sh_hero_init(id, heroID, sh_init_mode:mode){
 	if(heroID!=gHeroID) return
 
-	if(sh_get_user_has_hero(id, gHeroID)){
-		gNumBalls[id]=cvar_val(num, pcvar_num_balls)
-		
-	}
-	else{
-		gNumBalls[id]=0
-	}
+	
+	sh_set_id_custom_weapon_ammo_ammount(id,SH_ROBERTO_CARLOS_SOCCER_BALL_KICK,sh_get_user_has_hero(id, gHeroID)?cvar_val(num, pcvar_num_balls):0)
 	
 	
 }
@@ -156,21 +127,20 @@ public roberto_kd(id)
 	
 	if ( !is_user_alive(id)||!sh_get_user_has_hero(id,gHeroID) ) return PLUGIN_HANDLED
 
-	if(!gNumBalls[id]){
-		
-		sh_chat_message(id,gHeroID,"Out of balls!!!!")
-		sh_sound_deny(id)
-		return PLUGIN_HANDLED
-	}
 	if(sh_get_cooldown_flag(id)){
 		
 		sh_sound_deny(id)
 		return PLUGIN_HANDLED
 	}
 	
-	sh_set_cooldown(id, cvar_val(float, pcvar_ball_cooldown))
-	kick_the_ball(id)
+	if(kick_the_ball(id)){
+
+		sh_set_cooldown(id, cvar_val(float, pcvar_ball_cooldown))
+
+
+	}
 	
+	sh_sound_deny(id)
 	return PLUGIN_HANDLED
 }
 //----------------------------------------------------------------------------------------------
@@ -179,7 +149,7 @@ public sh_client_spawn(id)
 	if(is_user_alive(id) && sh_is_active()){
 		if ( sh_get_user_has_hero(id,gHeroID) ) {
 			sh_end_cooldown(id+SH_COOLDOWN_TASKID)
-			gNumBalls[id] = cvar_val(num, pcvar_num_balls)
+			sh_set_id_custom_weapon_ammo_ammount(id,SH_ROBERTO_CARLOS_SOCCER_BALL_KICK,cvar_val(num, pcvar_num_balls))
 		}
 	}
 	

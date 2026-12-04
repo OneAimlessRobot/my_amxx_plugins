@@ -4,8 +4,6 @@
 #define sh_sapper_get_set
 
 
-native sapper_get_num_mines(id)
-
 
 native sapper_get_hero_id()
 

@@ -4,11 +4,6 @@
 #define sh_roberto_get_set
 
 
-native roberto_set_num_balls(id,value_to_set)
-native roberto_get_num_balls(id)
-
-native roberto_dec_num_balls(id)
-
 native roberto_get_hero_id()
 
 

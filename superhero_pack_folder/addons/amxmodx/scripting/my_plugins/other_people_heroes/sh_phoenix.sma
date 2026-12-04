@@ -149,8 +149,7 @@ public positionChangeTimer(id)
 
 
 	if(!sh_hull_vacant(id,g_savedOrigin[id],HULL_HUMAN)){
-		user_kill(id, 1)
-		client_print(id, print_chat, "[SH](Phoenix) You weren't spawned for possibly being stuck in a wall")
+		client_print(id, print_chat, "[SH](%s) You weren't spawned for possibly being stuck in a wall",g_HeroName)
 		return
 	}
 
@@ -161,7 +160,7 @@ public positionChangeTimer(id)
 
 	emit_sound(id, CHAN_STATIC, "ambience/port_suckin1.wav", 1.0, ATTN_NORM, 0, PITCH_NORM)
 
-	client_print(id, print_chat, "[SH](Phoenix) You used the Phoenix power to Rise Again from the Ashes!")
+	client_print(id, print_chat, "[SH](%s) You used the %s power to Rise Again from the Ashes!",g_HeroName,g_HeroName)
 
 
 	// Teleport Effects

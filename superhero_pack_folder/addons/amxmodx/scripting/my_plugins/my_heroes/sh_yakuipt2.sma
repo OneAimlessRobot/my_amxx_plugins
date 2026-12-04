@@ -83,7 +83,7 @@ public sh_hero_init(id, heroID, sh_init_mode:mode){
 
 init_yakui(id){
 
-	gatling_set_num_rockets(id,cvar_val(num, pcvar_max_rockets))
+	sh_set_id_custom_weapon_ammo_ammount(id,SH_YAKUI_ROCKET_MUNITION,cvar_val(num, pcvar_max_rockets))
 	gatling_set_pillgatling(id,1)
 	gatling_set_rockets(id,0)
 	gatling_set_needle(id,0)
@@ -96,7 +96,7 @@ reset_yakui(id){
 
 	if(!sh_is_active()||!sh_get_user_has_hero(id,gHeroID)) return;
 	
-	gatling_set_num_rockets(id,cvar_val(num, pcvar_max_rockets))
+	sh_set_id_custom_weapon_ammo_ammount(id,SH_YAKUI_ROCKET_MUNITION,cvar_val(num, pcvar_max_rockets))
 	yakui_weapons(id)
 
 
@@ -104,7 +104,7 @@ reset_yakui(id){
 }
 clear_yakui(id){
 
-	gatling_set_num_rockets(id,0)
+	sh_set_id_custom_weapon_ammo_ammount(id,SH_YAKUI_ROCKET_MUNITION)
 	gatling_set_user_pillgatling(id,true,0)
 
 
@@ -160,7 +160,7 @@ public yakui_kd(id){
 		case YAKUI_WEAPON_CLASSID:{
 			if(gatling_get_pillgatling(id)){
 				make_effect(id,id,5.0,gHeroID)
-				gatling_dec_num_pills(id)
+				sh_dec_id_custom_weapon_ammo_ammount(id, SH_PILLGATLING)
 			}
 			
 		}

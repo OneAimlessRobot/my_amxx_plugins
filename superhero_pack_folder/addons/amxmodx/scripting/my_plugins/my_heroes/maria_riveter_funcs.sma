@@ -78,7 +78,6 @@ new wpn_name_for_future_lookup[50]
 new maria_riveter_wpn_id
 new dmg_source_name_short_riveter[SAFE_BUFFER_SIZE+1]="riveter"
 new dmg_source_name_log_riveter[SAFE_BUFFER_SIZE+1]="riveter"
-new gNumRivets[SH_MAXSLOTS+1]
 
 new bool:is_hostage_map = false
 
@@ -134,7 +133,6 @@ public plugin_init(){
 }
 public plugin_natives(){
 
-	register_native("riveter_set_num_rivets","_riveter_set_num_rivets");
 	register_native("riveter_set_user_riveter","_riveter_set_user_riveter");
 	
 }
@@ -145,16 +143,16 @@ public _riveter_set_user_riveter(iPlugin,iParams){
 		bool:value = bool:get_param(2),
 		start_ammo = get_param(3)
 	
-	gNumRivets[id] = 0
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_RIVETER)
 	sh_assign_id_custom_weapon_bit(id, SH_RIVETER, value);
 	if(value){
-		gNumRivets[id] = max_macro(1,start_ammo)
+		sh_set_id_custom_weapon_ammo_ammount(id, SH_RIVETER, max_macro(1,start_ammo))
 		sh_give_weapon(id, MARIA_WEAPON_CLASSID,true)
 		new weapon_id=get_weapon_ent_of_player(id,MARIA_WEAPON_CLASSID)
 		if(is_valid_ent(weapon_id)){
 			
 			set_pdata_int(weapon_id, m_iClip, RIVETER_CLIP_SIZE, XO_WEAPON);
-			cs_set_user_bpammo(id, MARIA_WEAPON_CLASSID,gNumRivets[id]-RIVETER_CLIP_SIZE);
+			cs_set_user_bpammo(id, MARIA_WEAPON_CLASSID, sh_get_id_custom_weapon_ammo_ammount(id,SH_RIVETER)-RIVETER_CLIP_SIZE);
 		}
 	}
 	else{
@@ -163,11 +161,6 @@ public _riveter_set_user_riveter(iPlugin,iParams){
 		}
 	}
 
-}
-public _riveter_set_num_rivets(iPlugin,iParams){
-	new id= get_param(1)
-	new value_to_set=get_param(2)
-	gNumRivets[id]=value_to_set;
 }
 
 public sh_round_end(){
@@ -201,6 +194,7 @@ public rivette_thinque(ent){
 	}
 
 	
+
 	orient_entity_with_move_vector(ent)
 
 	
@@ -229,19 +223,22 @@ public CmdStart(id, uc_handle)
 	
 	Assign_BitVar(trigger_was_down_mask, id,Get_BitVar(trigger_is_down_mask, id));
 
-	new button = get_uc(uc_handle, UC_Buttons);
+	static button;
+	
+	button = get_uc(uc_handle, UC_Buttons);
 	
 
 	Assign_BitVar(mode_selector_is_down_mask, id,(button & IN_ATTACK2));
 	
 	Assign_BitVar(trigger_is_down_mask, id,(button & IN_ATTACK));
 	
-	new  weapon = get_user_weapon(id);
+	static weapon;
+	weapon = get_user_weapon(id);
 	if((weapon==_:MARIA_WEAPON_CLASSID)){
 		
 		if(Get_BitVar(trigger_is_down_mask, id))
 		{	
-			new bool:cant_shoot = ((gNumRivets[id]<=0)) ||
+			new bool:cant_shoot = ((sh_get_id_custom_weapon_ammo_ammount(id, SH_RIVETER)<=0)) ||
 					(Get_BitVar(semi_automatic_mode_mask,id)?(bool:Get_BitVar(trigger_was_down_mask, id)):false)
 			
 			button &= ~IN_ATTACK;
@@ -477,7 +474,9 @@ if(!Get_BitVar(semi_automatic_mode_mask, id)){
 }
 
 entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
-gNumRivets[id]-= (gNumRivets[id]>0)? 1:0
+
+
+sh_dec_id_custom_weapon_ammo_ammount(id, SH_RIVETER)
 
 //rivet launch pos
 entity_set_vector(Ent,EV_VEC_vuser1,Origin)

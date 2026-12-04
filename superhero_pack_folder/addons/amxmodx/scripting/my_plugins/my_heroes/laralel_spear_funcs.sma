@@ -21,10 +21,15 @@
 
 new const DEBUG = 0
 
+#define NOSPEAR_V_MODEL "models/shmod/laralel/spear/v_nospear.mdl"
+#define SPEAR_HIT_SFX  "shmod/laralel/spear/spear_hit.wav"
+
 #define SPEAR_CLASSNAME "laralel_spear"
 
 #define SPEAR_RETRIEVE true
 
+
+#define SPEAR_W_MODEL "models/shmod/laralel/spear/w_spear.mdl"
 
 #define SPEAR_SPEED 3000.0
 
@@ -82,7 +87,6 @@ stock const spear_mode_names[spear_mode_max][]={
 new spear_mode:player_spear_mode[SH_MAXSLOTS+1]
 new player_mode_button_pressed_mask
 
-new gNumSpears[SH_MAXSLOTS+1]
 
 new Float:user_last_maxspeed[SH_MAXSLOTS+1]
 
@@ -91,6 +95,8 @@ new spear_armed_mask
 new Float:curr_charge[SH_MAXSLOTS+1]
 
 
+#define SPEAR_STAB_DAMAGE 200
+#define SPEAR_SLASH_DAMAGE 10
 
 
 stock SPEAR_CHARGE_TASKID,
@@ -165,7 +171,6 @@ public plugin_natives(){
 
 	
 	register_native("spear_set_user_spear","_spear_set_user_spear")
-	register_native("spear_set_num_spears","_spear_set_num_spears");
 	
 	
 
@@ -177,10 +182,11 @@ public _spear_set_user_spear(iPlugin,iParams){
 		bool:value = bool:get_param(2),
 		start_ammo = get_param(3)
 	
-	gNumSpears[id] = 0
+	sh_set_id_custom_weapon_ammo_ammount(id,SH_LARALEL_HARPOON_SPEAR)
 	sh_assign_id_custom_weapon_bit(id, SH_LARALEL_HARPOON_SPEAR, value);
 	if(value){
-		gNumSpears[id] = max_macro(1,start_ammo)
+		
+		sh_set_id_custom_weapon_ammo_ammount(id,SH_LARALEL_HARPOON_SPEAR, max_macro(1,start_ammo))
 		
 	}
 }
@@ -203,7 +209,7 @@ public weaponChange(id)
 
 	new wpnid = read_data(2)
 	if (wpnid == CSW_KNIFE) {
-		if(!gNumSpears[id]){
+		if(sh_get_id_custom_weapon_ammo_ammount(id,SH_LARALEL_HARPOON_SPEAR)<=0){
 			entity_set_string(id, EV_SZ_viewmodel, NOSPEAR_V_MODEL)
 		}
 	}
@@ -218,12 +224,6 @@ public plugin_precache()
 	engfunc(EngFunc_PrecacheSound, PIERCE_WOUND_SFX)
 	engfunc(EngFunc_PrecacheModel,NOSPEAR_V_MODEL)
 		
-}
-
-public _spear_set_num_spears(iPlugin,iParams){
-	new id= get_param(1)
-	new value_to_set=get_param(2)
-	gNumSpears[id]=value_to_set;
 }
 
 public fm_UpdateClientDataPost(player, sendWeapons, cd)
@@ -245,7 +245,7 @@ public fm_UpdateClientDataPost(player, sendWeapons, cd)
 		return FMRES_IGNORED
 	}
 
-	if ( !gNumSpears[player]) {
+	if ( sh_get_id_custom_weapon_ammo_ammount(player,SH_LARALEL_HARPOON_SPEAR)<=0) {
 		set_cd(cd, CD_flNextAttack, get_gametime()+1.0)
 		return FMRES_HANDLED
 	}	
@@ -256,7 +256,7 @@ public FwdTouchWorld( Spaaaaeerr, World ) {
 	if(!is_valid_ent(Spaaaaeerr)) return
 
 	emit_sound(Spaaaaeerr, CHAN_WEAPON, SPEAR_HIT_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-	entity_set_vector(Spaaaaeerr, EV_VEC_velocity ,NULL_VECTOR)
+	
 	entity_set_int(Spaaaaeerr, EV_INT_movetype, MOVETYPE_NONE)
 	
 	static Float:charge_index;
@@ -302,6 +302,8 @@ public spaar_thaank(ent){
 		return
 	}
 	if(entity_get_int(ent,EV_INT_movetype) != MOVETYPE_NONE){
+		
+
 		orient_entity_with_move_vector(ent)
 
 		
@@ -366,7 +368,7 @@ public CmdStart(id, uc_handle)
 	
 		
 
-		if((button & IN_ATTACK2)&&((player_spear_mode[id]>enum_zero)||(gNumSpears[id]<=0)))
+		if((button & IN_ATTACK2)&&((player_spear_mode[id]>enum_zero)||(sh_get_id_custom_weapon_ammo_ammount(id,SH_LARALEL_HARPOON_SPEAR)<=0)))
 		{
 			button &= ~IN_ATTACK2;
 			set_uc(uc_handle, UC_Buttons, button);
@@ -378,7 +380,7 @@ public CmdStart(id, uc_handle)
 			set_uc(uc_handle, UC_Buttons, button);
 			if(!player_spear_mode[id]) return FMRES_IGNORED
 			
-			if(gNumSpears[id]<=0)
+			if(sh_get_id_custom_weapon_ammo_ammount(id,SH_LARALEL_HARPOON_SPEAR)<=0)
 			{
 				return FMRES_IGNORED
 			}
@@ -513,7 +515,7 @@ public Ham_Weapon_Stab(weapon_ent)
 		
 		return HAM_IGNORED
 	}
-	if ( !gNumSpears[owner]) {
+	if ( sh_get_id_custom_weapon_ammo_ammount(owner,SH_LARALEL_HARPOON_SPEAR)<=0) {
 		return HAM_SUPERCEDE
 	}
 
@@ -538,7 +540,8 @@ public spear_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_spe
 	emit_sound(id, CHAN_WEAPON, THROWABLE_LAUNCH_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	trail(Ent,WHITE,10,5)
 	entity_set_string(id, EV_SZ_viewmodel, NOSPEAR_V_MODEL)
-	gNumSpears[id]-= (gNumSpears[id]>0)? 1:0
+
+	sh_dec_id_custom_weapon_ammo_ammount(id, SH_LARALEL_HARPOON_SPEAR)
 
 }
 launch_spear(id)
@@ -586,7 +589,7 @@ public lara_spear_decide_func(id){
 				return
 
 			}
-			if(gNumSpears[id]<=0)
+			if(sh_get_id_custom_weapon_ammo_ammount(id,SH_LARALEL_HARPOON_SPEAR)<=0)
 			{
 				
 				client_print(id, print_center, "You are out of spears")
@@ -595,7 +598,7 @@ public lara_spear_decide_func(id){
 			else{
 
 				client_print(id,print_center,"You have %d spears left",
-				gNumSpears[id]
+				sh_get_id_custom_weapon_ammo_ammount(id,SH_LARALEL_HARPOON_SPEAR)
 				);
 			}
 		}
@@ -645,8 +648,8 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 		new is_pickable=entity_get_int(pToucher,EV_INT_iuser2)
 		if(client_is_weapon_user(pTouched, SH_LARALEL_HARPOON_SPEAR)&&(pTouched==oid)&&is_pickable&& SPEAR_RETRIEVE){
 			if(is_user_alive(oid)){
-				gNumSpears[oid]++
-				sh_chat_message(oid,gHeroID,"Youve picked up your spear back! You now have %d",gNumSpears[oid])
+				sh_inc_id_custom_weapon_ammo_ammount(oid,SH_LARALEL_HARPOON_SPEAR)
+				sh_chat_message(oid,gHeroID,"Youve picked up your spear back! You now have %d",sh_get_id_custom_weapon_ammo_ammount(oid,SH_LARALEL_HARPOON_SPEAR))
 				if(DEBUG){
 
 					sh_chat_message(oid,gHeroID,"The launching charge of this spear was: %0.2f",charge_index)

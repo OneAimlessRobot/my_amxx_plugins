@@ -1521,11 +1521,13 @@ public CmdStart(id, uc_handle)
 
 public sh_round_new(){
 
+	remove_entity_name(EFFECT_FIELD_CLASSNAME)
 	remove_entity_name(SH_CUSTOM_GRENADE_CLASSNAME)
 
 }
 public sh_round_end(){
 
+	remove_entity_name(SH_CUSTOM_GRENADE_CLASSNAME)
 	remove_entity_name(EFFECT_FIELD_CLASSNAME)
 
 }

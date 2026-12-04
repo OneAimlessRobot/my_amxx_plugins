@@ -35,6 +35,7 @@
 #define JETPLANE_SHELL_CLASSNAME "grief_drive_bullet"
 
 #define MG_SHELL_PERIOD 0.05
+#define MG_SHELL_THINK_PERIOD 0.05
 
 
 #define MG_SHELL_HEADSHOT_DIST_THRESHOLD 30.0
@@ -65,6 +66,7 @@ public plugin_init(){
 	pcvar_jetplane_mg_bulletspeed = create_cvar("grief_drive_jetplane_mg_bulletspeed", "5")
 	register_forward(FM_CmdStart, "CmdStart");
 	register_think(JETPLANE_MG_CLASSNAME, "mg_think")
+	register_think(JETPLANE_SHELL_CLASSNAME, "shell_think")
 
 
 	register_entity_as_wall_touchable(JETPLANE_SHELL_CLASSNAME,"shell_hit_wall")
@@ -209,6 +211,24 @@ public CmdStart(id, uc_handle)
 }
 
 
+public shell_think(ent){
+
+
+	if (!is_valid_ent(ent)) return
+	
+	new owner=entity_get_edict(ent, EV_ENT_owner)
+
+	if(!is_user_alive(owner)){
+
+		remove_entity_safe(ent)	
+		return
+	}
+	orient_entity_with_move_vector(ent,EV_VEC_vuser2)
+
+	entity_set_float( ent, EV_FL_nextthink, floatadd(get_gametime( ) ,MG_SHELL_THINK_PERIOD));
+
+
+}
 //----------------------------------------------------------------------------------------------
 public mg_think(ent)
 {
@@ -235,14 +255,14 @@ public mg_think(ent)
 	}
 	if(jet_deployed_here){
 		new user_jet=jet_get_user_jet(owner)
-		new Float:vOrigin[3]
+		static Float:vOrigin[3]
 		entity_get_vector(user_jet, EV_VEC_origin, vOrigin)
 		vOrigin[0]+=jetplane_origin_mg_offsets[0]
 		vOrigin[1]+=jetplane_origin_mg_offsets[1]
 		vOrigin[2]+=jetplane_origin_mg_offsets[2]
 		entity_set_origin(ent, vOrigin)
 		
-		new Float:angles[3]
+		static Float:angles[3]
 		entity_get_vector(user_jet, EV_VEC_v_angle, angles)
 		entity_set_vector(ent, EV_VEC_v_angle, angles)
 		entity_get_vector(user_jet, EV_VEC_angles, angles)
@@ -285,8 +305,8 @@ launch_shell(id)
 	entity_set_string(Ent, EV_SZ_classname, JETPLANE_SHELL_CLASSNAME)
 	entity_set_model(Ent, GUN_SHELL)
 	
-	new Float:MinBox[3] = {-1.0, -1.0, -1.0}
-	new Float:MaxBox[3] = {1.0, 1.0, 1.0}
+	static Float:MinBox[3] = {-1.0, -1.0, -1.0},
+		Float:MaxBox[3] = {1.0, 1.0, 1.0}
 	entity_set_vector(Ent, EV_VEC_mins, MinBox)
 	entity_set_vector(Ent, EV_VEC_maxs, MaxBox)
 	
@@ -298,7 +318,7 @@ launch_shell(id)
 	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_BOUNCEMISSILE)
 	entity_set_edict(Ent, EV_ENT_owner, id)
 	
-	new Float:bullet_place_dir_vec[3],
+	static Float:bullet_place_dir_vec[3],
 			Float:Velocity[3],
 			Float:dest_origin[3]
 	new user_jet=jet_get_user_jet(id)
@@ -313,9 +333,8 @@ launch_shell(id)
 
 	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
 	
-	new parm[1]
 	set_user_jet_shells(id,get_user_jet_shells(id)-1)
-	parm[0]=id
+
 	//set gatling loaded
 	entity_set_int(user_mg[id],EV_INT_iuser1,0)
 	//set gatling loading timeout
@@ -372,20 +391,22 @@ public shell_hit_player(pToucher, pTouched){
 		
 		static Float:origin[3],
 			Float:velocity[3],
-			Float:speed,
 			my_hitpoint_enum:the_hitpoint,
 			bool:headshot=false
 			
 		entity_get_vector(pToucher,EV_VEC_origin,origin);
-		entity_get_vector(pToucher,EV_VEC_velocity,velocity)
-		speed=min_macro(1.0,vector_length(velocity))
+
+		entity_get_vector(pToucher,EV_VEC_vuser2,velocity)
+		
 		new oid = entity_get_edict(pToucher, EV_ENT_owner)
 		
+
 		new Float:damage=cvar_val(float, pcvar_jetplane_mg_dmg);
+
+
+
 		the_hitpoint= get_projectile_hit_hitpoint(pToucher,
-											velocity,
-											20.0*3.0,
-											speed)
+											velocity)
 		if(the_hitpoint==MY_HIT_HEAD){
 			
 			headshot=true;

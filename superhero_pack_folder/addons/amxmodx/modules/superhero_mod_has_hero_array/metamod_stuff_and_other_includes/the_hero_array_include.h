@@ -72,8 +72,8 @@ typedef uint32_t state_cell_type_t;
 
 #define SH_MAX_HERO_DAMAGES_FINAL 12800
 
-#define min(a,b) ((a < b)? a: b)
-#define max(a,b) ((a > b)? a: b)
+#define min(a,b) ((a <= b)? a: b)
+#define max(a,b) ((a >= b)? a: b)
 
 #define Get_BitVar(a,b) (a & (1u << (b & (bucket_size-1))))
 
@@ -102,7 +102,8 @@ protected:
 					cooldown_memory[SH_MAX_HEROES_FINAL],
 					the_player_masks[SH_MAX_CLIENT_STATES_FINAL],
 					the_hero_projectile_weapons[SH_MAX_HEROES_FINAL],
-					the_custom_weapon_masks[SH_MAX_CUSTOM_WEAPONS_FINAL];
+					the_custom_weapon_masks[SH_MAX_CUSTOM_WEAPONS_FINAL],
+					the_custom_weapon_ammo_ammounts[SH_MAX_CUSTOM_WEAPONS_FINAL][SH_MAXSLOTS+1];
 	
 	bool the_hero_flags[SH_MAX_HEROES_FINAL][SH_MAX_HERO_PROPERTIES_FINAL];
 	
@@ -155,6 +156,13 @@ public:
 	
 	bool get_hero_projectile_weapon_bit( const state_cell_type_t& the_hero_id,  const state_cell_type_t& the_weapon_id);
 	void assign_hero_projectile_weapon_bit( const state_cell_type_t& the_hero_id, const state_cell_type_t& the_weapon_id, const state_cell_type_t& the_value_to_set );
+	
+	state_cell_type_t get_id_custom_weapon_ammo_ammount( const state_cell_type_t& the_hero_id,  const state_cell_type_t& the_weapon_id);
+	state_cell_type_t set_id_custom_weapon_ammo_ammount( const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id, const state_cell_type_t& how_many );
+	state_cell_type_t dec_id_custom_weapon_ammo_ammount( const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id, const state_cell_type_t& by_how_much );
+	state_cell_type_t inc_id_custom_weapon_ammo_ammount( const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id, const state_cell_type_t& by_how_much );
+	void set_all_custom_weapon_ammo_ammounts(const state_cell_type_t& the_weapon_id, const state_cell_type_t& by_how_much );
+	void zero_out_custom_weapon_ammo_ammounts(void );
 	
 	
 	state_cell_type_t get_max_client_states(void);
@@ -250,13 +258,20 @@ inline void HeroArrays::zero_it_out(void){
 		this->zero_out_id_hero_cooldown_masks();
 		this->zero_out_hero_damage_flags();
 		this->zero_out_custom_weapon_bit_masks();
+		this->zero_out_custom_weapon_ammo_ammounts();
 		
 }
 
 inline void HeroArrays::zero_out_hero_props(void){
 	
-	printf("Hero flags array have been zeroed out!\n");
+	printf("Hero flags array has been zeroed out!\n");
 	memset(this->the_hero_flags,0, sizeof(the_hero_flags));
+
+}
+inline void HeroArrays::zero_out_custom_weapon_ammo_ammounts(void){
+	
+	printf("Custom weapon ammo ammounts array has been zeroed out!\n");
+	memset(this->the_custom_weapon_ammo_ammounts,0, sizeof(the_custom_weapon_ammo_ammounts));
 
 }
 inline void HeroArrays::zero_out_hero_damage_flags(void){
@@ -276,14 +291,14 @@ inline void HeroArrays::zero_out_id_hero_cooldown_masks(void){
 inline void HeroArrays::zero_out_hero_projectile_weapon_masks(void){
 	
 	
-	printf("Hero projectile weapon flags have been zeroed out!\n");
+	printf("Hero projectile weapon flags has been zeroed out!\n");
 	memset(this->the_hero_projectile_weapons,0, sizeof(the_hero_projectile_weapons));
 	
 }
 
 inline void HeroArrays::zero_out_player_masks(void){
 	
-	printf("The player masks have been zeroed out!\n");
+	printf("The player masks has been zeroed out!\n");
 	memset(this->the_player_masks,0, sizeof(the_player_masks));
 		
 }
@@ -300,6 +315,8 @@ inline void HeroArrays::zero_out_custom_weapon_bit_masks(void){
 	memset(this->the_custom_weapon_masks,0, sizeof(the_custom_weapon_masks));
 		
 }
+	
+	
 inline state_cell_type_t HeroArrays::get_max_hero_props(void){
 	
 	return this->SH_MAX_HERO_PROPERTIES;
@@ -505,6 +522,68 @@ inline void HeroArrays::assign_id_bit( const state_cell_type_t& the_player_id, c
 	Assign_BitVar(this->the_player_masks[the_effect_flag_id], the_player_id, the_polarity_to_set);
 	
 }
+
+inline state_cell_type_t HeroArrays::get_id_custom_weapon_ammo_ammount(const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id){
+	
+	if( !(the_player_id) || (the_player_id > SH_MAXSLOTS)|| (the_weapon_id >= this->SH_MAX_CUSTOM_WEAPONS)){
+		return 0;
+	}
+	
+	return max(0,this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id]);
+}
+inline state_cell_type_t HeroArrays::set_id_custom_weapon_ammo_ammount(const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id, const state_cell_type_t& how_many ){
+
+	if( !(the_player_id) || (the_player_id > SH_MAXSLOTS)|| (the_weapon_id >= this->SH_MAX_CUSTOM_WEAPONS)){
+		return 0;
+	}
+	this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id] = max(0,how_many);
+	
+	return this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id];
+}
+inline void HeroArrays::set_all_custom_weapon_ammo_ammounts(const state_cell_type_t& the_weapon_id, const state_cell_type_t& how_many ){
+
+	if( (the_weapon_id >= this->SH_MAX_CUSTOM_WEAPONS)){
+		return;
+	}
+	for(int i=0;i<SH_MAXSLOTS+1;i++){
+		
+		
+		this->the_custom_weapon_ammo_ammounts[the_weapon_id][i] = max(0,how_many);
+	
+	}
+}
+
+inline state_cell_type_t HeroArrays::dec_id_custom_weapon_ammo_ammount(const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id, const state_cell_type_t& by_how_much ){
+	
+	if( !(the_player_id) || (this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id]<=0) || (the_player_id > SH_MAXSLOTS)|| (the_weapon_id >= this->SH_MAX_CUSTOM_WEAPONS)){
+		return 0;
+	}
+	state_cell_type_t how_many_here = 0;
+	
+	how_many_here = this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id];
+	
+	how_many_here -= (how_many_here>0)?by_how_much:0;
+	
+	this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id] = max(0,how_many_here);
+	
+	return this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id];
+}
+inline state_cell_type_t HeroArrays::inc_id_custom_weapon_ammo_ammount(const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id, const state_cell_type_t& by_how_much ){
+	
+	if( !(the_player_id)  || (the_player_id > SH_MAXSLOTS)|| (the_weapon_id >= this->SH_MAX_CUSTOM_WEAPONS)){
+		return 0;
+	}
+	state_cell_type_t how_many_here = 0;
+	
+	how_many_here = this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id];
+	
+	how_many_here+=by_how_much;
+	
+	this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id] = max(0,how_many_here);
+	
+	return this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id];
+}
+
 inline bool HeroArrays::get_id_custom_weapon_bit( const state_cell_type_t& the_player_id,  const state_cell_type_t& the_custom_weapon_id)
 {
 	

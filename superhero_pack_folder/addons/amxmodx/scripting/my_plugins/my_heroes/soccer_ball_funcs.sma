@@ -29,6 +29,7 @@ stock const g_szBallModel[ ]     = "models/shmod/roberto_carlos/kickball/ball.md
 stock beamspr
 stock ballbeam[3] = { 20,50,255 }
 
+
 #define BALL_RETRIEVE true
 #define BALL_CLASSNAME "soccer_ball"
 
@@ -78,12 +79,14 @@ public plugin_init(){
 }
 
 public plugin_natives(){
-	
 
 	register_native( "kick_the_ball","kick_ball")
 	
 	
 }
+
+
+
 public plugin_cfg(){
 
 	gHeroID = roberto_get_hero_id()
@@ -134,8 +137,10 @@ public ball_touch_player(Ball, Player ) {
 		new ball_pickable=entity_get_int(Ball,EV_INT_iuser2)
 		if(sh_get_user_has_hero(Player,gHeroID)&&(Player==oid)&&ball_pickable&& BALL_RETRIEVE){
 			
-			roberto_set_num_balls(oid,roberto_get_num_balls(oid)+1)
-			sh_chat_message(oid,gHeroID,"Youve picked up your ball back! You now have %d",roberto_get_num_balls(oid))
+
+			sh_inc_id_custom_weapon_ammo_ammount(oid, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)
+			sh_chat_message(oid,gHeroID,"Youve picked up your ball back! You now have %d",
+											sh_get_id_custom_weapon_ammo_ammount(oid, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK))
 			
 			//set pickability status
 			entity_set_int(Ball,EV_INT_iuser2,false)
@@ -150,20 +155,17 @@ public ball_touch_player(Ball, Player ) {
 			if(!touched_someone){
 				//set pickability status
 				static Float:velocity[3],
-						Float:speed,
 						my_hitpoint_enum:the_hitpoint,
 						damage
 					
-				entity_get_vector(Ball,EV_VEC_velocity,velocity)
-				speed= max_macro(1.0,vector_length(velocity))
+				entity_get_vector(Ball,EV_VEC_vuser2,velocity)
 				entity_set_int(Ball,EV_INT_iuser2,true)
 				entity_set_int(Ball,EV_INT_iuser3,true)
 				set_velocity_from_origin(Player,origin,BALL_KNOCKBACK)
 
 				the_hitpoint= get_projectile_hit_hitpoint(Ball,
-										velocity,
-										20.0*3.0,
-										speed)
+										velocity)
+				
 				damage=BALL_DMG
 				if(the_hitpoint==MY_HIT_HEAD){
 	
@@ -188,17 +190,17 @@ public ball_touch_player(Ball, Player ) {
 		}
 	}
 }
-public kick_ball(iPlugin,iParams)
+public bool:kick_ball(iPlugin,iParams)
 {
 	
 	new id= get_param(1)
 	
-	if(!sh_get_user_has_hero(id,gHeroID)||!is_user_alive(id)||!is_user_connected(id)) return PLUGIN_HANDLED
+	if(!sh_get_user_has_hero(id,gHeroID)||!is_user_alive(id)||!is_user_connected(id)) return false
 	
-	if(!roberto_get_num_balls(id)){
+	if(sh_get_id_custom_weapon_ammo_ammount(id, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)<=0){
 		
 		client_print(id,print_center,"You ran out of balls")
-		return PLUGIN_HANDLED
+		return false
 		
 	}
 	static Float:Origin[3], Float:Velocity[3], Float:vAngle[3], Ent
@@ -211,7 +213,7 @@ public kick_ball(iPlugin,iParams)
 	
 	if (!Ent){
 		sh_chat_message(id,gHeroID,"Ball failure!");
-		return PLUGIN_HANDLED
+		return false
 	}
 	
 	entity_set_string(  Ent, EV_SZ_classname, BALL_CLASSNAME );
@@ -240,16 +242,19 @@ public kick_ball(iPlugin,iParams)
 	set_pev(Ent, pev_vuser1, Velocity)
 	
 	if(!is_user_bot(id)){
-		client_print(id,print_center,"You have %d balls left!",roberto_get_num_balls(id))
+		client_print(id,print_center,"You have %d balls left!",sh_get_id_custom_weapon_ammo_ammount(id, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK))
 	}
 	
-	roberto_dec_num_balls(id)
+	sh_dec_id_custom_weapon_ammo_ammount(id, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)
 	//set removal timer
 	entity_set_float( Ent, EV_FL_fuser1, BALL_REM_TIME);
 	//set pickability status
 	entity_set_int( Ent, EV_INT_iuser2, false);
 	//set "tagged someone" boolean
 	entity_set_int( Ent, EV_INT_iuser3, false);
+
+
+	orient_entity_with_move_vector(Ent,EV_VEC_vuser2)
 						
 	emit_sound(id, CHAN_WEAPON, kicked, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	glow(Ent,LineColors[GREEN][0],LineColors[GREEN][1],LineColors[GREEN][2],255,10)
@@ -258,7 +263,7 @@ public kick_ball(iPlugin,iParams)
 	trail(Ent,GREEN,10,5)
 	
 	
-	return PLUGIN_CONTINUE
+	return true
 }
 
 //----------------------------------------------------------------------------------------------
@@ -289,55 +294,57 @@ public ball_think(ent)
 
 	}
 	
-	static Float:newVelocity[3],Float:velocityVec[ 3 ],Float:fl_origin[3],iAimVec[3],iPos[3],Float:Pos[3],Float:AimVec[3]
-	entity_get_vector( ent, EV_VEC_velocity, velocityVec );
-	entity_get_vector( ent, EV_VEC_velocity, newVelocity );
-	entity_get_vector( ent, EV_VEC_origin, fl_origin );
-	get_user_origin(id,iAimVec,3)
-	get_user_origin(id, iPos)
-	
-	
-	IVecFVec(iPos,Pos)
-	
-	IVecFVec(iAimVec,AimVec)
-	
-	static Float:AimDirVector[3];
-	
-	AimDirVector[0]=AimVec[0]-Pos[0]
-	AimDirVector[1]=AimVec[1]-Pos[1]
-	AimDirVector[2]=AimVec[2]-Pos[2]
-	
-	
-	new  Float:length
-	length = vector_length(AimDirVector)
-	
-	AimDirVector[0]*=(CURVE_APEX_DIST/(length))
-	AimDirVector[1]*=(CURVE_APEX_DIST/(length))
-	AimDirVector[2]*=(CURVE_APEX_DIST/(length))
-	
-	static Float:end_point[3]
-	
-	end_point[0]=Pos[0]+AimDirVector[0]
-	end_point[1]=Pos[1]+AimDirVector[1]
-	end_point[2]=Pos[2]+AimDirVector[2]
-	
-	velocityVec[0] = velocityVec[0]+((AimDirVector[0])/BALL_MASS)
-	velocityVec[1] = velocityVec[1]+((AimDirVector[1])/BALL_MASS)
-	
-	length = vector_length(velocityVec)
-	// Stupid Check but lets make sure you don't devide by 0
-	if ( !length ) length = 1.0
-	
-	newVelocity[0]= velocityVec[0]*(min_macro(BALL_SPEED,length))/length
-	newVelocity[1] = velocityVec[1]*(min_macro(BALL_SPEED,length))/length
-	newVelocity[2]= velocityVec[2]
-	
-	
-	entity_set_vector(ent, EV_VEC_velocity ,newVelocity)
-	set_pev(ent, pev_vuser1, newVelocity)
+	if(!entity_get_int(ent,EV_INT_iuser3)&&!entity_get_int(ent,EV_INT_iuser2)){
 
+		static Float:newVelocity[3],Float:velocityVec[ 3 ],Float:fl_origin[3],iAimVec[3],iPos[3],Float:Pos[3],Float:AimVec[3]
+		entity_get_vector( ent, EV_VEC_velocity, velocityVec );
+		entity_get_vector( ent, EV_VEC_velocity, newVelocity );
+		entity_get_vector( ent, EV_VEC_origin, fl_origin );
+		get_user_origin(id,iAimVec,3)
+		get_user_origin(id, iPos)
+		
+		
+		IVecFVec(iPos,Pos)
+		
+		IVecFVec(iAimVec,AimVec)
+		
+		static Float:AimDirVector[3];
+		
+		AimDirVector[0]=AimVec[0]-Pos[0]
+		AimDirVector[1]=AimVec[1]-Pos[1]
+		AimDirVector[2]=AimVec[2]-Pos[2]
+		
+		
+		new  Float:length
+		length = vector_length(AimDirVector)
+		
+		AimDirVector[0]*=(CURVE_APEX_DIST/(length))
+		AimDirVector[1]*=(CURVE_APEX_DIST/(length))
+		AimDirVector[2]*=(CURVE_APEX_DIST/(length))
+		
+		static Float:end_point[3]
+		
+		end_point[0]=Pos[0]+AimDirVector[0]
+		end_point[1]=Pos[1]+AimDirVector[1]
+		end_point[2]=Pos[2]+AimDirVector[2]
+		
+		velocityVec[0] = velocityVec[0]+((AimDirVector[0])/BALL_MASS)
+		velocityVec[1] = velocityVec[1]+((AimDirVector[1])/BALL_MASS)
+		
+		length = vector_length(velocityVec)
+		// Stupid Check but lets make sure you don't devide by 0
+		if ( !length ) length = 1.0
+		
+		newVelocity[0]= velocityVec[0]*(min_macro(BALL_SPEED,length))/length
+		newVelocity[1] = velocityVec[1]*(min_macro(BALL_SPEED,length))/length
+		newVelocity[2]= velocityVec[2]
+		
+		
+		entity_set_vector(ent, EV_VEC_velocity ,newVelocity)
+		set_pev(ent, pev_vuser1, newVelocity)
+	}
 
-	orient_entity_with_move_vector(ent)
+	orient_entity_with_move_vector(ent,EV_VEC_vuser2)
 
 
 	projectile_air_drag_update_speed(ent,BALL_DRAG_CONST,BALL_GRAVITY_MULT,BALL_PHYS_UPDATE_TIME)

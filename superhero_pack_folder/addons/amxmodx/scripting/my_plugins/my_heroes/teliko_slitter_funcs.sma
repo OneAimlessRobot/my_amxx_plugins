@@ -30,11 +30,9 @@
 new const DEBUG = 0
 
 new slitter_on_mask = 0
-new g_player_slitter[SH_MAXSLOTS + 1]
-new g_slit_kills[SH_MAXSLOTS + 1]
 
 new Float:g_prev_max_speed[SH_MAXSLOTS+1] = { 0.0, ...}
-
+new g_player_slitter[SH_MAXSLOTS+1]
 //floats
 new pcvar_slitter_distance
 new pcvar_slitter_drag_time
@@ -113,12 +111,14 @@ stop_dragging(id,bool:deduct=false){
 		}
 		if(deduct&&attacker_is_here){
 			
-			if(g_slit_kills[id]>0){
-				g_slit_kills[id]-=deduct?1:0
-				if(g_slit_kills[id]>=0){							
+			if(sh_get_id_custom_weapon_ammo_ammount(id,SH_TELIKO_SLITTER_HOOKS)>0){
+
+				static value_now;
+				value_now = sh_dec_id_custom_weapon_ammo_ammount(id,SH_TELIKO_SLITTER_HOOKS,deduct?1:0)
+				if(value_now>=0){							
 					
 					if(!is_user_bot(id)){
-						sh_chat_message(id,gHeroID,"You've got %d slit kills left",g_slit_kills[id]);
+						sh_chat_message(id,gHeroID,"You've got %d slit kills left",value_now);
 					}	
 				}
 			}
@@ -133,7 +133,7 @@ stop_dragging(id,bool:deduct=false){
 teliko_new_spawn_slits(id){
 
 if (  sh_is_active() && is_user_alive(id)&& sh_get_user_has_hero(id,gHeroID)) {
-	g_slit_kills[id]=cvar_val(num,pcvar_max_slitter_kills_per_life);
+	sh_set_id_custom_weapon_ammo_ammount(id,SH_TELIKO_SLITTER_HOOKS, cvar_val(num,pcvar_max_slitter_kills_per_life));
 }
 stop_dragging(id)
 
@@ -319,7 +319,10 @@ public CmdStart(attacker, uc_handle)
 
 	if(sh_get_id_bit(attacker, SH_IS_SLEEPING)) return FMRES_IGNORED;
 
-	if ( !sh_get_user_has_hero(attacker,gHeroID)||!Get_BitVar(slitter_on_mask,attacker)||(g_slit_kills[attacker]<=0)){
+	if ( !sh_get_user_has_hero(attacker,gHeroID)||
+			!sh_get_id_bit(attacker,SH_TELIKO_HOOK_IS_ON)
+			||
+			(sh_get_id_custom_weapon_ammo_ammount(attacker,SH_TELIKO_SLITTER_HOOKS)<=0)){
 		return FMRES_IGNORED
 	}
 
@@ -410,7 +413,7 @@ public CmdStart(attacker, uc_handle)
 
 					if( (dot_product( vec2LOS, vecForward2D,2 ) > 0.5) )
 					{	
-						if(g_slit_kills[attacker]<=0){
+						if(sh_get_id_custom_weapon_ammo_ammount(attacker, SH_TELIKO_SLITTER_HOOKS)<=0){
 
 							if(!is_user_bot(attacker)){
 								sh_chat_message(attacker,gHeroID,"Already hit %d slit attacks this life!",cvar_val(num,pcvar_max_slitter_kills_per_life));
@@ -501,7 +504,7 @@ if(sh_get_user_has_hero(attacker,gHeroID) &&!(cs_get_user_team(id)==att_team)&&i
 			
 			if( (dot_product( vec2LOS, vecForward2D,2 ) > 0.2) )
 			{
-				if(g_slit_kills[attacker]>0){
+				if(sh_get_id_custom_weapon_ammo_ammount(attacker, SH_TELIKO_SLITTER_HOOKS)>0){
 					get_user_name(target,vic_name,127)
 					if(get_user_godmode(target) && !sh_get_id_bit(target, SH_CONTROLLING_VEHICLE)){
 					
@@ -544,9 +547,11 @@ new id=get_param(1)
 new value_to_set=get_param(2)
 new prev_value=Get_BitVar(slitter_on_mask, id)
 if(!prev_value&&value_to_set){
-	g_slit_kills[id]=cvar_val(num,pcvar_max_slitter_kills_per_life);
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_TELIKO_SLITTER_HOOKS, cvar_val(num,pcvar_max_slitter_kills_per_life));
 }
-Assign_BitVar(slitter_on_mask, id,value_to_set)
+sh_assign_id_bit(id,SH_TELIKO_HOOK_IS_ON, value_to_set>0)
+
+
 }
 
 

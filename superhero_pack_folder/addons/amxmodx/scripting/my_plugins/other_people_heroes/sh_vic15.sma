@@ -12,6 +12,7 @@ vic15_auraradius 300		//Radius of Victim 15's ghostly aura
 
 */
 
+#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "../my_include/superheromod.inc"
 
 new victim_drain_aura_weapon_id
@@ -21,9 +22,10 @@ new dmg_source_name_log_victim_drain_aura[SAFE_BUFFER_SIZE+1]="victim_drain_aura
 #define g_HeroName "Victim 15/21"
 
 new already_respawn_died = 0
-new bool:g_vic15PowerUsed[SH_MAXSLOTS+1]
 new CsTeams:g_userTeam[SH_MAXSLOTS+1]
 new Float:g_savedOrigin[SH_MAXSLOTS+1][3]
+
+new victim_revive_taskid = -1
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -52,6 +54,7 @@ public plugin_init()
 								dmg_source_name_log_victim_drain_aura,
 								0)
 
+	victim_revive_taskid = allocate_typed_task_id(player_task)
 
 	set_task( get_cvar_float("vic15_aurafrequency"), "vic15_auraloop", 0, "", 0, "b")
 	set_task( 1.0, "vic15_ringloop", 0, "", 0, "b")
@@ -74,32 +77,29 @@ public sh_client_death(id)
 
 	// Save users origin on death
 	pev(id, pev_origin, g_savedOrigin[id])
-	g_savedOrigin[id][2] += 10.0
+	g_savedOrigin[id][2] += 25.0
 
 	// Look for self to raise from dead
-	if ( !is_user_alive(id) && !g_vic15PowerUsed[id] ) {
-		new parm[1]
-		parm[0] = id
+	if ( !is_user_alive(id) ) {
+
 		// never set higher then 1.9 or lower then 0.5
-		set_task(get_cvar_float("vic15_revivetimer"), "vic15_respawn", 0, parm, 1)
+		if(!task_exists(id+victim_revive_taskid)){
+			set_task(get_cvar_float("vic15_revivetimer"), "vic15_respawn", id+victim_revive_taskid)
+		}
 	}
 }
 //----------------------------------------------------------------------------------------------
-public vic15_respawn(parm[])
+public vic15_respawn(id)
 {
-	new id = parm[0]
+	id-=victim_revive_taskid
 
 	if ( !is_user_connected(id) || is_user_alive(id) ) return
-	if ( g_vic15PowerUsed[id] || !sh_is_inround()) return
+	if ( !sh_is_inround()) return
 	if ( g_userTeam[id] != cs_get_user_team(id) ) return //prevents respawning spectators
 	if(Get_BitVar(already_respawn_died,id)){
 		return
 	}
-
-	set_task(0.1, "revival", id)
-
-
-	set_task(0.4, "vic15_teleport", id)
+	vic15_teleport(id)
 }
 //----------------------------------------------------------------------------------------------
 public sh_round_end()
@@ -110,20 +110,14 @@ public sh_round_end()
 	// Reset the cooldown on round end, to start fresh for a new round
 	for (new id = 1; id < sh_maxplayers()+1; id++) {
 		if ( sh_get_user_has_hero(id,gHeroID)) {
-			// Reset the cooldown on round end, to start fresh for a new round
-			remove_task(id)
-			g_vic15PowerUsed[id] = false
+			remove_task(id+victim_revive_taskid)
 		}
 	}
 }
 //----------------------------------------------------------------------------------------------
 public vic15_teleport(id)
 {
-	if(is_user_connected(id)){// Teleport the player
-		set_pev(id, pev_origin, g_savedOrigin[id])
-		
-		emit_sound(id, CHAN_STATIC, "misc/victim15_revive.wav", 0.8, ATTN_NORM, 0, PITCH_NORM)
-
+	if(is_user_connected(id)){
 		positionChangeTimer(id)
 	}
 
@@ -132,10 +126,23 @@ public vic15_teleport(id)
 public positionChangeTimer(id)
 {
 	if(!sh_hull_vacant(id,g_savedOrigin[id],HULL_HUMAN)){
-		user_kill(id, 1)
 		Assign_BitVar(already_respawn_died,id,true_for_macro)
-		client_print(id, print_chat, "[SH](Victim 15/21) You respawned in a wall")
+		client_print(id, print_chat, "[SH](%s) You weren't spawned for possibly being stuck in a wall",g_HeroName)
+		return
 	}
+
+	if(Get_BitVar(already_respawn_died,id)){
+		sh_chat_message(id,gHeroID,"You already died by respawning in a wall once! You won't be spawned again")
+		return
+	}
+
+	ExecuteHamB(Ham_CS_RoundRespawn, id) 
+	setScreenFlash(id, 0, 0, 0, 10, 255 )
+	// Teleport the player
+	set_pev(id, pev_origin, g_savedOrigin[id])
+	
+	emit_sound(id, CHAN_STATIC, "misc/victim15_revive.wav", 0.8, ATTN_NORM, 0, PITCH_NORM)
+
 }
 //----------------------------------------------------------------------------------------------
 public vic15_auraloop()
@@ -198,17 +205,17 @@ public vic15_ringloop()
 		} //power check
 	} //self loop
 } //function
-//----------------------------------------------------------------------------------------------
-public revival(id)
-{
-	if(is_user_connected(id)){
 
-		if(Get_BitVar(already_respawn_died,id)){
-			sh_chat_message(id,gHeroID,"You already died by respawning in a wall once! You won't be spawned again")
-			return
-		}
-		ExecuteHamB(Ham_CS_RoundRespawn, id) 
-		setScreenFlash(id, 0, 0, 0, 10, 255 )
-	}
+
+public client_disconnected(id){
+
+	task_safeguard_macro_for_player_task(id,victim_revive_taskid,SH_MAXSLOTS)
+	
+}
+public client_connect(id){
+
+
+	task_safeguard_macro_for_player_task(id,victim_revive_taskid,SH_MAXSLOTS)
+	
 }
 //----------------------------------------------------------------------------------------------

@@ -71,7 +71,6 @@ enum fire_mode_enum{
 #define GAT_WINDUP_PERIOD 0.2
 
 
-new gNumPills[SH_MAXSLOTS+1]
 new gatling_action:g_plAction[SH_MAXSLOTS+1]
 new Float:g_nextSound[SH_MAXSLOTS+1]
 
@@ -352,8 +351,6 @@ public fwd_StartFrame() {
 public plugin_natives(){
 
 	
-	register_native("gatling_set_num_pills","_gatling_set_num_pills");
-	register_native("gatling_dec_num_pills","_gatling_dec_num_pills");
 	register_native("gatling_set_user_pillgatling","_gatling_set_user_pillgatling")
 	register_native("gatling_set_pillgatling","_gatling_set_pillgatling");
 	register_native("gatling_get_pillgatling","_gatling_get_pillgatling");
@@ -366,15 +363,15 @@ public _gatling_set_user_pillgatling(iPlugin,iParams){
 		bool:value = bool:get_param(2),
 		start_ammo = get_param(3)
 	
-	gNumPills[id] = 0
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_PILLGATLING)
 	sh_assign_id_custom_weapon_bit(id, SH_PILLGATLING, value);
 	if(value){
-		gNumPills[id] = max_macro(1,start_ammo)
+		sh_set_id_custom_weapon_ammo_ammount(id, SH_PILLGATLING, max_macro(1,start_ammo))
 		sh_give_weapon(id, YAKUI_WEAPON_CLASSID,true)
 		new weapon_id=get_weapon_ent_of_player(id,YAKUI_WEAPON_CLASSID)
 		if(is_valid_ent(weapon_id)){
 			set_pdata_int(weapon_id, m_iClip, PILLGATLING_CLIP_SIZE, XO_WEAPON);
-			cs_set_user_bpammo(id, YAKUI_WEAPON_CLASSID,gNumPills[id]-PILLGATLING_CLIP_SIZE);
+			cs_set_user_bpammo(id, YAKUI_WEAPON_CLASSID,sh_get_id_custom_weapon_ammo_ammount(id, SH_PILLGATLING)-PILLGATLING_CLIP_SIZE);
 			
 		}
 	}
@@ -398,32 +395,10 @@ public _gatling_set_pillgatling(iPlugin,iParams){
 }
 
 
-public _gatling_set_num_pills(iPlugin,iParams){
-	new id= get_param(1)
-	new value_to_set=get_param(2)
-	if(!is_user_connected(id)){
-		
-		return
-	}
-	gNumPills[id]=value_to_set;
-}
 public sh_round_end(){
 
 	remove_entity_name(PILL_CLASSNAME)
 }
-
-public _gatling_dec_num_pills(iPlugin,iParams){
-
-
-	new id= get_param(1)
-	if(!is_user_connected(id)){
-		
-		return
-	}
-	gNumPills[id]-= (gNumPills[id]>0)? 1:0
-
-}
-
 public yakui_speed_task(task_id){
 
 	
@@ -670,7 +645,7 @@ launch_pill(id)
 	set_pev(Ent, pev_vuser1, Velocity)
 	
 
-	gNumPills[id]-= (gNumPills[id]>0)? 1:0
+	sh_dec_id_custom_weapon_ammo_ammount(id, SH_PILLGATLING)
 
 	new fx_id:fx_num=sh_gen_effect()
 	

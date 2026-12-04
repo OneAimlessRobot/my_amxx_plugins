@@ -12,8 +12,14 @@ squall_bullets 7
 #define I_WANT_CONSTANTS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_BASIC_MACROS
+#define I_WANT_CUSTOM_COLORS
+#define I_WANT_RESOURCE_ALIASES
+#define I_WANT_MATH_FUNCS
+#define I_WANT_MISC_FUNCS
+#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
+#include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
 
 #define knifemodel "models/shmod/gunblade.mdl"
@@ -22,9 +28,10 @@ squall_bullets 7
 
 // GLOBAL VARIABLES
 
-new gBullets[SH_MAXSLOTS+1];
 //pcvars
 new pcvar_bullets;
+
+new const DEBUG = 0
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -56,7 +63,7 @@ public sh_hero_init(id, heroID, sh_init_mode:mode)
 	{
 		case SH_HERO_ADD:
 		{
-			gBullets[id] = get_pcvar_num(pcvar_bullets);
+			sh_set_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO, get_pcvar_num(pcvar_bullets));
 		}
 	}
 }
@@ -68,35 +75,58 @@ public plugin_precache()
 }
 //----------------------------------------------------------------------------------------------
 public sh_client_spawn(id)
-	if ( sh_get_user_has_hero(id,gHeroID) && sh_is_active() )
-		gBullets[id] = get_pcvar_num(pcvar_bullets);
-
+	if ( sh_get_user_has_hero(id,gHeroID) && sh_is_active() ){
+	
+		sh_set_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO, get_pcvar_num(pcvar_bullets));
+	
+	}
 //----------------------------------------------------------------------------------------------
 public fw_traceline(Float:v1[3],Float:v2[3],noMonsters,id, trace)
 {
-	if( !sh_is_active() || !is_user_alive(id) || !sh_get_user_has_hero(id,gHeroID) || gBullets[id] < 0 )
+	if( !sh_is_active() || !is_user_alive(id) || !sh_get_user_has_hero(id,gHeroID) || (sh_get_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO) < 0)||sh_get_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING))
+	{
+			return FMRES_IGNORED;
+	}	
+ 	if( get_user_weapon(id) != CSW_KNIFE ){
+	
 		return FMRES_IGNORED;
 	
- 	if( get_user_weapon(id) != CSW_KNIFE )
-		return FMRES_IGNORED;
+	}
 
 	// get crosshair aim
-	static MyAim[3], Float:flMyAim[3];
-	get_user_origin(id,MyAim,3);
-	IVecFVec(MyAim,flMyAim);
-	
+	static Float:flMyAim[3],
+			Float:flMyAimBeam[3];
+
+	my_get_aim_origin(id,flMyAim);
+
 	// set crosshair aim
 	set_tr(TR_vecEndPos,flMyAim);
+
+
+	sub_3d_vectors(flMyAim,v1,flMyAimBeam)
 	
-	// get ent looking at
-	static ent, body;
-	get_user_aiming(id,ent,body);
+
+	static ent;
+
+	ent = 0
+
+	static my_hitpoint_enum:the_bodypart;
+	
+	the_bodypart = get_projectile_hit_hitpoint(id, flMyAimBeam,
+										ent)
+
+	if(DEBUG){
+
+		sh_chat_message(id,gHeroID,"Which entity did we hit? %d What about the bodypart? %s",ent,hitpoint_names[the_bodypart])
+		laser_line(id,v1,flMyAim,false, sh_custom_color:{RED,RED,RED},false,false,false)
+	
+	}
 	
 	// if looking at something
 	if(is_valid_ent(ent)) {
 		set_tr(TR_flFraction,0.1); // 1.0 == no hit, < 1.0 == hit
 		set_tr(TR_pHit,ent); // entity hit
-		set_tr(TR_iHitgroup,body); // bodypart hit
+		set_tr(TR_iHitgroup,_:the_bodypart); // bodypart hit
 	}
 	return FMRES_IGNORED;
 }
@@ -118,9 +148,9 @@ public Ham_Weapon_Attack(weaponent)
 	if(!sh_get_user_has_hero(id,gHeroID)) return HAM_IGNORED
 
 	
-	if ( gBullets[id] >= 0 )
+	if ( (sh_get_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO) >= 0)&&!sh_get_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING) )
 	{
-		new count = --gBullets[id];		//cache the data since arrays take longer to read
+		new count = sh_dec_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO) 
 		if ( 0 < count < 5 ){
 			sh_chat_message( id, gHeroID, "You Have %d Bullet%s Left", count, count == 1 ? "" : "s" );
 		}
@@ -130,8 +160,9 @@ public Ham_Weapon_Attack(weaponent)
 //----------------------------------------------------------------------------------------------
 public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags, pitch)
 {
-	if ( !is_user_connected(id) || !sh_get_user_has_hero(id,gHeroID) || !sh_is_active() || gBullets[id] < 0 )
+	if ( !is_user_connected(id) || !sh_get_user_has_hero(id,gHeroID) || !sh_is_active() || (sh_get_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO) < 0)||sh_get_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING)){
 		return FMRES_IGNORED;
+	}
 		
 	if ( sample[0] == 'w' && sample[6] == 's' && sample[8] == 'k' && sample[13] == '_' && sample[14] != 'd' )	//9 sounds dealing with knife, 1 of which not useful
 	{

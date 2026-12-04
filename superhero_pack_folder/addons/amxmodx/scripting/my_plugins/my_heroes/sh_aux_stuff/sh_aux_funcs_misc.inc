@@ -183,8 +183,8 @@ stock Float:calculate_nuanced_projectile_damage(bull_et,
 
 stock my_hitpoint_enum:get_projectile_hit_hitpoint(hitting_entity,
 				Float:velocity[3],
-				Float:threshold_distance_for_hit,
-				Float:projectile_speed){
+				&entity_hit = 0,
+				debug_value = 0){
 
 	static my_hitpoint_enum:the_hitpoint = MY_HIT_GENERIC;
 	the_hitpoint = MY_HIT_GENERIC
@@ -192,23 +192,55 @@ stock my_hitpoint_enum:get_projectile_hit_hitpoint(hitting_entity,
 	static tr_handle = 0;
 
 	static Float:trace_vector_direction[3],
+	 	Float:view_ofs[3],
 		Float:trace_vector_end[3],
-		Float:hitter_origin[3]
+		Float:hitter_origin[3];
+
+	
+	
 
 	entity_get_vector(hitting_entity,EV_VEC_origin,hitter_origin)
+
+	pev(hitting_entity, pev_view_ofs, view_ofs);
+	
+	add_3d_vectors(hitter_origin,view_ofs,hitter_origin)
 
 	tr_handle = create_tr2()
 
 	if(tr_handle<=0){
 
+		if(debug_value){
+
+			server_print("Trace handle failed to be created!")
+		}
 		
 		return the_hitpoint;
 
 	}
+	if(debug_value){
+
+		server_print("Received velocity^n")
+		print_vector(velocity)
+
+	}
+	vector_norm(velocity, velocity)
+	
+	if(debug_value){
+
+		server_print("Normed velocity^n")
+		print_vector(velocity)
+
+	}
 	multiply_3d_vector_by_scalar(velocity,
-					(threshold_distance_for_hit)/projectile_speed,
+					9999.0,
 					trace_vector_direction)
 	
+	if(debug_value){
+
+		server_print("Direction vector calculated^n")
+		print_vector(trace_vector_direction)
+
+	}
 	add_3d_vectors(hitter_origin,trace_vector_direction,trace_vector_end)
 	
 	engfunc(EngFunc_TraceLine,
@@ -220,15 +252,54 @@ stock my_hitpoint_enum:get_projectile_hit_hitpoint(hitting_entity,
 	)
 	the_hitpoint =	my_hitpoint_enum:get_tr2(tr_handle, TR_iHitgroup)
 	
+	entity_hit = get_tr2(tr_handle, TR_pHit)
+	
 	free_tr2(tr_handle)
 
+	if(debug_value){
+
+		server_print("Entity hit: %d^nHitpoint obtained: %s^n",entity_hit,hitpoint_names[the_hitpoint])
+		
+
+	}
 	return the_hitpoint;
 }
-stock orient_entity_with_move_vector(ent){
+stock orient_entity_with_move_vector(ent, entity_field_for_storing_movedir_vector_on = -1, Float:speed_threshold_for_storage = 50.0, debug_value = 0, id = 0){
 
 
 	static Float:fl_NewAngle[3],Float:fl_Velocity[3]
+	
 	entity_get_vector(ent,EV_VEC_velocity,fl_Velocity)
+	if(debug_value){
+
+		print_vector(fl_Velocity, id)
+	}
+	if((entity_field_for_storing_movedir_vector_on>0)&&(vector_length(fl_Velocity)>speed_threshold_for_storage)){
+		entity_set_vector(ent, entity_field_for_storing_movedir_vector_on, fl_Velocity)
+	}
+	vector_to_angle(fl_Velocity, fl_NewAngle)
+	entity_set_vector(ent, EV_VEC_angles, fl_NewAngle)
+	entity_set_vector(ent, EV_VEC_v_angle, fl_NewAngle)
+
+}
+/*
+
+	it returns a custom length carthesian vector
+
+	of the direction the entity was looking at
+
+
+*/
+stock get_entity_directed_view_vector(ent, Float:the_result_vector[3], debug_value = 0, id = 0){
+
+
+	static Float:fl_NewAngle[3],Float:fl_Velocity[3]
+	
+	entity_get_vector(ent,EV_VEC_movedir,fl_Velocity)
+	if(debug_value){
+
+		print_vector(fl_Velocity, id)
+	}
 	vector_to_angle(fl_Velocity, fl_NewAngle)
 	entity_set_vector(ent, EV_VEC_angles, fl_NewAngle)
 	entity_set_vector(ent, EV_VEC_v_angle, fl_NewAngle)
@@ -449,20 +520,39 @@ stock bool: can_see_fm( iEntity1, iEntity2 ) {
 
 
 stock my_get_aim_origin(index, Float:origin[3]) {
-	new Float:start[3], Float:view_ofs[3];
+	
+	static Float:start[3], Float:view_ofs[3];
+	
 	pev(index, pev_origin, start);
+	
 	pev(index, pev_view_ofs, view_ofs);
+	
 	xs_vec_add(start, view_ofs, start);
 
-	new Float:dest[3];
+	static Float:dest[3];
+	
 	pev(index, pev_v_angle, dest);
+	
 	engfunc(EngFunc_MakeVectors, dest);
+	
 	global_get(glb_v_forward, dest);
+	
 	xs_vec_mul_scalar(dest, 9999.0, dest);
+	
 	xs_vec_add(start, dest, dest);
 
-	engfunc(EngFunc_TraceLine, start, dest, 0, index, 0);
-	get_tr2(0, TR_vecEndPos, origin);
+	static tr;
+	tr = create_tr2()
+	if(tr<=0){
+
+		return 0;
+	}
+	
+	engfunc(EngFunc_TraceLine, start, dest, 0, index, tr);
+	
+	get_tr2(tr, TR_vecEndPos, origin);
+	
+	free_tr2(tr)
 
 	return 1;
 }

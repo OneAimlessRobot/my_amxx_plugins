@@ -463,6 +463,7 @@ public plugin_natives(){
 	
 	
 }
+
 //assumes both are valid
 public bool:player_touch_logic(Glob, Other_Entity){
 
@@ -613,7 +614,7 @@ public girlb_glob_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modifie
 	entity_set_origin(Ent,Origin)
 
 	if(!is_user_bot(id)){
-		client_print(id,print_center,"You have %d globs left!",girlb_get_num_globs(id))
+		client_print(id,print_center,"You have %d globs left!",sh_get_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER))
 	}
 
 	//set it as not landed in the ground until it has
@@ -624,8 +625,8 @@ public girlb_glob_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modifie
 	//set field timer
 	entity_set_float(Ent,EV_FL_fuser1, GLOB_FIELD_LIFE_TIME)
 
-	girlb_dec_num_globs(id)
 
+	sh_dec_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER)
 }
 
 public _launch_ice_glob(iPlugin,iParams)

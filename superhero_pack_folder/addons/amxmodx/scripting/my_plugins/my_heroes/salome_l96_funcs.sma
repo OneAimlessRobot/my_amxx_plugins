@@ -93,10 +93,12 @@ enum{
 new trigger_is_down_mask = 0
 new trigger_was_down_mask = 0
 new Float:g_Recoil[SH_MAXSLOTS+1][3]
-new gNumBullets[SH_MAXSLOTS+1]
+
 new g_L96_clip[SH_MAXSLOTS+1]
 new pcvar_dmg_headshot_mult,
 	pcvar_xp_distance_mult;
+
+new pcvar_track_on_hit 
 
 new wpn_name_for_future_lookup[50];
 new dmg_source_name_short_l96[SAFE_BUFFER_SIZE+1]="Salomé"
@@ -104,6 +106,9 @@ new dmg_source_name_log_l96[SAFE_BUFFER_SIZE+1]="Salomé's L96"
 new custom_dmg_id_l96
 new bool:is_hostage_map = false
 //new HamHook:TakeDamage
+
+
+new const DEBUG = 0
 
 new PLUGIN_ID_HERE
 public plugin_init(){
@@ -113,6 +118,7 @@ public plugin_init(){
 
 	pcvar_dmg_headshot_mult = create_cvar("salome_dmg_headshot_mult","5")
 	pcvar_xp_distance_mult = create_cvar("salome_xp_distance_mult","4")
+	pcvar_track_on_hit = create_cvar("salome_track_on_hit","0")
 
 	register_forward(FM_CmdStart, "CmdStart");
 	
@@ -161,19 +167,19 @@ public _l96_set_user_l96(iPlugin,iParams){
 		start_ammo = get_param(3)
 
 
-	gNumBullets[id] = 0
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_L96A1)
 	
 	sh_assign_id_custom_weapon_bit(id, SH_L96A1, value);
 	if(value){
 
-		gNumBullets[id] = max_macro(1,start_ammo)
+		sh_set_id_custom_weapon_ammo_ammount(id, SH_L96A1, max_macro(1,start_ammo))
 		sh_give_weapon(id, SALOME_WEAPON_CLASSID,true)
 		
 		new weapon_id=get_weapon_ent_of_player(id,SALOME_WEAPON_CLASSID)
 		if(is_valid_ent(weapon_id)){
 
 			set_pdata_int(weapon_id, m_iClip, SALOME_L96_CLIP_SIZE, XO_WEAPON);
-			cs_set_user_bpammo(id, SALOME_WEAPON_CLASSID,gNumBullets[id]-SALOME_L96_CLIP_SIZE);
+			cs_set_user_bpammo(id, SALOME_WEAPON_CLASSID,sh_get_id_custom_weapon_ammo_ammount(id, SH_L96A1)-SALOME_L96_CLIP_SIZE);
 		}
 	}
 	else{
@@ -216,7 +222,7 @@ public bulette_thinque(ent){
 		}
 	}
 	
-	orient_entity_with_move_vector(ent)
+	orient_entity_with_move_vector(ent,EV_VEC_vuser2)
 
 	projectile_air_drag_update_speed(ent,SALOME_PROJECTILE_DRAG_CONST,SALOME_PROJECTILE_GRAVITY_MULT,SALOME_PROJECTILE_PHYS_UPDATE_TIME)
 	
@@ -239,19 +245,22 @@ public CmdStart(id, uc_handle)
 	
 	Assign_BitVar(trigger_was_down_mask, id,Get_BitVar(trigger_is_down_mask, id))
 
-	new button = get_uc(uc_handle, UC_Buttons);
+	static button;
+	button = get_uc(uc_handle, UC_Buttons);
 	
 	
 	Assign_BitVar(trigger_is_down_mask, id,(button & IN_ATTACK))
 
 
-	new clip, ammo, weapon = get_user_weapon(id, clip, ammo);
+	static weapon;
+	weapon = get_user_weapon(id);
+	
 	if((weapon==SALOME_WEAPON_CLASSID)){
 		if(Get_BitVar(trigger_is_down_mask, id))
 		{
 
 			button &= ~IN_ATTACK;
-			if(Get_BitVar(trigger_was_down_mask, id)||(gNumBullets[id]<=0)){
+			if(Get_BitVar(trigger_was_down_mask, id)||(sh_get_id_custom_weapon_ammo_ammount(id, SH_L96A1)<=0)){
 				set_uc(uc_handle, UC_Buttons, button);
 				return FMRES_SUPERCEDE
 			}
@@ -456,7 +465,8 @@ entity_set_int(Ent,EV_INT_iuser1,0)
 
 create_fired_shot_disk(Origin,id,true)
 
-gNumBullets[id]-= (gNumBullets[id]>0)? 1:0
+sh_dec_id_custom_weapon_ammo_ammount(id, SH_L96A1)
+
 trail(Ent,ORANGE,6,4,200)
 emit_sound(id, CHAN_WEAPON, SALOME_L96_SHOTSOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
@@ -544,7 +554,6 @@ public bulletina_touque_playor(pToucher, pTouched)
 	static Float:bullet_launch_pos[3],
 		Float:origin[3],
 		Float:velocity[3],
-		Float:speed,
 		Float:damage,
 		Float:falloff_coeff,
 		Float:distance,
@@ -558,9 +567,6 @@ public bulletina_touque_playor(pToucher, pTouched)
 				
 	entity_get_vector(pToucher,EV_VEC_vuser1,bullet_launch_pos)
 
-	entity_get_vector(pToucher,EV_VEC_velocity,velocity)
-
-	speed=max_macro(1.0,vector_length(velocity))
 
 	damage = calculate_nuanced_projectile_damage(pToucher,
 						bullet_launch_pos,
@@ -574,10 +580,20 @@ public bulletina_touque_playor(pToucher, pTouched)
 	if(!is_user_alive(owner)){
 		return
 	}
+
+
+	entity_get_vector(pToucher,EV_VEC_vuser2,velocity)
+
+
+
 	the_hitpoint= get_projectile_hit_hitpoint(pToucher,
 										velocity,
-										SALOME_PROJECTILE_HEADSHOT_THRESHOLD_DIST*3.0,
-										speed)
+										_,DEBUG)
+	if(DEBUG){
+
+		sh_chat_message(owner,gHeroID,"We hit them in the %s",hitpoint_names[the_hitpoint])
+
+	}
 	if(the_hitpoint==MY_HIT_HEAD){
 		
 		headshot=true;
@@ -601,7 +617,8 @@ public bulletina_touque_playor(pToucher, pTouched)
 		sh_set_stun(pTouched,the_time/3.0)
 		unfade_screen_user(pTouched)
 		set_velocity_from_origin(pTouched,origin,SALOME_PROJECTILE_KNOCKBACK-(35.0*falloff_coeff))
-		if(gatling_get_fx_num(pTouched)!=RADIOACTIVE){
+		
+		if((cvar_val(num,pcvar_track_on_hit)>0)&&(gatling_get_fx_num(pTouched)!=RADIOACTIVE)){
 				track_user(pTouched,owner,1,0.07,the_period,the_time,ORANGE,true)
 		}
 		

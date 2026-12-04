@@ -3,8 +3,7 @@
 #endif
 #define sh_glob_field
 
-
-native launch_ice_glob(id)
+native bool:launch_ice_glob(id)
 /* AMXX-Studio Notes - DO NOT MODIFY BELOW HERE
 *{\\ rtf1\\ ansi\\ deff0{\\ fonttbl{\\ f0\\ fnil Tahoma;}}\n\\ viewkind4\\ uc1\\ pard\\ lang2070\\ f0\\ fs16 \n\\ par }
 */

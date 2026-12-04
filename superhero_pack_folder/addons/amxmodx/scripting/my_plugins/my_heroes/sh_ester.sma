@@ -41,11 +41,8 @@ stock ester_death_sounds[][]={
 	""
 }
 
-#define ESTER_MIN_ALPHA_DIST 1000.0
-#define ESTER_MIN_ALPHA 20.0
-#define MAX_ESTER_XP 1000
+
 #define ESTER_GIVE_PER_HIT 50
-#define ESTER_GIVE_PER_HIT_BIG 400
 #define ESTER_SAVED_THE_DAY_STRING "you have just given %s an extra %d xp from your annoying ass, smothering moralizing!"
 #define ESTER_JUST_SHUT_UP_STRING "[SH] %s: Moralizing has earned you %d more xp!"
 #define ESTER_FINE_WHATEVER_YOU_SAY "Moralizing last round has earned you %d more xp!"
@@ -69,12 +66,13 @@ enum attack_phase_ester{
 
 }
 new attack_phase_ester:g_ester_attack_phase[SH_MAXSLOTS+1]
-new g_ester_enemies_masks[SH_MAXSLOTS+1]
+new g_ester_enemies_masks[SH_MAXSLOTS+1],
+	g_ester_num_enemies[SH_MAXSLOTS+1]
 
 new gGunLastDeployed[SH_MAXSLOTS+1]
 new damage_to_do[SH_MAXSLOTS+1]
 new gEsterDmg[SH_MAXSLOTS+1]
-new gTimesLeft[SH_MAXSLOTS+1]
+
 new gBuiltUpXp[SH_MAXSLOTS+1]
 
 new pcvar_times_per_map,
@@ -99,6 +97,7 @@ new pcvar_moralizing_pan_xp_give;
 new pcvar_moralizing_headshot_xp_mult;
 new pcvar_min_damage_to_do;
 
+new pcvar_max_battery_ammount
 new pcvar_moralizing_tmp_xp_get_mult; 
 new pcvar_moralizing_pan_xp_get_mult;
 
@@ -115,7 +114,7 @@ new dmg_source_name_short_neuroblast[SAFE_BUFFER_SIZE+1]="neuroblast"
 new dmg_source_name_log_neuroblast[SAFE_BUFFER_SIZE+1]="neuroblast"
 
 new const DEBUG = 0
-
+new const H_E_A_V_Y__DEBUG = 0
 
 //----------------------------------------------------------------------------------------------
 public plugin_init()
@@ -134,6 +133,7 @@ public plugin_init()
 	pcvar_dmg_inc_per_inc = create_cvar("ester_dmg_inc_per_inc", "5")
 	pcvar_num_lvls_for_inc = create_cvar("ester_lvls_for_inc", "5")
 	pcvar_times_per_map = create_cvar("ester_uses_per_map","1")
+	pcvar_max_battery_ammount = create_cvar("ester_max_battery_ammount","2000",_,_,true,30.0,true,1000.0)
 	pcvar_power_cost = create_cvar("ester_power_cost", "3")
 	pcvar_pan_dmg = create_cvar("ester_pan_dmg", "1.5")
 	pcvar_tmp_dmg_mult = create_cvar("ester_tmp_dmg_mult", "1.5")
@@ -238,7 +238,7 @@ public sh_hero_init(id, heroID, sh_init_mode:mode){
 
 	if(sh_get_user_has_hero(id, gHeroID)){
 		
-		if(gTimesLeft[id]<=0){
+		if(sh_get_id_custom_weapon_ammo_ammount(id,SH_ESTER_NEUROBLAST_CHARGES)<=0){
 			sh_chat_message(id,gHeroID,"Youve already used up Ester this map. Have fun with the pan and tmp, tho!!!")
 		}
 	}
@@ -280,31 +280,6 @@ reset_status(id){
 	stop_sounds(id)
 	
 }
-
-stock count_enemies(id){
-	
-	new count=0;
-	if(((gTimesLeft[id]>0)||g_ester_attack_phase[id]!=FINISHED)&&is_user_alive(id)&&sh_get_user_has_hero(id,gHeroID) ){
-		static players[SH_MAXSLOTS]
-		static player_count
-		get_players(players,player_count, "ah")
-		new CsTeams:ester_user_team=cs_get_user_team(id);
-		for(new i=0;i<player_count;i++){
-			if(is_user_alive(players[i])){
-				count+=((Get_BitVar(g_ester_enemies_masks[id],players[i]))&&(players[i]!=id)&&(players[i])&&(cs_get_user_team(players[i])!=ester_user_team))?1:0;
-			}
-		}
-		
-		
-		
-	}
-	return count;
-	
-	
-	
-	
-}
-
 public weaponChange(id)
 {
 	if ( !sh_is_active()){
@@ -345,7 +320,7 @@ public reset_ester_user_round(id){
 	
 }
 public update_max_dmg(id){
-	gEsterDmg[id]=(gTimesLeft[id]>0)?min(
+	gEsterDmg[id]=(sh_get_id_custom_weapon_ammo_ammount(id,SH_ESTER_NEUROBLAST_CHARGES)>0)?min(
 				cvar_val(num,pcvar_max_dmg),
 				cvar_val(num,pcvar_base_dmg_per_it)+(
 					cvar_val(num,pcvar_dmg_inc_per_inc)*((sh_get_user_lvl(id)-
@@ -363,8 +338,7 @@ public loadCVARS()
 {
 	period=get_cvar_float("ester_period")
 	generic_dmg_shock = get_weapon_id_for_generic_dmg_source(SH_NEW_DMG_SHOCK)
-	arrayset(gTimesLeft,cvar_val(num,pcvar_times_per_map),SH_MAXSLOTS+1)
-
+	sh_set_all_custom_weapon_ammo_ammounts(SH_ESTER_NEUROBLAST_CHARGES, cvar_val(num,pcvar_times_per_map))
 	set_task(period, "Ester_revenge_loop", _, _, _, "b")
 
 }
@@ -406,7 +380,7 @@ public Ester_revenge_loop(taskid)
 			continue
 		}
 		static enemy_count;
-		enemy_count=count_enemies(id)
+		enemy_count=g_ester_num_enemies[id]
 		static CsArmorType:armorType
 		static userArmor,user_health
 		user_health=get_user_health(id)
@@ -460,26 +434,37 @@ public Ester_revenge_loop(taskid)
 				}
 			}
 			
-			aura(id,{100,100,255});
-			damage_to_do[id]+=gEsterDmg[id]
+			damage_to_do[id]= min_macro(cvar_val(num,pcvar_max_battery_ammount),damage_to_do[id]+gEsterDmg[id])
+			if(damage_to_do[id] >= cvar_val(num,pcvar_max_battery_ammount)){
+
+				sh_chat_message(id,gHeroID,"We are maxxed at %d battery! Beginning unload",damage_to_do[id])
+				ester_force_release(id)
+			}
 		}
 		else if(g_ester_attack_phase[id] == UNLOADING){
 			if(enemy_count>0){
-						
+				
+
+				static damage_done_this_it = 0;
+
+				damage_done_this_it = 0
 				get_players(the_players_attacked, pnum_attacked, "ah")
 				for (new k = 0; k < pnum_attacked; k++) {
 					
 					x_attacked = the_players_attacked[k]
-
 					if ( is_user_alive(x_attacked) && (get_user_team(id)!=get_user_team(x_attacked)) && x_attacked!=id &&(Get_BitVar(g_ester_enemies_masks[id],x_attacked)))
 					{
 						
-						Ester_instant(x_attacked, id)
+						damage_done_this_it += Ester_instant(x_attacked, id)
 						sh_set_stun(x_attacked,cvar_val(float,pcvar_stun_time_at_it), cvar_val(float,pcvar_stun_speed_at_it))
 					}
 				}
-				damage_to_do[id]-=min(cvar_val(num,pcvar_power_cost),damage_to_do[id])
-				if(!damage_to_do[id]){
+				damage_to_do[id]-=min(cvar_val(num,pcvar_power_cost)+damage_done_this_it,damage_to_do[id])
+				if(H_E_A_V_Y__DEBUG){
+
+					client_print(id,print_center,"You now have %d battery. We did %d damage in this iteration",damage_to_do[id],damage_done_this_it)
+				}
+				if(damage_to_do[id]<=0){
 					
 					if(!is_user_bot(id)){
 						sh_chat_message(id,gHeroID,"There.... hah.... hah.... hah...");
@@ -501,15 +486,37 @@ public Ester_revenge_loop(taskid)
 	}
 }
 public Ester_instant(x, id)
-{
+{	
+
+	static damage_to_do = 0;
+
+	damage_to_do = max_macro(1,floatround(float(gEsterDmg[id])/float(max_macro(1,g_ester_num_enemies[id]))))
+	//if(DEBUG){
+
+	//	sh_chat_message(id,gHeroID,"Damage to do here: %d",damage_to_do)
+	//}
+	static damage_actually_done_here;
 	
-	sh_extra_damage(x, id,gEsterDmg[id],
+	damage_actually_done_here = 
+										_:damage_actually_done_here = sh_extra_damage(x, id, damage_to_do,
 									MY_HIT_HEAD,
 									_,_,_,_,
 									SH_NEW_DMG_ENERGY_BLAST,
 									neuroblast_wpn_id)
 
+	if(_:SH_DMG_RESULT_DMG_KILLED_OPPONENT == damage_actually_done_here){
+		
+		g_ester_num_enemies[id]--
+		if(DEBUG){
+
+			sh_chat_message(id,gHeroID,"You now have %d enemies",g_ester_num_enemies[id])
+		}
+	}
+
 	directed_spark(id,x,30,5,200,40,PURPLE)
+
+	return max_macro(0, damage_actually_done_here)
+
 }
 //----------------------------------------------------------------------------------------------
 public sh_client_spawn(id)
@@ -673,13 +680,14 @@ public fw_HamTakeDamage(id, idinflictor, attacker, Float:damage, damagebits)
 			}
 		}
 	}
-	if(victim_has_hero && (attacker!=id)){
+	if(victim_has_hero && (attacker!=id)&&!is_teamate){
 		static origin[3], origin2[3]
 		get_user_origin(id,origin)
 		get_user_origin(attacker,origin2)
-		if((g_ester_attack_phase[id] <= UNLOADING)&&(gTimesLeft[id]>0)){
+		if((g_ester_attack_phase[id] <= UNLOADING)&&(sh_get_id_custom_weapon_ammo_ammount(id,SH_ESTER_NEUROBLAST_CHARGES)>0)){
 			if(!Get_BitVar(g_ester_enemies_masks[id],attacker)){
 				Set_BitVar(g_ester_enemies_masks[id],attacker);
+				g_ester_num_enemies[id]++
 				sh_chat_message(attacker,gHeroID, "%s: %s! Hey you! You just made the list!",client_name,attacker_name)
 			}
 			if((damage_to_do[id]>0)&&(g_ester_attack_phase[id] == PEDAL_FLOORED)){
@@ -741,9 +749,15 @@ public sh_client_death(id)
 		reset_status(id)
 		emit_sound(id, CHAN_VOICE, ester_death_sounds[generate_int(0,num_death_sounds -1)], 1.0, 0.0,0,generate_int(95,120))
 		
-		gTimesLeft[id]-=(gTimesLeft[id]&&(g_ester_attack_phase[id] == PEDAL_FLOORED))?1:0
-		
+		static value_now;
+		value_now = sh_dec_id_custom_weapon_ammo_ammount(id,SH_ESTER_NEUROBLAST_CHARGES,(g_ester_attack_phase[id] == PEDAL_FLOORED)?1:0)
+		if(DEBUG){
+
+			sh_chat_message(id,gHeroID,"The num of shits %d", value_now)
+
+		}
 		g_ester_enemies_masks[id]=0
+		g_ester_num_enemies[id]=0
 	}
 	new dead_client_name[128]
 	get_user_name(id,dead_client_name,127)
@@ -799,7 +813,7 @@ public ester_kd(id)
 		return PLUGIN_HANDLED
 	}
 
-	if(gTimesLeft[id]<=0){
+	if(sh_get_id_custom_weapon_ammo_ammount(id,SH_ESTER_NEUROBLAST_CHARGES)<=0){
 		
 		if(!is_user_bot(id)){
 			sh_chat_message(id,gHeroID,"Already used Ester %d times this map. Dumbass",cvar_val(num,pcvar_times_per_map));
@@ -813,7 +827,7 @@ public ester_kd(id)
 		sh_sound_deny(id)
 		return PLUGIN_HANDLED
 	}
-	if(!count_enemies(id)){
+	if(g_ester_num_enemies[id]<=0){
 	
 		sh_chat_message(id,gHeroID,"Maaaaan... you have no enemies yet! Chiiiilll");
 		sh_sound_deny(id)
@@ -829,19 +843,36 @@ public ester_kd(id)
 		return PLUGIN_HANDLED
 		
 	}
+
+	aura(id,{100,100,255});
 	emit_sound(id, CHAN_ITEM, NEUROBLAST_CHARGE, 1.0, ATTN_NORM, 0, PITCH_NORM)
 	g_ester_attack_phase[id] = PEDAL_FLOORED
 	
 	return PLUGIN_HANDLED
 }
+ester_force_release(id){
+
+
+	stop_sounds(id)
+	if(g_ester_attack_phase[id] <= FINISHED){
+		g_ester_attack_phase[id] = UNLOADING
+		static value_now;
+		
+		value_now = sh_dec_id_custom_weapon_ammo_ammount(id,SH_ESTER_NEUROBLAST_CHARGES)
+		if(DEBUG){
+
+			sh_chat_message(id,gHeroID,"The num of shits %d", value_now)
+
+		}
+	}
+	
+}
 
 public ester_ku(id)
 {
-	if ( !is_user_alive(id) ||!sh_get_user_has_hero(id,gHeroID) ||!gTimesLeft[id]||(g_ester_attack_phase[id] != PEDAL_FLOORED)||sh_is_freezetime()) {
+	if ( !is_user_alive(id) ||!sh_get_user_has_hero(id,gHeroID) ||(sh_get_id_custom_weapon_ammo_ammount(id,SH_ESTER_NEUROBLAST_CHARGES)<=0)||(g_ester_attack_phase[id] != PEDAL_FLOORED)||sh_is_freezetime()) {
 		return PLUGIN_HANDLED
 	}
-	g_ester_attack_phase[id] = NONE
-	stop_sounds(id)
 	if(damage_to_do[id]<cvar_val(num,pcvar_min_damage_to_do)){
 		
 		if(!is_user_bot(id)){
@@ -852,10 +883,7 @@ public ester_ku(id)
 		reset_status(id)
 		return PLUGIN_HANDLED;
 	}
-	if(g_ester_attack_phase[id] <= FINISHED){
-		g_ester_attack_phase[id] = UNLOADING
-		gTimesLeft[id]--;
-	}
+	ester_force_release(id)
 	
 	return PLUGIN_HANDLED
 }

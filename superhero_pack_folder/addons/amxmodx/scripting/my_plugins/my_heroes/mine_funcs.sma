@@ -45,10 +45,6 @@
 
 
 
-
-new gNumMines[SH_MAXSLOTS+1]
-
-
 new mine_armed_mask = 0
 new disarmer_on_mask = 0
 new Float:curr_charge[SH_MAXSLOTS+1]
@@ -73,6 +69,7 @@ public plugin_init(){
 	create_cvar("sapper_mine_min_charge_time", "1.0")
 	register_think(MINE_CLASSNAME, "mine_think")
 
+	init_progress_bar_msg_var()
 
 	MINE_CHARGE_TASKID=allocate_typed_task_id(player_task)
 	MINE_DISARM_TASKID=allocate_typed_task_id(player_task)
@@ -83,7 +80,6 @@ public plugin_natives(){
 	
 
 	register_native( "mine_get_mine_armed","_mine_get_mine_armed")
-	register_native("sapper_get_num_mines","_sapper_get_num_mines")
 	register_native( "mine_set_mine_armed","_mine_set_mine_armed")
 	register_native( "mine_uncharge_mine","_mine_uncharge_mine")
 	register_native( "mine_charge_mine","_mine_charge_mine")
@@ -109,7 +105,7 @@ public reset_sapper_user(id){
 	uncharge_user(id)
 	Assign_BitVar(disarmer_on_mask,id,false_for_macro)
 	
-	gNumMines[id]= cvar_val(num, pcvar_num_mines)
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE, cvar_val(num, pcvar_num_mines))
 	
 	
 }
@@ -191,20 +187,12 @@ public plant_mine(id){
 
 	glow(ent,1,1,1,120,1)
 	drop_to_floor(ent);
-	gNumMines[id]-= (gNumMines[id]>0)? 1:0;
+	sh_dec_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE)
 
 	UnSet_BitVar(disarmer_on_mask,id)
-	sh_chat_message(id,gHeroID,"You have %d mines left",gNumMines[id]);
+	sh_chat_message(id,gHeroID,"You have %d mines left",sh_get_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE));
 	entity_set_float(ent,EV_FL_nextthink,get_gametime()+MINE_WAIT_PERIOD)
 	
-}
-
-public _sapper_get_num_mines(iPlugin,iParams){
-
-
-	new id= get_param(1)
-	return gNumMines[id]
-
 }
 
 public sh_round_end(){
@@ -297,13 +285,6 @@ public disarm_task(param[1],id){
 	}
 	
 	curr_disarm_charge[id]=floatadd(curr_disarm_charge[id],MINE_DISARM_PERIOD)
-	if(!is_user_bot(id)){
-		static hud_msg[128];
-		formatex(hud_msg,127,"[SH]: DISARMING MINE: %0.2f^n",
-		100.0*(curr_disarm_charge[id]/min_charge_time)
-		);
-		client_print(id,print_center,"%s",hud_msg)
-	}
 
 	if(!Get_BitVar(disarmer_on_mask,id)){
 		return
@@ -311,11 +292,11 @@ public disarm_task(param[1],id){
 	new bool:result=sapper_update_disarming(id)
 	if((curr_disarm_charge[id]>=min_charge_time)){
 
-		gNumMines[id]= (gNumMines[id]+1);
+		sh_inc_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE)
 		remove_entity_safe(param[0]);
 		
 		if(!is_user_bot(id)){
-			client_print(id,print_center,"You retrieved and disarmed 1 mine! %d mines left now!",gNumMines[id]);
+			client_print(id,print_center,"You retrieved and disarmed 1 mine! %d mines left now!",sh_get_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE));
 		}
 	}
 	else if(result){
@@ -334,6 +315,8 @@ public disarm_task(param[1],id){
 public _mine_undisarm_mine(iPlugin,iParams){
 	new id=get_param(1)
 	Assign_BitVar(disarmer_on_mask,id,false_for_macro)
+
+	progressBar(id, 0)
 	
 	
 }
@@ -354,6 +337,8 @@ public _mine_disarm_mine(iPlugins,iParams){
 	param[0]=mine_id
 
 
+	progressBar(id, floatround(min_charge_time))
+
 	disarm_task(param,id+MINE_DISARM_TASKID)
 	
 	
@@ -371,6 +356,8 @@ public _mine_charge_mine(iPlugins,iParams){
 	
 	Assign_BitVar(mine_armed_mask,id, true_for_macro)
 	curr_charge[id]=0.0
+
+	progressBar(id, floatround(min_charge_time))
 
 	charge_task(id+MINE_CHARGE_TASKID)
 	
@@ -489,20 +476,14 @@ public charge_task(id){
 		return
 	}
 	curr_charge[id]=floatadd(curr_charge[id],MINE_CHARGE_PERIOD)
-	if(!is_user_bot(id)){
-		static hud_msg[128];
-		formatex(hud_msg,127,"[SH]: Curr mine charge: %0.2f^n",
-		100.0*(curr_charge[id]/min_charge_time)
-		);
-		client_print(id,print_center,"%s",hud_msg)
-	}
+
 	new bool:result=sapper_update_planting(id)
 	if(curr_charge[id]>=min_charge_time){
 		plant_mine(id)
 		uncharge_user(id)
 		if(!is_user_bot(id)){
 			client_print(id,print_center,"You have %d mines left",
-			gNumMines[id]);
+			sh_get_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE));
 		}
 	}
 	else if(result){
@@ -530,6 +511,7 @@ public _mine_uncharge_mine(iPlugin,iParams){
 uncharge_user(id){
 	Assign_BitVar(mine_armed_mask,id, false_for_macro)
 	
+	progressBar(id, 0)
 	
 }
 public plugin_precache()

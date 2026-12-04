@@ -38,8 +38,6 @@
 #define DEBUG_ROCKET_THINK_PERIOD 0.01
 new const DEBUG = 0
 
-new gNumRockets[SH_MAXSLOTS+1]
-
 new RPSYRINGE_RELOAD_TIMER_TASKID = 0
 
 new gRocketsEngaged_mask = 0
@@ -63,10 +61,6 @@ public plugin_init(){
 
 public plugin_natives(){
 
-	register_native("gatling_set_num_rockets","_gatling_set_num_rockets");
-	register_native("gatling_get_num_rockets","_gatling_get_num_rockets");
-	register_native("gatling_dec_num_rockets","_gatling_dec_num_rockets");
-
 	register_native("gatling_set_rockets","_gatling_set_rockets");
 	register_native("gatling_get_rockets","_gatling_get_rockets");
 	
@@ -88,43 +82,11 @@ public _gatling_set_rockets(iPlugin,iParams){
 	Assign_BitVar(gRocketsEngaged_mask,id, value_to_set)	
 }
 
-public _gatling_set_num_rockets(iPlugin,iParams){
-
-	new id= get_param(1)
-	new value_to_set=get_param(2)
-	if(!is_user_connected(id)){
-		
-		return
-	}
-	gNumRockets[id]=value_to_set;
-
-}
 public sh_round_end(){
 	remove_entity_name(ROCKET_CLASSNAME)
 
-}public _gatling_get_num_rockets(iPlugin,iParams){
-
-
-	new id= get_param(1)
-	if(!is_user_connected(id)){
-		
-		return -1
-	}
-	return gNumRockets[id]
-
 }
 
-public _gatling_dec_num_rockets(iPlugin,iParams){
-
-
-	new id= get_param(1)
-	if(!is_user_connected(id)){
-		
-		return
-	}
-	gNumRockets[id]-= (gNumRockets[id]>0)? 1:0
-
-}
 public CmdStart(id, uc_handle)
 {	
 
@@ -142,7 +104,7 @@ public CmdStart(id, uc_handle)
 			button &= ~IN_ATTACK2;
 			set_uc(uc_handle, UC_Buttons, button);
 			if( !Get_BitVar(gRocketsEngaged_mask,id) || !(is_user_alive(id))||has_rocket[id]) return FMRES_IGNORED
-			if(gNumRockets[id] == 0)
+			if(sh_get_id_custom_weapon_ammo_ammount(id,SH_YAKUI_ROCKET_MUNITION) <= 0)
 			{
 				if(!is_user_bot(id)){
 					client_print(id, print_center, "You are out of rockets")
@@ -269,19 +231,17 @@ entity_set_int(NewEnt, EV_INT_movetype, 10)
 
 entity_set_edict(NewEnt, EV_ENT_owner, id)
 
-static Float:fl_iNewVelocity[3], iNewVelocity[3]
+static Float:fl_iNewVelocity[3]
 velocity_by_aim(id, iarg1, fl_iNewVelocity)
 entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)
+
 orient_entity_with_move_vector(NewEnt)
-iNewVelocity[0] = floatround(fl_iNewVelocity[0])
-iNewVelocity[1] = floatround(fl_iNewVelocity[1])
-iNewVelocity[2] = floatround(fl_iNewVelocity[2])
 
 emit_sound(NewEnt, CHAN_WEAPON, "weapons/rocketfire1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 emit_sound(NewEnt, CHAN_VOICE, "weapons/rocket1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 has_rocket[id] = NewEnt
 
-gNumRockets[id]-= (gNumRockets[id]>0)? 1:0
+sh_dec_id_custom_weapon_ammo_ammount(id,SH_YAKUI_ROCKET_MUNITION)
 
 new fx_id:fx_num=sh_gen_effect()
 //this will store the fx num in the rocket ent

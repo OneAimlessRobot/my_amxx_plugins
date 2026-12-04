@@ -86,7 +86,10 @@ enum player_state_flags_id {
 	SH_KSUN_IN_ULTIMATE,
 	SH_REIKA_IS_STORING_ENERGY,
 	SH_REIKA_IS_LATCHED_ON,
-	SH_USER_IS_KNIFE_LOCKED
+	SH_USER_IS_KNIFE_LOCKED,
+	SH_USER_HAS_GREAPER_SWINGS_REMAINING,
+	SH_TELIKO_HOOK_IS_ON,
+	SH_LARISSA_HOOK_IS_ON
 };
 
 
@@ -155,7 +158,17 @@ enum sh_custom_weapon_ids{
 	SH_RIVETER,
 	SH_L96A1,
 	SH_PILLGATLING,
-	SH_LARALEL_HARPOON_SPEAR
+	SH_LARALEL_HARPOON_SPEAR,
+	SH_GIRLB_GLOB_LAUNCHER,
+	SH_ROBERTO_CARLOS_SOCCER_BALL_KICK,
+	SH_SAPPER_MINE,
+	SH_YAKUI_ROCKET_MUNITION,
+	SH_ESTER_NEUROBLAST_CHARGES,
+	SH_TELIKO_SLITTER_HOOKS,
+	SH_LARISSA_GUTTING_HOOKS,
+	SH_GRIM_REAPER_SCYTHE_SWINGS,
+	SH_SQUALL_GUN_BLADE_AMMO
+
 
 
 };
@@ -435,16 +448,29 @@ enum sh_custom_weapon_ids{
 	SH_ASSAULT_RIFLE,
 	SH_HUNTING_RIFLE,
 	SH_DOUBLE_BARREL_SHOTGUN,
-	SH_QUAD_BARREL_SHOTGUN
+	SH_QUAD_BARREL_SHOTGUN,
+	SH_TRANQ_DART_GUN,
+	SH_RIVETER,
+	SH_L96A1,
+	SH_PILLGATLING,
+	SH_LARALEL_HARPOON_SPEAR,
+	SH_GIRLB_GLOB_LAUNCHER,
+	SH_ROBERTO_CARLOS_SOCCER_BALL_KICK,
+	SH_YAKUI_ROCKET_MUNITION
 
 
 };
 
-
 */
 
-native sh_assign_id_custom_weapon_bit(player_id, sh_custom_weapon_ids:the_flag_id, bool:the_polarity)
+native sh_assign_id_custom_weapon_bit(player_id, sh_custom_weapon_ids:the_weapon_id, bool:the_polarity)
 
+native sh_get_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id)
+native sh_set_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id, how_many = 0)
+native sh_set_all_custom_weapon_ammo_ammounts(sh_custom_weapon_ids:the_weapon_id, how_many = 0)
+native sh_dec_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id, by_how_much = 1)
+native sh_inc_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id, by_how_much = 1)
+native sh_zero_out_custom_weapon_ammo_ammounts()
 
 
 

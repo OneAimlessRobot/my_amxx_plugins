@@ -23,11 +23,9 @@
 
 #define LARISSA_HOOK_DUMMY_ENTITY_CLASSNAME "larissa_hook"
 
-stock hook_on_mask = 0
 
 stock g_player_hook[SH_MAXSLOTS+1]
 stock Float:g_prev_max_speed[SH_MAXSLOTS+1] = { 0.0, ...}
-stock g_hook_kills[SH_MAXSLOTS+1] = { 0 , ...}
 
 new const DEBUG = 0
 
@@ -154,7 +152,8 @@ public sh_round_end()
 larissa_new_spawn_hooks(id){
 
 if (  sh_is_active() && is_user_alive(id)&& sh_get_user_has_hero(id,gHeroID)) {
-	g_hook_kills[id]=cvar_val(num,max_hook_kills_per_life_pcvar);
+	
+	sh_set_id_custom_weapon_ammo_ammount(id,SH_LARISSA_GUTTING_HOOKS,cvar_val(num,max_hook_kills_per_life_pcvar));
 }
 stop_dragging(id)
 
@@ -176,12 +175,13 @@ stop_dragging(id,bool:deduct=false){
 		}
 		if(deduct&&attacker_is_here){
 			
-			if(g_hook_kills[id]>0){
-				g_hook_kills[id]-=deduct?1:0
-				if(g_hook_kills[id]>=0){							
+			if((sh_get_id_custom_weapon_ammo_ammount(id,SH_LARISSA_GUTTING_HOOKS))>0){
+				static curr_num;
+				curr_num = sh_dec_id_custom_weapon_ammo_ammount(id,SH_LARISSA_GUTTING_HOOKS,deduct?1:0)
+				if(curr_num>0){							
 					
 					if(!is_user_bot(id)){
-						sh_chat_message(id,gHeroID,"You've got %d hook strikes left",g_hook_kills[id]);
+						sh_chat_message(id,gHeroID,"You've got %d hook strikes left",curr_num);
 					}	
 				}
 			}
@@ -306,7 +306,9 @@ public CmdStart(attacker, uc_handle)
 		return FMRES_IGNORED
 
 	}
-	if ( !sh_get_user_has_hero(attacker,gHeroID)||!Get_BitVar(hook_on_mask, attacker)||(g_hook_kills[attacker]<=0)){
+	if ( !sh_get_user_has_hero(attacker,gHeroID)||
+			!sh_get_id_bit(attacker, SH_LARISSA_HOOK_IS_ON)||
+			(sh_get_id_custom_weapon_ammo_ammount(attacker,SH_LARISSA_GUTTING_HOOKS)<=0)){
 		return FMRES_IGNORED;
 	}
 	new bool:is_dragging = bool:is_valid_ent(g_player_hook[attacker])
@@ -386,7 +388,7 @@ public CmdStart(attacker, uc_handle)
 					
 					if( (dot_product( vec2LOS, vecForward2D ,2 ) > 0.5) )
 					{
-						if(g_hook_kills[attacker]<=0){
+						if(sh_get_id_custom_weapon_ammo_ammount(attacker,SH_LARISSA_GUTTING_HOOKS)<=0){
 
 							if(!is_user_bot(attacker)){
 								sh_chat_message(attacker,gHeroID,"Already hit %d hooks this life!",cvar_val(num,max_hook_kills_per_life_pcvar));
@@ -508,12 +510,12 @@ return HAM_IGNORED
 public _hook_set_hook(iPlugin,iParams){
 new id=get_param(1)
 new value_to_set=get_param(2)
-new prev_value=Get_BitVar(hook_on_mask, id)
+new prev_value=sh_get_id_bit(id, SH_LARISSA_HOOK_IS_ON)
 
 if(!prev_value&&value_to_set){
-	g_hook_kills[id]=cvar_val(num,max_hook_kills_per_life_pcvar)
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_LARISSA_GUTTING_HOOKS, cvar_val(num,max_hook_kills_per_life_pcvar))
 }
-Assign_BitVar(hook_on_mask, id,value_to_set)
+sh_assign_id_bit(id, SH_LARISSA_HOOK_IS_ON,value_to_set>0)
 
 }
 public plugin_precache()

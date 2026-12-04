@@ -16,6 +16,8 @@
 
 #define gHeroName "Laralel"
 
+#define SPEAR_V_MODEL "models/shmod/laralel/spear/v_spear.mdl"
+#define SPEAR_P_MODEL "models/shmod/laralel/spear/p_spear.mdl"
 
 new pcvar_num_spears
 

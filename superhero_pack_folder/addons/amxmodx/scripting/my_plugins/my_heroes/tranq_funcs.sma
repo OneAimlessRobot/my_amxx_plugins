@@ -75,8 +75,6 @@ enum{
 #define DART_PISTOL_CLIP_SIZE 10
 
 
-
-new gNumDarts[SH_MAXSLOTS+1]
 new Float:g_Recoil[SH_MAXSLOTS+1][3]
 new trigger_is_down_mask = 0
 new trigger_was_down_mask = 0
@@ -115,8 +113,6 @@ public plugin_init(){
 
 }
 public plugin_natives(){
-
-	register_native("tranq_set_num_darts","_tranq_set_num_darts");
 	register_native("tranq_set_user_tranq","_tranq_set_user_tranq");
 
 
@@ -127,18 +123,19 @@ public _tranq_set_user_tranq(iPlugin,iParams){
 		bool:value = bool:get_param(2),
 		start_ammo = get_param(3)
 
-	gNumDarts[id] = 0
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_TRANQ_DART_GUN)
 	sh_assign_id_custom_weapon_bit(id, SH_TRANQ_DART_GUN, value);
 	if(value){
 
-		gNumDarts[id] = max_macro(1,start_ammo)
+		
+		sh_set_id_custom_weapon_ammo_ammount(id, SH_TRANQ_DART_GUN, max_macro(1,start_ammo))
 		sh_give_weapon(id, DART_GUN_WEAPON_CLASSID,true)
 	
 		new weapon_id=get_weapon_ent_of_player(id,DART_GUN_WEAPON_CLASSID)
 		if(is_valid_ent(weapon_id)){
 			
 			set_pdata_int(weapon_id, m_iClip, DART_PISTOL_CLIP_SIZE, XO_WEAPON);
-			cs_set_user_bpammo(id, DART_GUN_WEAPON_CLASSID,gNumDarts[id]-DART_PISTOL_CLIP_SIZE);
+			cs_set_user_bpammo(id, DART_GUN_WEAPON_CLASSID,sh_get_id_custom_weapon_ammo_ammount(id, SH_TRANQ_DART_GUN)-DART_PISTOL_CLIP_SIZE);
 		}
 	}
 	else{
@@ -152,11 +149,6 @@ public _tranq_set_user_tranq(iPlugin,iParams){
 public sh_round_end(){
 
 	remove_entity_name(DART_CLASSNAME)
-}
-
-public client_disconnected(id){
-
-	gNumDarts[id]=0
 }
 
 
@@ -198,7 +190,7 @@ public tranque_thinque(ent){
 
 
 
-	orient_entity_with_move_vector(ent)
+	orient_entity_with_move_vector(ent,EV_VEC_vuser2)
 
 
 	projectile_air_drag_update_speed(ent,DART_DRAG_CONST,DART_GRAVITY_MULT,DART_PHYS_UPDATE_TIME)
@@ -222,18 +214,22 @@ public CmdStart(id, uc_handle)
 	
 	Assign_BitVar(trigger_was_down_mask, id,Get_BitVar(trigger_is_down_mask, id))
 
-	new button = get_uc(uc_handle, UC_Buttons);
+	static button;
+	
+	button = get_uc(uc_handle, UC_Buttons);
 	
 	
 	Assign_BitVar(trigger_is_down_mask, id,(button & IN_ATTACK))
 
-	new clip, ammo, weapon = get_user_weapon(id, clip, ammo);
+	static weapon;
+	weapon = get_user_weapon(id);
+
 	if(weapon==DART_GUN_WEAPON_CLASSID){
 		if(Get_BitVar(trigger_is_down_mask, id))
 		{
 
 			button &= ~IN_ATTACK;
-			if(Get_BitVar(trigger_was_down_mask, id)||(gNumDarts[id]<=0)){
+			if(Get_BitVar(trigger_was_down_mask, id)||(sh_get_id_custom_weapon_ammo_ammount(id, SH_TRANQ_DART_GUN)<=0)){
 				set_uc(uc_handle, UC_Buttons, button);
 				return FMRES_SUPERCEDE
 			}
@@ -242,12 +238,6 @@ public CmdStart(id, uc_handle)
 	}
 
 	return FMRES_IGNORED;
-}
-
-public _tranq_set_num_darts(iPlugin,iParams){
-	new id= get_param(1)
-	new value_to_set=get_param(2)
-	gNumDarts[id]=value_to_set;
 }
 
 public fw_Item_PostFrame(ent)
@@ -444,7 +434,7 @@ launch_dart(id)
 	velocity_by_aim(id, floatround(DART_SPEED) , Velocity)
 	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
 
-	gNumDarts[id]-= (gNumDarts[id]>0)? 1:0
+	sh_dec_id_custom_weapon_ammo_ammount(id, SH_TRANQ_DART_GUN)
 
 	new bool:dart_hurts=false;
 	if(larissa_get_is_max_points(id)){
@@ -478,7 +468,6 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 		static Float:bullet_launch_pos[3],
 			Float:origin[3],
 			Float:velocity[3],
-			Float:speed,
 			Float:damage,
 			Float:falloff_coeff,
 			Float:distance,
@@ -491,15 +480,12 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 					
 		entity_get_vector(pToucher,EV_VEC_vuser1,bullet_launch_pos)
 
-		entity_get_vector(pToucher,EV_VEC_velocity,velocity)
-
-		speed=max_macro(1.0,vector_length(velocity))
+		entity_get_vector(pToucher,EV_VEC_vuser2,velocity)
 
 
+		
 		the_hitpoint= get_projectile_hit_hitpoint(pToucher,
-											velocity,
-											DART_HEADSHOT_THRESHOLD_DIST*3.0,
-											speed)
+											velocity)
 		
 		if(dart_hurts&&(att_team!=vic_team)){
 
@@ -510,6 +496,7 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 								DART_SPEED,
 								distance,
 								falloff_coeff)
+
 			if(the_hitpoint==MY_HIT_HEAD){
 
 				headshot=true;

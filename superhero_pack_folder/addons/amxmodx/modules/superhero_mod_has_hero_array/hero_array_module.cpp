@@ -181,6 +181,56 @@ static cell AMX_NATIVE_CALL sh_assign_id_custom_weapon_bit(AMX *amx,cell *params
 }
 
 
+//client custom weapon ammo
+//first parameter is always player id
+//second parameter is always custom weapon id
+//third paramater is "to how many" (for set)
+//or "by how much" (in inc and dec)
+static cell AMX_NATIVE_CALL sh_get_id_custom_weapon_ammo_ammount(AMX *amx,cell *params)
+{
+	(void)amx;
+	return (cell)the_hero_array.get_id_custom_weapon_ammo_ammount((state_cell_type_t)params[1], (state_cell_type_t)params[2]);
+}
+
+static cell AMX_NATIVE_CALL sh_set_id_custom_weapon_ammo_ammount(AMX *amx,cell *params)
+{
+	(void)amx;
+	return (cell)the_hero_array.set_id_custom_weapon_ammo_ammount((state_cell_type_t)params[1],(state_cell_type_t) params[2], (state_cell_type_t)params[3]);
+
+}
+static cell AMX_NATIVE_CALL sh_dec_id_custom_weapon_ammo_ammount(AMX *amx,cell *params)
+{
+	(void)amx;
+	return (cell)the_hero_array.dec_id_custom_weapon_ammo_ammount((state_cell_type_t)params[1],(state_cell_type_t) params[2], (state_cell_type_t)params[3]);
+
+}
+
+static cell AMX_NATIVE_CALL sh_inc_id_custom_weapon_ammo_ammount(AMX *amx,cell *params)
+{
+	(void)amx;
+	return (cell)the_hero_array.inc_id_custom_weapon_ammo_ammount((state_cell_type_t)params[1],(state_cell_type_t) params[2], (state_cell_type_t)params[3]);
+}
+
+static cell AMX_NATIVE_CALL sh_zero_out_custom_weapon_ammo_ammounts(AMX *amx,cell *params)
+{
+	(void)amx;
+	(void)params;
+	the_hero_array.zero_out_custom_weapon_ammo_ammounts();
+	return 0;
+}
+
+//set all ammo counts on a weapon.
+//we take weapon_id (params[1])
+//and ammo ammount (params[2])
+
+static cell AMX_NATIVE_CALL sh_set_all_custom_weapon_ammo_ammounts(AMX *amx,cell *params)
+{
+	(void)amx;
+	the_hero_array.set_all_custom_weapon_ammo_ammounts((state_cell_type_t) params[1], (state_cell_type_t)params[2]);
+	return 0;
+}
+
+
 
 //lib initialization
 
@@ -224,38 +274,39 @@ static cell AMX_NATIVE_CALL sh_max_hero_props(AMX *amx,cell *params)
 {	
 	(void)amx;
 	(void)params;
-	return (int)the_hero_array.get_max_hero_props();
+	return (cell)the_hero_array.get_max_hero_props();
 	
 }
 static cell AMX_NATIVE_CALL sh_max_hero_damages(AMX *amx,cell *params)
 {	
 	(void)amx;
 	(void)params;
-	return (int)the_hero_array.get_max_hero_damage_flags();
+	return (cell)the_hero_array.get_max_hero_damage_flags();
 	
 }
 static cell AMX_NATIVE_CALL sh_max_client_states(AMX *amx,cell *params)
 {	
 	(void)amx;
 	(void)params;
-	return (int)the_hero_array.get_max_client_states();
+	return (cell)the_hero_array.get_max_client_states();
 	
 }
 static cell AMX_NATIVE_CALL sh_maxhero_capacity(AMX *amx,cell *params)
 {	
 	(void)amx;
 	(void)params;
-	return (int)the_hero_array.get_max_heroes();
+	return (cell)the_hero_array.get_max_heroes();
 	
 }
 static cell AMX_NATIVE_CALL sh_max_custom_weapon_ids(AMX *amx,cell *params)
 {	
 	(void)amx;
 	(void)params;
-	return (int)the_hero_array.get_max_hero_custom_weapons();
+	return (cell)the_hero_array.get_max_hero_custom_weapons();
 	
 }
 
+	
 AMX_NATIVE_INFO sh_array_exports[] = 
 {
 	{ "sh_max_hero_props", sh_max_hero_props },
@@ -296,6 +347,14 @@ AMX_NATIVE_INFO sh_array_exports[] =
 	{ "sh_assign_hero_projectile_weapon_bit", sh_assign_hero_projectile_weapon_bit },
 	
 	{ "sh_init_hero_array_lib", sh_init_hero_array_lib },
+	
+	
+	{ "sh_get_id_custom_weapon_ammo_ammount", sh_get_id_custom_weapon_ammo_ammount },
+	{ "sh_set_id_custom_weapon_ammo_ammount", sh_set_id_custom_weapon_ammo_ammount },
+	{ "sh_set_all_custom_weapon_ammo_ammounts", sh_set_all_custom_weapon_ammo_ammounts },
+	{ "sh_dec_id_custom_weapon_ammo_ammount", sh_dec_id_custom_weapon_ammo_ammount },
+	{ "sh_inc_id_custom_weapon_ammo_ammount", sh_inc_id_custom_weapon_ammo_ammount },
+	{ "sh_zero_out_custom_weapon_ammo_ammounts", sh_zero_out_custom_weapon_ammo_ammounts },
 	
 	
 	{ "sh_assign_id_custom_weapon_bit", sh_assign_id_custom_weapon_bit },

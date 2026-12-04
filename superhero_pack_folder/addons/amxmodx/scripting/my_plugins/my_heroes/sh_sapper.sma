@@ -105,7 +105,7 @@ public sapper_kd(id)
 	new mine_id
 	if(!(mine_id=player_touching_entity_of_some_classname(id,MINE_CLASSNAME))){
 		
-		if(!sapper_get_num_mines(id)){
+		if(!sh_get_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE)){
 				sh_chat_message(id,gHeroID,"No more mines!")
 				sh_sound_deny(id)
 				return PLUGIN_HANDLED;

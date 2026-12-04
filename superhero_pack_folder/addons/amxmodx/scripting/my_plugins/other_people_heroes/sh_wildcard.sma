@@ -38,6 +38,7 @@ new dmg_source_name_short_wildcard_superak[SAFE_BUFFER_SIZE+1]="wildcard_superak
 new dmg_source_name_log_wildcard_superak[SAFE_BUFFER_SIZE+1]="wildcard_superak"
 new wildcard_superak_wpn_id
 
+#define WILDCARD_BURST_THINK_PERIOD 0.1
 
 //----------------------------------------------------------------------------------------------
 public plugin_init()
@@ -154,9 +155,11 @@ public fm_Think(ent)
 		return
 	}
 
-	new Float:fl_Origin[3], AimVec[3], Float:fl_EndOrigin[3], Float:fl_Velocity[3], Float:fl_OldVelocity[3]
-	new avgFactor
-	new Float:speed = 2000.0
+	static Float:fl_Origin[3], AimVec[3], Float:fl_EndOrigin[3], Float:fl_Velocity[3], Float:fl_OldVelocity[3]
+	static avgFactor = 1
+	avgFactor = 1
+	static Float:speed;
+	speed = cvar_val(float,gPcvarSpeed)
 
 	get_user_origin(id, AimVec, 3)
 	IVecFVec(AimVec, fl_EndOrigin)
@@ -185,7 +188,10 @@ public fm_Think(ent)
 
 	set_pev(ent, pev_velocity, fl_Velocity)
 
-	set_pev(ent, pev_nextthink, get_gametime() + 0.1)
+
+	orient_entity_with_move_vector(ent, EV_VEC_vuser2)
+
+	set_pev(ent, pev_nextthink, get_gametime() + WILDCARD_BURST_THINK_PERIOD)
 
 }
 //----------------------------------------------------------------------------------------------
@@ -206,9 +212,11 @@ public fm_Touch_Player(ptr, ptd)
 	if ( !is_user_alive(victim) ) return
 	if ( idTeam == cs_get_user_team(victim) && !FFOn && id != victim ) return
 
-	new maxDamage = get_pcvar_num(gPcvarMaxDamage)
+	static maxDamage;
+	
+	maxDamage = get_pcvar_num(gPcvarMaxDamage)
 
-	new Float:fl_vExplodeAt[3]
+	static Float:fl_vExplodeAt[3]
 
 	pev(ptr, pev_origin, fl_vExplodeAt)
 
@@ -216,16 +224,13 @@ public fm_Touch_Player(ptr, ptd)
 		
 	//set pickability status
 	static Float:velocity[3],
-			Float:speed,
 			my_hitpoint_enum:the_hitpoint
 		
-	entity_get_vector(ptr,EV_VEC_velocity,velocity)
-	speed= max_macro(1.0,vector_length(velocity))
+	entity_get_vector(ptr,EV_VEC_vuser2,velocity)
+
 
 	the_hitpoint= get_projectile_hit_hitpoint(ptr,
-							velocity,
-							20.0*3.0,
-							speed)
+							velocity)
 
 	if(the_hitpoint==MY_HIT_HEAD){
 
@@ -257,7 +262,7 @@ public fm_Touch_World(ptr, ptd)
 	if ( !pev_valid(ptr) ) return
 
 
-	new Float:fl_vExplodeAt[3]
+	static Float:fl_vExplodeAt[3]
 
 	pev(ptr, pev_origin, fl_vExplodeAt)
 
@@ -408,7 +413,7 @@ public wildcard_burstfx(id,xcoord,zcoord,ycoord)
 		set_pev(newEnt, pev_scale, 2.00)
 		set_pev(newEnt, pev_owner, id)
 
-		new Float:fl_Velocity[3], AimVec[3], Float:fl_EndOrigin[3]
+		static Float:fl_Velocity[3], AimVec[3], Float:fl_EndOrigin[3]
 
 		get_user_origin(id, AimVec, 3)
 		IVecFVec(AimVec, fl_EndOrigin)
@@ -427,7 +432,7 @@ public wildcard_burstfx(id,xcoord,zcoord,ycoord)
 		emit_sound(newEnt, CHAN_VOICE, "weapons/ak47-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 		emit_sound(id, CHAN_VOICE, "weapons/ak47-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	
-		set_pev(newEnt, pev_nextthink, get_gametime() + 0.1)
+		set_pev(newEnt, pev_nextthink, get_gametime() + WILDCARD_BURST_THINK_PERIOD)
 	}
 	return PLUGIN_HANDLED
 }

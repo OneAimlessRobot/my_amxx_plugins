@@ -300,11 +300,8 @@ public charge_task(id){
 	set_user_gravity(id,g_graciete_base_gravity[id]*
 			cvar_val(float, pcvar_jet_stomp_grav_mult));
 	
-	static hud_msg[128];
 	g_graciete_land_power[id]=min_macro(cvar_val(float, pcvar_jet_max_power),floatadd(g_graciete_land_power[id],GRACIETE_CHARGE_RATE))
-	formatex(hud_msg,127,"[SH]: Curr charge: %0.2f^n",(g_graciete_land_power[id])
-	);
-	client_print(id,print_center,"%s",hud_msg)
+	
 	if(Get_BitVar(g_graciete_power_landing_mask, id)){
 		set_task(GRACIETE_CHARGE_PERIOD,"charge_task",id+GRACIETE_CHARGE_TASKID)
 	}
@@ -315,7 +312,7 @@ public charge_task(id){
 }
 public JetpackJump( id,intensity){
 	
-	new Float:velocity[3];
+	static Float:velocity[3];
 	velocity_by_aim(id, intensity, velocity);
 	new Float:vector_len=vector_length(velocity);
 	velocity[0]=velocity[0]/vector_len;

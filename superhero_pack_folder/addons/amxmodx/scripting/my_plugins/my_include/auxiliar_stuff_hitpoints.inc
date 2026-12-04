@@ -72,7 +72,7 @@ const hit_region_not_head      =            (hit_region_body&(~hit_region_just_h
 
 
 
-stock const hitzone_names[my_hitpoint_enum][28] = {
+stock const hitpoint_names[my_hitpoint_enum][28] = {
 
     "generic",
     "head",
@@ -108,10 +108,10 @@ stock list_hitboxes_in_bitsum(hitbox_bitsum,bool:exclude_mode=false){
 	for ( new my_hitpoint_enum:hit_point = enum_zero; hit_point < my_hitpoint_enum; hit_point++ )
 	{	
 		new bool:do_eht= bool:((bit_sum_to_actually_do & (1<<_:hit_point)))
-		if ( do_eht && (strlen(hitzone_names[hit_point])>0))
+		if ( do_eht && (strlen(hitpoint_names[hit_point])>0))
 		{	
 			count++
-			server_print("The hitbox %d (with id %d) in this bitsum is called: %s",count,_:hit_point,hitzone_names[hit_point]);	
+			server_print("The hitbox %d (with id %d) in this bitsum is called: %s",count,_:hit_point,hitpoint_names[hit_point]);	
 		}
 	}
 }

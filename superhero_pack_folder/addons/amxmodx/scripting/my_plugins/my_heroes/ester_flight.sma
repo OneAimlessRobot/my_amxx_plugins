@@ -598,7 +598,7 @@ public sh_client_death(id, killer){
 
 	// Save users origin on death
 	pev(id,pev_origin, g_saved_coords[id])
-	g_saved_coords[id][2] += 10.0
+	g_saved_coords[id][2] +=  25.0
 
 	// Look for self to raise from dead
 	if ( !is_user_alive(id) && (g_ester_respawned_attempts[id]<
@@ -676,36 +676,7 @@ public ester_respawn(parm[2])
 	sh_chat_message(id,gHeroID, "%d attempts to change left",
 			cvar_val(num,pcvar_ester_total_respawn_attempts)-g_ester_respawned_attempts[id])
 
-	
-	revival(id)
-	ester_set_reborn_mode_primitive(id,1)
-	if(g_ester_respawned_attempts[id]<=0){
 
-
-		emit_sound(id, CHAN_AUTO, ESTER_FIRST_RESPAWN_SOUND , VOL_NORM, ATTN_NONE, 0, PITCH_NORM);
-
-	
-	
-	}
-	else if(g_ester_respawned_attempts[id]==((cvar_val(num,pcvar_ester_total_respawn_attempts))-1)){
-
-
-		emit_sound(id, CHAN_AUTO, ESTER_LAST_RESPAWN_SOUND , VOL_NORM, ATTN_NONE, 0, PITCH_NORM);
-
-	}
-	else{
-		
-		curr_player_sound[id]=generate_int(0,num_sounds-1,40)
-
-		emit_sound(id, CHAN_AUTO,ester_blowup_sounds[curr_player_sound[id]] , VOL_NORM, ATTN_NONE, 0, PITCH_NORM);
-
-		
-	}
-	inc_user_ester_respawn_attempts(id)
-	g_ester_blow_up_time_left[id]=ESTER_REBORN_EXPLOSION_DELAY_TIME
-
-	// Teleport the player
-	set_pev(id, pev_origin,g_saved_coords[id])
 
 	positionChangeTimer(id)
 }
@@ -757,7 +728,6 @@ public sh_round_end(){
 public positionChangeTimer(id)
 {
 	if(!sh_hull_vacant(id,g_saved_coords[id],HULL_HUMAN)){
-		user_kill(id,1)
 		sh_chat_message(id, gHeroID, ESTER_WALL_STUCK_MSG)
 		deny_next_reborn(id)
 		ester_remove_statuses(id)
@@ -765,6 +735,41 @@ public positionChangeTimer(id)
 	}
 	else{
 
+		ExecuteHamB(Ham_CS_RoundRespawn, id)
+
+		ester_set_reborn_mode_primitive(id,1)
+		if(g_ester_respawned_attempts[id]<=0){
+
+
+			emit_sound(id, CHAN_AUTO, ESTER_FIRST_RESPAWN_SOUND , VOL_NORM, ATTN_NONE, 0, PITCH_NORM);
+
+		
+		
+		}
+		else if(g_ester_respawned_attempts[id]==((cvar_val(num,pcvar_ester_total_respawn_attempts))-1)){
+
+
+			emit_sound(id, CHAN_AUTO, ESTER_LAST_RESPAWN_SOUND , VOL_NORM, ATTN_NONE, 0, PITCH_NORM);
+
+		}
+		else{
+			
+			curr_player_sound[id]=generate_int(0,num_sounds-1,40)
+
+			emit_sound(id, CHAN_AUTO,ester_blowup_sounds[curr_player_sound[id]] , VOL_NORM, ATTN_NONE, 0, PITCH_NORM);
+
+			
+		}
+		inc_user_ester_respawn_attempts(id)
+		g_ester_blow_up_time_left[id]=ESTER_REBORN_EXPLOSION_DELAY_TIME
+
+
+		if(is_user_alive(id)){
+			sh_screen_fade(id, 0.0, 0.0, 0, 0, 0, 255 )  //Black flash indicating revival
+		}
+
+		// Teleport the player
+		set_pev(id, pev_origin,g_saved_coords[id])
 
 		sh_set_godmode(id,ESTER_REBORN_EXPLOSION_DELAY_TIME*0.5)
 
@@ -805,13 +810,6 @@ public BlowUp(param[1],id)
 	}
 		
 	
-}
-revival(id)
-{
-	ExecuteHamB(Ham_CS_RoundRespawn, id) 
-	if(is_user_alive(id)){
-		sh_screen_fade(id, 0.0, 0.0, 0, 0, 0, 255 )  //Black flash indicating revival
-	}
 }
 //----------------------------------------------------------------------------------------------
 public ester_break_shit(pToucher,pTouched){

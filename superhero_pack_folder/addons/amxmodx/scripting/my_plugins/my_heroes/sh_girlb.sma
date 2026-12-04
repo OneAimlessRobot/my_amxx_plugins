@@ -13,7 +13,6 @@
 // GLOBAL VARIABLES
 
 #define gHeroName "Girl B"
-new gNumGlobs[SH_MAXSLOTS+1] = {0, ...}
 new girlb_held_down_mask = 0
 new girlb_projectile_ammo_pcvar,
     girlb_projectile_cluster_pcvar,
@@ -25,6 +24,8 @@ new girlb_projectile_ammo_pcvar,
 
 new SHOOT_GLOB_TASKID
 new REGEN_GLOB_TASKID
+
+new const DEBUG = 0
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -49,39 +50,15 @@ public plugin_init()
 public plugin_natives(){
 	
 	
-	register_native("girlb_dec_num_globs","_girlb_dec_num_globs");
-	register_native("girlb_get_num_globs","_girlb_get_num_globs");
-	register_native("girlb_set_num_globs","_girlb_set_num_globs");
-	
 	register_native("girlb_get_hero_id","_girlb_get_hero_id");
 	
 	
 }
 
+
 public _girlb_get_hero_id(iPlugin,iParams){
 	return gHeroID
 }
-public _girlb_set_num_globs(iPlugin,iParams){
-	new id= get_param(1)
-	new value_to_set=get_param(2)
-	gNumGlobs[id]=value_to_set;
-}
-public _girlb_get_num_globs(iPlugin,iParams){
-	
-	
-	new id= get_param(1)
-	return gNumGlobs[id]
-	
-}
-
-public _girlb_dec_num_globs(iPlugin,iParams){
-	
-	
-	new id= get_param(1)
-	gNumGlobs[id]-= (gNumGlobs[id]>0)? 1:0
-	
-}
-
 //appropriate checks assumed
 
 intitialize_girlb(id){
@@ -90,7 +67,9 @@ intitialize_girlb(id){
 
     if ( sh_get_user_has_hero(id,gHeroID) ) {
         
-        gNumGlobs[id]=cvar_val(num,girlb_projectile_ammo_pcvar);
+
+        sh_set_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER, cvar_val(num,girlb_projectile_ammo_pcvar))
+
         set_task(cvar_val(float, girlb_regen_period_pcvar),
                     "regen_glob_task",id+REGEN_GLOB_TASKID)
         give_custom_grenades(id,GREN_FREEZE,2)
@@ -128,7 +107,9 @@ public sh_hero_init(id, heroID, sh_init_mode:mode){
 	if(heroID!=gHeroID) return
 
 	if(sh_get_user_has_hero(id, gHeroID)){
-        gNumGlobs[id]=cvar_val(num,girlb_projectile_ammo_pcvar)
+
+        sh_set_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER, cvar_val(num,girlb_projectile_ammo_pcvar))
+        
         set_task(cvar_val(float, girlb_regen_period_pcvar),
                         "regen_glob_task",id+REGEN_GLOB_TASKID)
     }
@@ -176,7 +157,7 @@ public girlb_kd(id)
 		return PLUGIN_HANDLED
 		
 	}
-    if(gNumGlobs[id]<=0){
+    if(sh_get_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER)<=0){
         
         client_print(id,print_center,"You ran out of ice globs")
         sh_sound_deny(id)
@@ -216,13 +197,21 @@ public regen_glob_task(id){
 
     if ( !is_user_alive(id) ) return 
     
-    new Float: curr_ammo_frac =  (float(gNumGlobs[id])/float(cvar_val(num,girlb_projectile_ammo_pcvar)))
+    new Float: curr_ammo_frac =  (float(sh_get_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER))/float(cvar_val(num,girlb_projectile_ammo_pcvar)))
     new Float: delay = (curr_ammo_frac<=cvar_val(float,girlb_fast_regen_threshold_ammo_frac_pcvar))?
                                    cvar_val(float, girlb_fast_regen_period_frac_pcvar)*cvar_val(float, girlb_regen_period_pcvar):
                                    cvar_val(float, girlb_regen_period_pcvar)
 
-    
-    gNumGlobs[id] += (gNumGlobs[id]<cvar_val(num,girlb_projectile_ammo_pcvar))?1:0
+    if(DEBUG){
+
+        sh_chat_message(id,gHeroID,"Before regen, you have %d globs, the max capacity is: %d",
+                                                                sh_get_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER),
+                                                                cvar_val(num,girlb_projectile_ammo_pcvar))
+    }
+    sh_inc_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER, (sh_get_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER)
+                                                                <
+                                                                cvar_val(num,girlb_projectile_ammo_pcvar))?1:0)
+                                                                
 
     set_task(delay,"regen_glob_task",id+REGEN_GLOB_TASKID)
 
