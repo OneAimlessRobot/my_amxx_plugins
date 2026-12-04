@@ -344,6 +344,7 @@ launch_shell(id)
 	emit_sound(id, CHAN_WEAPON, MACHINE_GUN_SOUND , VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	trail(Ent,PINK,10,2)
 	
+	entity_set_float( Ent, EV_FL_nextthink, floatadd(get_gametime( ) ,MG_SHELL_THINK_PERIOD));
 	return PLUGIN_CONTINUE
 }
 
@@ -419,7 +420,7 @@ public shell_hit_player(pToucher, pTouched){
 				_,_,
 				DMG_BULLET,
 				SH_NEW_DMG_SUPER_BULLET,
-				custom_dmg_id_mg_gatling);
+				custom_dmg_id_mg_gatling,100);
 
 			if(is_user_alive(pTouched)){
 				new CsArmorType:armor_type;
