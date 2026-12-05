@@ -198,7 +198,7 @@ public FwdTouchWorld( pilula_sexualllllee, World ) {
 
 	if(!is_valid_ent(pilula_sexualllllee)) return
 	
-	new Float:origin[3]
+	static Float:origin[3]
 	entity_get_vector(pilula_sexualllllee,EV_VEC_origin,origin);
 
 

@@ -465,7 +465,7 @@ public zenitsu_ele_cuerte_de_la_spada(pToucher, pTouched) {
 
 	emit_sound(pToucher, CHAN_WEAPON, SLICERISTA_HIT_MEAT_SFX, 1.0, 0.0, 0, PITCH_NORM)
 	
-	set_user_godmode(pTouched,0)
+	my_set_user_godmode(pTouched,0)
 
 	new Float:damage_to_do = min_macro(g_zenitsu_charge_ammount[pToucher],get_zenitsu_impact_damage(pToucher))
 	

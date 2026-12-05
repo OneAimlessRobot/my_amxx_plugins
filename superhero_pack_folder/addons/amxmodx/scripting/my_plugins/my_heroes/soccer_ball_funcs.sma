@@ -63,6 +63,8 @@ stock ballbeam[3] = { 20,50,255 }
 
 #define cheers  "shmod/roberto_carlos/cheers/big_goal.wav"
 
+new pcvar_fake_headshots_allowed_here
+
 new dmg_source_name_short_free_kick[SAFE_BUFFER_SIZE+1]="thunderous_free_kick"
 new dmg_source_name_log_free_kick[SAFE_BUFFER_SIZE+1]="free_kick"
 new custom_dmg_id_free_kick
@@ -71,6 +73,7 @@ public plugin_init(){
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 
 	register_think(BALL_CLASSNAME, "ball_think")
+	pcvar_fake_headshots_allowed_here = create_cvar("roberto_carlos_fake_headshots_on", "1")
 	
 	register_entity_as_wall_touchable(BALL_CLASSNAME,"FwdTouchWorld")
 	register_custom_touchable(BALL_CLASSNAME,"ball_touch_player",player_vector,1)
@@ -142,8 +145,7 @@ public ball_touch_player(Ball, Player ) {
 			sh_chat_message(oid,gHeroID,"Youve picked up your ball back! You now have %d",
 											sh_get_id_custom_weapon_ammo_ammount(oid, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK))
 			
-			//set pickability status
-			entity_set_int(Ball,EV_INT_iuser2,false)
+			emit_sound(Ball,CHAN_AUTO,GENERIC_PICKUP_AMMO_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
 			remove_entity_safe(Ball);
 			return
 			
@@ -164,7 +166,9 @@ public ball_touch_player(Ball, Player ) {
 				set_velocity_from_origin(Player,origin,BALL_KNOCKBACK)
 
 				the_hitpoint= get_projectile_hit_hitpoint(Ball,
-										velocity)
+										Player,
+										velocity,
+										cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
 				
 				damage=BALL_DMG
 				if(the_hitpoint==MY_HIT_HEAD){
@@ -234,18 +238,20 @@ public bool:kick_ball(iPlugin,iParams)
 
 	static Float:mini_Velocity[3];
 	multiply_3d_vector_by_scalar(Velocity,1.0/BALL_SPEED,mini_Velocity);
-	multiply_3d_vector_by_scalar(mini_Velocity,30.0,mini_Velocity);
+	multiply_3d_vector_by_scalar(mini_Velocity,50.0,mini_Velocity);
 	add_3d_vectors(Origin,mini_Velocity,Origin);
 	entity_set_origin(Ent, Origin)
 	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
 	
 	set_pev(Ent, pev_vuser1, Velocity)
 	
+	static balls_left;
+	balls_left = sh_dec_id_custom_weapon_ammo_ammount(id, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)
+
 	if(!is_user_bot(id)){
-		client_print(id,print_center,"You have %d balls left!",sh_get_id_custom_weapon_ammo_ammount(id, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK))
+		client_print(id,print_center,"You have %d balls left!",balls_left)
 	}
 	
-	sh_dec_id_custom_weapon_ammo_ammount(id, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)
 	//set removal timer
 	entity_set_float( Ent, EV_FL_fuser1, BALL_REM_TIME);
 	//set pickability status
@@ -357,8 +363,9 @@ public plugin_precache()
 	engfunc(EngFunc_PrecacheSound, BALL_BOUNCE_GROUND );
 	
 	engfunc(EngFunc_PrecacheSound,kicked)
-	engfunc(EngFunc_PrecacheSound,gotball)
-	engfunc(EngFunc_PrecacheSound,cheers)
+	engfunc(EngFunc_PrecacheSound, gotball)
+	engfunc(EngFunc_PrecacheSound, cheers)
+	engfunc(EngFunc_PrecacheSound, GENERIC_PICKUP_AMMO_SOUND)
 	
 	
 	

@@ -29,7 +29,7 @@
 
 
 #define SALOME_L96_SHOTSOUND "weapons/salome_rifle/salome_rifle.wav"
-#define SALOME_L96_SHOTSOUN_REVERB "weapons/salome_rifle/shoot-1.wav"
+#define SALOME_L96_SHOTSOUND_REVERB "shmod/generic_shero_sfx/tacky_grenadier_explode2.wav"
 #define SALOME_L96_WALLHIT_SOUND "weapons/xbow_hit1.wav"
 
 #define SALOME_PROJECTILE_KNOCKBACK 500.0
@@ -100,6 +100,10 @@ new pcvar_dmg_headshot_mult,
 
 new pcvar_track_on_hit 
 
+new pcvar_fake_headshots_allowed_here,
+	pcvar_armor_piercing,
+	pcvar_armor_piercing_pct;
+
 new wpn_name_for_future_lookup[50];
 new dmg_source_name_short_l96[SAFE_BUFFER_SIZE+1]="Salomé"
 new dmg_source_name_log_l96[SAFE_BUFFER_SIZE+1]="Salomé's L96"
@@ -119,6 +123,9 @@ public plugin_init(){
 	pcvar_dmg_headshot_mult = create_cvar("salome_dmg_headshot_mult","5")
 	pcvar_xp_distance_mult = create_cvar("salome_xp_distance_mult","4")
 	pcvar_track_on_hit = create_cvar("salome_track_on_hit","0")
+	pcvar_fake_headshots_allowed_here = create_cvar("salome_fake_headshots_on", "1")
+	pcvar_armor_piercing = create_cvar("salome_bullet_armor_piercing", "1")
+	pcvar_armor_piercing_pct = create_cvar("salome_bullet_armor_piercing_pct", "0.5",_,_,true,0.1,true,0.9)
 
 	register_forward(FM_CmdStart, "CmdStart");
 	
@@ -217,7 +224,7 @@ public bulette_thinque(ent){
 		else{
 			entity_set_int(ent,EV_INT_iuser1,1)
 			entity_set_float(ent,EV_FL_fuser1,0.0)
-			emit_sound(owner, CHAN_WEAPON, SALOME_L96_SHOTSOUN_REVERB, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+			emit_sound(owner, CHAN_WEAPON, SALOME_L96_SHOTSOUND_REVERB, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
 		}
 	}
@@ -467,7 +474,7 @@ create_fired_shot_disk(Origin,id,true)
 
 sh_dec_id_custom_weapon_ammo_ammount(id, SH_L96A1)
 
-trail(Ent,ORANGE,6,4,200)
+trail(Ent,ORANGE,20,3,220)
 emit_sound(id, CHAN_WEAPON, SALOME_L96_SHOTSOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
 modified_speed_flag = true
@@ -494,14 +501,16 @@ launch_projectile_native(id,
 	SALOME_PROJECTILE_SPEED,
 	SALOME_PROJECTILE_PHYS_UPDATE_TIME,
 	SALOME_PROJECTILE_CLASSNAME,
-	"models/grenade.mdl",
+	"models/shell.mdl",
 	"info_target",
 	Float:{-1.0,-1.0,-1.0},
 	Float:{1.0,1.0,1.0},
 	0.0,
+	0.0,
+	false,
 	SOLID_BBOX,
 	MOVETYPE_TOSS,
-	2,
+	0,
 	SALOME_PROJECTILE_GRAVITY_MULT*0.5,
 	PLUGIN_ID_HERE,
 	func_id)
@@ -514,9 +523,7 @@ public FwdTouchWorld( bull_et, World ) {
 	static Float:origin[3]
 	entity_get_vector(bull_et,EV_VEC_origin,origin);
 
-	emit_sound(bull_et, CHAN_WEAPON, SALOME_L96_WALLHIT_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-	
-	tank_impact_shot_fx(bull_et,origin,17)
+	gun_shot_decal(origin,true,bull_et)
 	
 	if(!is_valid_ent(World)){
 		
@@ -587,7 +594,9 @@ public bulletina_touque_playor(pToucher, pTouched)
 
 
 	the_hitpoint= get_projectile_hit_hitpoint(pToucher,
+										pTouched,
 										velocity,
+										cvar_val(num, pcvar_fake_headshots_allowed_here)>0,
 										_,DEBUG)
 	if(DEBUG){
 
@@ -604,7 +613,37 @@ public bulletina_touque_playor(pToucher, pTouched)
 	new CsTeams:att_team=cs_get_user_team(owner)
 	new CsTeams:vic_team=cs_get_user_team(pTouched)
 	if(att_team!=vic_team){
-		sh_extra_damage(pTouched,owner,floatround(damage),
+		
+		static bool:they_are_in_godmode = false;
+
+
+		they_are_in_godmode = my_get_user_godmode(pTouched)
+
+		
+		if((cvar_val(num, pcvar_armor_piercing)>0)&&they_are_in_godmode){
+
+
+			static Float:damage_cut_portion = 0.0
+
+			damage_cut_portion = (damage * cvar_val(float, pcvar_armor_piercing_pct))
+
+			if(DEBUG){
+
+
+				
+				sh_chat_message(owner,gHeroID,"The bullet pierces godmode! %0.7f out of %0.7f damage absorbed, though",
+																							damage_cut_portion,
+																							damage)
+			}
+
+			my_set_user_godmode(pTouched)
+			damage-=damage_cut_portion
+
+		}
+
+		bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
+
+		sh_extra_damage(pTouched,owner,max_macro(1,floatround(damage)),
 			the_hitpoint,
 			_,_,_,
 			DMG_BULLET,
@@ -630,38 +669,10 @@ public bulletina_touque_playor(pToucher, pTouched)
 		if(!is_user_bot(pTouched)){
 			send_poem_function(pTouched, poem_idx:random_number);
 		}
+
+	
 	}
-	new CsArmorType:armor_type;
-	cs_get_user_armor(pTouched,armor_type);
-	switch(armor_type){
-		
-		case CS_ARMOR_NONE:{
-			
-			
-			emit_sound(pTouched, CHAN_VOICE,headshot?"player/headshot1.wav":"player/bhit_flesh-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-			
-			blood_spray(origin, headshot?10:5)
-			
-			
-		}
-		case CS_ARMOR_KEVLAR:{
-			
-			emit_sound(pTouched, CHAN_VOICE,headshot?"player/headshot1.wav":"player/bhit_kevlar-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-			
-			if(headshot){
-				blood_spray(origin, 5)
-			}
-			else{
-				
-				make_sparks(origin);
-			}
-		}
-		case CS_ARMOR_VESTHELM:{
-			emit_sound(pTouched, CHAN_VOICE,headshot?"player/bhit_helmet-1.wav":"player/bhit_kevlar-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-			make_sparks(origin);
-		}
-	}
-	tank_impact_shot_fx(pToucher,origin,9)
+	gun_shot_decal(origin,true,pToucher)
 
 
 	remove_entity_safe(pToucher)
@@ -670,10 +681,11 @@ public bulletina_touque_playor(pToucher, pTouched)
 public plugin_precache()
 {
 
-engfunc(EngFunc_PrecacheModel,"models/grenade.mdl")
+engfunc(EngFunc_PrecacheModel,"models/shell.mdl")
+//engfunc(EngFunc_PrecacheModel,"models/grenade.mdl")
 engfunc(EngFunc_PrecacheSound, SALOME_L96_SHOTSOUND)
-engfunc(EngFunc_PrecacheSound, SALOME_L96_SHOTSOUN_REVERB)
-engfunc(EngFunc_PrecacheSound, SALOME_L96_WALLHIT_SOUND)
+engfunc(EngFunc_PrecacheSound, SALOME_L96_SHOTSOUND_REVERB)
+//engfunc(EngFunc_PrecacheSound, SALOME_L96_WALLHIT_SOUND)
 
 }
 public fm_PlaybackEventPre() return FMRES_SUPERCEDE

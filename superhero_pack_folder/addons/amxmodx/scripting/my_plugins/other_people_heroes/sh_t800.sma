@@ -9,10 +9,9 @@ t800_cooldown 30		//Whats the cooldown of T-800 mode
 t800_paramult 5		    //how strong is the para
 
 */
-#include <amxmodx>
-#include <engine>
-
+#define I_WANT_MISC_FUNCS
 #include "../my_include/superheromod.inc"
+#include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 
 
 #define TASKID 800
@@ -218,7 +217,7 @@ public t800_kd(id)
 		return PLUGIN_HANDLED
 	}
 	
-	if ( is_user_connected(id) && get_user_godmode(id) == 1 ) {
+	if ( is_user_connected(id) && my_get_user_godmode(id) ) {
 		
 		if(!is_user_bot(id)){
 			sh_sound_deny(id)
@@ -229,7 +228,7 @@ public t800_kd(id)
 	
 	gT800Timer[id] = get_cvar_num("t800_time")+1
 	sh_give_weapon(id,CSW_M249) 
-	set_user_godmode(id,1)
+	my_set_user_godmode(id,1)
 	t800_morph(id)
 	sh_set_cooldown(id, get_cvar_num("t800_cooldown") * 1.0)
 	
@@ -264,7 +263,7 @@ t800_endmode(id)
 	}
 
 	if (sh_get_user_has_hero(id,gHeroID) && is_user_alive(id) ) {
-		set_user_godmode(id)
+		my_set_user_godmode(id)
 		sh_screen_fade(id,0.0,0.0,0,0,0,0)
 
 	}

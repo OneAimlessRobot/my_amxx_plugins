@@ -411,7 +411,7 @@ public CmdStart(attacker, uc_handle)
 					vector_norm2d( vecForward2D, vecForward2D );
 					static att_name[128],vic_name[128];
 
-					if( (dot_product( vec2LOS, vecForward2D,2 ) > 0.5) )
+					if( (( vec2LOS, vecForward2D,2 ) > 0.5) )
 					{	
 						if(sh_get_id_custom_weapon_ammo_ammount(attacker, SH_TELIKO_SLITTER_HOOKS)<=0){
 
@@ -506,13 +506,13 @@ if(sh_get_user_has_hero(attacker,gHeroID) &&!(cs_get_user_team(id)==att_team)&&i
 			{
 				if(sh_get_id_custom_weapon_ammo_ammount(attacker, SH_TELIKO_SLITTER_HOOKS)>0){
 					get_user_name(target,vic_name,127)
-					if(get_user_godmode(target) && !sh_get_id_bit(target, SH_CONTROLLING_VEHICLE)){
+					if(my_get_user_godmode(target) && !sh_get_id_bit(target, SH_CONTROLLING_VEHICLE)){
 					
 						
 						if(!is_user_bot(attacker)){
 							sh_chat_message(attacker,gHeroID,"You removed %s's godmode!!",vic_name);
 						}
-						set_user_godmode(target,0)
+						my_set_user_godmode(target,0)
 						return HAM_IGNORED
 					}
 					sh_extra_damage(target,attacker,1,

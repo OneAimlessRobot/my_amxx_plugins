@@ -1,5 +1,6 @@
 
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_MISC_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 
@@ -263,7 +264,7 @@ public jaws_loop()
 		
 			if(Distance<100) {
 				
-				set_user_godmode(Players[i], 0)
+				my_set_user_godmode(Players[i], 0)
 				sh_extra_damage(Players[i], JawsOwner, 1, MY_HIT_HEAD,SH_DMG_KILL,
 							_,_,_,
 							SH_NEW_DMG_BLEED,jaws_dmg_id)

@@ -139,7 +139,7 @@ public scorpion_hookOn(id)
 			emit_sound(hooktarget, CHAN_BODY, "weapons/xbow_hitbod1.wav", 0.6, ATTN_NORM, 0, PITCH_HIGH)
 
 			if ( mode >= 2 ) {
-				if ( !get_user_godmode(hooktarget) ) blood_spurt(hooktarget, id)
+				if ( !my_get_user_godmode(hooktarget) ) blood_spurt(hooktarget, id)
 				sh_extra_damage(hooktarget, id, get_cvar_num("scorpion_speardmg"))
 				sh_set_stun(hooktarget, float(get_cvar_num("scorpion_stuntime")))
 				set_user_maxspeed(hooktarget, 100.0)
@@ -158,7 +158,7 @@ public scorpion_hookOn(id)
 
 			new ffOn = get_cvar_num("mp_friendlyfire")
 			if ( ffOn && mode >= 2 ) {
-				if ( !get_user_godmode(hooktarget) ) blood_spurt(hooktarget, id)
+				if ( !my_get_user_godmode(hooktarget) ) blood_spurt(hooktarget, id)
 				sh_extra_damage(hooktarget, id, get_cvar_num("scorpion_speardmg"))
 				sh_set_stun(hooktarget, float(get_cvar_num("scorpion_stuntime")))
 				set_user_maxspeed(hooktarget, 100.0)
@@ -265,7 +265,7 @@ public uppercut(parm[])
 	get_user_origin(vic, vicOrigin)
 
 	emit_sound(vic, CHAN_BODY, "player/headshot3.wav", 1.0, ATTN_NORM, 0, PITCH_LOW)
-	if ( !get_user_godmode(vic) ) blood_spray(vic, vicOrigin)
+	if ( !my_get_user_godmode(vic) ) blood_spray(vic, vicOrigin)
 
 	new Float:fl_Time = get_distance(vicOrigin, Origin) / 300.0
 

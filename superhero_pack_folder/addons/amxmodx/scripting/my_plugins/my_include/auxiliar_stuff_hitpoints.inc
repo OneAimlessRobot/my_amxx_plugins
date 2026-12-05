@@ -85,6 +85,14 @@ stock const hitpoint_names[my_hitpoint_enum][28] = {
     "shield"
 };
 
+stock const armor_type_names[CsArmorType][28]={
+  
+  "No armor",
+  "Body only",
+  "Helmet and body"
+
+}
+
 /**
  * Parts of body for hits
 

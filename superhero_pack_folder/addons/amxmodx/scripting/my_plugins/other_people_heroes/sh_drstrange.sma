@@ -35,6 +35,7 @@ drstrange_cooldown 0.0			//Cooldown timer between bolt power use
 
 
 #define I_WANT_CONSTANTS
+#define I_WANT_MISC_FUNCS
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_RESOURCE_ALIASES
 #include "../my_include/superheromod.inc"
@@ -133,7 +134,7 @@ public drstrange_loop()
 			new randNum = generate_int(1, 100)
 			new heroLevel = floatround(sh_get_user_lvl(id) * get_cvar_float("drstrange_pctperlev") * 100)
 			//server_print("setting god mode: heroLevel=%d, randNum=%d", heroLevel, randNum)
-			if ( heroLevel >= randNum && !get_user_godmode(id) ) {
+			if ( heroLevel >= randNum && !my_get_user_godmode(id) ) {
 				sh_set_godmode(id, float(get_cvar_num("drstrange_godsecs")));
 				setScreenFlash(id, 0, 240, 100, 10, 50 )  //Quick Screen Flash Letting You know about god mode
 			}

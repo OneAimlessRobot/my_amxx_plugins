@@ -323,6 +323,12 @@ public grief_drive_ham_knife_damage(id, idinflictor, attacker, Float:damage, dam
 		return HAM_IGNORED
 	}
 
+	if(!sh_get_user_has_hero(attacker,gHeroID) || !Get_BitVar(gSuperAngryMask,attacker)){
+
+
+		return HAM_IGNORED
+
+	}
 	new my_hitpoint_enum:the_hitpoint = my_hitpoint_enum:get_pdata_int(id, m_iLastHitGroup, XO_PLAYER)
 	
 	pev(id, pev_dmg_take, damage)
@@ -799,7 +805,7 @@ public grief_drive_damage(id, idinflictor, attacker, Float:damage, damagebits)
 			new Float:upper=max_macro(0.01,(1.0 -cvar_val(float,pcvar_curse_pct)))
 
 			if(obtained_float> upper){
-				set_user_godmode(attacker,0)
+				my_set_user_godmode(attacker,0)
 				sh_extra_damage(attacker,id,1,_,
 							SH_DMG_KILL,
 							_,_,_,

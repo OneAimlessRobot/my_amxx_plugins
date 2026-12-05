@@ -12,6 +12,7 @@ angel_m4a1mult 1.3	//Damage multiplyer for his m4a1
 */
 
 #define I_WANT_CONSTANTS
+#define I_WANT_MISC_FUNCS
 #define I_WANT_BASIC_MACROS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_PDATA_ALIASES
@@ -183,7 +184,7 @@ public darkangel_damage(id, idinflictor, attacker, Float:damage, damagebits)
 		// do extra damage
 		//also... it bypasses godmode.
 		//cuz why not
-		if(get_user_godmode(id)){
+		if(my_get_user_godmode(id)){
 		
 			sh_set_godmode(id,0.0)
 			

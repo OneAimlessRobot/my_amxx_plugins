@@ -185,7 +185,9 @@ public shinobuDamage(id, idinflictor, attacker, Float:damage, damagebits)
 
 	if(sh_clients_are_same_team(id,attacker)||(id==attacker)){
 		return HAM_IGNORED
-	}	
+	}
+
+
 	if((weapon==CSW_KNIFE)){
 
 		do_bleed_knife_attack(id,attacker,gHeroID,10,35,sh_get_user_has_hero(attacker,gHeroID) ,_,_,0,

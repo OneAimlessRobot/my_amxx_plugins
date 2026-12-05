@@ -80,6 +80,8 @@ new trigger_is_down_mask = 0
 new trigger_was_down_mask = 0
 new g_Tranq_Clip[SH_MAXSLOTS+1]
 
+new pcvar_fake_headshots_allowed_here
+
 new wpn_name_for_future_lookup[50]
 new super_dart_weapon_id
 new dmg_source_name_short_super_dart[SAFE_BUFFER_SIZE+1]="super_dart"
@@ -103,6 +105,8 @@ public plugin_init(){
 	RegisterHam(Ham_Weapon_Reload,wpn_name_for_future_lookup, "fw_WeaponReloadPre",_,true)
 	RegisterHam(Ham_Weapon_Reload,wpn_name_for_future_lookup, "fw_Weapon_Reload_Post", 1,true)
 	
+	pcvar_fake_headshots_allowed_here = create_cvar("larissa_fake_headshots_allowed_here", "1")
+
 	register_entity_as_wall_touchable(DART_CLASSNAME,"FwdTouchWorld")
 	register_custom_touchable(DART_CLASSNAME,"chorazy_II_toumpaeeeehm",player_vector,1)
 
@@ -166,7 +170,7 @@ public FwdTouchWorld( dirt, World ) {
 
 	if(!is_valid_ent(dirt)) return
 
-	new Float:origin[3]
+	static Float:origin[3]
 	entity_get_vector(dirt,EV_VEC_origin,origin);
 
 	emit_sound(dirt, CHAN_WEAPON, GLASS_BREAK_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
@@ -485,7 +489,9 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 
 		
 		the_hitpoint= get_projectile_hit_hitpoint(pToucher,
-											velocity)
+											pTouched,
+											velocity,
+											cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
 		
 		if(dart_hurts&&(att_team!=vic_team)){
 
@@ -502,6 +508,9 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 				headshot=true;
 				damage*=4.0;
 			}
+
+			bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
+
 			sh_extra_damage(pTouched,oid,floatround(damage),
 						the_hitpoint,
 						_,_,_,_,
@@ -512,36 +521,7 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 
 				sh_effect_user_direct(oid,oid,5.0,gHeroID,COCAINE)
 			}
-			new CsArmorType:armor_type;
-			cs_get_user_armor(pTouched,armor_type);
-			switch(armor_type){
-
-				case CS_ARMOR_NONE:{
-
-
-					emit_sound(pTouched, CHAN_VOICE,headshot?"player/headshot1.wav":"player/bhit_flesh-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-
-					blood_spray(origin, headshot?10:5)
-
-
-				}
-				case CS_ARMOR_KEVLAR:{
-
-					emit_sound(pTouched, CHAN_VOICE,headshot?"player/headshot1.wav":"player/bhit_kevlar-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-
-					if(headshot){
-						blood_spray(origin, 5)
-					}
-					else{
-
-						make_sparks(origin);
-					}
-				}
-				case CS_ARMOR_VESTHELM:{
-					emit_sound(pTouched, CHAN_VOICE,headshot?"player/bhit_helmet-1.wav":"player/bhit_kevlar-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-					make_sparks(origin);
-				}
-			}
+			
 
 		}
 		static stages_to_apply = 1;

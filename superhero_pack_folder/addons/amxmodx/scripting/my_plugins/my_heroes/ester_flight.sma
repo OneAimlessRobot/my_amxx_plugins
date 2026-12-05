@@ -237,7 +237,7 @@ public ester_drain_loop(task_id){
 				!sh_get_id_bit(id,SH_IS_REBORN)){
 				continue;
 		}
-		if(get_user_godmode(id)){
+		if(my_get_user_godmode(id)){
 			
 			continue
 		

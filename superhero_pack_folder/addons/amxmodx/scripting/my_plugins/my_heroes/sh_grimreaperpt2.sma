@@ -187,13 +187,13 @@ public greaper_damage(this, attacker)
 static vic_name[128];
 get_user_name(this,vic_name,127)
 
-if(get_user_godmode(this)&&!sh_get_id_bit(this, SH_CONTROLLING_VEHICLE)){
+if(my_get_user_godmode(this)&&!sh_get_id_bit(this, SH_CONTROLLING_VEHICLE)){
 				
 					
 	if(!is_user_bot(attacker)){
 		sh_chat_message(attacker,gHeroID,"You removed %s's godmode!!",vic_name);
 	}
-	set_user_godmode(this,0)
+	my_set_user_godmode(this,0)
 	return
 }
 sh_extra_damage(this,attacker,1000,

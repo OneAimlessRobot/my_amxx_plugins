@@ -187,10 +187,11 @@ public plant_mine(id){
 
 	glow(ent,1,1,1,120,1)
 	drop_to_floor(ent);
-	sh_dec_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE)
+	static mines_left;
+	mines_left = sh_dec_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE)
 
 	UnSet_BitVar(disarmer_on_mask,id)
-	sh_chat_message(id,gHeroID,"You have %d mines left",sh_get_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE));
+	sh_chat_message(id,gHeroID,"You have %d mines left",mines_left);
 	entity_set_float(ent,EV_FL_nextthink,get_gametime()+MINE_WAIT_PERIOD)
 	
 }

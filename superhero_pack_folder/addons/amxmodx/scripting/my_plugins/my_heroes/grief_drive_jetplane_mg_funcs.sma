@@ -50,7 +50,8 @@ new user_mg[SH_MAXSLOTS+1]
 
 new pcvar_jetplane_mg_dmg,
 pcvar_jetplane_mg_bulletspeed,
-pcvar_jetplane_mg_ammo;
+pcvar_jetplane_mg_ammo,
+pcvar_fake_headshots_allowed_here
 
 
 new dmg_source_name_short_mg_gatling[SAFE_BUFFER_SIZE+1]="grief_drive_bullet"
@@ -64,6 +65,7 @@ public plugin_init(){
 	pcvar_jetplane_mg_ammo = create_cvar("grief_drive_jetplane_mg_ammo", "5")
 	pcvar_jetplane_mg_dmg = create_cvar("grief_drive_jetplane_mg_dmg", "5")
 	pcvar_jetplane_mg_bulletspeed = create_cvar("grief_drive_jetplane_mg_bulletspeed", "5")
+	pcvar_fake_headshots_allowed_here = create_cvar("grief_drive_jetplane_mg_fake_headshots_on", "1")
 	register_forward(FM_CmdStart, "CmdStart");
 	register_think(JETPLANE_MG_CLASSNAME, "mg_think")
 	register_think(JETPLANE_SHELL_CLASSNAME, "shell_think")
@@ -354,7 +356,7 @@ public shell_hit_wall(pToucher, pTouched){
 	if(!is_valid_ent(pToucher)) return
 
 
-	new Float:origin[3]
+	static Float:origin[3]
 	entity_get_vector(pToucher,EV_VEC_origin,origin);
 
 	make_sparks(origin);
@@ -407,13 +409,19 @@ public shell_hit_player(pToucher, pTouched){
 
 
 		the_hitpoint= get_projectile_hit_hitpoint(pToucher,
-											velocity)
+											pTouched,
+											velocity,
+											cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
 		if(the_hitpoint==MY_HIT_HEAD){
 			
 			headshot=true;
 			damage*=4;
 		}
 		if(!sh_clients_are_same_team(pTouched,oid)&&(pTouched!=oid)){
+
+
+			bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
+
 			sh_extra_damage(pTouched,oid,floatround(damage),
 				the_hitpoint,
 				SH_DMG_NORM,
@@ -422,38 +430,6 @@ public shell_hit_player(pToucher, pTouched){
 				SH_NEW_DMG_SUPER_BULLET,
 				custom_dmg_id_mg_gatling,100);
 
-			if(is_user_alive(pTouched)){
-				new CsArmorType:armor_type;
-				cs_get_user_armor(pTouched,armor_type);
-				switch(armor_type){
-					
-					case CS_ARMOR_NONE:{
-						
-						
-						emit_sound(pTouched, CHAN_VOICE,headshot?"player/headshot1.wav":"player/bhit_flesh-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-						
-						blood_spray(origin, headshot?10:5)
-						
-						
-					}
-					case CS_ARMOR_KEVLAR:{
-						
-						emit_sound(pTouched, CHAN_VOICE,headshot?"player/headshot1.wav":"player/bhit_kevlar-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-						
-						if(headshot){
-							blood_spray(origin, 5)
-						}
-						else{
-							
-							make_sparks(origin);
-						}
-					}
-					case CS_ARMOR_VESTHELM:{
-						emit_sound(pTouched, CHAN_VOICE,headshot?"player/bhit_helmet-1.wav":"player/bhit_kevlar-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-						make_sparks(origin);
-					}
-				}
-			}
 			
 		}
 	}

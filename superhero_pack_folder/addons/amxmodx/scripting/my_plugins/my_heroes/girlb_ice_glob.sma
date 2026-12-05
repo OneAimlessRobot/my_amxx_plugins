@@ -53,6 +53,7 @@ new Float:g_player_old_friction[SH_MAXSLOTS+1] = {0.0, ...},
 #define STEAM_SPRITE_FILENAME "sprites/steam1.spr"
 new gSpriteSmoke = 0
 
+new const REDUCE_LAG_MODE = 1
 
 #define SKATING_GLOBAL_TASK_PERIOD 0.1
 
@@ -380,9 +381,11 @@ public player_on_ice_glob_checks(ent_id){
 				new field= entlist[fid]
 
 				//check if field landed on ground
-				new bool:has_landed = bool:pev(field, pev_iuser1)
+				static bool:has_landed;
+				has_landed = bool:pev(field, pev_iuser1)
 				
-				if(!has_landed){
+
+				if(!has_landed||!(pev(field,pev_flags)&FL_INGROUND2)){
 					
 					continue
 				}
@@ -565,23 +568,34 @@ public ice_field_think(ent)
 		return
 	}
 	else{
-		pev(ent, pev_origin, ent_pos)
-		
-		//get landed status to produce shockwave in that case
-		if(entity_get_int(ent,EV_INT_iuser1)){
-			make_shockwave(ent_pos,GLOB_RENDER_RADIUS*2,LineColors[FROZEN_BLUE],1,5,8,4,60)
-		}
 
-		// Steam sprite
-		message_begin(MSG_BROADCAST, SVC_TEMPENTITY, {0,0,0}, 0)
-		write_byte(TE_SPRITE)			// TE_SPRITE
-		write_coord_f(ent_pos[0])	// center position
-		write_coord_f(ent_pos[1])
-		write_coord_f(ent_pos[2])
-		write_short(gSpriteSmoke)	// sprite index
-		write_byte(30)		// scale in 0.1's
-		write_byte(40)			// brightness
-		message_end()
+		pev(ent, pev_origin, ent_pos)
+		//if we landed
+		if(pev(ent, pev_iuser1)){
+
+			//and we are on the ground
+			
+			if(pev(ent,pev_flags)&FL_INGROUND2){
+				//get landed status to produce shockwave in that case
+				if(entity_get_int(ent,EV_INT_iuser1)){
+					make_shockwave(ent_pos,GLOB_RENDER_RADIUS*2,LineColors[FROZEN_BLUE],1,5,8,4,60)
+				}
+			}
+
+		}
+		else{
+
+			// Steam sprite
+			message_begin(MSG_BROADCAST, SVC_TEMPENTITY, {0,0,0}, 0)
+			write_byte(TE_SPRITE)			// TE_SPRITE
+			write_coord_f(ent_pos[0])	// center position
+			write_coord_f(ent_pos[1])
+			write_coord_f(ent_pos[2])
+			write_short(gSpriteSmoke)	// sprite index
+			write_byte(30)		// scale in 0.1's
+			write_byte(40)			// brightness
+			message_end()
+		}
 
 		entity_set_float(ent,EV_FL_fuser1,floatsub(entity_get_float(ent,EV_FL_fuser1),GLOB_THINK_PERIOD))
 		entity_set_float(ent,EV_FL_nextthink,floatadd(get_gametime(),GLOB_THINK_PERIOD))
@@ -602,19 +616,13 @@ public girlb_glob_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modifie
 		return
 		
 	}
-	static Float:Origin[3],
-			Float:advance[3]
 
-	entity_get_vector(id, EV_VEC_origin , Origin)
-
-	my_velocity_by_aim(id,5.0,advance,dummy_vector)
-
-	add_3d_vectors(Origin,advance,Origin)
+	static blobs_left;
 	
-	entity_set_origin(Ent,Origin)
+	blobs_left = sh_dec_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER)
 
 	if(!is_user_bot(id)){
-		client_print(id,print_center,"You have %d globs left!",sh_get_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER))
+		client_print(id,print_center,"You have %d globs left!",blobs_left)
 	}
 
 	//set it as not landed in the ground until it has
@@ -626,7 +634,6 @@ public girlb_glob_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modifie
 	entity_set_float(Ent,EV_FL_fuser1, GLOB_FIELD_LIFE_TIME)
 
 
-	sh_dec_id_custom_weapon_ammo_ammount(id,SH_GIRLB_GLOB_LAUNCHER)
 }
 
 public _launch_ice_glob(iPlugin,iParams)
@@ -647,12 +654,14 @@ public _launch_ice_glob(iPlugin,iParams)
 		GLOB_CLASSNAME,
 		"",
 		"info_target",
-		Float:{ -10.0, -10.0, 0.0 },
-		Float:{ 10.0, 10.0, 10.0 } ,
+		Float:{ -3.0, -3.0, 0.0 },
+		Float:{ 3.0, 3.0, 3.0 } ,
 		0.0,
+		5.0,
+		true,
 		SOLID_TRIGGER,
 		MOVETYPE_FLY,
-		EF_DIMLIGHT,
+		REDUCE_LAG_MODE?0:EF_DIMLIGHT,
 		1.0,
 		PLUGIN_ID_HERE,
 		func_id)

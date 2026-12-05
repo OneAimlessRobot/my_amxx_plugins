@@ -9,7 +9,9 @@ captaina_godsecs 1.0		//# of seconds of god mode
 
 */
 
+#define I_WANT_MISC_FUNCS
 #include "../my_include/superheromod.inc"
+#include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 
 // GLOBAL VARIABLES
 
@@ -57,7 +59,7 @@ public captaina_loop()
 	for ( i = 0; i < playerCount; i++ ) {
 		id = players[i]
 
-		if ( sh_get_user_has_hero(id,gHeroID) && !get_user_godmode(id) ) {
+		if ( sh_get_user_has_hero(id,gHeroID) && !my_get_user_godmode(id) ) {
 
 			heroLevel = floatround(sh_get_user_lvl(id) * pctperlev * gMaxLevelFactor)
 

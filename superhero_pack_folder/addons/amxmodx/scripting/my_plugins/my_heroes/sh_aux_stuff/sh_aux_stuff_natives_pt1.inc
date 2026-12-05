@@ -92,7 +92,9 @@ native laser_line(ent_id,Float:Pos[3], Float:vEnd[3],killbeam,
 
 native draw_bbox(ent_id,killbeam)
 
-native gun_shot_decal(Float:vec[3])
+native gun_shot_decal(Float:vec[3],
+                        bool:make_sound=false,
+                        ent_origin_for_sound=-1)
 
 native big_gun_shot_decal(Float:vec[3], radius=18)
 

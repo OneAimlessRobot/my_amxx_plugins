@@ -1,5 +1,6 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_CUSTOM_COLORS
+#define I_WANT_MISC_FUNCS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_PDATA_ALIASES
 #include <amxmisc>
@@ -541,7 +542,7 @@ haramball_shield_react_primitive(id,attacker, Float:damage, Float:healthcap){
 		if(!sh_get_id_bit(id,SH_IS_SHOCKED)){
 			sh_shock_user(id,attacker,_,false,0.0)
 		}
-		set_user_godmode(id,0)
+		my_set_user_godmode(id,0)
 		sh_extra_damage(id, attacker, floatround(damage_to_do),
 								_,_,_,_,_,
 								SH_NEW_DMG_HEALTH_SET,

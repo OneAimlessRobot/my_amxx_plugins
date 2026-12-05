@@ -358,12 +358,14 @@ public _launch_projectile_native(iPlugins, iParams){
 
 
 	new Float:launch_height_offset = get_param_f(9),
-		solid_type = get_param(10),
-		move_type = get_param(11),
-		effects = get_param(12),
-		Float:gravity = get_param_f(13),
-		post_launch_callback_plugin_id = get_param(14),
-		post_launch_callback_id = get_param(15)
+		Float:launch_advance = get_param_f(10),
+		bool:stack_player_move_velocity = bool:get_param(11),
+		solid_type = get_param(12),
+		move_type = get_param(13),
+		effects = get_param(14),
+		Float:gravity = get_param_f(15),
+		post_launch_callback_plugin_id = get_param(16),
+		post_launch_callback_id = get_param(17)
 
 
 
@@ -380,7 +382,11 @@ public _launch_projectile_native(iPlugins, iParams){
 		print_vector(box_mins)
 		server_print("Projectile maxs vector obtained^n")
 		print_vector(box_maxs)
+		server_print("^nWill we add the projectile launch height offset? %s^n",(launch_height_offset>0.0)?"Yes!":"No...")
 		server_print("^nProjectile launch height offset obtained: %0.2f^n",launch_height_offset)
+		server_print("^nWill we add the projectile launch advance offset? %s^n",(launch_advance>0.0)?"Yes!":"No...")
+		server_print("^nProjectile launch advance offset obtained: %0.2f^n",launch_advance)
+		server_print("^nWill we stack player velocity? %s^n",stack_player_move_velocity?"Yes!":"No...")
 		server_print("^nProjectile solid type value obtained: %d^n",solid_type)
 		server_print("^nProjectile move type value obtained: %d^n",move_type)
 		server_print("^nProjectile effects value obtained: %d^n",effects)
@@ -393,11 +399,13 @@ public _launch_projectile_native(iPlugins, iParams){
 
 
 
-	static Float:Origin[3], Float:Velocity[3], Float:vAngle[3], Ent
+	static Float:Origin[3], Float:Velocity[3], Float:vAngle[3], Ent, Float:launcher_ent_view_ofs[3], Float:the_launch_advance[3],Float:user_vel[3]
 
+	
 	entity_get_vector(id, EV_VEC_origin , Origin)
 	entity_get_vector(id, EV_VEC_v_angle, vAngle)
 
+	entity_get_vector(id, EV_VEC_view_ofs,launcher_ent_view_ofs)
 
 	Ent = create_entity(entity_family)
 
@@ -412,9 +420,21 @@ public _launch_projectile_native(iPlugins, iParams){
 
 	entity_set_vector(Ent, EV_VEC_mins, box_mins)
 	entity_set_vector(Ent, EV_VEC_maxs, box_maxs)
+	if(launch_advance > 0.0){
 
+
+		my_velocity_by_aim(id,launch_advance,the_launch_advance,dummy_vector)
+
+		add_3d_vectors(Origin,the_launch_advance,Origin)
+		
+
+	}
+	if(launch_height_offset>0.0){
+		add_3d_vectors(Origin,launcher_ent_view_ofs,Origin)
+
+		Origin[2]+=launch_height_offset
 	
-	Origin[2]+=launch_height_offset
+	}
 	entity_set_origin(Ent, Origin)
 	entity_set_vector(Ent, EV_VEC_angles, vAngle)
 
@@ -426,7 +446,14 @@ public _launch_projectile_native(iPlugins, iParams){
 	entity_set_edict(Ent,EV_ENT_owner,id)
 	
 	my_velocity_by_aim(id, launch_speed , Velocity, dummy_vector)
+	
+	if(stack_player_move_velocity){
 
+		entity_get_vector(id, EV_VEC_velocity, user_vel)
+
+		add_3d_vectors(Velocity,user_vel,Velocity)
+	
+	}
 
 
 	
@@ -438,7 +465,9 @@ public _launch_projectile_native(iPlugins, iParams){
 		multiply_3d_vector_by_scalar(Velocity,1.0,modded_speed)
 
 		if(DEBUG){
-			server_print("Pre callback speed vector of entity:^n")
+
+			server_print("Pre callback speed value of entity: %0.7f^nPre callback speed vector of entity:^n",
+							vector_length_var(modded_speed,3))
 			print_vector(modded_speed)
 		}
 		
@@ -452,6 +481,8 @@ public _launch_projectile_native(iPlugins, iParams){
 		if(modified_speed_flag){
 			if(DEBUG){
 				server_print("The vector WAS modded by caller!^n")
+				server_print("Post callback speed value of entity: %0.7f^nPost callback speed vector of entity:^n",
+							vector_length_var(modded_speed,3))
 				server_print("Post callback speed vector of entity:^n")
 				print_vector(modded_speed)
 			}
@@ -470,6 +501,10 @@ public _launch_projectile_native(iPlugins, iParams){
 
 		orient_entity_with_move_vector(Ent)
 
+	}
+	else{
+
+		entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
 	}
 
 	entity_set_float( Ent, EV_FL_nextthink, floatadd(get_gametime( ) ,think_period));

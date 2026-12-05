@@ -14,6 +14,7 @@ wildcard_damage 20		//Damage AK47 burst fire does
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_heroes/bleed_knife_inc/sh_bknife_fx.inc"
@@ -29,6 +30,8 @@ new g_burst_waittime[33] = 0
 new g_burst_reloadtime[33] = 0
 new pCvarAK47Mult, gPcvarMaxDamage, gPcvarSpeed
 
+
+new pcvar_fake_headshots_allowed_here
 
 new dmg_source_name_short_wildcard_burst[SAFE_BUFFER_SIZE+1]="wildcard_burst"
 new dmg_source_name_log_wildcard_burst[SAFE_BUFFER_SIZE+1]="wildcard_burst"
@@ -51,6 +54,7 @@ public plugin_init()
 	pCvarAK47Mult = create_cvar("wildcard_ak47mult", "1.0")
 	gPcvarMaxDamage = create_cvar("wildcard_damage", "20")
 	gPcvarSpeed = create_cvar("wildcard_speed", "2000.0")
+	pcvar_fake_headshots_allowed_here = create_cvar("wildcard_fake_headshots_allowed_here", "1")
 
 	// FIRE THE EVENT TO CREATE THIS SUPERHERO!
 	gHeroID = sh_create_hero(gHeroName, pcvarLevel)
@@ -155,32 +159,32 @@ public fm_Think(ent)
 		return
 	}
 
-	static Float:fl_Origin[3], AimVec[3], Float:fl_EndOrigin[3], Float:fl_Velocity[3], Float:fl_OldVelocity[3]
-	static avgFactor = 1
-	avgFactor = 1
+	static Float:fl_Origin[3],Float:fl_EndOrigin[3], Float:fl_Velocity[3], Float:fl_OldVelocity[3]
+	static Float:avgFactor = 1.0
+	avgFactor = 1.0
 	static Float:speed;
 	speed = cvar_val(float,gPcvarSpeed)
 
-	get_user_origin(id, AimVec, 3)
-	IVecFVec(AimVec, fl_EndOrigin)
+	my_get_aim_origin(id,fl_EndOrigin)
 	pev(ent, pev_origin, fl_Origin)
 
 	if ( speed < 1000.0 )
-		avgFactor = 6
+		avgFactor = 6.0
 	else if ( speed < 1500.0 )
-		avgFactor = 4
+		avgFactor = 4.0
 	else
-		avgFactor = 2
+		avgFactor = 2.0
 
 	sh_get_velocity(fl_Origin, fl_EndOrigin, speed, fl_Velocity)
 
 	pev(ent, pev_velocity, fl_OldVelocity)
 
 	// Make it lag a bit, helps keep movement smooth else would be too erratic
-	new oneless = avgFactor-1
-	fl_Velocity[0] += fl_OldVelocity[0] * oneless
-	fl_Velocity[1] += fl_OldVelocity[1] * oneless
-	fl_Velocity[2] += fl_OldVelocity[2] * oneless
+	static Float:oneless;
+	oneless = avgFactor-1.0
+	fl_Velocity[0] += (fl_OldVelocity[0] * oneless)
+	fl_Velocity[1] += (fl_OldVelocity[1] * oneless)
+	fl_Velocity[2] += (fl_OldVelocity[2] * oneless)
 
 	fl_Velocity[0] /= avgFactor
 	fl_Velocity[1] /= avgFactor
@@ -230,7 +234,9 @@ public fm_Touch_Player(ptr, ptd)
 
 
 	the_hitpoint= get_projectile_hit_hitpoint(ptr,
-							velocity)
+							ptd,
+							velocity,
+							cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
 
 	if(the_hitpoint==MY_HIT_HEAD){
 
@@ -349,8 +355,9 @@ public wildcard_burstreload(id)
 //----------------------------------------------------------------------------------------------
 public wildcard_burst(id)
 {
-	if( !sh_get_user_has_hero(id,gHeroID) || !(is_user_alive(id)) || g_burst_reloadtime[id] == 1 )
-	return PLUGIN_CONTINUE
+	if( !sh_get_user_has_hero(id,gHeroID) || !(is_user_alive(id)) || g_burst_reloadtime[id] == 1 ){
+		return PLUGIN_CONTINUE
+	}
 
 	if (halflife_time()-g_burst_waittime[id] < 1) return PLUGIN_CONTINUE
 	g_burst_waittime[id] = floatround(halflife_time())	
@@ -361,11 +368,11 @@ public wildcard_burst(id)
 		return PLUGIN_CONTINUE
 	}
 
-	wildcard_burstfx(id,0,0,0)
-	wildcard_burstfx(id,-2,4,-10)
-	wildcard_burstfx(id,-2,-8,-5)
-	wildcard_burstfx(id,4,2,14)
-	wildcard_burstfx(id,4,-12,7)
+	wildcard_burstfx(id,0.0,0.0,0.0)
+	wildcard_burstfx(id,-2.0,4.0,-10.0)
+	wildcard_burstfx(id,-2.0,-8.0,-5.0)
+	wildcard_burstfx(id,4.0,2.0,14.0)
+	wildcard_burstfx(id,4.0,-12.0,7.0)
 
 	new amount = get_user_weap_clip(id)
 	
@@ -374,7 +381,7 @@ public wildcard_burst(id)
 	return PLUGIN_CONTINUE
 }
 //----------------------------------------------------------------------------------------------
-public wildcard_burstfx(id,xcoord,zcoord,ycoord)
+public wildcard_burstfx(id,Float:xcoord,Float:zcoord,Float:ycoord)
 {	
 	if (is_user_alive(id))
 	{
@@ -386,15 +393,16 @@ public wildcard_burstfx(id,xcoord,zcoord,ycoord)
 		engfunc(EngFunc_SetModel, newEnt, gModelShell)
 		engfunc(EngFunc_SetSize, newEnt, {-0.1, -0.1, -0.1}, {0.1, 0.1, 0.1})
 
-		new Float:fl_Origin[3], Float:fl_Angles[3], Float:fl_vAngle[3]
+		static Float:fl_Origin[3], Float:fl_Angles[3], Float:fl_vAngle[3]
 		// Get users postion and angles (angles are probably not needed in this case)
 		pev(id, pev_origin, fl_Origin)
 		pev(id, pev_angles, fl_Angles)
 		pev(id, pev_v_angle, fl_vAngle)
 		
 		//This will make it so that the disk appears in front of the user	
-		new Float:viewing_angles[3]
-		new distance_from_user = 10
+		static Float:viewing_angles[3]
+		static Float:distance_from_user;
+		distance_from_user = 10.0
 		entity_get_vector(id, EV_VEC_angles, viewing_angles)
 		fl_Origin[0] += (floatcos(viewing_angles[1], degrees) * distance_from_user)+xcoord
 		fl_Origin[1] += (floatsin(viewing_angles[1], degrees) * distance_from_user)+zcoord
@@ -413,14 +421,18 @@ public wildcard_burstfx(id,xcoord,zcoord,ycoord)
 		set_pev(newEnt, pev_scale, 2.00)
 		set_pev(newEnt, pev_owner, id)
 
-		static Float:fl_Velocity[3], AimVec[3], Float:fl_EndOrigin[3]
-
-		get_user_origin(id, AimVec, 3)
-		IVecFVec(AimVec, fl_EndOrigin)
+		static Float:fl_Velocity[3]
 		
-		fl_EndOrigin[0] += generate_int(-10, 10)
-		fl_EndOrigin[1] += generate_int(-10, 10)
-		fl_EndOrigin[2] += generate_int(-10, 10)
+		bzero_float(fl_Velocity)
+		
+		static Float:fl_EndOrigin[3]
+
+		my_get_aim_origin(id, fl_EndOrigin)
+
+		
+		fl_EndOrigin[0] += generate_float(-10.0, 10.0,30)
+		fl_EndOrigin[1] += generate_float(-10.0, 10.0,30)
+		fl_EndOrigin[2] += generate_float(-10.0, 10.0,30)
 	
 		// Seting entSpeed higher then 2000.0 will require server to set sv_maxvelocity higher as well
 		// sh_get_velocity verifies sv_maxvelocity is set high enough if not it will lower the speed
@@ -456,12 +468,12 @@ public set_user_weap_clip(id,weapid,amount)
 	if(!is_user_alive(id))
 		return 0
 	
-	weapid = get_user_weap_index(id)
+	weapid = get_user_weapon(id)
 	
 	if(weapid==CSW_C4||weapid==CSW_KNIFE)
 		return 0
 	
-	new weapname[33]
+	static weapname[33]
 	get_weaponname(weapid , weapname , 32)
 	new weap = -1;
 	
@@ -475,15 +487,6 @@ public set_user_weap_clip(id,weapid,amount)
 	}
 	
 	return 1
-}
-//----------------------------------------------------------------------------------------------
-public get_user_weap_index(id)
-{	
-	new clip, ammo, weap
-	
-	weap = get_user_weapon(id, clip, ammo)
-	
-	return weap
 }
 //----------------------------------------------------------------------------------------------
 /* AMXX-Studio Notes - DO NOT MODIFY BELOW HERE

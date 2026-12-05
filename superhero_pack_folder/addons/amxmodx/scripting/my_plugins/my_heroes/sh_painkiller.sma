@@ -7,6 +7,7 @@ painkiller_level 0
 painkiller_life 4.0	//The amount of seconds Painkiller will live once his hp reaches 0
 
 */
+#define I_WANT_MISC_FUNCS
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
@@ -160,7 +161,7 @@ public Painkiller_Death(id)
 	
 	if ( is_user_connected(killer) )
 	{	
-		set_user_godmode(id,0)
+		my_set_user_godmode(id,0)
 		sh_extra_damage(id, killer, get_user_health(id)+4,
 						MY_HIT_HEAD,
 						SH_DMG_KILL,_,_,_,_,

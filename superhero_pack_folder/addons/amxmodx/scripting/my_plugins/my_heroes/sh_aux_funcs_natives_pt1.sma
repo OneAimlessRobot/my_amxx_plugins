@@ -253,6 +253,7 @@ precache_native_fx_pt1(){
 	engfunc(EngFunc_PrecacheSound, THUNDER_CRACK_AZTEC_SFX)
 	engfunc(EngFunc_PrecacheSound, LASER_LINE_DEFAULT_SOUND)
 	engfunc(EngFunc_PrecacheSound, SUCK_IN_SOUND_FILE_NAME)
+	engfunc(EngFunc_PrecacheSound, BULLET_HIT_RICOCHET_SOUND)
 
 }
 public _trail_custom(iPlugins, iParams){
@@ -703,7 +704,7 @@ public _draw_bbox(iPlugins, iParams){
 }
 public _big_gun_shot_decal(iPlugins, iParams){
 
-		new Float:origin[3]
+		static Float:origin[3]
 
 		get_array_f(1,origin,3)
 		new radius=get_param(2)
@@ -731,9 +732,23 @@ public _big_gun_shot_decal(iPlugins, iParams){
 }
 public _gun_shot_decal(iPlugins, iParams){
 
-	new Float:vec[3]
+	static Float:vec[3]
 
 	get_array_f(1,vec,3)
+
+	new bool:make_sound = bool:get_param(2),
+		ent_origin_for_sound = get_param(3)
+	
+
+	if(is_valid_ent(ent_origin_for_sound)&&make_sound){
+
+
+		emit_sound(ent_origin_for_sound, CHAN_WEAPON,
+							BULLET_HIT_RICOCHET_SOUND,
+							VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+
+	}
+
 
 	new decal_id = g_gunshot_decals_bulletholes[generate_int(0,sizeof(g_gunshot_decals_bulletholes)-1)]
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)

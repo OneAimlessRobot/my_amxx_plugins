@@ -133,7 +133,7 @@ untrack_spore(spore){
 	if(pev_valid(spore)){
 		new spore_owner= entity_get_edict(spore,EV_ENT_euser1)
 		entity_set_float( spore, EV_FL_fuser1, 0.0);
-		new Float:origin[3]
+		static Float:origin[3]
 		entity_get_vector(spore,EV_VEC_origin,origin)
 		make_sparks(origin)
 		remove_entity_safe(spore)
@@ -582,9 +582,9 @@ if ( (get_user_team(victim) != get_user_team(killer)) || ffOn )
 	new damage_to_do=remove_godmode?get_user_health(pTouched)*10:
 						floatround(cvar_val(float, pcvar_ksun_spore_damage))
 	
-	if(get_user_godmode(pTouched)&&remove_godmode){
+	if(my_get_user_godmode(pTouched)&&remove_godmode){
 		
-		set_user_godmode(pTouched,!remove_godmode);
+		my_set_user_godmode(pTouched,!remove_godmode);
 		sh_chat_message(killer,gHeroID,"You removed the godmode of your tg named %s!",tger_name);
 	}
 

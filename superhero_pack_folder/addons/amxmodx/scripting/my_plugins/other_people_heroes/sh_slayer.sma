@@ -1,5 +1,6 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_BASIC_MACROS
+#define I_WANT_MISC_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_include/my_author_header.inc"
@@ -58,8 +59,8 @@ public slayer_loop()
 		{
 			new aid,abody
 			get_user_aiming(id,aid,abody)
-			if (aid && is_user_alive(aid) && get_user_godmode(aid)&&(get_user_team(id)!=get_user_team(aid))&&(aid != id) && !sh_get_id_bit(aid, SH_CONTROLLING_VEHICLE)) {
-				set_user_godmode(aid,0)
+			if (aid && is_user_alive(aid) && my_get_user_godmode(aid)&&(get_user_team(id)!=get_user_team(aid))&&(aid != id) && !sh_get_id_bit(aid, SH_CONTROLLING_VEHICLE)) {
+				my_set_user_godmode(aid,0)
 				new name[128]
 				new slayer_name[128]
 				get_user_name(aid,name,127)

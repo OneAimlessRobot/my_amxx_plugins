@@ -114,9 +114,10 @@ if(optional_bool&&!(sh_clients_are_same_team(id,attacker))&&(attacker!=id)){
 	if(weapon==CSW_KNIFE){
 
 		emit_sound(id, CHAN_WEAPON, blood_sound_sample, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-		new button = pev(attacker, pev_button);
-		new bool:slashing;
-		new bool:stabbing;
+		static button;
+		button = pev(attacker, pev_button);
+		new bool:slashing,
+			bool:stabbing;
 		if(button & IN_ATTACK2){
 			
 			button &= ~IN_ATTACK2;
@@ -146,8 +147,9 @@ if(optional_bool&&!(sh_clients_are_same_team(id,attacker))&&(attacker!=id)){
 		new damage=(stabbing?stab_damage:slash_damage)
 		new fx_bleed_type:the_type = BLEED_MINI;
 		if(stabbing){
-				new bool:is_good_angle = ((dot_product( vec2LOS, vecForward2D,2 ) > 0.8))
-				the_type = (dot_product( vec2LOS, vecForward2D,2 ) > 0.8) ? BLEED_ULTRA : BLEED_NORMAL
+				new Float:dot_product_result = dot_product( vec2LOS, vecForward2D,2 ) 
+				new bool:is_good_angle = ((dot_product_result > 0.8))
+				the_type = (dot_product_result > 0.8) ? BLEED_ULTRA : BLEED_NORMAL
 				
 				damage *= is_good_angle? 4 : 1;
 
@@ -198,7 +200,7 @@ public _sh_bleed_user(iPlugin,iParams){
 	new heroID=get_param(4)
 	new heal_user=get_param(5)
 	new my_hitpoint_enum:hitplace= my_hitpoint_enum:get_param(6)
-	if ( !sh_is_active() || !is_user_alive(user)||!is_user_alive(attacker)||sh_get_id_bit(user,SH_IS_BLEEDING) || get_user_godmode(user)){
+	if ( !sh_is_active() || !is_user_alive(user)||!is_user_alive(attacker)||sh_get_id_bit(user,SH_IS_BLEEDING) || my_get_user_godmode(user)){
 		
 		return
 	

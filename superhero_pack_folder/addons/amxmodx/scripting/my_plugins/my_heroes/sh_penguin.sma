@@ -327,7 +327,7 @@ public penguin_grenade_touch(pToucher, pTouched)
 	new paused= penguin_grenade_flag[pToucher][penguin_flags_paused]
 	if ( !paused ) return
 
-	if ( !is_user_connected(pTouched) || get_user_godmode(pTouched) ) return
+	if ( !is_user_connected(pTouched) || my_get_user_godmode(pTouched) ) return
 
 	new grenadeOwner = entity_get_edict(pToucher, EV_ENT_owner)
 	if(!is_user_connected (grenadeOwner) ) return 

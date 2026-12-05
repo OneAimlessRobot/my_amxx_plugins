@@ -1025,10 +1025,12 @@ stock sh_get_velocity(const Float:initial[3], const Float:final[3], Float:speed,
 		sv_maxvelocity = get_cvar_pointer("sv_maxvelocity");
 	}
 
-	new Float:maxSpeed = get_pcvar_float(sv_maxvelocity);
+	static Float:maxSpeed;
+	maxSpeed = get_pcvar_float(sv_maxvelocity);
 
 	// Time = Distance / Speed
-	new Float:fTime = vector_distance(initial, final) / clamp_macro(speed, -maxSpeed, maxSpeed);
+	static Float:fTime;
+	fTime = vector_distance(initial, final) / clamp_macro(speed, -maxSpeed, maxSpeed);
 
 	// Velocity = Distance / Time
 	velocity[0] += (final[0] - initial[0]) / fTime;

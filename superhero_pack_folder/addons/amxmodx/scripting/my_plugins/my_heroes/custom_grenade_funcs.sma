@@ -564,7 +564,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 
 }
 
-#define GLOBAL_COOLDOWN_PERIOD 0.1
+#define GLOBAL_COOLDOWN_PERIOD 1.0
 
 enum player_charging_struct{
 
@@ -585,7 +585,7 @@ new const EVERY_USER_IS_BOT = 0
 
 new curr_grenade_charge[SH_MAXSLOTS+1][player_charging_struct]
 
-#define GLOBAL_CHARGE_PERIOD 0.1
+#define GLOBAL_CHARGE_PERIOD 0.5
 
 #define CUSTOM_GRENADE_COOLDOWN_TIME 5.0
 
@@ -1215,9 +1215,10 @@ public grenade_charge_timer_timerstruct_task(entity_id){
 		if((wpn_id==sh_grenade_structs_arr[curr_user_grenade[id]][sh_grenade_weapon_classid])&&
 					Get_BitVar(sh_grenade_armed_mask,id)){
 			
-			curr_grenade_charge[id][curr_charge_time]=floatadd(curr_grenade_charge[id][curr_charge_time],GLOBAL_CHARGE_PERIOD)
+			curr_grenade_charge[id][curr_charge_time] =
+	min_macro(sh_grenade_structs_arr[curr_user_grenade[id]][max_charge_time], floatadd(curr_grenade_charge[id][curr_charge_time],GLOBAL_CHARGE_PERIOD))
 
-			if(((100.0*(curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[curr_user_grenade[id]][max_charge_time])))>100.0){
+			if(((100.0*(curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[curr_user_grenade[id]][max_charge_time])))==100.0){
 				
 				launch_custom_grenade(id,curr_user_grenade[id])
 				continue
@@ -1537,7 +1538,6 @@ uncharge_user_primitive(id, cs_grenade_animation_sequences:played_anim = enum_mi
 
 		return
 	}
-	curr_grenade_charge[id][curr_charge_time] = 0.0;
 	
 	progressBar(id, 0)
 
@@ -1622,8 +1622,7 @@ if(!is_user_alive(id)){
 	return
 	
 }
-static Float:user_vel[3],
-	sh_grenade_type:the_type
+static sh_grenade_type:the_type
 
 the_type = curr_grenade_charge[id][the_grenade_type]
 
@@ -1639,14 +1638,6 @@ Its iuser3!
 */
 
 set_pev(Ent, pev_iuser3,_:the_type)
-
-
-pev(id, pev_velocity, user_vel)
-
-add_3d_vectors(Velocity,user_vel,Velocity)
-
-set_pev(Ent, pev_velocity ,Velocity)
-
 
 new my_weapon_ids:the_wpn_gren_id = sh_grenade_structs_arr[the_type][sh_grenade_weapon_classid]
 
@@ -1694,8 +1685,6 @@ gren_trail_fx(Ent,the_type)
 set_pev(Ent, pev_iuser1,0)
 set_pev(Ent, pev_iuser2,0)
 
-modified_speed_flag = true
-
 }
 launch_custom_grenade(id,sh_grenade_type:the_type)
 {
@@ -1722,7 +1711,9 @@ launch_projectile_native(id,
 	"info_target",
 	Float:{-6.0,-6.0,-6.0},
 	Float:{6.0,6.0,6.0},
-	50.0,
+	10.0,
+	5.0,
+	true,
 	SOLID_BBOX,
 	MOVETYPE_BOUNCE,
 	LAG_MINIMIZE_MODE?0:EF_DIMLIGHT,

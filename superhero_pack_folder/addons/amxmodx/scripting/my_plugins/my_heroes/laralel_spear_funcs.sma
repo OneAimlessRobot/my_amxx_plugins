@@ -8,6 +8,7 @@
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_BASIC_MACROS
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_INIT_UTILITIES
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "laralel_spear_inc/sh_laralel_get_set.inc"
@@ -16,13 +17,17 @@
 #include "bleed_knife_inc/sh_bknife_fx.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "../my_include/my_author_header.inc"
 
 new const DEBUG = 0
+new const H_E_A_V_Y__DEBUG = 0
 
 #define NOSPEAR_V_MODEL "models/shmod/laralel/spear/v_nospear.mdl"
 #define SPEAR_HIT_SFX  "shmod/laralel/spear/spear_hit.wav"
+#define SPEAR_WINDUP_SOUND "shmod/generic_shero_sfx/stickybomblauncher_charge_up.wav"
+#define SPEAR_DETONATE_SFX "shmod/generic_shero_sfx/pipe_bomb1.wav"
 
 #define SPEAR_CLASSNAME "laralel_spear"
 
@@ -44,7 +49,7 @@ new const DEBUG = 0
 #define SPEAR_SMASH_EXPLODE_RADIUS 200.0
 
 #define SPEAR_PROJECTILE_GRAVITY_MULT 1.0
-#define SPEAR_PROJECTILE_PHYS_UPDATE_TIME 0.05
+#define SPEAR_PROJECTILE_PHYS_UPDATE_TIME 0.08
 
 #define SPEAR_PROJECTILE_MASS 1.0
 #define SPEAR_PROJECTILE_CAR 0.1073
@@ -52,6 +57,8 @@ new const DEBUG = 0
 #define SPEAR_PROJECTILE_AREA ((SPEAR_PROJECTILE_DIAMETER*SPEAR_PROJECTILE_DIAMETER)*M_PI)
 #define SPEAR_AIR_RESISTANCE 0.20
 #define SPEAR_PROJECTILE_DRAG_CONST (SPEAR_PROJECTILE_AREA*SPEAR_PROJECTILE_CAR*SPEAR_AIR_RESISTANCE)
+
+#define LARALE_SPEAR_MAX_COLLATERALS 3
 
 #define SPEAR_CHARGE_PERIOD 0.6
 
@@ -85,15 +92,48 @@ stock const spear_mode_names[spear_mode_max][]={
 
 
 new spear_mode:player_spear_mode[SH_MAXSLOTS+1]
-new player_mode_button_pressed_mask
+new player_mode_button_pressed_mask = 0,
+	player_projectile_mode_button_is_pressed_mask = 0,
+	player_spears_should_explode_mask = 0
 
 
-new Float:user_last_maxspeed[SH_MAXSLOTS+1]
+new Float:user_last_maxspeed[SH_MAXSLOTS+1],
+	Float:user_cooldown[SH_MAXSLOTS+1]
 
 new spear_armed_mask
 
 new Float:curr_charge[SH_MAXSLOTS+1]
 
+
+#define LARALEL_COOLDOWN_PERIOD 1.0
+
+new spaaawweeee_cooldown_timer_timerstruct[init_timer_entity_struct] 
+			
+			= {"spaaawweeee_cooldown_timer","spaaawweeee_cooldown_timer_timerstruct_task",LARALEL_COOLDOWN_PERIOD,-1,-1}
+
+/*
+
+
+
+laralel_level 38
+laralel_num_spears 2
+laralel_spear_max_charge_time 7.0
+laralel_spear_min_charge_time 2.5
+laralel_spear_cooldown 1.0
+laralel_spear_bleed_on_hit 1
+laralel_spear_projectile_explodes 0
+laralel_spear_headshot_damage_mult 4.0 //it only matters when the previous convar is < 0!
+laralel_spear_fake_headshots_alloed 1
+laralel_spear_armor_piercing  1 //if the target gets hit by a projectile while in godmode,
+                                //they will still get damaged.
+                                //but the damage will be cut by the pct on the next cvar
+
+laralel_spear_armor_piercing_pct  0.9 //if the target gets hit by a projectile while in godmode,
+                                //they will still get damaged.
+                                //but the damage will be cut by the pct on the next cvar
+
+
+*/
 
 #define SPEAR_STAB_DAMAGE 200
 #define SPEAR_SLASH_DAMAGE 10
@@ -112,7 +152,15 @@ new PLUGIN_ID_HERE;
 */
 
 new pcvar_max_charge_time,
-	pcvar_min_charge_time
+	pcvar_min_charge_time,
+	pcvar_cooldown,
+	pcvar_bleed_on_hit,
+	pcvar_projectile_explodes,
+	pcvar_headshot_damage_mult,
+	pcvar_fake_headshots_allowed_here,
+	pcvar_armor_piercing,
+	pcvar_armor_piercing_pct;
+
 	
 public plugin_init(){
 
@@ -124,6 +172,15 @@ public plugin_init(){
 	register_think(SPEAR_CLASSNAME, "spaar_thaank");
 	pcvar_max_charge_time = create_cvar("laralel_spear_max_charge_time", "5.0")
 	pcvar_min_charge_time = create_cvar("laralel_spear_min_charge_time", "1.0")
+	pcvar_cooldown = create_cvar("laralel_spear_cooldown", "5.0")
+	pcvar_bleed_on_hit = create_cvar("laralel_spear_bleed_on_hit","0")
+	pcvar_projectile_explodes = create_cvar("laralel_spear_projectile_explodes", "0")
+	pcvar_headshot_damage_mult = create_cvar("laralel_spear_headshot_damage_mult", "4.0")
+	pcvar_fake_headshots_allowed_here = create_cvar("laralel_spear_fake_headshots_alloed", "1")
+	pcvar_armor_piercing = create_cvar("laralel_spear_armor_piercing", "1")
+	pcvar_armor_piercing_pct = create_cvar("laralel_spear_armor_piercing_pct", "0.5",_,_,true,0.1,true,0.9)
+
+
 	RegisterHam(Ham_Weapon_SecondaryAttack, "weapon_knife", "Ham_Weapon_Stab",_,true)
 	
 	register_forward(FM_UpdateClientData, "fm_UpdateClientDataPost", 1)
@@ -141,7 +198,68 @@ public plugin_init(){
 	
 	init_gravity_pcvar()
 
+	init_monitor_entity_based_global_struct(spaaawweeee_cooldown_timer_timerstruct)
 		
+}
+
+public spaaawweeee_cooldown_timer_timerstruct_task(entity_id){
+
+	if(!is_valid_ent(entity_id)){
+
+		return PLUGIN_CONTINUE
+	}
+	if(!sh_is_active()){
+
+		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + LARALEL_COOLDOWN_PERIOD)
+		return PLUGIN_CONTINUE
+	}
+	if(sh_is_freezetime()){
+		
+		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + LARALEL_COOLDOWN_PERIOD)
+		return PLUGIN_CONTINUE
+	}
+
+	
+	static the_players[SH_MAXSLOTS], pnum, id		
+	
+	get_players(the_players, pnum, "ah")
+	
+	for(new i = 0; i < pnum; i++){
+		
+		id = the_players[i]
+
+
+		if(!client_is_weapon_user(id, SH_LARALEL_HARPOON_SPEAR)){
+
+			continue
+		}
+		
+		if(user_cooldown[id] > 0.0){
+
+			static wpn_id;
+
+			wpn_id = get_user_weapon(id)
+
+			if(DEBUG||(CSW_KNIFE == wpn_id)){
+			
+				client_print(id, print_center,"Spear cooldown. %0.2f secs remain...",user_cooldown[id])
+			
+			}
+
+			user_cooldown[id] =
+							max_macro(0.0, user_cooldown[id] - LARALEL_COOLDOWN_PERIOD)
+			
+		}
+	
+	}
+	
+
+	entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + LARALEL_COOLDOWN_PERIOD)
+
+
+	return PLUGIN_CONTINUE
+
+
 }
 
 public Laralel_ham_damage(id, idinflictor, attacker, Float:damage, damagebits)
@@ -155,14 +273,20 @@ public Laralel_ham_damage(id, idinflictor, attacker, Float:damage, damagebits)
 		return HAM_IGNORED
 	}
 
-	if(attacker == id) return HAM_IGNORED 
+	if(attacker == id) return HAM_IGNORED
+
+	if(!client_is_weapon_user(attacker, SH_LARALEL_HARPOON_SPEAR) ){
+
+		return HAM_IGNORED
+
+	}
 
 	new my_hitpoint_enum:the_hitpoint = my_hitpoint_enum:get_pdata_int(id, m_iLastHitGroup, XO_PLAYER)
 	
 	pev(id, pev_dmg_take, damage)
 
 	return do_bleed_knife_attack(id,attacker,gHeroID,SPEAR_SLASH_DAMAGE,SPEAR_STAB_DAMAGE,
-						client_is_weapon_user(attacker, SH_LARALEL_HARPOON_SPEAR) ,
+						client_is_weapon_user(attacker, SH_LARALEL_HARPOON_SPEAR),
 								custom_dmg_id_laralel_stab,_,_,the_hitpoint);
 	
 }
@@ -218,11 +342,15 @@ public weaponChange(id)
 }
 public plugin_precache()
 {
-	engfunc(EngFunc_PrecacheModel,SPEAR_W_MODEL)
+	engfunc(EngFunc_PrecacheModel, SPEAR_W_MODEL)
 	engfunc(EngFunc_PrecacheSound, SPEAR_HIT_SFX)
 	engfunc(EngFunc_PrecacheSound, THROWABLE_LAUNCH_SFX)
 	engfunc(EngFunc_PrecacheSound, PIERCE_WOUND_SFX)
-	engfunc(EngFunc_PrecacheModel,NOSPEAR_V_MODEL)
+	engfunc(EngFunc_PrecacheModel, NOSPEAR_V_MODEL)
+	engfunc(EngFunc_PrecacheSound, GENERIC_PICKUP_AMMO_SOUND)
+	engfunc(EngFunc_PrecacheSound, SPEAR_WINDUP_SOUND)
+	engfunc(EngFunc_PrecacheSound, SPEAR_DETONATE_SFX)
+	
 		
 }
 
@@ -259,6 +387,8 @@ public FwdTouchWorld( Spaaaaeerr, World ) {
 	
 	entity_set_int(Spaaaaeerr, EV_INT_movetype, MOVETYPE_NONE)
 	
+	entity_set_int(Spaaaaeerr, EV_INT_solid, SOLID_TRIGGER)
+
 	static Float:charge_index;
 	
 	charge_index = entity_get_float(Spaaaaeerr, EV_FL_fuser1)
@@ -266,9 +396,29 @@ public FwdTouchWorld( Spaaaaeerr, World ) {
 	static Float:fl_vExplodeAt[3]
 	pev(Spaaaaeerr, pev_origin, fl_vExplodeAt)
 
-	big_gun_shot_decal(fl_vExplodeAt,
-				floatround(SPEAR_LAUNCH_EXPLODE_RADIUS*charge_index))
-				
+
+	//get spear explodability
+	static bool:should_spear_explode_here = false;
+
+	should_spear_explode_here = bool:entity_get_int(Spaaaaeerr,EV_INT_iuser1)
+
+	(should_spear_explode_here)
+							?
+	big_gun_shot_decal(fl_vExplodeAt,floatround(SPEAR_LAUNCH_EXPLODE_RADIUS*charge_index))
+							:
+	gun_shot_decal(fl_vExplodeAt,true,Spaaaaeerr);make_sparks(fl_vExplodeAt);
+
+	static effects_flags;
+
+	effects_flags = entity_get_int(Spaaaaeerr,EV_INT_effects)
+	if(effects_flags&EF_LIGHT){
+
+		effects_flags &= (~EF_LIGHT)
+		entity_set_int(Spaaaaeerr, EV_INT_effects,effects_flags)
+
+	}
+
+
 	//set pickability status
 	new pickability = entity_get_int(Spaaaaeerr,EV_INT_iuser2)
 	
@@ -302,25 +452,33 @@ public spaar_thaank(ent){
 		return
 	}
 	if(entity_get_int(ent,EV_INT_movetype) != MOVETYPE_NONE){
-		
 
-		orient_entity_with_move_vector(ent)
+		orient_entity_with_move_vector(ent,EV_VEC_vuser2)
 
 		
 		projectile_air_drag_update_speed(ent, SPEAR_PROJECTILE_DRAG_CONST, SPEAR_PROJECTILE_GRAVITY_MULT, SPEAR_PROJECTILE_PHYS_UPDATE_TIME)
 		
 		
 	}
+
+	if(H_E_A_V_Y__DEBUG){
+
+		draw_bbox(ent,false)	
+	}
+
 	entity_set_float(ent, EV_FL_fuser2, life_time_curr_here- SPEAR_PROJECTILE_PHYS_UPDATE_TIME)
-	
+
+		
 
 	entity_set_float( ent, EV_FL_nextthink, floatadd(get_gametime( ) , SPEAR_PROJECTILE_PHYS_UPDATE_TIME));
-
 
 }
 public sh_client_spawn(id){
 
-	UnSet_BitVar(player_mode_button_pressed_mask,id)
+	user_cooldown[id] = cvar_val(float, pcvar_cooldown)
+
+	UnSet_BitVar(player_mode_button_pressed_mask,id);
+	UnSet_BitVar(player_projectile_mode_button_is_pressed_mask,id);
 
 }
 Float:get_charge_index_from_id(id){
@@ -357,6 +515,7 @@ public CmdStart(id, uc_handle)
 				Set_BitVar(player_mode_button_pressed_mask,id)
 				player_spear_mode[id]=(player_spear_mode[id]+spear_mode_launch)%spear_mode_max
 				sh_chat_message(id,gHeroID,"The spear mode has been changed to: ^"%s^"",spear_mode_names[player_spear_mode[id]])
+				uncharge_user(id)
 			}
 		}
 	}
@@ -368,21 +527,47 @@ public CmdStart(id, uc_handle)
 	
 		
 
-		if((button & IN_ATTACK2)&&((player_spear_mode[id]>enum_zero)||(sh_get_id_custom_weapon_ammo_ammount(id,SH_LARALEL_HARPOON_SPEAR)<=0)))
+		if((button & IN_ATTACK2)&&((player_spear_mode[id]>enum_zero)||(sh_get_id_custom_weapon_ammo_ammount(id,SH_LARALEL_HARPOON_SPEAR)<=0)||(user_cooldown[id]>0.0)))
 		{
+			if(!(prev_button&IN_ATTACK2)){
+
+				if((player_spear_mode[id]==spear_mode_launch)){
+					
+					if(!Get_BitVar(player_projectile_mode_button_is_pressed_mask,id)){
+
+						Set_BitVar(player_projectile_mode_button_is_pressed_mask,id);
+
+
+						Assign_BitVar(player_spears_should_explode_mask,id,!Get_BitVar(player_spears_should_explode_mask,id))
+						
+						sh_chat_message(id,gHeroID,"You %s explode mode! Launched spears %s explode",
+											Get_BitVar(player_spears_should_explode_mask,id)?"Enabled":"Disabled",
+											Get_BitVar(player_spears_should_explode_mask,id)?"WILL":"no longer")
+
+						uncharge_user(id)
+					}
+				}
+			}
+
 			button &= ~IN_ATTACK2;
 			set_uc(uc_handle, UC_Buttons, button);
 		}
+		else{
+			
+			UnSet_BitVar(player_projectile_mode_button_is_pressed_mask,id)
 
-		if(button & IN_ATTACK)
+		}
+
+		if((button & IN_ATTACK))
 		{
 			button &= ~IN_ATTACK;
 			set_uc(uc_handle, UC_Buttons, button);
 			if(!player_spear_mode[id]) return FMRES_IGNORED
 			
-			if(sh_get_id_custom_weapon_ammo_ammount(id,SH_LARALEL_HARPOON_SPEAR)<=0)
-			{
+			if((user_cooldown[id]>0.0)||(sh_get_id_custom_weapon_ammo_ammount(id,SH_LARALEL_HARPOON_SPEAR)<=0)){
+
 				return FMRES_IGNORED
+			
 			}
 			if(!Get_BitVar(spear_armed_mask,id)){
 				charge_user(id)
@@ -410,7 +595,7 @@ public CmdStart(id, uc_handle)
 		uncharge_user(id)
 	}
 	
-	return FMRES_IGNORED;
+	return Get_BitVar(player_projectile_mode_button_is_pressed_mask,id)?FMRES_SUPERCEDE:FMRES_IGNORED;
 }
 //----------------------------------------------------------------------------------------------
 public plugin_cfg()
@@ -440,14 +625,14 @@ public loadCVARS()
 
 public charge_task(id){
 	id-=SPEAR_CHARGE_TASKID
-	curr_charge[id]=floatadd(curr_charge[id],SPEAR_CHARGE_PERIOD)
 	
 
 	if(Get_BitVar(spear_armed_mask,id)){
-		if((100.0*(curr_charge[id]/cvar_val(float, pcvar_max_charge_time)))>100.0){
+		curr_charge[id]=min_macro(cvar_val(float, pcvar_max_charge_time),floatadd(curr_charge[id],SPEAR_CHARGE_PERIOD))
+		if((100.0*(curr_charge[id]/cvar_val(float, pcvar_max_charge_time)))==100.0){
 				
-				lara_spear_decide_func(id)
 				uncharge_user(id)
+				lara_spear_decide_func(id)
 		}
 		else{	
 			set_user_maxspeed_controlled(id, 100.0,true, false)
@@ -477,6 +662,9 @@ charge_user(id){
 
 	progressBar(id,
 		floatround(cvar_val(float, pcvar_max_charge_time)))
+
+	emit_sound(id,CHAN_WEAPON,SPEAR_WINDUP_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
+
 	curr_charge[id]=0.0;
 
 	Set_BitVar(spear_armed_mask,id)
@@ -490,14 +678,19 @@ uncharge_user(id){
 	if(!client_is_within_range(id)){
 		return
 	}
+	if(Get_BitVar(spear_armed_mask,id)){
 	
-	set_user_maxspeed_controlled(id, user_last_maxspeed[id],true, true)
+		set_user_maxspeed_controlled(id, user_last_maxspeed[id],true, true)
 
-	sh_assign_id_bit(id, SH_IS_CHARGING_HEAVY_ATTACK, false)
+	
+		sh_assign_id_bit(id, SH_IS_CHARGING_HEAVY_ATTACK, false)
+	
+		progressBar(id,0)
+		emit_sound(id,CHAN_WEAPON,SPEAR_WINDUP_SOUND,VOL_NORM,ATTN_NORM,SND_STOP,PITCH_NORM)
+		UnSet_BitVar(spear_armed_mask,id)
+	
+	}
 
-
-	progressBar(id,0)
-	UnSet_BitVar(spear_armed_mask,id)
 }
 
 public Ham_Weapon_Stab(weapon_ent)
@@ -515,7 +708,7 @@ public Ham_Weapon_Stab(weapon_ent)
 		
 		return HAM_IGNORED
 	}
-	if ( sh_get_id_custom_weapon_ammo_ammount(owner,SH_LARALEL_HARPOON_SPEAR)<=0) {
+	if ((user_cooldown[owner]>0.0)||(player_spear_mode[owner]>enum_zero)||( sh_get_id_custom_weapon_ammo_ammount(owner,SH_LARALEL_HARPOON_SPEAR)<=0)) {
 		return HAM_SUPERCEDE
 	}
 
@@ -527,13 +720,43 @@ public spear_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_spe
 
 		return
 	}
+	if(!is_user_alive(id)){
 
-	entity_set_edict(Ent, EV_ENT_owner,0)
+		return
+		
+	}
+
+	user_cooldown[id] = cvar_val(float, pcvar_cooldown)
+
+
+
+	entity_set_edict(Ent, EV_ENT_owner,id)
 	entity_set_edict(Ent, EV_ENT_euser1, id)
-	//has touched ENEMY player
-	entity_set_int(Ent, EV_INT_iuser1, false)
+	//which touched ENEMY player
+	entity_set_edict(Ent, EV_ENT_euser2, 0)
+	//player touched before this one is also set
+
+	entity_set_edict(Ent, EV_ENT_euser3, 0)
+
+	if(DEBUG){
+
+		sh_chat_message(id,gHeroID,"Curr_launch charge here: %0.2f", curr_charge[id])
+	}
 	entity_set_float(Ent, EV_FL_fuser1, get_charge_index_from_id(id))
 	entity_set_float(Ent, EV_FL_fuser2, SPEAR_DESTROY_DELAY)
+
+	//should this one explode??
+	static bool:want_explode = false;
+
+	want_explode = ((cvar_val(num,pcvar_projectile_explodes)>0)&&(bool:Get_BitVar(player_spears_should_explode_mask,id)))
+	
+	entity_set_int(Ent,EV_INT_iuser1,want_explode)
+
+	//max penetrations
+	entity_set_int(Ent,EV_INT_iuser3,LARALE_SPEAR_MAX_COLLATERALS)
+
+	//set_effect_accprdingly
+	entity_set_int(Ent,EV_INT_effects, want_explode?EF_LIGHT:0 )
 
 	//set pickability status
 	entity_set_int(Ent,EV_INT_iuser2,false)
@@ -561,13 +784,15 @@ launch_spear(id)
 		SPEAR_CLASSNAME,
 		SPEAR_W_MODEL,
 		"info_target",
-		Float:{-10.0,-10.0, 0.0},
-		Float:{10.0,10.0,7.0},
-		50.0,
+		Float:{-5.0,-5.0, 0.0},
+		Float:{5.0,5.0,3.5},
+		20.0,
+		10.0,
+		true,
 		SOLID_TRIGGER,
 		MOVETYPE_TOSS,
-		2,
-		1.0,
+		0,
+		1.0*SPEAR_PROJECTILE_GRAVITY_MULT,
 		PLUGIN_ID_HERE,
 		func_id)
 
@@ -578,8 +803,9 @@ public lara_spear_decide_func(id){
 
 	if ( !is_user_alive(id)||!client_is_weapon_user(id, SH_LARALEL_HARPOON_SPEAR)) return ;
 
-	new spear_mode:the_mode=player_spear_mode[id],
-		Float:charge_index = get_charge_index_from_id(id)
+	new spear_mode:the_mode=player_spear_mode[id];
+
+	new Float:charge_index = get_charge_index_from_id(id)
 		
 	switch(the_mode){
 		case spear_mode_launch:{
@@ -605,11 +831,14 @@ public lara_spear_decide_func(id){
 		case spear_mode_blast:{
 
 			
+			user_cooldown[id] = cvar_val(float, pcvar_cooldown)
+
 			explosion(gHeroID,id,
 						charge_index*SPEAR_SMASH_EXPLODE_RADIUS*2,
 						charge_index*SPEAR_SMASH_DAMAGE,
 						charge_index*SPEAR_SMASH_FORCE,
-						1,_,_,_,_,_,custom_dmg_id_laralel_blast,_,_,false)
+						1,1,_,DEFAULT_EXPLOSION_SFX_MASK|explosion_sfx_show_custom_sound,_,
+									SPEAR_DETONATE_SFX,custom_dmg_id_laralel_blast,_,_,false)
 		}
 		default:{
 			return
@@ -622,11 +851,12 @@ public lara_spear_decide_func(id){
 public spaaaaeer_touch_player(pToucher, pTouched)
 {	
 	
-	if(!is_valid_ent(pToucher)) return
+	if(!is_valid_ent(pToucher)) return PLUGIN_CONTINUE
 
 
 	static oid,
-		Float:charge_index
+		Float:charge_index,
+		Float:damage_index = 1.0
 		
 	oid = entity_get_edict(pToucher, EV_ENT_euser1)
 
@@ -635,9 +865,10 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 	static Float:speed[3]
 
 
+
 	entity_get_vector(pToucher, EV_VEC_velocity, speed)
 
-	charge_index *= max_macro(0.1,vector_length(speed)/SPEAR_SPEED)
+	damage_index = (charge_index * max_macro(0.1,vector_length(speed)/SPEAR_SPEED))
 
 
 	
@@ -655,34 +886,155 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 					sh_chat_message(oid,gHeroID,"The launching charge of this spear was: %0.2f",charge_index)
 
 				}
+				emit_sound(pToucher,CHAN_AUTO,GENERIC_PICKUP_AMMO_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
 				remove_entity_safe(pToucher);
 			}
-			return
+			return PLUGIN_CONTINUE
 		}
 		
 		//has touched ENEMY player
 		
-		static bool:has_touched_enemy_player;
+		static has_touched_enemy_player;
 		
-		has_touched_enemy_player = bool:entity_get_int(pToucher, EV_INT_iuser1)
+		has_touched_enemy_player = entity_get_edict(pToucher, EV_ENT_euser2)
 
-		if(!sh_clients_are_same_team(pTouched,oid)&&(pTouched!=oid)&&!has_touched_enemy_player){
+		static num_collaterals_left;
+		
+		num_collaterals_left = entity_get_int(pToucher,EV_INT_iuser3)
+
+		if(!sh_clients_are_same_team(pTouched,oid)&&(pTouched!=oid)&&(has_touched_enemy_player!=pTouched)&&(num_collaterals_left>0)){
 			
-			//has touched ENEMY player
+			static Float:damage_to_really_do = 1.0,
 
-			entity_set_int(pToucher, EV_INT_iuser1, true)
+					bool:they_are_in_godmode = false;
 
-			sh_bleed_user(pTouched,oid,BLEED_NORMAL,gHeroID)
-			explosion(gHeroID,pToucher,charge_index*SPEAR_LAUNCH_EXPLODE_RADIUS*2,charge_index*SPEAR_LAUNCH_DAMAGE, charge_index*SPEAR_LAUNCH_FORCE,0,
-									_,_,_,_,_,custom_dmg_id_laralel_spear,_,_,false,EV_ENT_euser1)
+
+			they_are_in_godmode = my_get_user_godmode(pTouched)
+
 			
+			if((cvar_val(num, pcvar_armor_piercing)>0)&&they_are_in_godmode){
+
+
+
+				if(DEBUG){
+
+					static Float:damage_cut_portion = 0.0
+
+					damage_cut_portion = (damage_index* SPEAR_LAUNCH_DAMAGE * cvar_val(float, pcvar_armor_piercing_pct))
+					
+					sh_chat_message(oid,gHeroID,"The spear pierces godmode! %0.7f out of %0.7f damage absorbed, though",
+																								damage_cut_portion,
+																								damage_index* SPEAR_LAUNCH_DAMAGE )
+				}
+
+				my_set_user_godmode(pTouched)
+				damage_index *= (1.0 - cvar_val(float, pcvar_armor_piercing_pct))
+
+			}
+
+			damage_to_really_do = damage_index*SPEAR_LAUNCH_DAMAGE
+
+			//has touched DIFFERENT enemy player
+			//by making the "has..." variable an int with a player index, we can now do collaterals!
+			//it wont spam when going through the same player
+			//And we will also reduce the speed for realism
+
+			entity_set_edict(pToucher, EV_ENT_euser2, pTouched)
+
+			//player touched before this one is also set
+
+			entity_set_edict(pToucher, EV_ENT_euser3, has_touched_enemy_player)
+			
+
+			if(cvar_val(num, pcvar_bleed_on_hit)>0){
+			
+				sh_bleed_user(pTouched,oid,they_are_in_godmode?BLEED_MINI:BLEED_NORMAL,gHeroID)
+			
+			}
+			//get spear explodability
+			static bool:should_spear_explode_here = false;
+
+			should_spear_explode_here = bool:entity_get_int(pToucher,EV_INT_iuser1)
+
+			//it should explode on first contact and then not anymore
+			if(should_spear_explode_here){
+				
+				explosion(gHeroID,pToucher,damage_index*SPEAR_LAUNCH_EXPLODE_RADIUS*2.0,damage_to_really_do, damage_index*SPEAR_LAUNCH_FORCE,0,
+									1,_,DEFAULT_EXPLOSION_SFX_MASK|explosion_sfx_show_custom_sound,_,
+										SPEAR_DETONATE_SFX,custom_dmg_id_laralel_spear,_,_,false,EV_ENT_euser1)
+			
+
+			}
+			else{
+				
+				
+				static my_hitpoint_enum:the_hitpoint;
+				
+				static Float:hit_movedir[3]
+
+				entity_get_vector(pToucher,EV_VEC_vuser2,hit_movedir)
+
+				the_hitpoint = get_projectile_hit_hitpoint(pToucher,
+													pTouched,
+													hit_movedir,
+													cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
+				
+				if(the_hitpoint == MY_HIT_HEAD){
+
+					damage_to_really_do *= cvar_val(float, pcvar_headshot_damage_mult)
+
+				}
+				static Float:origin[3]
+
+				entity_get_vector(pTouched, EV_VEC_origin, origin)
+
+				bleed_fx_for_projectile_funcs(pTouched,origin,the_hitpoint == MY_HIT_HEAD)
+
+				sh_extra_damage(pTouched,oid,max_macro(1,floatround(damage_to_really_do)),
+													the_hitpoint,
+													SH_DMG_NORM,
+													_,_,_,
+													SH_NEW_DMG_SUPER_MELEE,
+													custom_dmg_id_laralel_spear,
+													-1)
+			}
 			if(!is_valid_ent(pToucher)){
 
-				return
+				return PLUGIN_CONTINUE
+			}
+			//always set to false
+			entity_set_int(pToucher,EV_INT_iuser1, false)
+			if(is_user_connected(has_touched_enemy_player)){
+
+				entity_set_int(pToucher, EV_INT_iuser3, max_macro(0,num_collaterals_left-1))
+
+				if(DEBUG){
+					sh_chat_message(oid,gHeroID,"You got a collateral!")
+				}
+			}
+			static Float:the_speed = 1.0
+
+
+			the_speed = vector_length_var(speed,3)
+
+
+			if(the_speed > 100.0){
+
+				//lets not allow any nan so we stay sane
+				//its low enough to look visually "hampered" by the ammount of humans it goes through
+
+
+				multiply_3d_vector_by_scalar(speed,they_are_in_godmode?0.78:0.4,speed)
+
+
+				entity_set_vector(pToucher,EV_VEC_velocity,speed)
+			
 			}
 			//set pickability status
 			entity_set_int(pToucher,EV_INT_iuser2,true)
-
+			return PLUGIN_HANDLED
 		}
+		return PLUGIN_CONTINUE
 	}
+	return PLUGIN_CONTINUE
 }

@@ -335,7 +335,7 @@ flora_damage_code_reduction(id,Float:the_suffocation_health_fraction=1.0, remove
 	if(!is_user_alive(id)){
 		return
 	}
-	if(get_user_godmode(id)&&!remove_god){
+	if(my_get_user_godmode(id)&&!remove_god){
 		return
 	}
 	new Float:the_hp= entity_get_float(id,EV_FL_health)
@@ -368,7 +368,7 @@ flora_damage_code_reduction(id,Float:the_suffocation_health_fraction=1.0, remove
 	
 	if(remove_god){
 
-		set_user_godmode(id)
+		my_set_user_godmode(id)
 		
 	}
 	sh_extra_damage(id,id,floatround(damage_to_take),

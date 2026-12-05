@@ -241,6 +241,9 @@ public plugin_init()
 	sh_default_stun_speed_pcvar = create_cvar("sh_default_stun_speed","0.5")
 	sh_autobalance = create_cvar("sh_autobalance", "0")
 	sh_objectivexp = create_cvar("sh_objectivexp", "8")
+
+	create_cvar("sh_allow_gross_blood_spurts","0")
+
 	sh_cmdprojector = create_cvar("sh_cmdprojector", "1")
 	sh_endroundsave = create_cvar("sh_endroundsave", "1")
 	sh_hsmult = create_cvar("sh_hsmult", "1.0")
@@ -3471,12 +3474,12 @@ logHit(id, victim, const weaponDescription[32], damage_after, armor_damage,my_hi
 
 	if ( (id != victim) ) {
 		log_message("^"%s<%d><%s><%s>^" attacked ^"%s<%d><%s><%s>^" on the ^"%s^" with ^"%s^" (damage ^"%d^") (damage_armor ^"%d^") (health ^"%d^") (armor ^"%d^")",
-			namea, auserid, authida, teama, namev, get_user_userid(victim), authidv, teamv, hitzone_names[bodypart], weaponDescription, damage_after, armor_damage,health,armor )
+			namea, auserid, authida, teama, namev, get_user_userid(victim), authidv, teamv, hitpoint_names[bodypart], weaponDescription, damage_after, armor_damage,health,armor )
 	
 	}
 	else {
 		log_message("^"%s<%d><%s><%s>^" attacked themselves on the ^"%s^" with ^"%s^" (damage ^"%d^") (damage_armor ^"%d^") (health ^"%d^") (armor ^"%d^")",
-			namea, auserid, authida, teama, hitzone_names[bodypart], weaponDescription, damage_after, armor_damage,health,armor )
+			namea, auserid, authida, teama, hitpoint_names[bodypart], weaponDescription, damage_after, armor_damage,health,armor )
 	
 	}
 	

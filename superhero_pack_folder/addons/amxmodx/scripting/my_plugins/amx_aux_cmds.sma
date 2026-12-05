@@ -491,12 +491,12 @@ public amx_stage_hit(id,level,cid){
     OrpheuCall(handleApplyMultiDamage, blow_ent,player)
 
     free_tr2(tr_handle)
-    new name[32]
+    static name[32]
     get_user_name(player,name,31)
-    new name2[32]
+    static name2[32]
     get_user_name(player2,name2,31)
     
-    console_print(0, "%s just hit %s in hitzone %d, which is %s, with damage %0.2f!^n",name,name2,hitgroup,hitzone_names[hitgroup],damage)
-    log_amx("%s just hit %s in hitzone %d, which is %s, with damage %0.2f!^n",name,name2,hitgroup,hitzone_names[hitgroup],damage)
+    console_print(0, "%s just hit %s in hitzone %d, which is %s, with damage %0.2f!^n",name,name2,hitgroup,hitpoint_names[hitgroup],damage)
+    log_amx("%s just hit %s in hitzone %d, which is %s, with damage %0.2f!^n",name,name2,hitgroup,hitpoint_names[hitgroup],damage)
     return PLUGIN_HANDLED
 }

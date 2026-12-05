@@ -24,6 +24,7 @@
 */
 #define I_WANT_CONSTANTS
 #define I_WANT_CUSTOM_COLORS
+#define I_WANT_MISC_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
@@ -143,7 +144,7 @@ public sh_hero_key(id, heroID, sh_key_mode:key)
 					sh_set_stun(player, StunTime, 1.0)
 					set_pev(player, pev_flags, pev(player, pev_flags) | FL_FROZEN)
 					set_user_hitzones(0,player ,0)
-					set_user_godmode(player, 1)
+					my_set_user_godmode(player, 1)
 					DanimothStasisField(player)
 					emit_sound(id, CHAN_STATIC, "shmod/danimoth_stasis.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 					emit_sound(player, CHAN_STATIC, "shmod/danimoth_stasis.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
@@ -161,7 +162,7 @@ public Danimoth_Unfreeze(target)
 	is_frozen[target] = false
 	set_pev(target, pev_flags, pev(target, pev_flags) & ~FL_FROZEN)
 	set_user_hitzones(0,target,255)
-	set_user_godmode(target, 0)
+	my_set_user_godmode(target, 0)
 	client_cmd(target,"-strafe")
 	
 	if ( gLastWeapon[target] != CSW_KNIFE ) sh_switch_weapon(target, gLastWeapon[target])

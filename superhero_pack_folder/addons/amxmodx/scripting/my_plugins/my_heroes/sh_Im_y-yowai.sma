@@ -1,6 +1,7 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_BASIC_MACROS
+#define I_WANT_MISC_FUNCS
 
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
@@ -178,7 +179,7 @@ if(sh_get_user_has_hero(id,gHeroID) && Get_BitVar(g_yowai_mode_mask,id) && !sh_g
 	new Float:tg_damage=min_macro(float(get_user_health(id)),float(dmg_threshold))
 	if(g_hits[id]>=g_max_hits_player[id]){
 		
-		set_user_godmode(id,0)
+		my_set_user_godmode(id,0)
 		sh_extra_damage(id, attacker, 1,
 					MY_HIT_HEAD,
 					SH_DMG_KILL,
@@ -247,7 +248,7 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_
 			(custom_weapon_id==sh_get_death_scythe_wpn_id())){
 			
 			
-			set_user_godmode(victim,0)
+			my_set_user_godmode(victim,0)
 			damage=get_user_health(victim)+1;
 			dmgMode=SH_DMG_KILL
 			values_should_change = true

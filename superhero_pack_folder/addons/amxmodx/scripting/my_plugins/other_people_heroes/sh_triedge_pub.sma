@@ -109,7 +109,7 @@ public triedge_postthink(id)
     {
         if ( Falling[id] )
         {
-            if ( !get_user_godmode(id) )
+            if ( !my_get_user_godmode(id) )
                 set_pev(id, pev_watertype, CONTENTS_WATER)
 
             Falling[id] = false
@@ -183,7 +183,7 @@ public triedge_hookOn(id)
             emit_sound(hooktarget, CHAN_BODY, "weapons/xbow_hitbod1.wav", 0.6, ATTN_NORM, 0, PITCH_HIGH)
 
             if ( mode >= 2 ) {
-                if ( !get_user_godmode(hooktarget) ){
+                if ( !my_get_user_godmode(hooktarget) ){
                     blood_spurt(hooktarget, id)
                 }
                 sh_extra_damage(hooktarget, id, get_cvar_num("triedge_markdmg"))
@@ -197,7 +197,7 @@ public triedge_hookOn(id)
 
             new ffOn = get_cvar_num("mp_friendlyfire")
             if ( ffOn && mode >= 2 ) {
-                if ( !get_user_godmode(hooktarget) ){
+                if ( !my_get_user_godmode(hooktarget) ){
                     blood_spurt(hooktarget, id)
                 }
                 sh_extra_damage(hooktarget, id, get_cvar_num("triedge_markdmg"))
@@ -320,7 +320,7 @@ public strike(parm[])
     get_user_origin(vic, vicOrigin)
 
     emit_sound(vic, CHAN_BODY, "player/headshot3.wav", 1.0, ATTN_NORM, 0, PITCH_LOW)
-    if ( !get_user_godmode(vic) ) blood_spray(vic, vicOrigin)
+    if ( !my_get_user_godmode(vic) ) blood_spray(vic, vicOrigin)
 
     new Float:fl_Time = get_distance(vicOrigin, Origin) / 800.0
 
@@ -346,7 +346,7 @@ public tristrike(parm[])
     get_user_origin(vic, vicOrigin)
 
     emit_sound(vic, CHAN_BODY, "player/headshot3.wav", 1.0, ATTN_NORM, 0, PITCH_LOW)
-    if ( !get_user_godmode(vic) ) blood_spray(vic, vicOrigin)
+    if ( !my_get_user_godmode(vic) ) blood_spray(vic, vicOrigin)
 
     new Float:fl_Time = get_distance(vicOrigin, Origin) / 700.0
 
@@ -372,7 +372,7 @@ public Finisher(parm[])
     get_user_origin(vic, vicOrigin)
 
     emit_sound(vic, CHAN_BODY, "player/headshot3.wav", 1.0, ATTN_NORM, 0, PITCH_LOW)
-    if ( !get_user_godmode(vic) ) blood_spray(vic, vicOrigin)
+    if ( !my_get_user_godmode(vic) ) blood_spray(vic, vicOrigin)
 
     new Float:fl_Time = get_distance(vicOrigin, Origin) / 300.0
 
@@ -398,7 +398,7 @@ public Infinity_Finisher(parm[])
     get_user_origin(vic, vicOrigin)
 
     infinity_spray(vic, id)
-    if ( !get_user_godmode(vic) ) blood_spray(vic, vicOrigin)
+    if ( !my_get_user_godmode(vic) ) blood_spray(vic, vicOrigin)
 
     new Float:fl_Time = get_distance(vicOrigin, Origin) / 300.0
 

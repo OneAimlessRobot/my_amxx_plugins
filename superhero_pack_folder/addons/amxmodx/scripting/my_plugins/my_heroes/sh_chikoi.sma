@@ -1,6 +1,7 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_QUICK_CHECKS
+#define I_WANT_MISC_FUNCS
 #define I_WANT_BASIC_MACROS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
@@ -103,7 +104,7 @@ public chikoi_physical_body(id, attacker, Float:damage, Float:direction[3], trac
 			SetHamParamTraceResult(5,tracehandle)
 			if(!sh_get_id_bit(id, SH_CONTROLLING_VEHICLE)){
 
-				set_user_godmode(id, 0)
+				my_set_user_godmode(id, 0)
 			}
 			sh_extra_damage(id, attacker, 1, MY_HIT_HEAD,SH_DMG_KILL,
 						_,_,_,
@@ -137,7 +138,7 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_
 		new bool:is_self_drain_damage= ((victim==attacker)&&(new_dmg_type==SH_NEW_DMG_DRAIN))
 		if(headshot&&!is_self_drain_damage){
 			
-			set_user_godmode(victim,0)
+			my_set_user_godmode(victim,0)
 			damage=get_user_health(victim)+1;
 			dmgMode=SH_DMG_KILL
 			dmg_message(victim,attacker)

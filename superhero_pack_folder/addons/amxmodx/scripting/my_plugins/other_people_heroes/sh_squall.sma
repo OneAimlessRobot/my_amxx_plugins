@@ -112,7 +112,8 @@ public fw_traceline(Float:v1[3],Float:v2[3],noMonsters,id, trace)
 
 	static my_hitpoint_enum:the_bodypart;
 	
-	the_bodypart = get_projectile_hit_hitpoint(id, flMyAimBeam,
+	the_bodypart = get_projectile_hit_hitpoint(id, -1, flMyAimBeam,
+										false,
 										ent)
 
 	if(DEBUG){

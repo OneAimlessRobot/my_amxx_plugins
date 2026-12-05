@@ -182,7 +182,9 @@ stock Float:calculate_nuanced_projectile_damage(bull_et,
 }
 
 stock my_hitpoint_enum:get_projectile_hit_hitpoint(hitting_entity,
+				hit_entity,
 				Float:velocity[3],
+				bool:fake_headshots_allowed,
 				&entity_hit = 0,
 				debug_value = 0){
 
@@ -194,7 +196,9 @@ stock my_hitpoint_enum:get_projectile_hit_hitpoint(hitting_entity,
 	static Float:trace_vector_direction[3],
 	 	Float:view_ofs[3],
 		Float:trace_vector_end[3],
-		Float:hitter_origin[3];
+		Float:hitter_origin[3],
+		Float:vic_origin[3],
+		Float:vic_view_offs[3];
 
 	
 	
@@ -260,6 +264,30 @@ stock my_hitpoint_enum:get_projectile_hit_hitpoint(hitting_entity,
 
 		server_print("Entity hit: %d^nHitpoint obtained: %s^n",entity_hit,hitpoint_names[the_hitpoint])
 		
+
+	}
+	if((the_hitpoint == MY_HIT_GENERIC)&&is_valid_ent(hit_entity)&&fake_headshots_allowed){
+
+
+		entity_get_vector(hit_entity,EV_VEC_origin,vic_origin)
+
+		pev(hit_entity, pev_view_ofs, vic_view_offs);
+		
+		add_3d_vectors(vic_origin,vic_view_offs,vic_origin)
+
+
+		if(hitter_origin[2]>=vic_origin[2]){
+
+			the_hitpoint=MY_HIT_HEAD
+
+			if(debug_value){
+
+				server_print("Special hit logic triggered here! This MUST return a headshot now^n")
+				
+
+			}
+		}
+
 
 	}
 	return the_hitpoint;
@@ -1008,4 +1036,18 @@ stock send_weapon_list_stock(player,
 	write_byte(id)
 	write_byte(flag)
 	message_end()
+}
+
+
+stock bool:my_get_user_godmode(index) {
+	static Float:val;
+	pev(index, pev_takedamage, val);
+
+	return (val == DAMAGE_NO);
+}
+
+stock my_set_user_godmode(index, godmode = 0) {
+	set_pev(index, pev_takedamage, godmode == 1 ? DAMAGE_NO : DAMAGE_AIM);
+
+	return 1;
 }
