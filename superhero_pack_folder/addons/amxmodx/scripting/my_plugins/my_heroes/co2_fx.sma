@@ -114,7 +114,7 @@ co2_user(id, Float:the_time, Float:fire_damage_res){
 	if(!sh_is_active()||!is_user_alive(id)||sh_get_id_bit(id,SH_IS_CO2)) return
 	
 	if(sh_get_id_bit(id,SH_IS_BURNING)){
-		sh_unmolly_user(id)
+		sh_unmolly_user(id,true)
 	}
 
 	sh_assign_id_bit(id,SH_IS_CO2,true)

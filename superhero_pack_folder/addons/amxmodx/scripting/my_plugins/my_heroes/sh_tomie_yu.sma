@@ -12,6 +12,9 @@
 
 #define gHeroName "Tomie Yu"
 
+new pcvar_fire_damage_resi_index,
+	pcvar_drain_damage_resi_index
+
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -19,6 +22,9 @@ public plugin_init()
 	register_plugin("SUPERHERO Tomie Yu","1.1",AUTHOR)
 
 	create_cvar("tomie_level", "5" )
+
+	pcvar_fire_damage_resi_index = create_cvar("tomie_fire_damage_resi_index", "0.3",_,_,true, 0.01, true, 0.99)
+	pcvar_drain_damage_resi_index = create_cvar("tomie_drain_damage_resi_index", "0.3",_,_,true, 0.01, true, 0.99)
 
 	// FIRE THE EVENT TO CREATE THIS SUPERHERO!
 	gHeroID=shCreateHero(gHeroName, "Boring, Anime fan", "Fire retardant hair! Drain resistance! You wont spread fire! CO2 lasts longer!", false, "tomie_level")
@@ -113,7 +119,7 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_
 
 				damage= (headshot?((_:!has_helmet)*damage)
 							:
-							floatround(float(damage)*0.5));
+							floatround(float(damage)*(1.0-cvar_val(float,pcvar_fire_damage_resi_index))));
 				
 				if(has_helmet&&!damage){
 					
@@ -126,7 +132,7 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_
 			}
 			case SH_NEW_DMG_DRAIN:{
 				
-				damage = floatround(float(damage)*0.5)
+				damage = floatround(float(damage)*(1.0-cvar_val(float,pcvar_drain_damage_resi_index)))
 
 				values_should_change = true
 

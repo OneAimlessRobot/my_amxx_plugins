@@ -33,3 +33,10 @@ enum sh_grenade_type{
 native get_custom_grenade_ammo(id, sh_grenade_type:gren_type)
 native set_custom_grenade_ammo(id, sh_grenade_type:gren_type, value_of_ammo)
 native give_custom_grenades(id, sh_grenade_type:gren_type, value_of_ammo)
+
+//leave the last value at -1 to make every current grenade of this type be lancirano!
+//if we set inc to true, we will increment the lancirano nades by this ammount.
+//Otherwise, we will simply set.
+//the lancirano nades get clamped between 0 and the current number of TOTAL nades of the type!
+
+native give_player_a_lancirano(id, sh_grenade_type:gren_type, ammount_of_lancirano_ammo = -1, bool:inc = false)

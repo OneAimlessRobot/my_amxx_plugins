@@ -19,7 +19,7 @@ stock const debug_hud_mode= false
 // GLOBAL VARIABLES
 #define gHeroName "Flora"
 new pcvar_gFloraHeroLvl
-
+new pcvar_fire_dmg_vuln
 
 new pcvar_flora_field_max_active_ammount
 //----------------------------------------------------------------------------------------------
@@ -30,7 +30,9 @@ public plugin_init()
 	
 	pcvar_gFloraHeroLvl = create_cvar("flora_level", "39" )
 	pcvar_flora_field_max_active_ammount = create_cvar("flora_field_max_active_ammount", "10" )
-	
+	pcvar_fire_dmg_vuln = create_cvar("flora_fire_dmg_vuln", "3.0",_,_,true,1.2,true,5.0 )
+
+
 	// FIRE THE EVENT TO CREATE THIS SUPERHERO!
 	gHeroID=shCreateHero(gHeroName, "Sprawling Garden", "Create biohazard fields which weaken enemies!", true, "flora_level")
 	sh_register_superheromod_model(gHeroID,
@@ -176,7 +178,17 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_
 	new dmg_fwd_ret_id:result= DMG_FWD_PASS
 	if((new_dmg_type==SH_NEW_DMG_FIRE)){
 		if(sh_get_user_has_hero(victim,gHeroID) ){
-			damage*=3
+			
+			static Float:floated_damage = 1.0;
+
+			floated_damage = float(damage)
+			
+			
+			floated_damage *= (cvar_val(float, pcvar_fire_dmg_vuln))
+
+			damage = floatround(floated_damage)
+
+			
 			values_should_change = true
 		}
 	}

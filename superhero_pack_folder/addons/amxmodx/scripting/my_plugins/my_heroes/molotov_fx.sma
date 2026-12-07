@@ -173,9 +173,11 @@ public sh_client_spawn(id)
 }
 public plugin_precache(){
 	
-	engfunc(EngFunc_PrecacheSound,gSoundBurning)
-	engfunc(EngFunc_PrecacheSound,gSoundScream)
-	engfunc(EngFunc_PrecacheSound,MOLLY_FIRE_SFX)
+	engfunc(EngFunc_PrecacheSound, gSoundBurning)
+	engfunc(EngFunc_PrecacheSound, gSoundScream)
+	engfunc(EngFunc_PrecacheSound, MOLLY_FIRE_SFX)
+	engfunc(EngFunc_PrecacheSound, GENERIC_FIRE_EXTINGUISH_SOUND)
+
 
 }
 public plugin_natives(){
@@ -283,10 +285,15 @@ sh_molly_user_fast(user,attacker,og_burner, times,is_tomie_user, Float:damage_pe
 
 public _sh_unmolly_user(iPlugin,iParams){
 	
-	new user=get_param(1)
-	
+	static user,
+		bool:extinguished;
+			
+	user = get_param(1)
+	extinguished = bool:get_param(2)
+
+
 	if(sh_get_id_bit(user, SH_IS_BURNING)){
-		unburn_user(user)
+		unburn_user(user,extinguished)
 	}
 	
 	
@@ -327,16 +334,21 @@ burn_user(id,attacker,og_burner, times, is_tomie_user, Float:damage_per_tick, Fl
 }
 
 
-unburn_user(id){
+unburn_user(id,bool:extinguished = false){
+
 	if ( !sh_is_active() ||!is_user_connected(id)) return
 
+	if(!sh_get_id_bit(id, SH_IS_BURNING)) return
+	
 	sh_assign_id_bit(id, SH_IS_BURNING, false)
 
-	if(!sh_get_id_bit(id, SH_IS_BURNING)) return
 
 	unfade_screen_user(id)
 	
-	
+	if(extinguished){
+
+		emit_sound(id, CHAN_BODY, GENERIC_FIRE_EXTINGUISH_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+	}
 	
 }
 

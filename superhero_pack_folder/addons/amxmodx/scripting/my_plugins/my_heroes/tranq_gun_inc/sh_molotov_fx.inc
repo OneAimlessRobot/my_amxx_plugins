@@ -16,7 +16,10 @@ native sh_molly_user(id,attacker,
           bool:should_spread = true,
           custom_wpn_id = -1)
 
-native sh_unmolly_user(id)
+//if true
+//and the player was actually on fire prior to function call
+//a special sound is played
+native sh_unmolly_user(id, bool:extinguished = false)
 
 
 /* AMXX-Studio Notes - DO NOT MODIFY BELOW HERE

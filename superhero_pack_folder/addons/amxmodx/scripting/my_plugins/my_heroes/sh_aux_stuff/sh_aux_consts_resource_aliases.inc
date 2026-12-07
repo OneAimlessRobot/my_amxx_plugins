@@ -25,6 +25,9 @@
 #define BULLET_HIT_RICOCHET_SOUND "weapons/ric_conc-1.wav"
 #define GENERIC_PICKUP_AMMO_SOUND "shmod/generic_shero_sfx/default_reload.wav"
 #define GENERIC_HEALTH_PICKUP_SOUND "shmod/generic_shero_sfx/health_pickup.wav"
+#define GENERIC_FIRE_EXTINGUISH_SOUND "shmod/generic_shero_sfx/fire_extinguish.wav"
+
+
 
 
 #define SPHERE_MODEL "models/shmod/jaqueo/shield/shield.mdl"

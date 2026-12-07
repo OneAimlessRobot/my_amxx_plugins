@@ -46,6 +46,7 @@
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
+#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "../my_include/stripweapons.inc"
 
 #define PLUGIN "Superhero custom grenades module"
@@ -60,7 +61,6 @@
 #define LANCIRANO_V_MODEL "models/shmod/heil_lancirano/v_lancirano.mdl"
 #define LANCIRANO_P_MODEL "models/shmod/heil_lancirano/p_lancirano.mdl"
 
-#define LANCIRANO_SOUND "weapons/lancirano/lancirano_fire.wav"
 
 #define LANCIRANO_COCK_SOUND "weapons/lancirano/lancirano_cockback.wav"
 
@@ -73,13 +73,14 @@ enum cs_grenade_animation_sequences{
 
 
 }
+
+
 #define GRENADE_TYPE_IS_VALID(%1) (((%1)>enum_zero)&&((%1)<sh_grenade_type))
 
 #define PLAYER_GRENADE_IS_READY(%1,%2) (((grenade_curr_cooldown[%1][%2]<=0.0)))
 
 #define BOT_PLAYER_IS_GRENADE_READY(%1) ((EVERY_USER_IS_BOT||is_user_bot(%1))&&(custom_grenade_cooldown[%1]<=0.0))
 
-#define LANCIRANO_CHARGE_BONUS_ON_NADE 3.0
 
 #define GRENADE_BOUNCE_MAX_TIMES 5
 
@@ -93,9 +94,17 @@ enum cs_grenade_animation_sequences{
 #define GRENADE_AIR_RESISTANCE 0.3
 #define GRENADE_PROJECTILE_DRAG_CONST (GRENADE_PROJECTILE_AREA*GRENADE_PROJECTILE_CAR*GRENADE_AIR_RESISTANCE)
 
-#define USER_IS_LANCIRANO_ON_CURRENT_NADE(%1)  (Get_BitVar(user_is_lancirano_on_this_grenade_mask[curr_user_grenade[(%1)]],(%1)))
+#define USER_IS_LANCIRANO_ON_CURRENT_NADE(%1)  (user_lancirano_nades_count[(%1)][curr_user_grenade[(%1)]]>0)
 
 
+
+enum insta_detonate_choices{
+
+	dont_insta = 0,
+	insta_if_lancirano,
+	insta_always
+
+}
 enum sh_grenade_struct{
 
     sh_grenade_name[64],
@@ -113,13 +122,22 @@ enum sh_grenade_struct{
 	Float:throw_period,
 	Float:after_touch_fuse,
 	Float:grenade_total_cooldown,
+	insta_detonate_choices:should_insta_on_player_touch,
+	insta_detonate_choices:should_insta_on_world,
 	bool:bot_allowed,
 	bool:create_effect_field,
 	Float:effect_field_think_period,
 	Float:effect_field_duration,
+	field_create_callback_name[50],
+	bool:has_create_callback,
+	create_callback_id,
 	field_think_payload_callback_name[50],
-	bool:has_callback,
-	callback_id,
+	bool:has_think_callback,
+	think_callback_id,
+	create_sound_filename[128],
+	bool:has_create_sound,
+	drone_sound_filename[128],
+	bool:has_drone_sound,
 	description[230]
 
 
@@ -133,7 +151,10 @@ enum grenade_flags{
 	fx_id:grenade_fx,
 	bounces_left,
 	bool:has_touched_a_player,
-	bool:was_lancirano
+	bool:was_lancirano,
+	Float:lancirano_fuse,
+	insta_detonate_choices:insta_player_decision,
+	insta_detonate_choices:insta_world_decision
 
 }
 
@@ -155,6 +176,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					9999999.0,
 					12211.0,
 					0.0,
+					dont_insta,
+					dont_insta,
 					false,
 					false,
 					-1.0,
@@ -162,6 +185,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					""},
 	
 	
@@ -169,7 +199,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"models/shmod/custom_nades_hackaround/w_hegrenade.mdl",
 					"models/v_hegrenade.mdl",
 					"models/p_hegrenade.mdl",
-					"shmod/larissa/molotov/molotov_crack.wav",
+					"shmod/custom_grenades/molotov_detonate.wav",
 					"",
 					MY_CSW_HEGRENADE,
 					PINK,
@@ -180,13 +210,22 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					insta_always,
+					insta_always,
 					true,
 					true,
 					0.33,
 					30.0,
+					"produce_grenade_field_create_sound_callback",
+					false,
+					-1,
 					"remove_freeze_fields_callback",
 					false,
 					-1,
+					"shmod/custom_grenades/molotov_detonate.wav",
+					false,
+					"shmod/custom_grenades/molotov_drone_sound.wav",
+					false,
 					"Puts players on fire!"},
 
 	{"chaff_grenade","models/shmod/custom_nades_hackaround/w_smokegrenade.mdl",
@@ -203,6 +242,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					dont_insta,
+					dont_insta,
 					true,
 					false,
 					-1.0,
@@ -210,6 +251,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"Shields players from detection!"},
 
 
@@ -227,6 +275,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					1.0,
 					10.0,
+					dont_insta,
+					dont_insta,
 					false,
 					true,
 					10.33,
@@ -234,6 +284,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"Puts players asleep!"},
 
 	{"CO2_grenade",
@@ -251,13 +308,22 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.9,
 					10.0,
+					dont_insta,
+					dont_insta,
 					true,
 					true,
 					1.0,
 					40.0,
+					"",
+					false,
+					-1,
 					"remove_fire_grenade_field_callback",
 					false,
 					-1,
+					"",
+					false,
+					"",
+					false,
 					"Gives players fire immunity and puts them out!"},
 
 	{"shock_grenade",
@@ -275,6 +341,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					dont_insta,
+					insta_if_lancirano,
 					false,
 					false,
 					-1.0,
@@ -282,6 +350,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"Shocks players. it may propagate!"},
 
 	{"freeze_grenade",
@@ -299,6 +374,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.66,
 					10.0,
+					insta_if_lancirano,
+					insta_if_lancirano,
 					true,
 					true,
 					1.0,
@@ -306,6 +383,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"Freezes players"},
 
 	{"disrupt_grenade",
@@ -323,6 +407,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					dont_insta,
+					insta_if_lancirano,
 					false,
 					false,
 					-1.0,
@@ -330,6 +416,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"Causes disorientation"},
 
 	{"shrapnel_grenade",
@@ -347,6 +440,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					insta_always,
+					insta_always,
 					true,
 					false,
 					-1.0,
@@ -354,6 +449,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"makes players bleed"},
 
 	{"marker_grenade",
@@ -371,6 +473,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					dont_insta,
+					dont_insta,
 					true,
 					true,
 					0.5,
@@ -378,6 +482,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"makes players visible on the radar of the team of who launches it!"},
 
 	{"conc_grenade",
@@ -395,6 +506,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.25,
 					10.0,
+					insta_if_lancirano,
+					insta_if_lancirano,
 					true,
 					false,
 					-1.0,
@@ -402,6 +515,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"Concusses and projects players away"},
 
 	{"wet_grenade",
@@ -419,13 +539,22 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					insta_always,
+					insta_always,
 					true,
 					true,
 					1.0,
 					20.0,
+					"",
+					false,
+					-1,
 					"remove_fire_grenade_field_callback",
 					false,
 					-1,
+					"",
+					false,
+					"",
+					false,
 					"Makes players wet (pause)"},
 
 	{"random_fx_grenade",
@@ -443,6 +572,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					insta_if_lancirano,
+					insta_if_lancirano,
 					true,
 					false,
 					-1.0,
@@ -450,6 +581,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"Gives a player a random yakui effect"},
 
 	{"haze_grenade",
@@ -467,6 +605,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					dont_insta,
+					dont_insta,
 					true,
 					false,
 					-1.0,
@@ -474,6 +614,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"Resets the status effects of a player"},
 
 	//do whatever you want here
@@ -492,6 +639,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					dont_insta,
+					dont_insta,
 					false,
 					false,
 					-1.0,
@@ -499,6 +648,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"These are supposed to lower a player's attack stat by one stage"},
 
 	//do whatever you want here
@@ -517,6 +673,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					dont_insta,
+					dont_insta,
 					false,
 					false,
 					-1.0,
@@ -524,6 +682,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"These are supposed to increase a player's defense stat by one stage"},
 
 	//do whatever you want here
@@ -542,6 +707,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					dont_insta,
+					dont_insta,
 					false,
 					false,
 					-1.0,
@@ -549,6 +716,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"These are supposed to reduce a player's attack stat by 6 stages!"},
 
 	//do whatever you want here
@@ -567,6 +741,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					dont_insta,
+					dont_insta,
 					false,
 					false,
 					-1.0,
@@ -574,6 +750,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"These are supposed to reduce a player's attack stat by 5 stages!"},
 
 	//do whatever you want here
@@ -592,6 +775,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					dont_insta,
+					dont_insta,
 					false,
 					false,
 					-1.0,
@@ -599,6 +784,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"These are supposed to reduce a player's attack stat by 4 stages!"},
 
 	//do whatever you want here
@@ -617,6 +809,8 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					1.5,
 					0.5,
 					10.0,
+					dont_insta,
+					dont_insta,
 					false,
 					false,
 					-1.0,
@@ -624,6 +818,13 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					false,
 					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
 					"These are supposed to reduce a player's attack stat by 3 stages!"}
 
 }
@@ -649,13 +850,13 @@ new const EVERY_USER_IS_BOT = 0
 
 new curr_grenade_charge[SH_MAXSLOTS+1][player_charging_struct]
 
-#define GLOBAL_CHARGE_PERIOD 0.5
+#define GLOBAL_CHARGE_PERIOD 0.1
 
 #define CUSTOM_GRENADE_COOLDOWN_TIME 5.0
 
 new Float:grenade_curr_cooldown[SH_MAXSLOTS+1][sh_grenade_type],
 	
-	user_is_lancirano_on_this_grenade_mask[sh_grenade_type]
+	user_lancirano_nades_count[SH_MAXSLOTS+1][sh_grenade_type]
 
 new Float:custom_grenade_cooldown[SH_MAXSLOTS+1]
 
@@ -674,6 +875,7 @@ new grenade_charge_timer_timerstruct[init_timer_entity_struct]
 
 
 
+new IDLE_ANIMATION_AFTER_SHOOTING_TASKID = -1
 
 new sh_grenade_type:curr_user_grenade[SH_MAXSLOTS+1] = {sh_grenade_type:0, ...},
 	sh_grenade_type:prev_user_grenade[SH_MAXSLOTS+1] = {sh_grenade_type:0, ...}
@@ -691,6 +893,19 @@ switch_grenade_animation_on_player(id, cs_grenade_animation_sequences:the_sequen
 	native_playanim(id,_:the_sequence_id)
 
 	
+}
+
+public play_animation_taskid(any:array[1],taskid){
+
+	static id,
+		cs_grenade_animation_sequences:the_sequence_to_play;
+
+	id = taskid - IDLE_ANIMATION_AFTER_SHOOTING_TASKID
+
+	the_sequence_to_play = array[0]
+
+	native_playanim(id, the_sequence_to_play)
+
 }
 bool:is_weapon_id_grenade(wpn_id){
 
@@ -714,7 +929,12 @@ bool:user_has_grenade_on(id,&my_weapon_ids:weapon_id=my_weapon_ids:0){
 
 #define EFFECT_FIELD_CLASSNAME "sh_grenade_effect_field_class"
 
+new pcvar_lancirano_speed_mult,
+	pcvar_lancirano_charge_speed_mult,
+	pcvar_lancirano_cooldown_time_mult
 
+
+#define LANCIRANO_CHARGE_BONUS_ON_NADE 3.0
 
 new PLUGIN_ID_HERE
 public plugin_init(){
@@ -730,14 +950,25 @@ public plugin_init(){
 						
 						,49)
 		
-		sh_grenade_structs_arr[i][has_callback] = (strlen(sh_grenade_structs_arr[i][field_think_payload_callback_name])>0)
+		sh_grenade_structs_arr[i][has_think_callback] = (strlen(sh_grenade_structs_arr[i][field_think_payload_callback_name])>0)
 
 
-		if(sh_grenade_structs_arr[i][has_callback]){
+		if(sh_grenade_structs_arr[i][has_think_callback]){
 
-			sh_grenade_structs_arr[i][callback_id] =
+			sh_grenade_structs_arr[i][think_callback_id] =
 			
 				get_func_id(sh_grenade_structs_arr[i][field_think_payload_callback_name] )
+			
+		}
+
+		sh_grenade_structs_arr[i][has_create_callback] = (strlen(sh_grenade_structs_arr[i][field_create_callback_name])>0)
+
+
+		if(sh_grenade_structs_arr[i][has_create_callback]){
+
+			sh_grenade_structs_arr[i][create_callback_id] =
+			
+				get_func_id(sh_grenade_structs_arr[i][field_create_callback_name] )
 			
 		}
 
@@ -750,15 +981,26 @@ public plugin_init(){
 	
 	register_think(EFFECT_FIELD_CLASSNAME,"sh_effect_field_think")
 
-	register_concmd("give_grenades", "give_grenades", ADMIN_IMMUNITY, "Give someone some test grenades. Parm1: part of playername. parm2: grenade type id, parm3: ammount, param4: set/unset lancirano mode")
+	register_concmd("give_grenades", "give_grenades", ADMIN_IMMUNITY, "Give someone some test grenades. Parm1: part of playername. parm2: grenade type id, parm3: ammount, param4: give/take lancirano/lancirano grenades!")
 
 	register_concmd("print_grenades", "print_grenades", ADMIN_IMMUNITY, "Print existing grenades. It will display id and description")
+
+	pcvar_lancirano_speed_mult = create_cvar("sh_grenade_lancirano_speed_mult","3.0",_,_,true,1.5,true, 10.0)
+	
+	pcvar_lancirano_charge_speed_mult = create_cvar("sh_grenade_lancirano_charge_speed_mult","3.0",_,_,true,1.5,true, 5.0)
+	
+	pcvar_lancirano_cooldown_time_mult = create_cvar("sh_grenade_lancirano_cooldown_time_mult","3.0",_,_,true,0.1,true, 0.8)
+
+
+	IDLE_ANIMATION_AFTER_SHOOTING_TASKID = allocate_typed_task_id(player_task)
+
 
 	register_entity_as_wall_touchable(SH_CUSTOM_GRENADE_CLASSNAME,"sh_grenade_touch_things")
 	register_custom_touchable(SH_CUSTOM_GRENADE_CLASSNAME,"sh_grenade_touch_things",player_vector,1)
 	
 
 	register_ham_for_weapon_bitsum(Ham_Weapon_PrimaryAttack,NADES_BITSUM,"nades_primary_attack",_,true,true)
+
 	init_progress_bar_msg_var()
 
 	init_gravity_pcvar()
@@ -778,6 +1020,7 @@ public plugin_natives(){
 	register_native( "set_custom_grenade_ammo","_set_custom_grenade_ammo")
 	register_native( "get_custom_grenade_ammo","_get_custom_grenade_ammo")
 	register_native( "give_custom_grenades","_give_custom_grenades")
+	register_native( "give_player_a_lancirano","_give_player_a_lancirano")
 	
 	
 }
@@ -912,9 +1155,18 @@ bool:spawn_grenade_entity_field(grenade_id, sh_grenade_type:the_gren_type){
 
 	entity_set_origin(field_ent,gren_origin)
 	
+	if(sh_grenade_structs_arr[the_gren_type][create_callback_id]>=0){
+
+		callfunc_begin_i(sh_grenade_structs_arr[the_gren_type][create_callback_id])
+		callfunc_push_int(field_ent)
+		callfunc_push_int(owner_ent)
+		callfunc_push_int(the_gren_type)
+		callfunc_end()
+
+	}
 
 	entity_set_float(field_ent, EV_FL_nextthink, get_gametime() + sh_grenade_structs_arr[the_gren_type][effect_field_think_period])
-
+	
 	
 	return true
 	
@@ -999,6 +1251,10 @@ public remove_fire_grenade_field_callback(field_ent,owner_ent,sh_grenade_type:th
 					sh_grenade_structs_arr[the_gren_type][blast_radius],
 					entlist,
 					charsmax(entlist));
+	
+	static num_deleted;
+	
+	num_deleted = 0
 
 	for( new i= 0;(i< numfound);i++){
 
@@ -1024,10 +1280,20 @@ public remove_fire_grenade_field_callback(field_ent,owner_ent,sh_grenade_type:th
 
 		if(the_gren_type_looped == GREN_MOLLY){
 
+			num_deleted++
 			remove_entity_safe(eid)
 			continue
 		}
 
+	}
+
+	if(num_deleted>0){
+
+		emit_sound(field_ent,CHAN_BODY, GENERIC_FIRE_EXTINGUISH_SOUND,
+									VOL_NORM,
+									ATTN_NORM,
+									0,
+									PITCH_NORM)
 	}
 
 }
@@ -1112,10 +1378,19 @@ public sh_effect_field_think(field_ent){
 			return PLUGIN_CONTINUE
 
 		}
-		grenade_apply_radius_effect(field_ent,owner_ent,the_gren_type)
-		if(sh_grenade_structs_arr[the_gren_type][callback_id]>=0){
+		if(sh_grenade_structs_arr[the_gren_type][has_drone_sound]){
 
-			callfunc_begin_i(sh_grenade_structs_arr[the_gren_type][callback_id])
+			emit_sound(field_ent, CHAN_BODY, sh_grenade_structs_arr[the_gren_type][drone_sound_filename],
+												VOL_NORM,
+												ATTN_NORM,
+												0,
+												PITCH_NORM)
+			
+		}
+		grenade_apply_radius_effect(field_ent,owner_ent,the_gren_type)
+		if(sh_grenade_structs_arr[the_gren_type][think_callback_id]>=0){
+
+			callfunc_begin_i(sh_grenade_structs_arr[the_gren_type][think_callback_id])
 			callfunc_push_int(field_ent)
 			callfunc_push_int(owner_ent)
 			callfunc_push_int(the_gren_type)
@@ -1130,6 +1405,21 @@ public sh_effect_field_think(field_ent){
 
 	return PLUGIN_CONTINUE
 	
+}
+public produce_grenade_field_create_sound_callback(field_ent,owner_ent,sh_grenade_type:the_gren_type){
+
+	if(!is_valid_ent(field_ent)){
+
+		return PLUGIN_CONTINUE
+	}
+	if(sh_grenade_structs_arr[the_gren_type][has_create_sound]){
+		emit_sound(field_ent,CHAN_BODY, sh_grenade_structs_arr[the_gren_type][create_sound_filename],
+												VOL_NORM,
+												ATTN_NORM,
+												0,
+												PITCH_NORM)
+	}
+	return PLUGIN_CONTINUE
 }
 
 public nades_primary_attack(ent_id){
@@ -1178,7 +1468,11 @@ public nades_primary_attack(ent_id){
 }
 reset_user_grenade_type_cooldown(id, sh_grenade_type:gren_type, bool:is_lancirano=false){
 	if(GRENADE_TYPE_IS_VALID(gren_type)){
-		grenade_curr_cooldown[id][gren_type]  = sh_grenade_structs_arr[gren_type][grenade_total_cooldown]*(is_lancirano?0.5:1.0) 
+		grenade_curr_cooldown[id][gren_type]  = sh_grenade_structs_arr[gren_type][grenade_total_cooldown]*(is_lancirano?
+																					
+																					cvar_val(float, pcvar_lancirano_cooldown_time_mult)
+																										:
+																										1.0) 
 	}
 }
 reset_grenade_cooldowns(id){
@@ -1192,22 +1486,46 @@ reset_grenade_cooldowns(id){
 	}
 
 }
-set_user_lancirano_on_grenade(id, sh_grenade_type:gren_type, bool:value){
+public _give_player_a_lancirano(iPlugins, iParams){
+
+	static id,
+			sh_grenade_type:gren_type,
+			value,
+			bool:inc
+
+	
+	id = get_param(1)
+	gren_type = sh_grenade_type:get_param(2)
+	value = get_param(3)
+	inc = bool:get_param(4)
+
+	set_user_lancirano_on_grenade(id, gren_type, value,inc)
+
+
+}
+set_user_lancirano_on_grenade(id, sh_grenade_type:gren_type, value, bool:inc){
 
 	if(client_is_within_range(id)){
 	
-	
-		Assign_BitVar(user_is_lancirano_on_this_grenade_mask[gren_type], id, value)
+		user_lancirano_nades_count[id][gren_type] = (
+													(value<=0)&&!inc?
+
+													curr_grenade_ammo[id][gren_type]
+															:
+							clamp_macro(user_lancirano_nades_count[id][gren_type]+(inc?(value):0),0,curr_grenade_ammo[id][gren_type])
+
+													)
+
 	
 	}
 
 
 
 }
-play_lancirano_animation_on_user(id){
+put_lancirano_model_on_user(id){
 
 
-	if(Get_BitVar(user_is_lancirano_on_this_grenade_mask[curr_user_grenade[id]],id)){
+	if(USER_IS_LANCIRANO_ON_CURRENT_NADE(id)){
 
 		entity_set_string(id, EV_SZ_viewmodel, LANCIRANO_V_MODEL)
 		entity_set_string(id, EV_SZ_weaponmodel,  LANCIRANO_P_MODEL)
@@ -1223,6 +1541,8 @@ reset_user_custom_grenades(id){
 	if(!is_user_connected(id)) return
 	
 	arrayset(curr_grenade_ammo[id],0,sh_grenade_type)
+	arrayset(user_lancirano_nades_count[id],0,sh_grenade_type)
+	
 	
 	curr_user_grenade[id]=enum_zero
 	prev_user_grenade[id]=enum_zero
@@ -1232,7 +1552,6 @@ reset_user_custom_grenades(id){
 		strip_weapon_for_my_grenade_heroes(id,_,
 					sh_grenade_structs_arr[i][sh_grenade_weapon_classid],true)	
 	
-		set_user_lancirano_on_grenade(id,i,false)
 	}
 
 	reset_grenade_cooldowns(id)
@@ -1327,7 +1646,7 @@ public grenade_charge_timer_timerstruct_task(entity_id){
 			user_is_lancirano_here = bool:USER_IS_LANCIRANO_ON_CURRENT_NADE(id);
 			
 			curr_grenade_charge[id][curr_charge_time] =
-	min_macro(sh_grenade_structs_arr[curr_user_grenade[id]][max_charge_time], floatadd(curr_grenade_charge[id][curr_charge_time],GLOBAL_CHARGE_PERIOD*(user_is_lancirano_here?3.0:1.0)))
+	min_macro(sh_grenade_structs_arr[curr_user_grenade[id]][max_charge_time], floatadd(curr_grenade_charge[id][curr_charge_time],GLOBAL_CHARGE_PERIOD*(user_is_lancirano_here?(cvar_val(float, pcvar_lancirano_charge_speed_mult)):1.0)))
 
 			if(((100.0*(curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[curr_user_grenade[id]][max_charge_time])))==100.0){
 				
@@ -1398,15 +1717,36 @@ public give_grenades(id,level,cid){
 
 	give_custom_grenades_aux(player,grenade_type, max_macro(num_of_nades,1))
 
-
-	set_user_lancirano_on_grenade(player,grenade_type,(heil_our_lord_lancriano>0))
+	if(heil_our_lord_lancriano){
+		
+		set_user_lancirano_on_grenade(player,grenade_type,(heil_our_lord_lancriano),true)
+	
+	}
 	return PLUGIN_HANDLED
+}
+Float:calculate_lancirano_fuse(id, sh_grenade_type:type){
+
+	return sh_grenade_structs_arr[type][min_charge_time] +
+
+			(
+			
+			(sh_grenade_structs_arr[type][max_charge_time] - sh_grenade_structs_arr[type][min_charge_time] )
+
+
+												*
+
+			(1.0-clamp_macro((curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[type][max_charge_time]),0.1,0.99))
+
+			)
+
 }
 grenade_switch_notification(id){
 	if(!is_user_bot(id)){
-		client_print(id,print_center,"Grenade switch! (%s -> %s)",
+		client_print(id,print_center,"(%s -> %s)! (%d (%d) left)",
 			sh_grenade_structs_arr[prev_user_grenade[id]][sh_grenade_name],
-			sh_grenade_structs_arr[curr_user_grenade[id]][sh_grenade_name]);
+			sh_grenade_structs_arr[curr_user_grenade[id]][sh_grenade_name],
+			curr_grenade_ammo[id][curr_user_grenade[id]],
+			user_lancirano_nades_count[id][curr_user_grenade[id]]);
 	}
 }
 public event_curr_grenade(id){
@@ -1419,6 +1759,11 @@ public event_curr_grenade(id){
 
 	user_has_grenade=user_has_grenade_on(id, wpn_id)
 
+	if(task_exists(id+IDLE_ANIMATION_AFTER_SHOOTING_TASKID)){
+		
+		remove_task(id+IDLE_ANIMATION_AFTER_SHOOTING_TASKID)
+	
+	}
 	
 	if(!user_has_grenade){
 		
@@ -1436,7 +1781,9 @@ public event_curr_grenade(id){
 
 		curr_user_grenade[id]=prev_user_grenade[id]
 
-		play_lancirano_animation_on_user(id)
+		put_lancirano_model_on_user(id)
+		uncharge_user_primitive(id, cs_grenade_deploy)
+
 		return PLUGIN_CONTINUE
 	}
 
@@ -1447,20 +1794,22 @@ public event_curr_grenade(id){
 
 				curr_user_grenade[id]=i
 
-				play_lancirano_animation_on_user(id)
+				put_lancirano_model_on_user(id)
 
 				if(curr_user_grenade[id]!=prev_user_grenade[id]){
 					
 					grenade_switch_notification(id)
-					uncharge_user_primitive(id, cs_grenade_deploy)
 				}
+				uncharge_user_primitive(id, cs_grenade_deploy)
 				return PLUGIN_CONTINUE
 		}
 	}
+	
 	curr_user_grenade[id]=sh_grenade_type:0
 	return PLUGIN_CONTINUE
 }
-bool:switch_grenade_logic(id,my_weapon_ids:wpn_id){
+
+bool:switch_grenade_logic(id,my_weapon_ids:wpn_id, cs_grenade_animation_sequences:play_anim = cs_grenade_deploy){
 	
 	static bool:changed_greande;
 	
@@ -1480,14 +1829,22 @@ bool:switch_grenade_logic(id,my_weapon_ids:wpn_id){
 			continue
 		}
 		changed_greande=true
+
+		if(task_exists(id+IDLE_ANIMATION_AFTER_SHOOTING_TASKID)){
+			
+			remove_task(id+IDLE_ANIMATION_AFTER_SHOOTING_TASKID)
+		
+		}
+		
 		prev_user_grenade[id]=curr_user_grenade[id]
 		curr_user_grenade[id]=curr
+
+		put_lancirano_model_on_user(id)
 
 		if(prev_user_grenade[id]>GREN_NONE){
 			grenade_switch_notification(id)
 		}
-		play_lancirano_animation_on_user(id)
-		uncharge_user_primitive(id,cs_grenade_deploy)
+		uncharge_user_primitive(id,play_anim)
 		break;
 	}
 	return changed_greande;
@@ -1634,11 +1991,14 @@ public CmdStart(id, uc_handle)
 	{
 		//no need to consume attack2. cs doesnt use it with grenades!
 
-		if( !(is_user_alive(id))) return FMRES_IGNORED
+		if( !(is_user_alive(id))){
+			 return FMRES_IGNORED
+		}
 		
 		if(!Get_BitVar(sh_grenade_armed_mask,id)){
 			
 			charge_user_primitive(id,gren_type)
+			return FMRES_IGNORED
 		}
 	}
 	else if(Get_BitVar(sh_grenade_armed_mask,id)){
@@ -1647,9 +2007,12 @@ public CmdStart(id, uc_handle)
 			
 		}
 		else{
-			uncharge_user_primitive(id, cs_grenade_idle)
+
+			uncharge_user_primitive(id,cs_grenade_idle)
+			return FMRES_IGNORED
 		}
 	}
+	//we are only here because a grenade was thrown
 	recalculate_custom_nades(id,ent,wpn_id)
 	return FMRES_IGNORED;
 }
@@ -1677,12 +2040,13 @@ uncharge_user_primitive(id, cs_grenade_animation_sequences:played_anim = enum_mi
 
 		UnSet_BitVar(sh_grenade_armed_mask,id)
 
-		if((played_anim>enum_minus_one)&&(played_anim<cs_grenade_animation_sequences)){
+	}
 
-			switch_grenade_animation_on_player(id,
-											played_anim)
-		
-		}
+	if((played_anim>enum_minus_one)&&(played_anim<cs_grenade_animation_sequences)){
+
+		switch_grenade_animation_on_player(id,
+										played_anim)
+	
 	}
 }
 charge_user_primitive(id, sh_grenade_type:gren_type){
@@ -1705,7 +2069,10 @@ charge_user_primitive(id, sh_grenade_type:gren_type){
 	Set_BitVar(sh_grenade_armed_mask,id)
 
 	progressBar(id,
-			floatround(sh_grenade_structs_arr[gren_type][max_charge_time]*(user_is_lancirano_here?0.33:1.0)))
+			floatround(sh_grenade_structs_arr[gren_type][max_charge_time]*(user_is_lancirano_here?
+													(1.0/cvar_val(float, pcvar_lancirano_charge_speed_mult))
+																		:
+																	 1.0)))
 
 	switch_grenade_animation_on_player(id,cs_grenade_pullpin)
 	
@@ -1756,6 +2123,7 @@ public _get_custom_grenade_ammo(iPlugin,iParams){
 	
 }
 
+
 public custom_grenade_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_speed_flag){
 
 
@@ -1774,7 +2142,11 @@ the_type = curr_grenade_charge[id][the_grenade_type]
 
 reset_user_grenade_type_cooldown(id, the_type, bool:USER_IS_LANCIRANO_ON_CURRENT_NADE(id))
 
-custom_grenade_cooldown[id] = CUSTOM_GRENADE_COOLDOWN_TIME
+custom_grenade_cooldown[id] = CUSTOM_GRENADE_COOLDOWN_TIME *(bool:USER_IS_LANCIRANO_ON_CURRENT_NADE(id)?
+																					
+																					cvar_val(float, pcvar_lancirano_cooldown_time_mult)
+																										:
+																										1.0) 
 /*
 
 set grenade type!
@@ -1787,8 +2159,44 @@ set_pev(Ent, pev_iuser3,_:the_type)
 
 new my_weapon_ids:the_wpn_gren_id = sh_grenade_structs_arr[the_type][sh_grenade_weapon_classid]
 
+static bool:was_user_lancirano,
+		bool:did_user_stay_lancirano,
+		bool:user_unlanciranoed;
+
+was_user_lancirano = USER_IS_LANCIRANO_ON_CURRENT_NADE(id);
+
+grenade_flags_and_fields[Ent][has_touched_a_player] = false
+grenade_flags_and_fields[Ent][bounces_left] = GRENADE_BOUNCE_MAX_TIMES
+grenade_flags_and_fields[Ent][was_lancirano] = was_user_lancirano
+grenade_flags_and_fields[Ent][lancirano_fuse] = calculate_lancirano_fuse(id,the_type)
+grenade_flags_and_fields[Ent][insta_player_decision] = sh_grenade_structs_arr[the_type][should_insta_on_player_touch]
+grenade_flags_and_fields[Ent][insta_world_decision] = sh_grenade_structs_arr[the_type][should_insta_on_world]
+
+if(!was_user_lancirano){
+
+	emit_sound(id, CHAN_WEAPON, THROWABLE_LAUNCH_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+
+}
+gren_trail_fx(Ent,the_type)
+
+//set curr grenade touched wall -> 0 as a start
+//set prev grenade touched wall -> 0 as a start
+
+set_pev(Ent, pev_iuser1,0)
+set_pev(Ent, pev_iuser2,0)
 
 curr_grenade_ammo[id][the_type]=max(0,curr_grenade_ammo[id][the_type]-1)
+
+if(was_user_lancirano){
+
+	user_lancirano_nades_count[id][the_type]=max(0,user_lancirano_nades_count[id][the_type]-1)
+
+}
+
+did_user_stay_lancirano=bool:USER_IS_LANCIRANO_ON_CURRENT_NADE(id)
+
+user_unlanciranoed = (was_user_lancirano&&!did_user_stay_lancirano)
+
 new prev_vanilla_ammo=
 	cs_get_user_bpammo(id,
 	the_wpn_gren_id)
@@ -1808,6 +2216,7 @@ if(curr_grenade_ammo[id][the_type]<=0)
 
 		sh_switch_weapon(id, CSW_KNIFE)
 	}
+	
 }
 else{
 	if(!is_user_bot(id)){
@@ -1815,23 +2224,27 @@ else{
 								get_custom_grenade_ammo(id,the_type),
 								sh_grenade_structs_arr[the_type][sh_grenade_name])
 	}
-	uncharge_user_primitive(id, cs_grenade_idle)
+
+	if(task_exists(id+IDLE_ANIMATION_AFTER_SHOOTING_TASKID)){
+		
+		remove_task(id+IDLE_ANIMATION_AFTER_SHOOTING_TASKID)
+	
+	}
+	
+	//update the model only when necessary
+	if(user_unlanciranoed){
+
+		put_lancirano_model_on_user(id)
+	}
+
+	uncharge_user_primitive(id, user_unlanciranoed?(cs_grenade_deploy):cs_grenade_throw)
+
+	static any:parm[1];
+	parm[0] = cs_grenade_idle
+	set_task(1.0,"play_animation_taskid",id+IDLE_ANIMATION_AFTER_SHOOTING_TASKID,parm,sizeof(parm))
+
 
 }
-
-grenade_flags_and_fields[Ent][has_touched_a_player] = false
-grenade_flags_and_fields[Ent][bounces_left] = GRENADE_BOUNCE_MAX_TIMES
-grenade_flags_and_fields[Ent][was_lancirano] = bool:USER_IS_LANCIRANO_ON_CURRENT_NADE(id)
-
-emit_sound(id, CHAN_WEAPON, USER_IS_LANCIRANO_ON_CURRENT_NADE(id)?LANCIRANO_SOUND:THROWABLE_LAUNCH_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-
-gren_trail_fx(Ent,the_type)
-
-//set curr grenade touched wall -> 0 as a start
-//set prev grenade touched wall -> 0 as a start
-
-set_pev(Ent, pev_iuser1,0)
-set_pev(Ent, pev_iuser2,0)
 
 }
 launch_custom_grenade(id,sh_grenade_type:the_type)
@@ -1842,7 +2255,6 @@ if(!is_user_alive(id)){
 	return
 }
 
-switch_grenade_animation_on_player(id,cs_grenade_throw)
 
 static func_id;
 func_id = get_func_id("custom_grenade_post_launch_callback",PLUGIN_ID_HERE)
@@ -1851,7 +2263,7 @@ curr_grenade_charge[id][the_grenade_type] = the_type;
 
 
 launch_projectile_native(id,
-	(USER_IS_LANCIRANO_ON_CURRENT_NADE(id)?LANCIRANO_CHARGE_BONUS_ON_NADE:1.0)*sh_grenade_structs_arr[the_type][sh_grenade_throw_speed]*
+	(USER_IS_LANCIRANO_ON_CURRENT_NADE(id)?cvar_val(float, pcvar_lancirano_speed_mult):1.0)*sh_grenade_structs_arr[the_type][sh_grenade_throw_speed]*
 				(curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[the_type][max_charge_time]),
 	GRENADE_REAL_THINK_TIME,
 	SH_CUSTOM_GRENADE_CLASSNAME,
@@ -1939,11 +2351,69 @@ return
 
 
 }
-//lanciranos detonate right away!
-if(!prev_touched_wall&&!grenade_flags_and_fields[id_grenade][was_lancirano]){
+static bool:will_insta_if_wall = false,
+		bool:will_insta_if_player = false,
+		bool:will_insta = false
 
+
+
+will_insta_if_wall = (
+	
+						(
+							grenade_flags_and_fields[id_grenade][insta_world_decision]==insta_always)
+
+												||
+							(grenade_flags_and_fields[id_grenade][was_lancirano] 
+												&&
+												
+								(grenade_flags_and_fields[id_grenade][insta_world_decision] == insta_if_lancirano))
+						
+						)
+
+
+will_insta_if_player = (
+	
+						(
+							grenade_flags_and_fields[id_grenade][insta_player_decision]==insta_always)
+
+												||
+							(grenade_flags_and_fields[id_grenade][was_lancirano] 
+												&&
+												
+								(grenade_flags_and_fields[id_grenade][insta_player_decision] == insta_if_lancirano))
+						
+						)
+
+will_insta = (grenade_flags_and_fields[id_grenade][has_touched_a_player]?
+					will_insta_if_player
+							:
+					will_insta_if_wall)
+			
+
+
+if(!prev_touched_wall&&!will_insta){
+
+	if(DEBUG){
+
+		server_print("are we lancirano? %s^n",grenade_flags_and_fields[id_grenade][was_lancirano]?"yes!":"No...")
+
+		if(grenade_flags_and_fields[id_grenade][was_lancirano]){
+
+			
+			server_print("We are. Our lancirano fuse is...? %0.7f^n",grenade_flags_and_fields[id_grenade][lancirano_fuse])
+
+
+		}
+	}
 	set_pev(id_grenade, pev_nextthink,
-		get_gametime()+sh_grenade_structs_arr[the_type][after_touch_fuse])
+		get_gametime()+ (grenade_flags_and_fields[id_grenade][was_lancirano]
+		
+														?
+		
+										grenade_flags_and_fields[id_grenade][lancirano_fuse]
+														:
+												
+										sh_grenade_structs_arr[the_type][after_touch_fuse]))
 	return
 
 }
@@ -2016,7 +2486,7 @@ public sh_grenade_touch_things(pToucher, pTouched)
 	}
 	
 
-	if(!(bool:pev(pToucher, pev_iuser1))){
+	if(pev(pToucher, pev_iuser1)<=0){
 
 		set_pev(pToucher, pev_iuser1,1)
 	}
@@ -2056,19 +2526,47 @@ engfunc(EngFunc_PrecacheModel, SPHERE_MODEL)
 
 engfunc(EngFunc_PrecacheSound, GENERIC_PICKUP_AMMO_SOUND)
 
-engfunc(EngFunc_PrecacheSound, LANCIRANO_SOUND)
-
 engfunc(EngFunc_PrecacheSound, LANCIRANO_COCK_SOUND)
 
 engfunc(EngFunc_PrecacheModel, LANCIRANO_V_MODEL)
 
 engfunc(EngFunc_PrecacheModel, LANCIRANO_P_MODEL)
 
+engfunc(EngFunc_PrecacheModel, LANCIRANO_P_MODEL)
+
+engfunc(EngFunc_PrecacheSound, GENERIC_FIRE_EXTINGUISH_SOUND)
+
 for(new sh_grenade_type:i=sh_grenade_type:1;i<sh_grenade_type;i++){
 	
 	if(strlen(sh_grenade_structs_arr[i][sh_grenade_break_sound])>0){
 		engfunc(EngFunc_PrecacheSound, sh_grenade_structs_arr[i][sh_grenade_break_sound])
 	}
+
+	if(strlen(sh_grenade_structs_arr[i][drone_sound_filename])>0){
+	
+		engfunc(EngFunc_PrecacheSound, sh_grenade_structs_arr[i][drone_sound_filename])
+	
+		sh_grenade_structs_arr[i][has_drone_sound] = true
+	
+	}
+	else{
+	
+		sh_grenade_structs_arr[i][has_drone_sound] = false
+	
+	}
+	if(strlen(sh_grenade_structs_arr[i][create_sound_filename])>0){
+	
+		engfunc(EngFunc_PrecacheSound, sh_grenade_structs_arr[i][create_sound_filename])
+	
+		sh_grenade_structs_arr[i][has_create_sound] = true
+	
+	}
+	else{
+	
+		sh_grenade_structs_arr[i][has_create_sound] = false
+	
+	}
+
 	engfunc(EngFunc_PrecacheModel, sh_grenade_structs_arr[i][sh_grenade_modelname])
 	engfunc(EngFunc_PrecacheModel, sh_grenade_structs_arr[i][sh_grenade_v_modelname])
 	engfunc(EngFunc_PrecacheModel, sh_grenade_structs_arr[i][sh_grenade_p_modelname])

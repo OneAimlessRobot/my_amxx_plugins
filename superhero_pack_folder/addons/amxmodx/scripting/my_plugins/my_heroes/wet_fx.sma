@@ -104,7 +104,7 @@ wet_user(id,attacker, Float:the_time){
 	}
 	else if(sh_get_id_bit(id,SH_IS_BURNING)){
 
-		sh_unmolly_user(id)
+		sh_unmolly_user(id,true)
 	
 	}
 

@@ -32,6 +32,7 @@ shmod/custom_grenades/shock_grenade.wav
 ambience/burning1.wav
 scientist/c1a0_sci_catscream.wav
 shmod/larissa/molotov/molotov_fire.wav
+shmod/generic_shero_sfx/fire_extinguish.wav
 hornet/ag_hornethit1.wav
 shmod/generic_shero_sfx/nasty_blood_sound.wav
 shmod/Teliko/counter.wav
@@ -232,9 +233,9 @@ shmod/grief_drive/jetsounds/engine/fly2.wav
 shmod/grief_drive/jetsounds/engine/blow.wav
 shmod/grief_drive/jetsounds/engine/idle.wav
 shmod/custom_grenades/grenade_bounce_sound.wav
-weapons/lancirano/lancirano_fire.wav
 weapons/lancirano/lancirano_cockback.wav
-shmod/larissa/molotov/molotov_crack.wav
+shmod/custom_grenades/molotov_detonate.wav
+shmod/custom_grenades/molotov_drone_sound.wav
 shmod/custom_grenades/chaff_grenade.wav
 shmod/custom_grenades/co2_grenade.wav
 shmod/Teliko/chaff/chaff_blow.wav
@@ -430,7 +431,6 @@ weapons/ric4.wav
 weapons/ric5.wav
 weapons/ric_metal-1.wav
 weapons/ric_metal-2.wav
-weapons/ric_conc-1.wav
 weapons/ric_conc-2.wav
 plats/vehicle6.wav
 plats/vehicle_brake1.wav
@@ -445,5 +445,4 @@ squeek/sqk_hunt1.wav
 squeek/sqk_hunt2.wav
 squeek/sqk_hunt3.wav
 squeek/sqk_deploy1.wav
-items/suitchargeno1.wav
 shmod/frostnova.wav
