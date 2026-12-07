@@ -23,6 +23,14 @@
         
         "Any number of alphanumeric characters here. turn it into a token"
 
+	curr_charge[id]=floatadd(curr_charge[id],CAMERA_CHARGE_PERIOD)
+    curr_disarm_charge[id]=floatadd(curr_disarm_charge[id],CAMERA_DISARM_PERIOD)
+
+
+
+
+	register_custom_touchable(DART_CLASSNAME,"chorazy_II_toumpaeeeehm",player_vector,1)
+
 
 */
 

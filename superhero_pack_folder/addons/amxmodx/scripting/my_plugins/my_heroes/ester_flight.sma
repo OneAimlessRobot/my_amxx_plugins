@@ -108,7 +108,7 @@ new ester_sentences[][]={
 new g_ester_is_denied_mask = 0
 new g_flying_mask = 0
 new g_draining_mask = 0
-new g_smashed_someone_mask = 0
+new g_smashed_someone_mask[SH_MAXSLOTS+1]
 new g_smashed_breakable_mask = 0
 new g_is_desperate_mask = 0
 
@@ -373,8 +373,7 @@ public Ester_DamageReflect(id, idinflictor, attacker, Float:damage, damagebits)
 	}
 	if(Get_BitVar(g_flying_mask,id)&&
 		sh_get_user_has_hero(id,gHeroID)&&
-		sh_get_id_bit(id,SH_IS_REBORN)&&
-		!Get_BitVar(g_smashed_someone_mask,id)){
+		sh_get_id_bit(id,SH_IS_REBORN)){
 		
 			sh_extra_damage(attacker, id, 1 + (floatround(clamp_macro(cvar_val(float, pcvar_ester_damage_reflect_coeff),0.1,1.0)*damage)),
 				_,_,_,_,_,
@@ -451,7 +450,7 @@ ester_set_reborn_mode_primitive(id,value){
 
 	sh_assign_id_bit(id,SH_IS_REBORN, bool:value)
 
-	Assign_BitVar(g_smashed_someone_mask,id,!value);
+	g_smashed_someone_mask[id] = 0;
 	Assign_BitVar(g_smashed_breakable_mask,id,!value);
 	Assign_BitVar(g_is_desperate_mask, id, false_for_macro);
 	Assign_BitVar(g_draining_mask, id, false_for_macro);
@@ -506,7 +505,8 @@ public OnCmdStart(id, uc_handle)
 				
 				
 			}
-			UnSet_BitVar(g_smashed_someone_mask,id);
+
+			g_smashed_someone_mask[id] = 0;
 			UnSet_BitVar(g_smashed_breakable_mask,id);
 			if(!Get_BitVar(g_flying_mask,id)){
 				Set_BitVar(g_flying_mask,id);
@@ -874,7 +874,6 @@ if (pev_valid(pTouched)<1){
 }
 
 if (!sh_get_user_has_hero(pToucher,gHeroID)||
-						Get_BitVar(g_smashed_someone_mask,pToucher)||
 						!sh_get_id_bit(pToucher,SH_IS_REBORN)||
 						!Get_BitVar(g_flying_mask,pToucher)||
 						!cvar_val(bool, pcvar_ester_fly_knock_enemies)){
@@ -894,9 +893,13 @@ if(sh_clients_are_same_team(pToucher,pTouched)){
 	return
 }
 
-sh_set_stun(pToucher,1.0,200.0)
+if(Get_BitVar(g_smashed_someone_mask[pToucher],pTouched)){
 
-Set_BitVar(g_smashed_someone_mask, pToucher)
+	return
+
+}
+
+Set_BitVar(g_smashed_someone_mask[pToucher],pTouched)
 static Float:killer_velocity[3],Float:killer_origin[3],Float:killer_speed
 
 pev(pToucher, pev_origin,killer_origin)

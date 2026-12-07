@@ -22,7 +22,7 @@
 
 #define num_ents_hud_print_toggle_cmd "num_ents_hud_print_toggle"
 
-#define name_of_default_map "de_dust4ever"
+#define name_of_default_map "de_dust2002"
 
 #define count_entities_orpheu (OrpheuCall(EntityCount_OrpheuHook))
 

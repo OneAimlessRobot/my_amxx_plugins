@@ -21,6 +21,7 @@ squall_bullets 7
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
+#include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 
 #define knifemodel "models/shmod/gunblade.mdl"
 
@@ -83,7 +84,7 @@ public sh_client_spawn(id)
 //----------------------------------------------------------------------------------------------
 public fw_traceline(Float:v1[3],Float:v2[3],noMonsters,id, trace)
 {
-	if( !sh_is_active() || !is_user_alive(id) || !sh_get_user_has_hero(id,gHeroID) || (sh_get_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO) < 0)||sh_get_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING))
+	if( !sh_is_active() || !is_user_alive(id) || !sh_get_user_has_hero(id,gHeroID) || (sh_get_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO) <= 0)||sh_get_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING))
 	{
 			return FMRES_IGNORED;
 	}	
@@ -149,10 +150,10 @@ public Ham_Weapon_Attack(weaponent)
 	if(!sh_get_user_has_hero(id,gHeroID)) return HAM_IGNORED
 
 	
-	if ( (sh_get_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO) >= 0)&&!sh_get_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING) )
+	if ( (sh_get_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO) > 0)&&!sh_get_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING) )
 	{
 		new count = sh_dec_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO) 
-		if ( 0 < count < 5 ){
+		if ( 0 <= count < 5 ){
 			sh_chat_message( id, gHeroID, "You Have %d Bullet%s Left", count, count == 1 ? "" : "s" );
 		}
 	}
@@ -161,7 +162,7 @@ public Ham_Weapon_Attack(weaponent)
 //----------------------------------------------------------------------------------------------
 public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags, pitch)
 {
-	if ( !is_user_connected(id) || !sh_get_user_has_hero(id,gHeroID) || !sh_is_active() || (sh_get_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO) < 0)||sh_get_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING)){
+	if ( !is_user_connected(id) || !sh_get_user_has_hero(id,gHeroID) || !sh_is_active() || (sh_get_id_custom_weapon_ammo_ammount(id,SH_SQUALL_GUN_BLADE_AMMO) <= 0)||sh_get_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING)){
 		return FMRES_IGNORED;
 	}
 		

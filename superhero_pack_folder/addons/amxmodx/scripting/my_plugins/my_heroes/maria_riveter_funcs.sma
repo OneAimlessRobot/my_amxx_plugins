@@ -13,6 +13,7 @@
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "maria_riveter_inc/maria_general_funcs.inc"
 #include "maria_riveter_inc/maria_riveter_funcs.inc"
 #include "sh_aux_stuff/sh_pokemon_dmg_framework.inc"
@@ -44,14 +45,15 @@
 
 
 #define MARIA_PROJECTILE_DEPLOY_TIME 1.0
-#define MARIA_PROJECTILE_SHOOT_PERIOD 0.25
+#define MARIA_PROJECTILE_SHOOT_PERIOD 0.1
+#define MARIA_PROJECTILE_SHOOT_PERIOD_SEMI_AUTO_MULT 2.5
 
-#define MARIA_PROJECTILE_SHOOT_RANDOMNESS 0.3
+#define MARIA_PROJECTILE_SHOOT_RANDOMNESS 0.15
 
 
 #define MARIA_PROJECTILE_SPEED 3000.0
 #define MARIA_PROJECTILE_GRAVITY_MULT 1.0
-#define MARIA_PROJECTILE_PHYS_UPDATE_TIME 0.05
+#define MARIA_PROJECTILE_PHYS_UPDATE_TIME 0.1
 
 #define MARIA_PROJECTILE_MASS 1.0
 #define MARIA_PROJECTILE_CAR 0.1073
@@ -60,7 +62,7 @@
 #define MARIA_AIR_RESISTANCE 0.25
 #define MARIA_PROJECTILE_DRAG_CONST (MARIA_PROJECTILE_AREA*MARIA_PROJECTILE_CAR*MARIA_AIR_RESISTANCE)
 
-#define RIVETER_RECOIL 3.0
+#define RIVETER_RECOIL 6.0
 
 
 
@@ -187,7 +189,7 @@ public rivette_thinque(ent){
 	
 	new owner=entity_get_edict(ent, EV_ENT_owner)
 
-	if(!is_user_alive(owner)){
+	if(!is_user_connected(owner)){
 
 		remove_entity_safe(ent)	
 		return
@@ -387,10 +389,17 @@ public fw_WeaponPrimaryAttackPre(entity)
 	if(!iClip){
 		return HAM_SUPERCEDE
 	}
+	static bool:was_semi_auto;
+
+	was_semi_auto = bool:Get_BitVar(semi_automatic_mode_mask,pPlayer)
+
+	static Float:mult_to_use;
+
+	mult_to_use = (was_semi_auto?MARIA_PROJECTILE_SHOOT_PERIOD_SEMI_AUTO_MULT:1.0)
 	launch_rivet(pPlayer);
 	g_Riveter_clip[pPlayer]=get_pdata_int(entity, m_iClip, XO_WEAPON)
-	set_pdata_float(entity, m_flNextPrimaryAttack, MARIA_PROJECTILE_SHOOT_PERIOD,XO_WEAPON)
-	set_pdata_float(entity, m_flTimeWeaponIdle, MARIA_PROJECTILE_SHOOT_PERIOD,XO_WEAPON)
+	set_pdata_float(entity, m_flNextPrimaryAttack, mult_to_use*MARIA_PROJECTILE_SHOOT_PERIOD,XO_WEAPON)
+	set_pdata_float(entity, m_flTimeWeaponIdle, mult_to_use*MARIA_PROJECTILE_SHOOT_PERIOD,XO_WEAPON)
 
 
 	entity_get_vector(pPlayer, EV_VEC_punchangle, g_Recoil[pPlayer])
@@ -443,7 +452,7 @@ if (!Ent){
 	return PLUGIN_HANDLED
 }
 entity_set_string(Ent, EV_SZ_classname, MARIA_PROJECTILE_CLASSNAME)
-entity_set_model(Ent, "models/shell.mdl")
+entity_set_model(Ent, "models/grenade.mdl")
 
 static Float:MinBox[3] = {-1.0, -1.0, -1.0},
 	Float:MaxBox[3] = {1.0, 1.0, 1.0}
@@ -453,7 +462,7 @@ entity_set_vector(Ent, EV_VEC_maxs, MaxBox)
 entity_set_origin(Ent, Origin)
 entity_set_vector(Ent, EV_VEC_angles, vAngle)
 
-entity_set_int(Ent, EV_INT_effects, 2)
+entity_set_int(Ent, EV_INT_effects, 0)
 entity_set_int(Ent, EV_INT_solid, SOLID_BBOX)
 entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
 entity_set_float(Ent,EV_FL_gravity, MARIA_PROJECTILE_GRAVITY_MULT*0.1)
@@ -520,8 +529,9 @@ public rrrrroovvetoooo_touque_playor(pToucher, pTouched)
 									MARIA_PROJECTILE_EXPLODE_FORCE-(is_direct_hit?MARIA_PROJECTILE_KNOCKBACK_DIRECT_REDUCED:0.0),
 									is_direct_hit,
 									is_direct_hit,
-									_,_,_,_,
-									maria_riveter_wpn_id,_,100,false)
+									_,DEFAULT_EXPLOSION_SFX_MASK|explosion_sfx_show_custom_sound,LTGREEN,
+									GENERIC_EXPLOSIVE_PIPE_BOMB_SAMPLE_SOUND,
+									maria_riveter_wpn_id,_,30,false)
 	explosion_custom_entity(pToucher,
 									MARIA_PROJECTILE_EXPLODE_RADIUS,damage,
 									"func_breakable",
@@ -545,9 +555,11 @@ public rrrrroovvetoooo_touque_playor(pToucher, pTouched)
 public plugin_precache()
 {
 
-engfunc(EngFunc_PrecacheModel,"models/shell.mdl")
+engfunc(EngFunc_PrecacheModel,"models/grenade.mdl")
 engfunc(EngFunc_PrecacheSound, MARIA_RIVETER_SHOTSOUND)
 engfunc(EngFunc_PrecacheSound, MARIA_RIVETER_WALLHIT_SOUND)
+engfunc(EngFunc_PrecacheSound, GENERIC_EXPLOSIVE_PIPE_BOMB_SAMPLE_SOUND)
+
 
 }
 public fm_PlaybackEventPre() return FMRES_SUPERCEDE

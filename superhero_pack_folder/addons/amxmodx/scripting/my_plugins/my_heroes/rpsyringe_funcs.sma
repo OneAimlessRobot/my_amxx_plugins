@@ -18,6 +18,7 @@
 #include "special_fx_inc/sh_gatling_funcs.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 
 
 #define PLUGIN "Superhero yakui mk2 pt4"
@@ -235,7 +236,6 @@ static Float:fl_iNewVelocity[3]
 velocity_by_aim(id, iarg1, fl_iNewVelocity)
 entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)
 
-orient_entity_with_move_vector(NewEnt)
 
 emit_sound(NewEnt, CHAN_WEAPON, "weapons/rocketfire1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 emit_sound(NewEnt, CHAN_VOICE, "weapons/rocket1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)

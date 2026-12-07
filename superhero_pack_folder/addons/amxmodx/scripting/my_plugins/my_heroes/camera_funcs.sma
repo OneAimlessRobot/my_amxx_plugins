@@ -105,6 +105,8 @@ public plugin_init(){
 	pcvar_camman_camera_maxalpha = create_cvar("camman_camera_maxalpha", "100.0")
 	pcvar_camman_camera_minalpha = create_cvar("camman_camera_minalpha", "1000.0")
 
+	init_progress_bar_msg_var()
+	
 	register_think(CAMERA_CLASSNAME, "camera_think")
 	register_forward(FM_CmdStart, "camera_controls")
 	CAMERA_CHARGE_TASKID=allocate_typed_task_id(player_task)
@@ -227,11 +229,20 @@ public camera_controls(id, uc_handle)
 
 	if(!Get_BitVar(gHasCameraMask,id)) return FMRES_IGNORED
 	
-	if(sh_get_stun(id)) return FMRES_IGNORED
-
 	if(!Get_BitVar(looking_with_camera_mask, id)) return FMRES_IGNORED
 
-	if(sh_get_id_bit(id, SH_IS_SLEEPING)) return FMRES_IGNORED;
+	if(sh_get_stun(id)||sh_get_id_bit(id, SH_CONTROLLING_VEHICLE)||sh_get_id_bit(id, SH_IS_SLEEPING)){
+
+		if(Get_BitVar(looking_with_camera_mask,id)){
+
+			UnSet_BitVar(looking_with_camera_mask, id)
+			set_pev(id,pev_fov,90.0)
+			set_pdata_int(id, m_iFOV,90);
+			attach_view(id,id)
+		}
+		return FMRES_IGNORED
+
+	}
 	
 	new Float:zoom = entity_get_float(id,EV_FL_fov)
 	
@@ -644,21 +655,16 @@ remove_camera(pid,bool:drastic_removal=false){
 public disarm_task(id){
 	id-=CAMERA_DISARM_TASKID
 	if(!Get_BitVar(gHasCameraMask,id)){
+		progressBar(id,0)
 		return;
 
 	}
 	if(!Get_BitVar(disarmer_on_mask,id)){
+		progressBar(id,0)
 		return;
 
 	}
-	static hud_msg[128];
-	if(!is_user_bot(id)){
-		curr_disarm_charge[id]=floatadd(curr_disarm_charge[id],CAMERA_DISARM_PERIOD)
-		formatex(hud_msg,127,"[SH]: DISARMING CAMERA: %0.2f^n",
-		100.0*(curr_disarm_charge[id]/cvar_val(float, pcvar_min_charge_time))
-		);
-		client_print(id,print_center,"%s",hud_msg)
-	}
+	curr_disarm_charge[id]=floatadd(curr_disarm_charge[id],CAMERA_DISARM_PERIOD)
 	new bool:result=camman_update_disarming(id)
 	if(!camera_get_camera_disarming(id)){
 		
@@ -666,11 +672,17 @@ public disarm_task(id){
 			client_print(id,print_center,"You retrieved and disarmed your camera! The camera id is %d",user_camera[id]);
 		}
 
+		progressBar(id,0)
 		remove_camera(id);
 	}
 	else if(result){
 
 		set_task(CAMERA_DISARM_PERIOD,"disarm_task",id+CAMERA_DISARM_TASKID)
+	}
+	else{
+		Set_BitVar(disarmer_on_mask,id)
+		progressBar(id,0)
+
 	}
 	
 	
@@ -685,7 +697,9 @@ public _camera_disarm_camera(iPlugins,iParams){
 	new id=get_param(1);
 	Set_BitVar(disarmer_on_mask,id)
 	curr_disarm_charge[id]=0.0
-	set_task(CAMERA_DISARM_PERIOD,"disarm_task",id+CAMERA_DISARM_TASKID)
+
+	progressBar(id, floatround(cvar_val(float, pcvar_min_charge_time)))
+	disarm_task(id+CAMERA_DISARM_TASKID)
 	
 	
 }
@@ -724,6 +738,7 @@ public _camera_charge_camera(iPlugins,iParams){
 	Set_BitVar(camera_planting_mask,id);
 	Set_BitVar(camera_armed_mask,id);
 	curr_charge[id]=0.0
+	progressBar(id,floatround(cvar_val(float, pcvar_min_charge_time)))
 	emit_sound(id, CHAN_AUTO, CAMERA_BOOTING_SFX, 1.0, 0.0, 0, PITCH_NORM)
 	charge_task(id+CAMERA_CHARGE_TASKID)
 	
@@ -838,41 +853,40 @@ public charge_task(id){
 	id-=CAMERA_CHARGE_TASKID
 	if(sh_is_freezetime()){
 		UnSet_BitVar(camera_armed_mask, id)
+		progressBar(id,0)
 		return
 	
 	}
 	if(!is_user_alive(id)){
 		UnSet_BitVar(camera_armed_mask, id)
+		progressBar(id,0)
 		return
 	
 	}
 	if(!sh_get_user_has_hero(id,gHeroID)){
 		UnSet_BitVar(camera_armed_mask, id)
+		progressBar(id,0)
 		return
 	
 	}
 	if(!Get_BitVar(camera_planting_mask,id)){
 		
 		UnSet_BitVar(camera_armed_mask, id)
+		progressBar(id,0)
 		return
 	}
 	curr_charge[id]=floatadd(curr_charge[id],CAMERA_CHARGE_PERIOD)
 
-	if(!is_user_bot(id)){
-		static hud_msg[128];
-		formatex(hud_msg,127,"[SH]: Curr camera charge: %0.2f^n",
-		100.0*(curr_charge[id]/cvar_val(float, pcvar_min_charge_time))
-		);
-		client_print(id,print_center,"%s",hud_msg)
-	}
 	new bool:result=camman_update_planting(id)
 	if(!result){
 		UnSet_BitVar(camera_armed_mask, id)
+		progressBar(id,0)
 		return	
 		
 	}
 	if(!camera_get_camera_charging(id)){
 		plant_camera(id)
+		progressBar(id,0)
 		return
 	}
 	set_task(CAMERA_CHARGE_PERIOD,"charge_task",id+CAMERA_CHARGE_TASKID)

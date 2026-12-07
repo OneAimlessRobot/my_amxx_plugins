@@ -457,6 +457,10 @@ public CmdStart(id, uc_handle)
 
 	}
 
+	if((sh_get_id_bit(id,SH_USER_IS_FLYING))||sh_get_id_bit(id,SH_IS_SLEEPING)){
+		
+		return FMRES_IGNORED;
+	}
 	new weapon=get_user_weapon(id)
 	if(weapon!=YAKUI_WEAPON_CLASSID){
 		return FMRES_IGNORED

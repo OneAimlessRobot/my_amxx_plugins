@@ -288,6 +288,8 @@ public disarm_task(param[1],id){
 	curr_disarm_charge[id]=floatadd(curr_disarm_charge[id],MINE_DISARM_PERIOD)
 
 	if(!Get_BitVar(disarmer_on_mask,id)){
+
+		progressBar(id,0)
 		return
 	}
 	new bool:result=sapper_update_disarming(id)
@@ -303,6 +305,10 @@ public disarm_task(param[1],id){
 	else if(result){
 		set_task(MINE_DISARM_PERIOD,"disarm_task",id+MINE_DISARM_TASKID,param, 1)
 	
+	}
+	else{
+
+		progressBar(id,0)
 	}
 	
 	
@@ -474,6 +480,7 @@ public charge_task(id){
 	
 	}
 	if(!Get_BitVar(mine_armed_mask,id)){
+		uncharge_user(id)
 		return
 	}
 	curr_charge[id]=floatadd(curr_charge[id],MINE_CHARGE_PERIOD)

@@ -2,7 +2,6 @@ de_aztec
 de_tuscan
 de_kabul
 de_dust2002
-de_dust4ever
 de_mirage
 de_inferno
 de_nuke

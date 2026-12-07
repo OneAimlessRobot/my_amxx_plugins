@@ -150,16 +150,19 @@ charge_user(id){
 }
 
 uncharge_user(id){
-	UnSet_BitVar(g_graciete_power_landing_mask,id);
+	
+	if(Get_BitVar(g_graciete_power_landing_mask,id)){
+	
+		UnSet_BitVar(g_graciete_power_landing_mask,id);
+		
+		
+		kill_trails_on_user(id)
+		emit_sound(id, CHAN_ITEM, jp_fly, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM)
+		emit_sound(id, CHAN_ITEM, NULL_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+	}
 	if(Get_BitVar(g_graciete_jetpack_on_mask,id)){
 		UnSet_BitVar(g_graciete_jetpack_on_mask,id);
 	}
-	
-	kill_trails_on_user(id)
-	emit_sound(id, CHAN_ITEM, jp_fly, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM)
-	emit_sound(id, CHAN_ITEM, NULL_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-	
-	
 	
 }
 public Ham_Think_Post(id) {
@@ -197,10 +200,27 @@ public CmdStart(id, uc_handle)
 	if(!is_user_alive(id)||!sh_get_user_has_hero(id,gHeroID)){
 			return FMRES_IGNORED;
 	}
-	if(sh_get_stun(id)) return FMRES_IGNORED
+	if(sh_get_stun(id)){
+		
 
+		uncharge_user(id)
+		return FMRES_IGNORED;
 
-	if(sh_get_id_bit(id, SH_CONTROLLING_VEHICLE)||sh_get_id_bit(id,SH_USER_IS_FLYING)) return FMRES_IGNORED
+	}
+	if(sh_get_id_bit(id, SH_IS_SLEEPING)){
+	
+		uncharge_user(id)
+		return FMRES_IGNORED
+	
+	}
+
+	if(sh_get_id_bit(id, SH_CONTROLLING_VEHICLE)||sh_get_id_bit(id,SH_USER_IS_FLYING)){
+		
+
+		uncharge_user(id)
+		return FMRES_IGNORED;
+
+	}
 
 	static button; button = get_uc(uc_handle, UC_Buttons);
 	new weapon = get_user_weapon(id);

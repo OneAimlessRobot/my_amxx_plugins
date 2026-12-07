@@ -79,4 +79,34 @@ native bool:sh_get_player_has_hero_projectile_weapon(player_id, my_weapon_ids:th
   the third parameter and fourth parameters is what to do in case we have the projectile weapon because of one of our heroes
   if %3 is continue or break, %4 should not be used
 */
+native orient_entity_with_move_vector(ent,
+			entity_field_for_storing_movedir_vector_on = -1,
+			Float:speed_threshold_for_storage = 50.0,
+			debug_value = 0,
+			id = 0)
+
+native Float:calculate_nuanced_projectile_damage(bull_et,
+				Float:bullet_launch_pos[3],
+				Float:base_damage,
+				Float:falloff_distance,
+				Float:peak_projectile_speed,
+				&Float:distance = 0.0,
+				&Float:falloff_coeff = 0.0)
+
+native my_hitpoint_enum:get_projectile_hit_hitpoint(hitting_entity,
+				hit_entity,
+				Float:velocity[3],
+				bool:fake_headshots_allowed,
+				&entity_hit = 0,
+				debug_value = 0)
+
+
+
+native bleed_fx_for_projectile_funcs(affected_id,Float:origin[3],bool:headshot, bool:debug_value=false)
+
+
+native teleport_entity_ahead(the_entity_id,
+									Float:by_how_much,
+									Float:direction_vector[3])
+									
 #define weapon_gating_macro_code_snippet(%1,%2,%3,%4) if(sh_get_player_has_hero_projectile_weapon(%1,my_weapon_ids:%2)) %3 %4

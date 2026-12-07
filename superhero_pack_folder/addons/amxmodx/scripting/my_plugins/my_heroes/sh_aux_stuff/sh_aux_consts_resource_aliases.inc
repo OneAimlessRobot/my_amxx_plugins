@@ -21,6 +21,7 @@
 #define GENERIC_MENU_PROMPT_SFX "shmod/generic_shero_sfx/mga_menu_prompt.wav"
 #define GENERIC_MENU_DISMISS_SFX "shmod/generic_shero_sfx/mga_menu_dismiss.wav"
 #define EXPLOSION_TANK_SHOT_SOUND "shmod/a_exm2.wav"
+#define GENERIC_EXPLOSIVE_PIPE_BOMB_SAMPLE_SOUND "shmod/generic_shero_sfx/pipe_bomb1.wav"
 #define BULLET_HIT_RICOCHET_SOUND "weapons/ric_conc-1.wav"
 #define GENERIC_PICKUP_AMMO_SOUND "shmod/generic_shero_sfx/default_reload.wav"
 #define GENERIC_HEALTH_PICKUP_SOUND "shmod/generic_shero_sfx/health_pickup.wav"

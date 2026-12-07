@@ -19,6 +19,8 @@ const Float:think_period_dummy_val = 0.0005
 #include "../my_include/my_author_header.inc"
 #include "../my_include/auxiliar_stuff.inc"
 #include "sh_aux_stuff/sh_aux_fx_natives_const_pt15.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 
 
@@ -87,19 +89,6 @@ public plugin_cfg(){
 	
 }
 
-public plugin_natives(){
-
-	register_native("sh_get_player_has_hero_projectile_weapon","_sh_get_player_has_hero_projectile_weapon")
-	register_native("launch_projectile_native", "_launch_projectile_native")
-
-}
-public bool:_sh_get_player_has_hero_projectile_weapon(iPLugin,iParams){
-
-	new id = get_param(1),
-		my_weapon_ids:weapon_id = my_weapon_ids:get_param(2);
-	
-	return bool:Get_BitVar(sh_player_hero_projectile_weapon_tracker[id], _:weapon_id)
-}
 stock print_player_hero_projectile_weapon_flags(id){
 	static weapon_name_buff[50]
 	server_print("The state of hero projectile weapon flags for this player is:^n^n")
@@ -273,6 +262,24 @@ public sh_hero_init(id,heroID, sh_init_mode:mode){
 	}
 }
 
+public plugin_natives(){
+
+	register_native("sh_get_player_has_hero_projectile_weapon","_sh_get_player_has_hero_projectile_weapon")
+	register_native("launch_projectile_native", "_launch_projectile_native")
+	register_native("get_projectile_hit_hitpoint","_get_projectile_hit_hitpoint")
+	register_native("calculate_nuanced_projectile_damage","_calculate_nuanced_projectile_damage")
+	register_native("orient_entity_with_move_vector","_orient_entity_with_move_vector")
+	register_native("bleed_fx_for_projectile_funcs","_bleed_fx_for_projectile_funcs")
+	register_native("teleport_entity_ahead","_teleport_entity_ahead")
+
+}
+public bool:_sh_get_player_has_hero_projectile_weapon(iPLugin,iParams){
+
+	new id = get_param(1),
+		my_weapon_ids:weapon_id = my_weapon_ids:get_param(2);
+	
+	return bool:Get_BitVar(sh_player_hero_projectile_weapon_tracker[id], _:weapon_id)
+}
 
 /*
 
@@ -323,20 +330,25 @@ launch_projectile_native(id,   1
 */
 public _launch_projectile_native(iPlugins, iParams){
 
-	new id = get_param(1)
+	static id;
+	id = get_param(1)
 
 	if(!is_user_alive(id)){
 
 		return -1
 	}
 
-	new Float:launch_speed = get_param_f(2)
+	static Float:launch_speed;
+	
+	launch_speed = get_param_f(2)
 	
 	
 	launch_speed = max_macro(launch_speed,dummy_val_speed)
 
 
-	new Float:think_period = get_param_f(3)
+	static Float:think_period;
+	
+	think_period = get_param_f(3)
 
 
 	think_period = max_macro(think_period,think_period_dummy_val)
@@ -357,15 +369,26 @@ public _launch_projectile_native(iPlugins, iParams){
 	get_array_f(8,box_maxs,sizeof(box_maxs))
 
 
-	new Float:launch_height_offset = get_param_f(9),
-		Float:launch_advance = get_param_f(10),
-		bool:stack_player_move_velocity = bool:get_param(11),
-		solid_type = get_param(12),
-		move_type = get_param(13),
-		effects = get_param(14),
-		Float:gravity = get_param_f(15),
-		post_launch_callback_plugin_id = get_param(16),
-		post_launch_callback_id = get_param(17)
+	static Float:launch_height_offset,
+		Float:launch_advance,
+		bool:stack_player_move_velocity,
+		solid_type,
+		move_type,
+		effects,
+		Float:gravity,
+		post_launch_callback_plugin_id,
+		post_launch_callback_id
+
+
+	launch_height_offset = get_param_f(9)
+	launch_advance = get_param_f(10)
+	stack_player_move_velocity = bool:get_param(11)
+	solid_type = get_param(12)
+	move_type = get_param(13)
+	effects = get_param(14)
+	gravity = get_param_f(15)
+	post_launch_callback_plugin_id = get_param(16)
+	post_launch_callback_id = get_param(17)
 
 
 
@@ -418,8 +441,6 @@ public _launch_projectile_native(iPlugins, iParams){
 	entity_set_string(Ent, EV_SZ_classname, new_classname)
 	entity_set_model(Ent, model_filename)
 
-	entity_set_vector(Ent, EV_VEC_mins, box_mins)
-	entity_set_vector(Ent, EV_VEC_maxs, box_maxs)
 	if(launch_advance > 0.0){
 
 
@@ -442,6 +463,10 @@ public _launch_projectile_native(iPlugins, iParams){
 	entity_set_int(Ent, EV_INT_solid, solid_type)
 	entity_set_int(Ent, EV_INT_movetype, move_type)
 	entity_set_float(Ent, EV_FL_gravity, gravity)
+
+	entity_set_vector(Ent, EV_VEC_mins, box_mins)
+	entity_set_vector(Ent, EV_VEC_maxs, box_maxs)
+
 
 	entity_set_edict(Ent,EV_ENT_owner,id)
 	
@@ -499,7 +524,7 @@ public _launch_projectile_native(iPlugins, iParams){
 
 		}
 
-		orient_entity_with_move_vector(Ent)
+		orient_entity_with_move_vector_aux(Ent)
 
 	}
 	else{
@@ -510,5 +535,401 @@ public _launch_projectile_native(iPlugins, iParams){
 	entity_set_float( Ent, EV_FL_nextthink, floatadd(get_gametime( ) ,think_period));
 
 	return Ent
+
+}
+
+
+
+
+public _bleed_fx_for_projectile_funcs(iPlugins, iParams){
+
+	
+	
+
+	static affected_id,
+			Float:origin[3],
+			bool:headshot,
+			bool:debug_value=false
+
+
+	debug_value = false
+
+
+	affected_id = get_param(1)
+	get_array_f(2,origin,3)
+	headshot = bool:get_param(3)
+	debug_value = bool:get_param(4)
+	
+
+
+	static pcvar_val_for_allowing_blood_and_such = -1
+
+	if(pcvar_val_for_allowing_blood_and_such<=0){
+
+		pcvar_val_for_allowing_blood_and_such = get_cvar_pointer("sh_allow_gross_blood_spurts")
+	}
+
+
+
+	static CsArmorType:armor_type,
+		armor_ammount = 0;
+
+	armor_ammount = 0
+	
+	armor_type = CS_ARMOR_NONE
+
+	armor_ammount = cs_get_user_armor(affected_id,armor_type)
+
+	static bool:will_produce_blood_fx = false;
+
+
+	will_produce_blood_fx = (cvar_val(num, pcvar_val_for_allowing_blood_and_such)>0)
+
+	if(debug_value){
+
+
+		server_print("were we requested a headshot? %s^nWhat is the type of armor of our target? %s^nHow much armor do they have? %d^nDo we allow blood effects? %s^n",
+																headshot?"Yes!":"No...",
+																armor_type_names[armor_type],
+																armor_ammount,
+																will_produce_blood_fx?"Yes!":"No...")
+
+
+	}
+	if(armor_ammount<=0){
+
+		emit_sound(affected_id, CHAN_VOICE, (will_produce_blood_fx&&headshot)?"player/headshot1.wav":"player/bhit_flesh-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+			
+		
+		if(will_produce_blood_fx){
+
+			blood_spray(origin, headshot?5:2)
+		}
+		return
+
+	}
+	switch(armor_type){
+		
+		case CS_ARMOR_NONE:{
+			
+			
+			emit_sound(affected_id, CHAN_VOICE, (will_produce_blood_fx&&headshot)?"player/headshot1.wav":"player/bhit_flesh-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+				
+			
+			if(will_produce_blood_fx){
+
+				blood_spray(origin, headshot?5:2)
+			}
+
+			
+		}
+		case CS_ARMOR_KEVLAR:{
+			
+			
+			emit_sound(affected_id, CHAN_VOICE, (headshot&&will_produce_blood_fx)?"player/headshot1.wav":"player/bhit_kevlar-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+			
+			if((headshot&&will_produce_blood_fx)){
+
+				
+				blood_spray(origin, 2)
+			
+			}
+			else{
+				
+				make_sparks(origin);
+			}
+		}
+		case CS_ARMOR_VESTHELM:{
+			emit_sound(affected_id, CHAN_VOICE,headshot?"player/bhit_helmet-1.wav":"player/bhit_kevlar-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+			make_sparks(origin);
+		}
+	}
+}
+public Float:_calculate_nuanced_projectile_damage(iPlugins, iParams){
+
+
+	static bull_et,
+			Float:bullet_launch_pos[3],
+			Float:base_damage,
+			Float:falloff_distance,
+			Float:peak_projectile_speed,
+			Float:distance = 0.0,
+			Float:falloff_coeff = 0.0
+	
+	bull_et = get_param(1)
+
+	get_array_f(2,bullet_launch_pos,3)
+
+	base_damage = get_param_f(3)
+
+	falloff_distance = get_param_f(4)
+
+	peak_projectile_speed = get_param_f(5)
+
+
+	static Float:velocity[3],
+		Float:hitter_origin[3],
+		Float:speed_coeff,
+		Float:speed,
+		Float:normal_damage,
+		Float:damage
+				
+	distance = 0.0
+	falloff_coeff = 0.0
+				
+	entity_get_vector(bull_et,EV_VEC_origin,hitter_origin)
+	entity_get_vector(bull_et,EV_VEC_velocity,velocity);
+	speed_coeff=(speed/peak_projectile_speed)
+	speed=vector_length(velocity);
+	distance=vector_distance(hitter_origin,bullet_launch_pos);
+	falloff_coeff= min_macro(1.0,distance/falloff_distance);
+	normal_damage=base_damage-(35.0*falloff_coeff);
+	damage=normal_damage*speed_coeff;
+
+	set_param_byref(6,_:distance)
+	set_param_byref(7,_:falloff_coeff)
+	return damage
+}
+
+/*
+
+
+
+public my_hitpoint_enum:_get_projectile_hit_hitpoint(hitting_entity,
+				hit_entity,
+				Float:velocity[3],
+				bool:fake_headshots_allowed,
+				&entity_hit = 0,
+				debug_value = 0){
+
+
+*/
+
+
+public my_hitpoint_enum:_get_projectile_hit_hitpoint(iPlugins, iParams){
+
+	static hitting_entity,
+				hit_entity,
+				Float:velocity[3],
+				bool:fake_headshots_allowed,
+				entity_hit = 0,
+				debug_value = 0;
+
+	entity_hit = 0
+
+	debug_value = 0
+
+
+	hitting_entity = get_param(1)
+
+	hit_entity = get_param(2)
+
+	get_array_f(3,velocity,3)
+
+	fake_headshots_allowed = bool:get_param(4)
+	
+	//5 is reserved for setting the entity that was hit! by reference
+
+	debug_value = get_param(6)
+
+	static my_hitpoint_enum:the_hitpoint = MY_HIT_GENERIC;
+	the_hitpoint = MY_HIT_GENERIC
+
+	static tr_handle = 0;
+
+	static Float:trace_vector_direction[3],
+	 	Float:view_ofs[3],
+		Float:trace_vector_end[3],
+		Float:hitter_origin[3],
+		Float:vic_origin[3],
+		Float:vic_view_offs[3];
+
+	
+	
+
+	entity_get_vector(hitting_entity,EV_VEC_origin,hitter_origin)
+
+	pev(hitting_entity, pev_view_ofs, view_ofs);
+	
+	add_3d_vectors(hitter_origin,view_ofs,hitter_origin)
+
+	tr_handle = create_tr2()
+
+	if(tr_handle<=0){
+
+		if(debug_value){
+
+			server_print("Trace handle failed to be created!")
+		}
+		
+		return the_hitpoint;
+
+	}
+	if(debug_value){
+
+		server_print("Received velocity^n")
+		print_vector(velocity)
+
+	}
+	vector_norm(velocity, velocity)
+	
+	if(debug_value){
+
+		server_print("Normed velocity^n")
+		print_vector(velocity)
+
+	}
+	multiply_3d_vector_by_scalar(velocity,
+					9999.0,
+					trace_vector_direction)
+	
+	if(debug_value){
+
+		server_print("Direction vector calculated^n")
+		print_vector(trace_vector_direction)
+
+	}
+	add_3d_vectors(hitter_origin,trace_vector_direction,trace_vector_end)
+	
+	engfunc(EngFunc_TraceLine,
+		hitter_origin,
+		trace_vector_end,
+		0,
+		hitting_entity,
+		tr_handle
+	)
+	the_hitpoint =	my_hitpoint_enum:get_tr2(tr_handle, TR_iHitgroup)
+	
+	entity_hit = get_tr2(tr_handle, TR_pHit)
+	
+	free_tr2(tr_handle)
+
+	if(debug_value){
+
+		server_print("Entity hit: %d^nHitpoint obtained: %s^n",entity_hit,hitpoint_names[the_hitpoint])
+		
+
+	}
+	if((the_hitpoint == MY_HIT_GENERIC)&&is_valid_ent(hit_entity)&&fake_headshots_allowed){
+
+
+		entity_get_vector(hit_entity,EV_VEC_origin,vic_origin)
+
+		pev(hit_entity, pev_view_ofs, vic_view_offs);
+		
+		add_3d_vectors(vic_origin,vic_view_offs,vic_origin)
+
+
+		if(hitter_origin[2]>=vic_origin[2]){
+
+			the_hitpoint=MY_HIT_HEAD
+
+			if(debug_value){
+
+				server_print("Special hit logic triggered here! This MUST return a headshot now^n")
+				
+
+			}
+		}
+
+
+	}
+	set_param_byref(5,entity_hit)
+
+	return the_hitpoint;
+}
+public _orient_entity_with_move_vector(iPlugins, iParams){
+
+	static ent,
+			entity_field_for_storing_movedir_vector_on,
+			Float:speed_threshold_for_storage,
+			debug_value,
+			id
+
+	ent = get_param(1)
+	entity_field_for_storing_movedir_vector_on = get_param(2)
+	speed_threshold_for_storage = get_param_f(3)
+	debug_value = get_param(4)
+	id = get_param(5)
+
+
+	orient_entity_with_move_vector_aux(ent, entity_field_for_storing_movedir_vector_on,
+				speed_threshold_for_storage,
+				debug_value,
+				id)
+
+
+}
+orient_entity_with_move_vector_aux(ent, entity_field_for_storing_movedir_vector_on = -1, Float:speed_threshold_for_storage = 50.0, debug_value = 0, id = 0){
+
+
+
+
+	static Float:fl_NewAngle[3],Float:fl_Velocity[3]
+	
+	entity_get_vector(ent,EV_VEC_velocity,fl_Velocity)
+	if(debug_value){
+
+		print_vector(fl_Velocity, id)
+	}
+	if((entity_field_for_storing_movedir_vector_on>0)&&(vector_length(fl_Velocity)>speed_threshold_for_storage)){
+
+		if(debug_value&&(id>=0)){
+
+				(is_user_connected(id))
+							?
+			console_print(id,"In projectile orientator aux function, we WILL orientate!")
+							:
+			server_print("In projectile orientator aux function, we WILL orientate!")
+		
+		}
+		entity_set_vector(ent, entity_field_for_storing_movedir_vector_on, fl_Velocity)
+	}
+	else if(debug_value&&(id>=0)){
+
+			(is_user_connected(id))
+						?
+		console_print(id,"In projectile orientator aux function, we WILL NOT orientate!")
+						:
+		server_print("In projectile orientator aux function, we WILL NOT orientate!")
+	
+	}
+	vector_to_angle(fl_Velocity, fl_NewAngle)
+	entity_set_vector(ent, EV_VEC_angles, fl_NewAngle)
+	entity_set_vector(ent, EV_VEC_v_angle, fl_NewAngle)
+
+}
+public _teleport_entity_ahead(iPlugins, iParams){
+
+
+
+	static the_entity_id,
+				Float:by_how_much,
+				Float:direction_vector[3]
+
+
+	the_entity_id = get_param(1)
+
+	by_how_much = get_param_f(2)
+
+	get_array_f(3, direction_vector,3)
+
+
+	vector_norm(direction_vector,direction_vector)
+
+
+	static Float:old_origin[3]
+
+	entity_get_vector(the_entity_id,EV_VEC_origin,old_origin)
+
+
+	multiply_3d_vector_by_scalar(direction_vector,by_how_much,direction_vector)
+
+
+	add_3d_vectors(old_origin,direction_vector,old_origin)
+
+
+	entity_set_origin(the_entity_id,old_origin)
+
 
 }

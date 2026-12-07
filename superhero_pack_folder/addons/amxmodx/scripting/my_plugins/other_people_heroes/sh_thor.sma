@@ -19,12 +19,16 @@ thor_cooldown 45		//Amount of time before next available use (def 45)
 */
 #define I_WANT_CONSTANTS
 #define I_WANT_QUICK_CHECKS
+#define I_WANT_MISC_FUNCS
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_RESOURCE_ALIASES
+#define I_WANT_XS_FUNCS
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
+#include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "../my_heroes/shock_fx_inc/shock_fx.inc"
 
 // GLOBAL VARIABLES
@@ -67,7 +71,7 @@ public plugin_init()
 								dmg_source_name_log_thors_hammer,
 								0)
 
-	register_forward(FM_TraceLine,"fw_traceline");
+	register_forward(FM_TraceLine,"fw_traceline",1);
 
 }
 //----------------------------------------------------------------------------------------------
@@ -89,9 +93,26 @@ public fw_traceline(Float:v1[3],Float:v2[3],noMonsters,id)
 		return FMRES_IGNORED
 	}
 	
-	// get ent looking at
-	new ent, body;
-	get_user_aiming(id, ent, body);
+	// get crosshair aim
+	static Float:flMyAim[3],
+			Float:flMyAimBeam[3];
+
+	my_get_aim_origin(id,flMyAim);
+
+	// set crosshair aim
+	set_tr(TR_vecEndPos,flMyAim);
+
+
+	sub_3d_vectors(flMyAim,v1,flMyAimBeam)
+	
+
+	static ent;
+
+	ent = 0
+	
+	get_projectile_hit_hitpoint(id, -1, flMyAimBeam,
+										false,
+										ent)
 	
 	// if looking at something
 	if( pev_valid(ent))

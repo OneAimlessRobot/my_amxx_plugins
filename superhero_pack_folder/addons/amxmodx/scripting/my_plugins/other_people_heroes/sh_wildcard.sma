@@ -18,6 +18,7 @@ wildcard_damage 20		//Damage AK47 burst fire does
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_heroes/bleed_knife_inc/sh_bknife_fx.inc"
+#include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 
 #define sg_start_reload   5    // --| Shotgun start reload sequence.
 
@@ -41,7 +42,7 @@ new dmg_source_name_short_wildcard_superak[SAFE_BUFFER_SIZE+1]="wildcard_superak
 new dmg_source_name_log_wildcard_superak[SAFE_BUFFER_SIZE+1]="wildcard_superak"
 new wildcard_superak_wpn_id
 
-#define WILDCARD_BURST_THINK_PERIOD 0.1
+#define WILDCARD_BURST_THINK_PERIOD 0.05
 
 //----------------------------------------------------------------------------------------------
 public plugin_init()

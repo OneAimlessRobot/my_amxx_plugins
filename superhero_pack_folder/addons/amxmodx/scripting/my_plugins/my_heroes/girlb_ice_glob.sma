@@ -250,8 +250,20 @@ public girlb_skating(id, uc_handle, seed)
 		return FMRES_IGNORED;
 	}
 
-	if(sh_get_id_bit(id, SH_CONTROLLING_VEHICLE)||sh_get_id_bit(id,SH_USER_IS_FLYING)){
+	if(sh_get_id_bit(id, SH_CONTROLLING_VEHICLE)||sh_get_id_bit(id,SH_USER_IS_FLYING)||sh_get_id_bit(id,SH_IS_SLEEPING)){
+		
+		
+		if(Get_BitVar(is_skating_mask,id)){//avoids calling it too many times (heavy function)
+			UnSet_BitVar(is_glowing_mask,id)
+			if(Get_BitVar(was_skating_mask,id)){
+				kill_trails_on_user(id)
+				emit_sound(id, CHAN_STATIC,GIRLB_ACCEL_SOUND,
+					VOL_NORM, ATTN_NONE, SND_STOP, PITCH_NORM)
 
+				UnSet_BitVar(was_skating_mask,id)
+			}
+			UnSet_BitVar(is_skating_mask,id)
+		}
 		return FMRES_IGNORED
 
 	}

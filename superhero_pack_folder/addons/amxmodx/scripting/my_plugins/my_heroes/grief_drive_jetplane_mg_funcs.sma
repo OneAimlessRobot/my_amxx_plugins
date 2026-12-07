@@ -13,7 +13,7 @@
 #include "jetplane_inc/sh_grief_drive_get_set.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 
 
 #define PLUGIN "Superhero grief_drive JETGATLING funcs"
@@ -37,6 +37,8 @@
 #define MG_SHELL_PERIOD 0.05
 #define MG_SHELL_THINK_PERIOD 0.05
 
+#define MG_SHELL_LIFE 10.0
+
 
 #define MG_SHELL_HEADSHOT_DIST_THRESHOLD 30.0
 
@@ -49,10 +51,13 @@ new user_mg[SH_MAXSLOTS+1]
 
 
 new pcvar_jetplane_mg_dmg,
-pcvar_jetplane_mg_bulletspeed,
-pcvar_jetplane_mg_ammo,
-pcvar_fake_headshots_allowed_here
+		pcvar_jetplane_mg_bulletspeed,
+		pcvar_jetplane_mg_ammo,
+		pcvar_fake_headshots_allowed_here,
+		pcvar_armor_piercing,
+		pcvar_armor_piercing_pct;
 
+new const DEBUG = 0
 
 new dmg_source_name_short_mg_gatling[SAFE_BUFFER_SIZE+1]="grief_drive_bullet"
 new dmg_source_name_log_mg_gatling[SAFE_BUFFER_SIZE+1]="grief_drive_bullet"
@@ -66,10 +71,12 @@ public plugin_init(){
 	pcvar_jetplane_mg_dmg = create_cvar("grief_drive_jetplane_mg_dmg", "5")
 	pcvar_jetplane_mg_bulletspeed = create_cvar("grief_drive_jetplane_mg_bulletspeed", "5")
 	pcvar_fake_headshots_allowed_here = create_cvar("grief_drive_jetplane_mg_fake_headshots_on", "1")
+	pcvar_armor_piercing = create_cvar("grief_drive_jetplane_mg_shells_armor_piercing", "1")
+	pcvar_armor_piercing_pct = create_cvar("grief_drive_jetplane_mg_shells_armor_piercing_pct", "0.5",_,_,true,0.1,true,0.9)
+	
 	register_forward(FM_CmdStart, "CmdStart");
 	register_think(JETPLANE_MG_CLASSNAME, "mg_think")
 	register_think(JETPLANE_SHELL_CLASSNAME, "shell_think")
-
 
 	register_entity_as_wall_touchable(JETPLANE_SHELL_CLASSNAME,"shell_hit_wall")
 	register_touch(JETPLANE_SHELL_CLASSNAME,JETPLANE_FUSELAGE_CLASSNAME,"shell_hit_jet")
@@ -220,12 +227,25 @@ public shell_think(ent){
 	
 	new owner=entity_get_edict(ent, EV_ENT_owner)
 
-	if(!is_user_alive(owner)){
+	if(!is_user_connected(owner)){
 
 		remove_entity_safe(ent)	
 		return
 	}
-	orient_entity_with_move_vector(ent,EV_VEC_vuser2)
+
+	static Float:life_time_curr_here
+	
+	life_time_curr_here = entity_get_float(ent, EV_FL_fuser2)
+
+	if(life_time_curr_here <= 0.0){
+
+		remove_entity_safe(ent)
+		return
+	}
+
+	orient_entity_with_move_vector(ent, EV_VEC_vuser2)
+
+	entity_set_float(ent, EV_FL_fuser2, life_time_curr_here- MG_SHELL_THINK_PERIOD)
 
 	entity_set_float( ent, EV_FL_nextthink, floatadd(get_gametime( ) ,MG_SHELL_THINK_PERIOD));
 
@@ -316,7 +336,7 @@ launch_shell(id)
 	entity_set_origin(Ent, Origin)
 	entity_set_vector(Ent, EV_VEC_angles, vAngle)
 	
-	entity_set_int(Ent, EV_INT_solid, 2)
+	entity_set_int(Ent, EV_INT_solid, SOLID_BBOX)
 	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_BOUNCEMISSILE)
 	entity_set_edict(Ent, EV_ENT_owner, id)
 	
@@ -342,7 +362,11 @@ launch_shell(id)
 	//set gatling loading timeout
 	entity_set_float(user_mg[id],EV_FL_fuser1,MG_SHELL_PERIOD)
 	
-	
+	//the life
+	entity_set_float(Ent,EV_FL_fuser2, MG_SHELL_LIFE)
+
+
+
 	emit_sound(id, CHAN_WEAPON, MACHINE_GUN_SOUND , VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	trail(Ent,PINK,10,2)
 	
@@ -385,56 +409,105 @@ public shell_hit_wall(pToucher, pTouched){
 	remove_entity_safe(pToucher)
 
 }
+
 public shell_hit_player(pToucher, pTouched){
 
-	if(!is_valid_ent(pToucher)) return
 
-	if(is_user_alive(pTouched))
-	{
+	if(!is_valid_ent(pToucher)){
 		
-		static Float:origin[3],
-			Float:velocity[3],
-			my_hitpoint_enum:the_hitpoint,
-			bool:headshot=false
-			
-		entity_get_vector(pToucher,EV_VEC_origin,origin);
+		return PLUGIN_CONTINUE
 
-		entity_get_vector(pToucher,EV_VEC_vuser2,velocity)
-		
-		new oid = entity_get_edict(pToucher, EV_ENT_owner)
-		
-
-		new Float:damage=cvar_val(float, pcvar_jetplane_mg_dmg);
-
-
-
-		the_hitpoint= get_projectile_hit_hitpoint(pToucher,
-											pTouched,
-											velocity,
-											cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
-		if(the_hitpoint==MY_HIT_HEAD){
-			
-			headshot=true;
-			damage*=4;
-		}
-		if(!sh_clients_are_same_team(pTouched,oid)&&(pTouched!=oid)){
-
-
-			bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
-
-			sh_extra_damage(pTouched,oid,floatround(damage),
-				the_hitpoint,
-				SH_DMG_NORM,
-				_,_,
-				DMG_BULLET,
-				SH_NEW_DMG_SUPER_BULLET,
-				custom_dmg_id_mg_gatling,100);
-
-			
-		}
 	}
+
+	
+	if(!is_user_alive(pTouched)){
+
+		return PLUGIN_CONTINUE
+
+	}
+
+	static oid;
+	oid = entity_get_edict(pToucher, EV_ENT_owner)
+	
+	if(!is_user_connected(oid)){
+
+		return PLUGIN_CONTINUE
+	}
+
+	if(sh_clients_are_same_team(pTouched,oid)||(pTouched==oid)){
+
+		return PLUGIN_CONTINUE
+
+	}
+
+
+	static Float:origin[3],
+		Float:velocity[3],
+		my_hitpoint_enum:the_hitpoint,
+		bool:headshot=false
+		
+	entity_get_vector(pToucher,EV_VEC_origin,origin);
+
+	entity_get_vector(pToucher,EV_VEC_vuser2,velocity)
+	
+
+	static Float:damage;
+	
+	damage = cvar_val(float, pcvar_jetplane_mg_dmg);
+
+	static bool:they_are_in_godmode = false;
+
+
+	they_are_in_godmode = my_get_user_godmode(pTouched)
+
+	
+	if((cvar_val(num, pcvar_armor_piercing)>0)&&they_are_in_godmode){
+
+
+		static Float:damage_cut_portion = 0.0
+
+		damage_cut_portion = (damage * cvar_val(float, pcvar_armor_piercing_pct))
+
+		if(DEBUG){
+
+
+			
+			sh_chat_message(oid,gHeroID,"The bullet pierces godmode! %0.7f out of %0.7f damage absorbed, though",
+																						damage_cut_portion,
+																						damage)
+		}
+
+		my_set_user_godmode(pTouched)
+		damage-=damage_cut_portion
+
+	}
+
+
+	the_hitpoint= get_projectile_hit_hitpoint(pToucher,
+										pTouched,
+										velocity,
+										cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
+	if(the_hitpoint==MY_HIT_HEAD){
+		
+		headshot=true;
+		damage*=4;
+	}
+
+	bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
+
+	sh_extra_damage(pTouched,oid,floatround(damage),
+		the_hitpoint,
+		SH_DMG_NORM,
+		_,_,
+		DMG_BULLET,
+		SH_NEW_DMG_SUPER_BULLET,
+		custom_dmg_id_mg_gatling,100);
 	remove_entity_safe(pToucher)
+	
+	return PLUGIN_CONTINUE
+
 }
+
 public shell_hit_jet(pToucher, pTouched)
 {
 

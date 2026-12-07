@@ -323,7 +323,6 @@ public fw_Item_Deploy_Post(Ent)
 	if(!sh_get_id_custom_weapon_bit(Id, SH_ASSAULT_RIFLE))
 		return
 	
-	sh_chat_message(Id,_,"We have the assault rifle")
 	
 	set_pev(Id, pev_viewmodel2, ARIFLE_V_MODEL)
 	set_pev(Id, pev_weaponmodel2, ARIFLE_P_MODEL)

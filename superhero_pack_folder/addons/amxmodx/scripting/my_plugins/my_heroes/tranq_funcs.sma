@@ -12,7 +12,7 @@
 #include "tranq_gun_inc/sh_larissa_get_set.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "sh_aux_stuff/sh_pokemon_dmg_framework.inc"
 #include "tranq_gun_inc/sh_tranq_fx.inc"
 #include "tranq_gun_inc/sh_tranq_funcs.inc"
@@ -105,10 +105,11 @@ public plugin_init(){
 	RegisterHam(Ham_Weapon_Reload,wpn_name_for_future_lookup, "fw_WeaponReloadPre",_,true)
 	RegisterHam(Ham_Weapon_Reload,wpn_name_for_future_lookup, "fw_Weapon_Reload_Post", 1,true)
 	
+	register_custom_touchable(DART_CLASSNAME,"chorazy_II_toumpaeeeehm",player_vector,1)
+
 	pcvar_fake_headshots_allowed_here = create_cvar("larissa_fake_headshots_allowed_here", "1")
 
 	register_entity_as_wall_touchable(DART_CLASSNAME,"FwdTouchWorld")
-	register_custom_touchable(DART_CLASSNAME,"chorazy_II_toumpaeeeehm",player_vector,1)
 
 	register_think(DART_CLASSNAME, "tranque_thinque")
 
@@ -194,7 +195,7 @@ public tranque_thinque(ent){
 
 
 
-	orient_entity_with_move_vector(ent,EV_VEC_vuser2)
+	orient_entity_with_move_vector(ent)
 
 
 	projectile_air_drag_update_speed(ent,DART_DRAG_CONST,DART_GRAVITY_MULT,DART_PHYS_UPDATE_TIME)
@@ -458,93 +459,118 @@ launch_dart(id)
 	entity_set_float( Ent, EV_FL_nextthink, floatadd(get_gametime( ) ,DART_PHYS_UPDATE_TIME));
 }
 
+
 public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 {
 
-	if(!is_valid_ent(pToucher)) return
+	if(!is_valid_ent(pToucher)){
+		
+		return PLUGIN_CONTINUE
+	
+	}
 
-	if(is_user_alive(pTouched))
+	if(!is_user_alive(pTouched))
 	{
-		new oid = entity_get_edict(pToucher, EV_ENT_owner)
-		new dart_hurts=entity_get_int(pToucher,EV_INT_iuser1)
-		new CsTeams:att_team=cs_get_user_team(oid)
-		new CsTeams:vic_team=cs_get_user_team(pTouched)
-		static Float:bullet_launch_pos[3],
-			Float:origin[3],
-			Float:velocity[3],
-			Float:damage,
-			Float:falloff_coeff,
-			Float:distance,
-			my_hitpoint_enum:the_hitpoint,
-			bool:headshot=false
+
+		return PLUGIN_CONTINUE
+	
+	}
+	static oid;
+	oid = entity_get_edict(pToucher, EV_ENT_owner)
+	
+
+	if(sh_clients_are_same_team(pTouched,oid)||(pTouched==oid)){
+
+		return PLUGIN_CONTINUE
+	}
+
+	
+	static dart_hurts,
+		Float:bullet_launch_pos[3],
+		Float:origin[3],
+		Float:velocity[3],
+		Float:damage,
+		Float:falloff_coeff,
+		Float:distance,
+		my_hitpoint_enum:the_hitpoint,
+		bool:headshot=false
 
 
+
+	dart_hurts = entity_get_int(pToucher,EV_INT_iuser1)
+				
+
+	entity_get_vector(pToucher,EV_VEC_velocity,velocity)
+
+
+	
+	the_hitpoint= get_projectile_hit_hitpoint(pToucher,
+										pTouched,
+										velocity,
+										cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
+	
+	if(dart_hurts){
 
 		entity_get_vector(pToucher,EV_VEC_origin,origin);
-					
+
 		entity_get_vector(pToucher,EV_VEC_vuser1,bullet_launch_pos)
 
-		entity_get_vector(pToucher,EV_VEC_vuser2,velocity)
+		damage = calculate_nuanced_projectile_damage(pToucher,
+							bullet_launch_pos,
+							DART_DAMAGE,
+							DART_DAMAGE_FALLOFF_DIST,
+							DART_SPEED,
+							distance,
+							falloff_coeff)
 
+		if(the_hitpoint==MY_HIT_HEAD){
 
-		
-		the_hitpoint= get_projectile_hit_hitpoint(pToucher,
-											pTouched,
-											velocity,
-											cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
-		
-		if(dart_hurts&&(att_team!=vic_team)){
-
-			damage = calculate_nuanced_projectile_damage(pToucher,
-								bullet_launch_pos,
-								DART_DAMAGE,
-								DART_DAMAGE_FALLOFF_DIST,
-								DART_SPEED,
-								distance,
-								falloff_coeff)
-
-			if(the_hitpoint==MY_HIT_HEAD){
-
-				headshot=true;
-				damage*=4.0;
-			}
-
-			bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
-
-			sh_extra_damage(pTouched,oid,floatround(damage),
-						the_hitpoint,
-						_,_,_,_,
-						SH_NEW_DMG_SUPER_BULLET,
-						super_dart_weapon_id)
-			
-			if(sh_get_user_has_hero(oid,gHeroID)){
-
-				sh_effect_user_direct(oid,oid,5.0,gHeroID,COCAINE)
-			}
-			
-
+			headshot=true;
+			damage*=4.0;
 		}
-		static stages_to_apply = 1;
-		stages_to_apply = 1
-		if(att_team!=vic_team){
-			if(the_hitpoint==MY_HIT_HEAD){
-				stages_to_apply++
-			}
-			static bool:stat_applied = false
 
-			stat_applied = sh_apply_staged_stat_boost(pTouched,oid,STAT_ATTACK_MULT,stages_to_apply,false)
+		bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
 
-			if(!stat_applied){
+		sh_extra_damage(pTouched,oid,floatround(damage),
+					the_hitpoint,
+					_,_,_,_,
+					SH_NEW_DMG_SUPER_BULLET,
+					super_dart_weapon_id)
+		
+		if(sh_get_user_has_hero(oid,gHeroID)){
 
-				sh_sleep_user(pTouched,oid,6.0,gHeroID)
-
-			}
-			sh_apply_staged_stat_boost(oid,oid,STAT_ATTACK_MULT,stages_to_apply,true)
+			sh_effect_user_direct(oid,oid,5.0,gHeroID,COCAINE)
 		}
+		
+
 	}
-	remove_entity_safe(pToucher)
-}
+	static stages_to_apply = 1;
 
+
+	stages_to_apply = 1
+
+	if(the_hitpoint==MY_HIT_HEAD){
+
+		stages_to_apply++
+
+	}
+
+	static bool:stat_applied = false
+
+	stat_applied = sh_apply_staged_stat_boost(pTouched,oid,STAT_ATTACK_MULT,stages_to_apply,false)
+
+	if(!stat_applied){
+
+		sh_sleep_user(pTouched,oid,6.0,gHeroID)
+
+	}
+	
+	sh_apply_staged_stat_boost(oid,oid,STAT_ATTACK_MULT,stages_to_apply,true)
+	
+	remove_entity_safe(pToucher)
+
+	return PLUGIN_CONTINUE
+}
 public plugin_precache()
 {
 

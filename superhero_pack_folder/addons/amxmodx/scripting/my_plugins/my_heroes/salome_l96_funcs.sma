@@ -1,5 +1,6 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_QUICK_CHECKS
 #define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #define I_WANT_PDATA_ALIASES
@@ -10,7 +11,6 @@
 #define I_WANT_MISC_FUNCS_3
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
 #include "sh_aux_stuff/sh_pokemon_dmg_framework.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
@@ -34,7 +34,7 @@
 
 #define SALOME_PROJECTILE_KNOCKBACK 500.0
 
-#define SALOME_REVERB_SHOT_DELAY 0.1
+#define SALOME_REVERB_SHOT_DELAY 0.05
 
 #define SALOME_PROJECTILE_DAMAGE 300.0
 #define SALOME_PROJECTILE_DAMAGE_FALLOFF_DIST 2500.0
@@ -48,20 +48,21 @@
 
 #define SALOME_PROJECTILE_SPEED 6000.0
 #define SALOME_PROJECTILE_GRAVITY_MULT 1.0
-#define SALOME_PROJECTILE_PHYS_UPDATE_TIME 0.05
+#define SALOME_PROJECTILE_PHYS_UPDATE_TIME 0.025
 
 #define SALOME_PROJECTILE_MASS 1.0
 #define SALOME_PROJECTILE_CAR 0.21
 #define SALOME_PROJECTILE_DIAMETER 1.0
 #define SALOME_PROJECTILE_AREA ((SALOME_PROJECTILE_DIAMETER*SALOME_PROJECTILE_DIAMETER)*M_PI)
-#define SALOME_AIR_RESISTANCE 0.25
+#define SALOME_AIR_RESISTANCE 0.20
 #define SALOME_PROJECTILE_DRAG_CONST (SALOME_PROJECTILE_AREA*SALOME_PROJECTILE_CAR*SALOME_AIR_RESISTANCE)
 
 #define SALOME_L96_RECOIL 2.0
 
-
+#define SALOME_PROJECTILE_LIFE 5.0
 
 #define SALOME_L96_CLIP_SIZE 4
+
 
 
 /*
@@ -111,8 +112,10 @@ new custom_dmg_id_l96
 new bool:is_hostage_map = false
 //new HamHook:TakeDamage
 
-
+//i give up on making this have collaterals. I give up
 new const DEBUG = 0
+
+new const H_E_A_V_Y__DEBUG = 0
 
 new PLUGIN_ID_HERE
 public plugin_init(){
@@ -148,11 +151,9 @@ public plugin_init(){
 	if(is_hostage_map){
 		register_custom_touchable(SALOME_PROJECTILE_CLASSNAME,"FwdTouchWorld",hostage_vector,1)
 	}
-	
-	register_custom_touchable(SALOME_PROJECTILE_CLASSNAME,"bulletina_touque_playor",player_vector,1)
-
 
 	register_think(SALOME_PROJECTILE_CLASSNAME, "bulette_thinque")
+	register_custom_touchable(SALOME_PROJECTILE_CLASSNAME,"bullettttte_hit_fucker",player_vector,1)
 	init_gravity_pcvar()
 	init_poem_delims()
 
@@ -207,33 +208,58 @@ public bulette_thinque(ent){
 
 	if (!is_valid_ent(ent)) return
 	
-	new owner=entity_get_edict(ent, EV_ENT_owner)
+	static owner;
+	owner=entity_get_edict(ent, EV_ENT_owner)
 
-	if(!is_user_alive(owner)){
+	if(!is_user_connected(owner)){
 
 		remove_entity_safe(ent)	
 		return
 	}
+	
+	static Float:life_time_curr_here
+	
+	life_time_curr_here = entity_get_float(ent, EV_FL_fuser2)
 
-	new Float:current_bullet_reverb_time=entity_get_float(ent,EV_FL_fuser1)
+	if(life_time_curr_here <= 0.0){
+
+		remove_entity_safe(ent)
+		return
+	}
+
+	orient_entity_with_move_vector(ent, EV_VEC_vuser2)
+
+	entity_set_float(ent, EV_FL_fuser2, life_time_curr_here- SALOME_PROJECTILE_PHYS_UPDATE_TIME)
+
+	projectile_air_drag_update_speed(ent,SALOME_PROJECTILE_DRAG_CONST,SALOME_PROJECTILE_GRAVITY_MULT,SALOME_PROJECTILE_PHYS_UPDATE_TIME)
+
+	static Float:current_bullet_reverb_time;
+	
+	current_bullet_reverb_time = entity_get_float(ent,EV_FL_fuser1)
 	if(!entity_get_int(ent,EV_INT_iuser1)){
 		
 		if(current_bullet_reverb_time>0.0){
 			entity_set_float(ent,EV_FL_fuser1,current_bullet_reverb_time-SALOME_PROJECTILE_PHYS_UPDATE_TIME)
 		}
 		else{
+			static Float:le_origine[3]
+			entity_get_vector(ent, EV_VEC_origin,le_origine)
 			entity_set_int(ent,EV_INT_iuser1,1)
 			entity_set_float(ent,EV_FL_fuser1,0.0)
+
+			create_fired_shot_disk(le_origine,ent,true)
+
 			emit_sound(owner, CHAN_WEAPON, SALOME_L96_SHOTSOUND_REVERB, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
 		}
 	}
 	
-	orient_entity_with_move_vector(ent,EV_VEC_vuser2)
-
-	projectile_air_drag_update_speed(ent,SALOME_PROJECTILE_DRAG_CONST,SALOME_PROJECTILE_GRAVITY_MULT,SALOME_PROJECTILE_PHYS_UPDATE_TIME)
 	
 
+	if(H_E_A_V_Y__DEBUG){
+
+		draw_bbox(ent,false)	
+	}
 	entity_set_float( ent, EV_FL_nextthink, floatadd(get_gametime( ) ,SALOME_PROJECTILE_PHYS_UPDATE_TIME));
 
 
@@ -470,12 +496,14 @@ entity_set_vector(Ent,EV_VEC_vuser1,Origin)
 entity_set_float(Ent,EV_FL_fuser1,SALOME_REVERB_SHOT_DELAY)
 entity_set_int(Ent,EV_INT_iuser1,0)
 
-create_fired_shot_disk(Origin,id,true)
+
+
+//the life
+entity_set_float(Ent,EV_FL_fuser2, SALOME_PROJECTILE_LIFE)
 
 sh_dec_id_custom_weapon_ammo_ammount(id, SH_L96A1)
 
 trail(Ent,ORANGE,20,3,220)
-emit_sound(id, CHAN_WEAPON, SALOME_L96_SHOTSOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
 modified_speed_flag = true
 
@@ -496,6 +524,7 @@ if(!is_user_alive(id)){
 	return
 }
 
+emit_sound(id, CHAN_WEAPON, SALOME_L96_SHOTSOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
 launch_projectile_native(id,
 	SALOME_PROJECTILE_SPEED,
@@ -503,8 +532,8 @@ launch_projectile_native(id,
 	SALOME_PROJECTILE_CLASSNAME,
 	"models/shell.mdl",
 	"info_target",
-	Float:{-1.0,-1.0,-1.0},
-	Float:{1.0,1.0,1.0},
+	Float:{-2.0,-2.0,-2.0},
+	Float:{2.0,2.0,2.0},
 	0.0,
 	0.0,
 	false,
@@ -550,23 +579,57 @@ public FwdTouchWorld( bull_et, World ) {
 	}
 	remove_entity_safe(bull_et)
 }
-public bulletina_touque_playor(pToucher, pTouched)
-{
+
+
+public bullettttte_hit_fucker(pToucher,pTouched){
+
+	
 	if(!is_valid_ent(pToucher)){
-		return
+		
+		return PLUGIN_CONTINUE
+
 	}
+
+	
 	if(!is_user_alive(pTouched)){
-		return
+
+		return PLUGIN_CONTINUE
+
 	}
+	static oid
+		
+	oid = entity_get_edict(pToucher, EV_ENT_owner)
+
+	if(!is_user_connected(oid)){
+		
+
+		return PLUGIN_CONTINUE
+
+
+	}
+	
+	if(sh_clients_are_same_team(pTouched,oid)||(pTouched==oid)){
+
+		return PLUGIN_CONTINUE
+
+	}
+
 	static Float:bullet_launch_pos[3],
 		Float:origin[3],
-		Float:velocity[3],
 		Float:damage,
 		Float:falloff_coeff,
+		Float:damage_index,
 		Float:distance,
 		my_hitpoint_enum:the_hitpoint,
-		bool:headshot=false,
-		owner
+		bool:headshot=false
+
+
+	static Float:speed[3]
+
+	entity_get_vector(pToucher, EV_VEC_vuser2, speed)
+
+	damage_index = (max_macro(0.1,vector_length(speed)/SALOME_PROJECTILE_SPEED))
+	
 
 
 	
@@ -583,24 +646,18 @@ public bulletina_touque_playor(pToucher, pTouched)
 						distance,
 						falloff_coeff)
 
-	owner=entity_get_edict(pToucher,EV_ENT_owner)
-	if(!is_user_alive(owner)){
-		return
-	}
 
-
-	entity_get_vector(pToucher,EV_VEC_vuser2,velocity)
 
 
 
 	the_hitpoint= get_projectile_hit_hitpoint(pToucher,
 										pTouched,
-										velocity,
+										speed,
 										cvar_val(num, pcvar_fake_headshots_allowed_here)>0,
 										_,DEBUG)
 	if(DEBUG){
 
-		sh_chat_message(owner,gHeroID,"We hit them in the %s",hitpoint_names[the_hitpoint])
+		sh_chat_message(oid,gHeroID,"We hit them in the %s",hitpoint_names[the_hitpoint])
 
 	}
 	if(the_hitpoint==MY_HIT_HEAD){
@@ -608,76 +665,74 @@ public bulletina_touque_playor(pToucher, pTouched)
 		headshot=true;
 		damage*=float(cvar_val(num, pcvar_dmg_headshot_mult));
 	}
-	new Float:the_period=(headshot?0.33:1.0);
-	new Float:the_time=(headshot?float(cvar_val(num, pcvar_dmg_headshot_mult)):the_period)*10.0;
-	new CsTeams:att_team=cs_get_user_team(owner)
-	new CsTeams:vic_team=cs_get_user_team(pTouched)
-	if(att_team!=vic_team){
-		
-		static bool:they_are_in_godmode = false;
+	static Float:the_period;
+	the_period=(headshot?0.33:1.0);
+	static Float:the_time;
+	the_time=(headshot?float(cvar_val(num, pcvar_dmg_headshot_mult)):the_period)*10.0;
+	
+
+	damage *= damage_index
 
 
-		they_are_in_godmode = my_get_user_godmode(pTouched)
-
-		
-		if((cvar_val(num, pcvar_armor_piercing)>0)&&they_are_in_godmode){
+	static bool:they_are_in_godmode = false;
 
 
-			static Float:damage_cut_portion = 0.0
+	they_are_in_godmode = my_get_user_godmode(pTouched)
 
-			damage_cut_portion = (damage * cvar_val(float, pcvar_armor_piercing_pct))
+	
+	if((cvar_val(num, pcvar_armor_piercing)>0)&&they_are_in_godmode){
 
-			if(DEBUG){
+
+		static Float:damage_cut_portion = 0.0
+
+		damage_cut_portion = (damage * cvar_val(float, pcvar_armor_piercing_pct))
+
+		if(DEBUG){
 
 
-				
-				sh_chat_message(owner,gHeroID,"The bullet pierces godmode! %0.7f out of %0.7f damage absorbed, though",
-																							damage_cut_portion,
-																							damage)
-			}
-
-			my_set_user_godmode(pTouched)
-			damage-=damage_cut_portion
-
-		}
-
-		bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
-
-		sh_extra_damage(pTouched,owner,max_macro(1,floatround(damage)),
-			the_hitpoint,
-			_,_,_,
-			DMG_BULLET,
-			SH_NEW_DMG_SUPER_BULLET,
-			custom_dmg_id_l96,100);
 			
-
-		sh_screen_shake(pTouched,14.5,the_time/3.0,20.0)
-
-		sh_set_stun(pTouched,the_time/3.0)
-		unfade_screen_user(pTouched)
-		set_velocity_from_origin(pTouched,origin,SALOME_PROJECTILE_KNOCKBACK-(35.0*falloff_coeff))
-		
-		if((cvar_val(num,pcvar_track_on_hit)>0)&&(gatling_get_fx_num(pTouched)!=RADIOACTIVE)){
-				track_user(pTouched,owner,1,0.07,the_period,the_time,ORANGE,true)
-		}
-		
-		sh_set_user_xp(owner,floatround(distance)*(headshot?
-				cvar_val(num, pcvar_dmg_headshot_mult):1)*
-				cvar_val(num, pcvar_xp_distance_mult),true);
-		new random_number=generate_int(0,num_detected_poems-1)
-		
-		if(!is_user_bot(pTouched)){
-			send_poem_function(pTouched, poem_idx:random_number);
+			sh_chat_message(oid,gHeroID,"The bullet pierces godmode! %0.7f out of %0.7f damage absorbed, though",
+																						damage_cut_portion,
+																						damage)
 		}
 
-	
+		my_set_user_godmode(pTouched)
+		damage-=damage_cut_portion
+
 	}
-	gun_shot_decal(origin,true,pToucher)
 
+	bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
 
-	remove_entity_safe(pToucher)
+	sh_extra_damage(pTouched,oid,max_macro(1,floatround(damage)),
+		the_hitpoint,
+		_,_,_,
+		DMG_BULLET,
+		SH_NEW_DMG_SUPER_BULLET,
+		custom_dmg_id_l96,100);
+		
+
+	sh_screen_shake(pTouched,14.5,the_time/3.0,20.0)
+
+	sh_set_stun(pTouched,the_time/3.0)
+	unfade_screen_user(pTouched)
+	set_velocity_from_origin(pTouched,origin,SALOME_PROJECTILE_KNOCKBACK-(35.0*falloff_coeff))
 	
+	if((cvar_val(num,pcvar_track_on_hit)>0)&&(gatling_get_fx_num(pTouched)!=RADIOACTIVE)){
+			track_user(pTouched,oid,1,0.07,the_period,the_time,ORANGE,true)
+	}
+	
+	sh_set_user_xp(oid,floatround(distance)*(headshot?
+			cvar_val(num, pcvar_dmg_headshot_mult):1)*
+			cvar_val(num, pcvar_xp_distance_mult),true);
+	new random_number=generate_int(0,num_detected_poems-1)
+	
+	if(!is_user_bot(pTouched)){
+		send_poem_function(pTouched, poem_idx:random_number);
+	}
+	remove_entity_safe(pToucher)
+	return PLUGIN_CONTINUE
 }
+
 public plugin_precache()
 {
 

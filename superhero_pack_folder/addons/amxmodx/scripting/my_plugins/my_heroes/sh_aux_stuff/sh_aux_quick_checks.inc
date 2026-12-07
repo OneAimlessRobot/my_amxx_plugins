@@ -9,8 +9,11 @@ stock bool:sh_clients_are_same_team(id,attacker,&CsTeams:stored_id_team=CS_TEAM_
 	if(!is_user_connected(id)||!is_user_connected(attacker)){
 		return false
 	}
-	new CsTeams:the_stored_id_team=cs_get_user_team(attacker),
-			CsTeams:the_stored_attacker_team=cs_get_user_team(id)
+	static CsTeams:the_stored_id_team,
+			CsTeams:the_stored_attacker_team;
+	
+	the_stored_id_team = cs_get_user_team(attacker)
+	the_stored_attacker_team = cs_get_user_team(id)
 	
 	stored_id_team=the_stored_id_team;
 	stored_attacker_team=the_stored_attacker_team;
@@ -27,7 +30,8 @@ stock sh_get_player_counts(id,discriminate_team=1, &alive, &dead, bool:discrimin
 	alive = 0
 	dead = 0
 
-	new team = get_user_team(id)
+	static team;
+	team = get_user_team(id)
 	for (new i = 1; i < sh_maxplayers()+1; i++) {
 		if ((((i == id)&&(discriminate_self)) || !is_user_connected(i))){
 			

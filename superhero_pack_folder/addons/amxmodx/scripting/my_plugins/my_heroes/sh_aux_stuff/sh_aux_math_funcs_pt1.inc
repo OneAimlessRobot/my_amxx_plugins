@@ -230,12 +230,28 @@ stock vector_norm2d(Float:vec_result[2], Float:vec_in[2]) {
 }
 stock print_vector(Float:vec_in[3], id=0) {
 	
-	console_print(id,"Vector_print: (%0.7f, %0.7f, %0.7f)^n",vec_in[0],vec_in[1],vec_in[2])
+	if(id>=0){
+
+			(is_user_connected(id))
+						?
+		console_print(id,"Vector_print: (%0.7f, %0.7f, %0.7f)^n",vec_in[0],vec_in[1],vec_in[2])
+						:
+		server_print("Vector_print: (%0.7f, %0.7f, %0.7f)^n",vec_in[0],vec_in[1],vec_in[2])
 	
+	}
+
 }
 stock print_vector2d(Float:vec_in[2], id=0) {
 	
-	console_print(id,"Vector_print: (%0.7f, %0.7f)^n",vec_in[0],vec_in[1])
+	if(id>=0){
+
+			(is_user_connected(id))
+						?
+		console_print(id,"Vector_print: (%0.7f, %0.7f)^n",vec_in[0],vec_in[1])
+						:
+		server_print("Vector_print: (%0.7f, %0.7f)^n",vec_in[0],vec_in[1])
+	
+	}
 	
 }
 stock rotate_vector3(Float:vec_result[3], Float:vec_input[3], Float:angle_to_rotate_by_in_radians) {

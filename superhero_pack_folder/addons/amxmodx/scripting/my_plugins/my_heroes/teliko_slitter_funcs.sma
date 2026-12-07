@@ -316,9 +316,6 @@ public CmdStart(attacker, uc_handle)
 		return FMRES_IGNORED
 
 	}
-
-	if(sh_get_id_bit(attacker, SH_IS_SLEEPING)) return FMRES_IGNORED;
-
 	if ( !sh_get_user_has_hero(attacker,gHeroID)||
 			!sh_get_id_bit(attacker,SH_TELIKO_HOOK_IS_ON)
 			||
@@ -326,6 +323,13 @@ public CmdStart(attacker, uc_handle)
 		return FMRES_IGNORED
 	}
 
+	if(sh_get_stun(attacker)||(sh_get_id_bit(attacker,SH_USER_IS_FLYING))||sh_get_id_bit(attacker,SH_IS_SLEEPING)){
+		if(sh_get_id_bit(attacker, SH_USING_HOOK_ATTACK)){
+			stop_dragging(attacker)
+			
+		}
+		return FMRES_IGNORED;
+	}
 	new bool:is_dragging = bool:is_valid_ent(g_player_slitter[attacker])
 	if(sh_get_id_bit(attacker,SH_USING_HOOK_ATTACK)&&!is_dragging){
 

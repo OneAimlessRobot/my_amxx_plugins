@@ -14,6 +14,7 @@
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 
 #define PLUGIN "Superhero roberto mk2 pt2"
 #define VERSION "1.0.0"
@@ -76,6 +77,9 @@ public plugin_init(){
 	pcvar_fake_headshots_allowed_here = create_cvar("roberto_carlos_fake_headshots_on", "1")
 	
 	register_entity_as_wall_touchable(BALL_CLASSNAME,"FwdTouchWorld")
+	
+
+	register_forward(FM_ShouldCollide, "soccer_ball_should_collide")
 	register_custom_touchable(BALL_CLASSNAME,"ball_touch_player",player_vector,1)
 
 	init_gravity_pcvar()
@@ -129,70 +133,142 @@ public sh_round_end(){
 }
 public ball_touch_player(Ball, Player ) {
 
-	if(!is_valid_ent(Ball)) return
+	if(!is_valid_ent(Ball))
+	{
+		return PLUGIN_CONTINUE
 
-	new oid = entity_get_edict(Ball, EV_ENT_euser1)
-	if(is_user_alive(Player))
-	{		
-		new Float:origin[3]
-		entity_get_vector(Ball,EV_VEC_origin,origin)
-		//get pickability status
-		new ball_pickable=entity_get_int(Ball,EV_INT_iuser2)
-		if(sh_get_user_has_hero(Player,gHeroID)&&(Player==oid)&&ball_pickable&& BALL_RETRIEVE){
-			
-
-			sh_inc_id_custom_weapon_ammo_ammount(oid, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)
-			sh_chat_message(oid,gHeroID,"Youve picked up your ball back! You now have %d",
-											sh_get_id_custom_weapon_ammo_ammount(oid, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK))
-			
-			emit_sound(Ball,CHAN_AUTO,GENERIC_PICKUP_AMMO_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
-			remove_entity_safe(Ball);
-			return
-			
-		}
-		else if(!sh_clients_are_same_team(Player,oid)&&(Player!=oid)){
-
-			//get "touched someone" boolean
-			new touched_someone=entity_get_int(Ball,EV_INT_iuser3)
-			if(!touched_someone){
-				//set pickability status
-				static Float:velocity[3],
-						my_hitpoint_enum:the_hitpoint,
-						damage
-					
-				entity_get_vector(Ball,EV_VEC_vuser2,velocity)
-				entity_set_int(Ball,EV_INT_iuser2,true)
-				entity_set_int(Ball,EV_INT_iuser3,true)
-				set_velocity_from_origin(Player,origin,BALL_KNOCKBACK)
-
-				the_hitpoint= get_projectile_hit_hitpoint(Ball,
-										Player,
-										velocity,
-										cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
-				
-				damage=BALL_DMG
-				if(the_hitpoint==MY_HIT_HEAD){
-	
-					damage*=4;
-				}
-				else if((the_hitpoint==MY_HIT_LEFTARM)||(the_hitpoint==MY_HIT_RIGHTARM)){
-
-
-					sh_chat_message(oid,gHeroID,"EIO PANELEIRO! FOI MAO, CARALHO");
-				}
-
-				sh_extra_damage(Player,oid,damage,
-						the_hitpoint
-						,_,_,_,_,
-						SH_NEW_DMG_BLUNT_FORCE_TRAUMA,
-						custom_dmg_id_free_kick)
-				
-				sh_set_stun(Player,3.0)
-				emit_sound(0, CHAN_AUTO, cheers, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-				sh_chat_message(oid,gHeroID,"*WWWWWWWWHHHHHHOOOOOAAAAAAAHHHHHHH!!!!*");
-			}
-		}
 	}
+
+	if(!is_user_alive(Player))
+	{
+		return PLUGIN_CONTINUE
+
+	}
+	//get pickability status
+	static ball_pickable;
+	
+	ball_pickable = entity_get_int(Ball,EV_INT_iuser2)
+	
+	static oid;
+	
+	oid = entity_get_edict(Ball, EV_ENT_euser1)
+
+	if(!is_user_connected(oid)){
+
+		return PLUGIN_CONTINUE
+
+	}
+	if(!sh_get_user_has_hero(Player,gHeroID)||(Player!=oid)||!ball_pickable)
+	{
+		return PLUGIN_CONTINUE
+
+	}
+
+	sh_inc_id_custom_weapon_ammo_ammount(oid, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)
+	sh_chat_message(oid,gHeroID,"Youve picked up your ball back! You now have %d",
+									sh_get_id_custom_weapon_ammo_ammount(oid, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK))
+	
+	emit_sound(Ball,CHAN_AUTO,GENERIC_PICKUP_AMMO_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
+	
+	remove_entity_safe(Ball);
+
+	return PLUGIN_CONTINUE
+
+}
+public soccer_ball_should_collide(Player,Ball ) {
+
+	if(!pev_valid(Ball)){
+
+		return FMRES_IGNORED
+
+	}
+	static classname[128]
+
+	pev(Ball, pev_classname, classname, charsmax(classname))
+
+	if(!equal(BALL_CLASSNAME,classname)){
+
+
+		return FMRES_IGNORED
+		
+	}
+
+	if(!is_user_alive(Player)){
+
+		return FMRES_IGNORED
+
+	}
+	static oid;
+	
+	oid = entity_get_edict(Ball, EV_ENT_euser1)
+
+	if(!is_user_connected(oid)){
+		return FMRES_IGNORED
+	}
+	//get pickability status
+	new ball_pickable=entity_get_int(Ball,EV_INT_iuser2)
+	if(sh_clients_are_same_team(Player,oid)||(Player==oid)||ball_pickable){
+
+		return FMRES_IGNORED
+
+	}
+
+	static Float:origin[3]
+	entity_get_vector(Ball,EV_VEC_origin,origin)
+
+	/*
+	
+		get "touched someone" bitmask
+
+	*/
+	static touched_someone;
+	
+	touched_someone = entity_get_int(Ball,EV_INT_iuser3)
+
+	if(Get_BitVar(touched_someone,Player)){
+
+		return FMRES_IGNORED
+	}
+	//set pickability status
+	static Float:velocity[3],
+			my_hitpoint_enum:the_hitpoint,
+			damage
+		
+	entity_get_vector(Ball,EV_VEC_velocity,velocity)
+	entity_set_int(Ball,EV_INT_iuser2,true)
+
+	Set_BitVar(touched_someone,Player)
+	entity_set_int(Ball,EV_INT_iuser3,touched_someone)
+
+	set_velocity_from_origin(Player,origin,BALL_KNOCKBACK)
+
+	the_hitpoint= get_projectile_hit_hitpoint(Ball,
+							Player,
+							velocity,
+							cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
+	
+	damage=BALL_DMG
+	if(the_hitpoint==MY_HIT_HEAD){
+
+		damage*=4;
+	}
+	else if((the_hitpoint==MY_HIT_LEFTARM)||(the_hitpoint==MY_HIT_RIGHTARM)){
+
+
+		sh_chat_message(oid,gHeroID,"EIO PANELEIRO! FOI MAO, CARALHO");
+	}
+
+	sh_extra_damage(Player,oid,damage,
+			the_hitpoint
+			,_,_,_,_,
+			SH_NEW_DMG_BLUNT_FORCE_TRAUMA,
+			custom_dmg_id_free_kick)
+	
+	sh_set_stun(Player,3.0)
+	emit_sound(0, CHAN_AUTO, cheers, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+	sh_chat_message(oid,gHeroID,"*WWWWWWWWHHHHHHOOOOOAAAAAAAHHHHHHH!!!!*");
+
+	return FMRES_IGNORED
 }
 public bool:kick_ball(iPlugin,iParams)
 {
@@ -239,6 +315,7 @@ public bool:kick_ball(iPlugin,iParams)
 	static Float:mini_Velocity[3];
 	multiply_3d_vector_by_scalar(Velocity,1.0/BALL_SPEED,mini_Velocity);
 	multiply_3d_vector_by_scalar(mini_Velocity,50.0,mini_Velocity);
+	Origin[2]+=10.0
 	add_3d_vectors(Origin,mini_Velocity,Origin);
 	entity_set_origin(Ent, Origin)
 	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
@@ -256,11 +333,9 @@ public bool:kick_ball(iPlugin,iParams)
 	entity_set_float( Ent, EV_FL_fuser1, BALL_REM_TIME);
 	//set pickability status
 	entity_set_int( Ent, EV_INT_iuser2, false);
-	//set "tagged someone" boolean
-	entity_set_int( Ent, EV_INT_iuser3, false);
+	//set the enemy hit bitmask to zero
+	entity_set_int( Ent, EV_INT_iuser3, 0);
 
-
-	orient_entity_with_move_vector(Ent,EV_VEC_vuser2)
 						
 	emit_sound(id, CHAN_WEAPON, kicked, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	glow(Ent,LineColors[GREEN][0],LineColors[GREEN][1],LineColors[GREEN][2],255,10)
@@ -271,6 +346,7 @@ public bool:kick_ball(iPlugin,iParams)
 	
 	return true
 }
+
 
 //----------------------------------------------------------------------------------------------
 public ball_think(ent)
@@ -283,9 +359,18 @@ public ball_think(ent)
 	}
 
 	new id=entity_get_edict(ent, EV_ENT_euser1)
-	if ( !is_user_alive(id)||!sh_get_user_has_hero(id,gHeroID)) {
+	if ( !is_user_connected(id)){
+		
 		remove_entity_safe(ent)
 		return
+	}
+
+	if(!sh_get_user_has_hero(id,gHeroID)) {
+
+
+		remove_entity_safe(ent)
+		return
+
 	}
 	//get removal timer
 	new Float:removal_timer=entity_get_float( ent, EV_FL_fuser1);
@@ -350,7 +435,7 @@ public ball_think(ent)
 		set_pev(ent, pev_vuser1, newVelocity)
 	}
 
-	orient_entity_with_move_vector(ent,EV_VEC_vuser2)
+	orient_entity_with_move_vector(ent)
 
 
 	projectile_air_drag_update_speed(ent,BALL_DRAG_CONST,BALL_GRAVITY_MULT,BALL_PHYS_UPDATE_TIME)

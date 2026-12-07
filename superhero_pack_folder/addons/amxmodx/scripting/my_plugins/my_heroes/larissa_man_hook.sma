@@ -311,6 +311,14 @@ public CmdStart(attacker, uc_handle)
 			(sh_get_id_custom_weapon_ammo_ammount(attacker,SH_LARISSA_GUTTING_HOOKS)<=0)){
 		return FMRES_IGNORED;
 	}
+
+	if(sh_get_stun(attacker)||(sh_get_id_bit(attacker,SH_USER_IS_FLYING))||sh_get_id_bit(attacker,SH_IS_SLEEPING)){
+		if(sh_get_id_bit(attacker, SH_USING_HOOK_ATTACK)){
+			stop_dragging(attacker)
+			
+		}
+		return FMRES_IGNORED;
+	}
 	new bool:is_dragging = bool:is_valid_ent(g_player_hook[attacker])
 	if(sh_get_id_bit(attacker,SH_USING_HOOK_ATTACK)&&!is_dragging){
 

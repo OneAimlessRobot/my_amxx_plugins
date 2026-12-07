@@ -416,7 +416,6 @@ public _gross_kill_gibs_fx(iPlugins,iParm){
 
 			fx_blood_small(ivicOrigin,8)
 			fx_extra_blood(ivicOrigin)
-			fx_blood_large(ivExplodeAt,2)
 			fx_blood_small(ivicOrigin,4)
 		}
 		default:{
