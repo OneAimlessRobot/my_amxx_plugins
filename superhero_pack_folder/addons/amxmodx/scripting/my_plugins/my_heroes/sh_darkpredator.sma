@@ -427,14 +427,14 @@ public darkpred_esploop()
 {
 	if (!sh_is_active()) return
 	
-	new players[SH_MAXSLOTS]
-	new pnum, vec1[3]
-	new idring, id
+	static players[SH_MAXSLOTS],pnum
+	static vec1[3]
+	static idring, id
 	
 	gRadius = get_cvar_num("darkpred_radius")
 	gBright = get_cvar_num("darkpred_bright")
 	
-	get_players(players,pnum,"a")
+	get_players(players,pnum,"ah")
 	
 	for(new i = 0; i < pnum; i++) {
 		idring = players[i]

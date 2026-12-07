@@ -72,7 +72,7 @@ writeData(id)
 	gChangedHeroesMask = 0
 }
 //----------------------------------------------------------------------------------------------
-loadXP(id, const savekey[32])
+loadXP(id, const savekey[MAX_PLAYER_SAVE_KEY_LENGTH])
 {
 	static Right[1501], temp
 	Right[0] = '^0'
@@ -101,19 +101,29 @@ loadXP(id, const savekey[32])
 		gPlayerFlags[id] = str_to_num(Left)
 
 		// Now load in all the skills
-		powerCount = 0
+		static skills;
+		skills = 0
+		gPlayerPowers[id][0] = 0
 		maxPowers = min(get_pcvar_num(sh_maxpowers), SH_MAXLEVELS)
 
 		while ( Right[0] != '^0' && powerCount < maxPowers ) {
 			Left[0] = '^0'
 			argbreak(Right, Left, charsmax(Left), Right, charsmax(Right))
 			heroIndex = getHeroID(Left)
-			if ( -1 < heroIndex < gSuperHeroCount ) {
-				if ( getHeroLevel(heroIndex) <= playerLevel ) {
-					gPlayerPowers[id][0] = ++powerCount
-					gPlayerPowers[id][powerCount] = heroIndex
+			if ( -1 < heroIndex < gSuperHeroCount && getHeroLevel(heroIndex) <= playerLevel ) {
+				new init_fwd_ret_id:fwd_result=INIT_FWD_PASS
+				if(!ExecuteForward(fwd_HeroInit_Pre, fwd_result, id, heroIndex, SH_HERO_ADD)){
+
+					server_print("Hero init pre forward execution error!!!")
+					continue
+				}
+				if(fwd_result!=INIT_FWD_BLOCK){
+
+					gPlayerPowers[id][0] = ++skills
+					gPlayerPowers[id][skills] = heroIndex
 					initHero(id, heroIndex, SH_HERO_ADD)
 				}
+				
 			}
 		}
 	}

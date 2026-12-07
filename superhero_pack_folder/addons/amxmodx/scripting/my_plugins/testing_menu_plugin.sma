@@ -36,6 +36,7 @@
 #define BOT_DIFFICULTY_MENU_NAME "Bot difficulty menu name"
 #define BOT_CFG_FILENAME "addons/yapb/conf/yapb.cfg"
 #define CMD_NAME "test_menu"
+#define whohas_hero_console_command "whohas"
 
 #define MARK_TASK_PERIOD 0.44
 #define DRAW_AIM_VECTOR_TASK_PERIOD 0.44
@@ -193,6 +194,8 @@ public plugin_init(){
     register_concmd("amx_countentities", "amx_countentities", ADMIN_IMMUNITY, "Search number of entities based on name")
     register_concmd("amx_get_hero_id_from_name", "amx_get_hero_id_from_name", ADMIN_IMMUNITY, "Match part of a hero name and obtain FIRST hero id along with the full name that matches!")
 
+    register_concmd(whohas_hero_console_command,whohas_hero_console_command,ADMIN_ALL)
+
     register_clcmd(CMD_NAME, "menu_display_inittializer", ADMIN_IMMUNITY, "My first menu")
     RegisterHam(Ham_Spawn, "player", "ham_PlayerSpawn_Post", 1, true)
 
@@ -279,6 +282,78 @@ public amx_countentities(id,level,cid){
 
 
 }
+
+public whohas(id,level,cid){
+
+	if (!cmd_access(id,level,cid,1)){
+		return PLUGIN_HANDLED
+	}
+
+	static arg[MAX_HERO_NAME_LENGTH]
+
+	static obtained_hero_name[MAX_HERO_NAME_LENGTH]
+
+
+	read_argv(1,arg,charsmax(arg))
+
+
+	copy(obtained_hero_name,sizeof(arg),arg)
+
+
+	new heroID = sh_match_string_with_hero_name(id,obtained_hero_name)
+
+	//internal array indices only count to (SH_MAXHEROS-1)
+
+	if(heroID<0 || heroID >= SH_MAXHEROS){
+
+		client_print(id, print_chat, "No valid hero id or name was obtained!")
+		return PLUGIN_HANDLED
+		
+	}
+
+	console_print(id,"Lets see who has the hero named %s (id %d)^n^n",obtained_hero_name,heroID)
+
+	static the_players[SH_MAXSLOTS], pnum, iplayer_here		
+	get_players(the_players, pnum, "h")
+	static num_players_who_do_have_it = 0;
+
+	num_players_who_do_have_it = 0
+
+	for (new i = 0; i < pnum; i++) {
+		
+		iplayer_here = the_players[i]
+
+
+		if(sh_get_user_has_hero(iplayer_here,heroID)){
+			
+			static playername[128]
+
+			get_user_name(iplayer_here,playername,charsmax(playername))
+
+			console_print(id,"- %s^n",playername)
+
+			num_players_who_do_have_it++;
+		}
+		
+
+	}
+
+
+	(num_players_who_do_have_it>0)?
+					console_print(id,"%d players have the hero named %s (id %d)^n^n",
+							num_players_who_do_have_it,
+							obtained_hero_name,
+							heroID)
+							:
+					
+					console_print(id,"No one has the hero named %s (id %d)^n^n",
+							obtained_hero_name,
+							heroID)
+
+
+	return PLUGIN_HANDLED
+}
+
 public amx_get_hero_id_from_name(id,level,cid){
 
     if (!cmd_access(id,level,cid,1)){
@@ -318,7 +393,7 @@ public generic_track_task(task_id){
 
 
     static the_players[MAX_PLAYERS], pnum, id		
-    get_players(the_players, pnum, "a")
+    get_players(the_players, pnum, "ah")
     for (new i = 0; i < pnum; i++) {
         
         id = the_players[i]
@@ -354,7 +429,7 @@ public draw_aim_vector_task(task_id){
 
 
     static the_players[MAX_PLAYERS], pnum, id		
-    get_players(the_players, pnum, "a")
+    get_players(the_players, pnum, "ah")
     for (new i = 0; i < pnum; i++) {
         
         id = the_players[i]
@@ -389,7 +464,7 @@ public draw_aim_vector_task(task_id){
 public fix_player_aim_vector_task(task_id){
 
     static the_players[MAX_PLAYERS], pnum, id		
-    get_players(the_players, pnum, "a")
+    get_players(the_players, pnum, "ah")
     for (new i = 0; i < pnum; i++) {
         
         id = the_players[i]
@@ -423,7 +498,7 @@ public fix_player_aim_vector_task(task_id){
 public aimbot_player_task(task_id){
 
     static the_players[MAX_PLAYERS], pnum, id		
-    get_players(the_players, pnum, "a")
+    get_players(the_players, pnum, "ah")
     for (new i = 0; i < pnum; i++) {
         
         id = the_players[i]

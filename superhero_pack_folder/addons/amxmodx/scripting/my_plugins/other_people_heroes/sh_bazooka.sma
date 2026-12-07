@@ -556,8 +556,8 @@ make_rocket(id,icmd,iarg1,antimissile)
 		new found
 		new dist1 = 20000
 
-		new players[SH_MAXSLOTS], inum
-		get_players(players,inum,"a")
+		static players[SH_MAXSLOTS], inum
+		get_players(players,inum,"ah")
 		for(new i = 0 ;i < inum ;++i){
 			if(players[i] == id) continue
 
@@ -567,7 +567,7 @@ make_rocket(id,icmd,iarg1,antimissile)
 							||
 						sh_get_id_bit(players[i], SH_JETPACK_RUNNING)){
 
-				new temp[3]
+				static temp[3]
 				get_user_origin(players[i],temp)
 				dist1 = get_distance(temp,aimvec)
 				if(dist1 < dist){
@@ -601,8 +601,8 @@ make_rocket(id,icmd,iarg1,antimissile)
 		new dist = get_distance(notFloat_vOrigin,aimvec)
 		new found
 		new dist1 = 20000
-		new players[SH_MAXSLOTS], inum
-		get_players(players,inum,"a")
+		static players[SH_MAXSLOTS], inum
+		get_players(players,inum,"ah")
 		for(new i = 0 ;i < inum ;++i){
 			if(players[i] == id) continue
 
@@ -611,7 +611,7 @@ make_rocket(id,icmd,iarg1,antimissile)
 						sh_get_id_bit(players[i], SH_USING_ROPE)
 							||
 						sh_get_id_bit(players[i], SH_JETPACK_RUNNING)){
-				new temp[3]
+				static temp[3]
 				get_user_origin(players[i],temp)
 				dist1 = get_distance(temp,aimvec)
 				if(dist1 < dist){
@@ -939,8 +939,9 @@ public guide_rocket_het(args[])
 			args[7] = 0
 	}
 	else {
-		new players[SH_MAXSLOTS], inum
-		get_players(players,inum,"a")
+		
+		static players[SH_MAXSLOTS], inum
+		get_players(players,inum,"ah")
 		for(new i = 0 ;i < inum ;++i){
 			if(players[i] != id){
 				
@@ -950,7 +951,7 @@ public guide_rocket_het(args[])
 				
 				if(output){
 
-					new temp[3]
+					static temp[3]
 					get_user_origin(players[i],temp)
 					t_aimvec[t_jp][0] = temp[0]
 					t_aimvec[t_jp][1] = temp[1]
@@ -1116,14 +1117,15 @@ public guide_rocket_rope(args[])
 			args[7] = 0
 	}
 	else {
-		new players[SH_MAXSLOTS], inum
-		get_players(players,inum,"a")
+		
+		static players[SH_MAXSLOTS], inum
+		get_players(players,inum,"ah")
 		for(new i = 0 ;i < inum ;++i){
 			if(players[i] != id){
 				output = (sh_get_id_bit(args[6], SH_USING_HOOK_ATTACK) || sh_get_id_bit(args[6], SH_USING_ROPE))
 
 				if(output){
-					new temp[3]
+					static temp[3]
 					get_user_origin(players[i],temp)
 					t_aimvec[t_jp][0] = temp[0]
 					t_aimvec[t_jp][1] = temp[1]
@@ -1134,7 +1136,7 @@ public guide_rocket_rope(args[])
 			}
 		}
 		for(new i = 0 ;i < t_jp ;++i){
-			new temp[3]
+			static temp[3]
 			temp[0] = t_aimvec[i][0]
 			temp[1] = t_aimvec[i][1]
 			temp[2] = t_aimvec[i][2]

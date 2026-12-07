@@ -58,6 +58,7 @@ public plugin_init(){
 
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 	register_concmd(hero_incompatible_pairs_print,hero_incompatible_pairs_print,ADMIN_ALL)
+	
 
 	
 }
@@ -178,6 +179,7 @@ public sh_hero_incompatible_pairs_print(id,level,cid){
 
 	return PLUGIN_HANDLED
 }
+
 
 push_incompatibility_pair(hero_a,hero_b,const complain_sentence[COMPLAIN_SENTENCE_SIZE+1] = "Incompatible pair of heroes"){
 
