@@ -218,7 +218,7 @@ public amx_print_logs(id,level,cid){
 
 check_files_in_logs_directory(id, the_pattern_to_match_in_file_name[128]=""){
 
-    new basedir[128],
+    static basedir[128],
             logsdir[128],
             file_name[128],
             file_path_during_iteration[128],
@@ -228,6 +228,13 @@ check_files_in_logs_directory(id, the_pattern_to_match_in_file_name[128]=""){
             files_counted = 0,
             files_printed = 0,
             file_handle_during_pattern_iteration = 0
+
+
+    basedir[0] = 0
+    logsdir[0] = 0
+    file_name[0] = 0
+    file_path_during_iteration[0] = 0
+    line_buffer_for_sub_iteration[0] = any:0
 
     dirhandle = -1
 
@@ -240,7 +247,9 @@ check_files_in_logs_directory(id, the_pattern_to_match_in_file_name[128]=""){
     files_printed = 0
 
 
-    new strlen_for_pattern_to_match = strlen(the_pattern_to_match_in_file_name)
+    static strlen_for_pattern_to_match;
+    
+    strlen_for_pattern_to_match = strlen(the_pattern_to_match_in_file_name)
     get_basedir(basedir,charsmax(basedir))
 
     formatex(logsdir, charsmax(logsdir),"%s/logs/",basedir)
@@ -312,6 +321,12 @@ check_files_in_logs_directory(id, the_pattern_to_match_in_file_name[128]=""){
 
 
     }while((next_file(dirhandle,file_name,charsmax(file_name),the_file_type)))
+
+    if(files_counted<=0){
+
+        console_print(id, "^nWe have no logs in log directory %s!^n", logsdir)
+
+    }
     close_dir(dirhandle)
 
 
