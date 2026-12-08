@@ -113,6 +113,12 @@ public global_molly_fx_task(task_id){
 				if(sh_get_id_bit(pid, SH_IS_BURNING)) continue
 				if(sh_clients_are_same_team(pid,burn_structs[id][burn_og_burner])&&(!sh_friendlyfire_on())) continue
 
+				//oh my days...
+				if(pev_valid(id)!=2){
+
+					return
+
+				}
 				if(!ExecuteHam( Ham_FVisible,id,pid)){
 					
 					continue

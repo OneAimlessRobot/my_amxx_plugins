@@ -1020,6 +1020,13 @@ public sequoia_beam_terminal_think(ent_id){
     for( new i= 0;(i< numfound);i++){
 
         new pid = entlist[i];
+        //oh my days...
+        if(pev_valid(ent_id)!=2){
+
+            return PLUGIN_CONTINUE
+
+        }
+
         if( !is_user_alive(pid) ) continue
         if( pid == owner ) continue
 

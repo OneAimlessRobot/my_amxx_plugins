@@ -67,7 +67,7 @@ public sh_client_spawn(id)
 	}
 }
 public sh_gore_effect_pre(&gored_id, Float:vic_origin[3],Float:origin[3]){
-	if ( !sh_is_active() || !is_user_connected(gored_id)){
+	if ( !sh_is_active() || !is_user_alive(gored_id)){
 
 		return gore_fwd_pass
 	}

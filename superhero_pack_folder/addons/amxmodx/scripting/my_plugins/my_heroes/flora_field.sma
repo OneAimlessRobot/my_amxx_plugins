@@ -883,11 +883,23 @@ public apply_teleport(id,field_inside) {
 			for( new i= 0;(i< numfound);i++){
 			
 				new pid = entlist[i];
+
 				if(pid==id){
 
 					continue
 				}
 
+				if(!is_user_alive(pid)){
+
+					continue
+
+				}
+				//oh my days...
+				if(pev_valid(field_id)!=2){
+
+					return
+
+				}
 				if(!ExecuteHam( Ham_FVisible,field_id,pid)){
 					
 					continue
@@ -960,16 +972,12 @@ public field_think(ent)
 		for( new i= 0;(i< numfound);i++){
 		
 			new pid = entlist[i];
+
 			if(pid==owner){
 
 				continue
 			}
 
-			if(!ExecuteHam( Ham_FVisible,ent,pid)){
-				
-				continue
-
-			}
 			if(!is_user_alive(pid)){
 				if(is_user_connected(pid)){
 					set_render_with_color_const(pid,INVIS,1,10,_,0,_,_,_,_,_,PRIO_RENDER_INVISIBILITY)
@@ -977,6 +985,19 @@ public field_think(ent)
 				
 				continue
 			
+			}
+			//oh my days...
+			if(pev_valid(ent)!=2){
+
+				return
+
+			}
+				
+
+			if(!ExecuteHam( Ham_FVisible,ent,pid)){
+				
+				continue
+
 			}
 			if(sh_clients_are_same_team(pid,owner)){
 

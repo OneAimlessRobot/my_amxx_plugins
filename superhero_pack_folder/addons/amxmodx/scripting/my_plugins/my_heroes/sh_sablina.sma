@@ -629,6 +629,12 @@ public sablina_spike_think(ent_id){
 	for( new i= 0;(i< numfound);i++){
 
 		new pid = entlist[i];
+		//oh my days...
+		if(pev_valid(ent_id)!=2){
+
+			return PLUGIN_CONTINUE
+
+		}
 		if( !is_user_alive(pid) || (pid==owner_id) || sh_clients_are_same_team(pid,owner_id)){
 		
 			continue

@@ -1192,6 +1192,12 @@ grenade_apply_radius_effect(entity_id,owner_entity,sh_grenade_type:the_gren_type
 		if( !is_user_alive(pid) ) continue
 
 
+		//oh my days...
+		if(pev_valid(entity_id)!=2){
+
+			return
+
+		}
 		if(sh_clients_are_same_team(owner_entity,pid)) continue
 
 		if(!ExecuteHam( Ham_FVisible,entity_id,pid)){
@@ -1214,6 +1220,14 @@ public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gre
 	for( new i= 0;(i< numfound);i++){
 
 		new eid = entlist[i];
+
+		//oh my days...
+		if(pev_valid(field_ent)!=2){
+
+			return
+
+		}
+
 		if( !is_valid_ent(eid) ) continue
 		
 		if(!ExecuteHam( Ham_FVisible,field_ent,eid)){
@@ -1262,6 +1276,12 @@ public remove_fire_grenade_field_callback(field_ent,owner_ent,sh_grenade_type:th
 		new eid = entlist[i];
 		if( !is_valid_ent(eid) ) continue
 		
+		//oh my days...
+		if(pev_valid(field_ent)!=2){
+
+			return
+
+		}
 		if(!ExecuteHam( Ham_FVisible,field_ent,eid)){
 			
 			continue

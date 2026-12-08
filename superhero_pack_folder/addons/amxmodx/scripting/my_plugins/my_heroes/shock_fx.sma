@@ -135,6 +135,12 @@ shock_user(id,attacker, Float:the_time, bool:should_spread, Float:damage_to_do, 
 
 			new pid = entlist[i];
 			
+			//oh my days...
+			if(pev_valid(id)!=2){
+
+				return
+
+			}
 			if( !is_user_alive(pid) ) continue
 
 			if( (pid == attacker) && !spread_to_og_shocker) continue

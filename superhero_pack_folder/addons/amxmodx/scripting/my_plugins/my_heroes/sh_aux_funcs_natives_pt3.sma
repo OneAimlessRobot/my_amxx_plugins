@@ -414,6 +414,12 @@ public _explosion(iPlugins,iParams){
 			continue
 		
 		}
+		//oh my days...
+		if(pev_valid(ent_id)!=2){
+
+			return num_ents_affected
+
+		}
 		if(pid!=owner_id){
 			if(cs_get_user_team(pid)==idTeam){
 				continue
@@ -521,6 +527,12 @@ public _explosion_custom_entity(iPlugins,iParams){
 		entity_hp_left = 0.0
 		new eid = entlist[i];
 		
+		//oh my days...
+		if(pev_valid(ent_id)!=2){
+
+			return num_ents_affected
+
+		}
 		if(!is_valid_ent(eid)){
 			continue
 		

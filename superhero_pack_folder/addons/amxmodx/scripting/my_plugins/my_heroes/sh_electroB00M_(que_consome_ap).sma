@@ -128,6 +128,12 @@ public ElectroB00M_loop(task_id)
 					
 					x_attacked = the_players_attacked[j]
 					
+					//oh my days...
+					if(pev_valid(id)!=2){
+
+						return
+
+					}
 					if(!ExecuteHam( Ham_FVisible,id,x_attacked)){
 						
 						continue

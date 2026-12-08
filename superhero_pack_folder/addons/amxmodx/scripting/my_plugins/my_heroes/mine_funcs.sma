@@ -225,6 +225,14 @@ public mine_think(mine_id){
 		if((get_user_team(attacker) == get_user_team(pid))){
 			continue;
 		}
+
+		//oh my days...
+		if(pev_valid(mine_id)!=2){
+
+			return
+
+		}
+		
 		if(!ExecuteHam( Ham_FVisible,mine_id,pid)){
 			
 			continue

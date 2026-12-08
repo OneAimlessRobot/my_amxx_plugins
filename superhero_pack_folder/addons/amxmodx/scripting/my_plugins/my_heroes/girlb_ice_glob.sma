@@ -392,6 +392,12 @@ public player_on_ice_glob_checks(ent_id){
 				
 				new field= entlist[fid]
 
+				//oh my days...
+				if(pev_valid(field)!=2){
+
+					return PLUGIN_CONTINUE
+
+				}
 				//check if field landed on ground
 				static bool:has_landed;
 				has_landed = bool:pev(field, pev_iuser1)

@@ -236,13 +236,19 @@ maria_heal_loop(id){
 	for(new p=0;p<num_found;p++){
 		new i=entlist[p]
 
+		//oh my days...
+		if(!is_user_alive(id)){
+
+			return
+
+		}
+		if(!is_user_alive(i)||(i==id)) continue;
+
 		if(!ExecuteHam( Ham_FVisible,id,i)){
 			
 			continue
 
 		}
-		if(!is_user_alive(i)||(i==id)) continue;
-
 		new max_hp_to_check= sh_get_max_hp(i)
 
 		if((get_user_health(i)>=max_hp_to_check)){

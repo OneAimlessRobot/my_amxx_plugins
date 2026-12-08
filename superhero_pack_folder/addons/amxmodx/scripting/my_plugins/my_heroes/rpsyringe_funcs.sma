@@ -171,7 +171,13 @@ public seringa_toqueta_de_entiteta(pToucher, pTouched) {
 	{		
 		new pid = entlist[i];
 		if( !is_user_alive(pid) ) continue
-		
+
+		//oh my days...
+		if(pev_valid(pToucher)!=2){
+
+			return
+
+		}
 		if(!ExecuteHam( Ham_FVisible,pToucher,pid)){
 			
 			continue
