@@ -440,3 +440,4 @@ squeek/sqk_hunt1.wav
 squeek/sqk_hunt2.wav
 squeek/sqk_hunt3.wav
 squeek/sqk_deploy1.wav
+shmod/frostnova.wav

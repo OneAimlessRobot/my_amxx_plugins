@@ -94,7 +94,7 @@ new const attack_phase_names[attack_phase][128]={
 
 }
 
-#define SEQUOIA_SOUND "shmod/sacana/ghostly_acknowledgement.wav"
+#define SEQUOIA_SOUND "shmod/zatana/ghostly_acknowledgement.wav"
 
 new Float:g_sequoia_look_direction[SH_MAXSLOTS+1][3],
         g_sequoia_current_aimed_at_player[SH_MAXSLOTS+1],
