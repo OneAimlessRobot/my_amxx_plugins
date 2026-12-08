@@ -265,4 +265,64 @@ This grenade currently travels at 945.46 speed!
 
 */
 
+/*
 
+
+ok oh naw
+
+This last comment saved my life
+
+
+**View Full Version : ["developer 2" console command](https://forums.alliedmods.net/showthread.php?t=281297)**
+**Krtola**
+04-08-2016, 05:45
+When I wryte this and then check console I get this warning.Can anybody tell me more about this stuff?\
+\
+WARNING! biohazard/predator_victim2.wav is causing runtime sample conversion!\
+WARNING! biohazard/predator_attacker2.wav is causing runtime sample conversion!\
+WARNING! biohazard/tripmine_button.wav is causing runtime sample conversion!\
+WARNING! biohazard/tripmine_Electronic_Scanner.wav is causing runtime sample conversion!\
+WARNING! weapons/jet_fire_update.wav is causing runtime sample conversion!\
+WARNING! weapons/wristcompbutton.wav is causing runtime sample conve\
+\
+\
+Decals must hit mod_brush!\
+Decals must hit mod_brush!\
+Decals must hit mod_brush!\
+Decals must hit mod_brush!\
+Decals must hit mod_brush!\
+Decals must hit mod_brush!\
+Decals must hit mod_brush!\
+Decals must hit mod_brush!\
+Decals must hit mod_brush!\
+Decals must hit mod_brush!\
+Decals must hit mod_brush!\
+Decals must hi
+**Depresie**
+04-08-2016, 08:10
+Idk about the second errors, but are these causing any crashes?\
+About the first part, are you sure those sounds are converted to the required sample rate?
+**Krtola**
+04-08-2016, 08:23
+Idk about the second errors, but are these causing any crashes?\
+About the first part, are you sure those sounds are converted to the required sample rate?\
+\
+Crash every few days. But I dont know the crash reason.\
+About sounds,maybe I make bad convert from mp3 in wav. Anyway,that sounds work ok in game.\
+Can you tell me allowed sample rate for wav?
+**NiHiLaNTh**
+04-08-2016, 09:52
+First warning\
+\
+\
+The warnings a saying it isn't a 22khz 16 bit wav, so we are having to do a tiny bit more work to load them, nothing to worry about.
+**Depresie**
+04-08-2016, 09:57
+About the crashes every few days, idk if arkshine is right or not... but here is what he said\
+\
+\
+Well, as it says, you have a RAM consumption limit set on your server, and your server did go over that limit.\
+Which is not surprising, having 60hr uptime considering how shitty is GoldSrc (memory leaked, etc) is pretty suicidal. You should always fully restart your server at least each 24h, especially when you have a lot of players and big mods.
+
+
+*/
