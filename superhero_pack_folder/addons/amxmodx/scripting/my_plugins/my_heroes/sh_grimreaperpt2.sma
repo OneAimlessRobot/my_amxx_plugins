@@ -73,6 +73,7 @@ public plugin_init()
 	RegisterHam(Ham_Weapon_SecondaryAttack, "weapon_knife", "swing_scythe",_,true)
 	RegisterHam(Ham_Weapon_PrimaryAttack, "weapon_knife", "swing_scythe_post",1,true)
 	RegisterHam(Ham_Weapon_SecondaryAttack, "weapon_knife", "swing_scythe_post",1,true)
+	register_forward(FM_EmitSound, "fw_EmitSound");
 
 }
 
@@ -261,12 +262,23 @@ sh_chat_message(Att,gHeroID,"Your swing missed!!!!!")
 }
 swing_func(id){
 
-
-	emit_sound(id, CHAN_WEAPON, GRIM_SWING_SFX, 1.0, 0.0, 0, PITCH_NORM)
-
 	swing_connected(id)
 }
 
+//----------------------------------------------------------------------------------------------
+public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags, pitch)
+{
+	if ( !is_user_connected(id) || !sh_get_user_has_hero(id,gHeroID) || !sh_is_active() || !sh_get_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING)){
+		return FMRES_IGNORED;
+	}
+		
+	if ( sample[0] == 'w' && sample[6] == 's' && sample[8] == 'k' && sample[13] == '_' && sample[14] != 'd' )	//9 sounds dealing with knife, 1 of which not useful
+	{
+		engfunc(EngFunc_EmitSound, id, channel, GRIM_SWING_SFX, volume, attn, flags, pitch);
+		return FMRES_SUPERCEDE;
+	}
+	return FMRES_IGNORED;
+}
 public plugin_precache()
 {
 if ( file_exists(gModelScythe) ) {

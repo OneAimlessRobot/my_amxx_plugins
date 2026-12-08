@@ -63,6 +63,7 @@
 
 
 #define LANCIRANO_COCK_SOUND "weapons/lancirano/lancirano_cockback.wav"
+#define LANCIRANO_SOUND "weapons/lancirano/lancirano_fire.wav"
 
 enum cs_grenade_animation_sequences{
 
@@ -2172,11 +2173,8 @@ grenade_flags_and_fields[Ent][lancirano_fuse] = calculate_lancirano_fuse(id,the_
 grenade_flags_and_fields[Ent][insta_player_decision] = sh_grenade_structs_arr[the_type][should_insta_on_player_touch]
 grenade_flags_and_fields[Ent][insta_world_decision] = sh_grenade_structs_arr[the_type][should_insta_on_world]
 
-if(!was_user_lancirano){
+emit_sound(id, CHAN_WEAPON, !was_user_lancirano?THROWABLE_LAUNCH_SFX:LANCIRANO_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
-	emit_sound(id, CHAN_WEAPON, THROWABLE_LAUNCH_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-
-}
 gren_trail_fx(Ent,the_type)
 
 //set curr grenade touched wall -> 0 as a start
@@ -2530,6 +2528,8 @@ engfunc(EngFunc_PrecacheSound, LANCIRANO_COCK_SOUND)
 
 engfunc(EngFunc_PrecacheModel, LANCIRANO_V_MODEL)
 
+engfunc(EngFunc_PrecacheSound, LANCIRANO_SOUND)
+
 engfunc(EngFunc_PrecacheModel, LANCIRANO_P_MODEL)
 
 engfunc(EngFunc_PrecacheModel, LANCIRANO_P_MODEL)
@@ -2716,7 +2716,7 @@ bool:gren_effect_neutral(grenade_ent, sh_grenade_type:gren_type, Float:the_origi
 						0.04*sh_grenade_structs_arr[gren_type][blast_radius])
 
 			explosion(-1,grenade_ent,sh_grenade_structs_arr[gren_type][blast_radius],100.0,2000.0,0,1,_,explosion_sfx_show_nothing,
-								_,_,_,_,_,false)
+								_,_,_,_,_,true)
 			return false
 		}
 		default:{

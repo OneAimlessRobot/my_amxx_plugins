@@ -3,6 +3,7 @@
 #define I_WANT_MISC_FUNCS
 #define I_WANT_CUSTOM_WEAPONS
 #define I_WANT_PDATA_ALIASES
+#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "h_rifle_inc/sh_h_rifle.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
@@ -302,9 +303,10 @@ public fw_TraceAttack(Ent, Attacker, Float:Damage, Float:Dir[3], ptr, DamageType
 		
 	get_tr2(ptr, TR_vecEndPos, flEnd)
 	get_tr2(ptr, TR_vecPlaneNormal, vecPlane)		
-			
-	make_bullet(Attacker, flEnd)
-		
+	
+	if(is_entity_brush(Ent)){
+		make_bullet(Attacker, flEnd,float(H_RIFLE_DAMAGE))
+	}
 	SetHamParamFloat(3, float(H_RIFLE_DAMAGE))
 		
 	return HAM_HANDLED	

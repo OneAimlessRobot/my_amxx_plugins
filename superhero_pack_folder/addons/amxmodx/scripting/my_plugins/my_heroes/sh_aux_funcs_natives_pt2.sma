@@ -375,7 +375,7 @@ public _anime_kill_fx(iPlugins, iParams){
 
 	get_array_f(1,origin,3)
 
-	message_begin(MSG_ALL, SVC_TEMPENTITY) 
+	message_begin(MSG_BROADCAST, SVC_TEMPENTITY) 
 	write_byte(10)	// TE_LAVASPLASH 
 	write_coord_f(origin[0]) 
 	write_coord_f(origin[1]) 

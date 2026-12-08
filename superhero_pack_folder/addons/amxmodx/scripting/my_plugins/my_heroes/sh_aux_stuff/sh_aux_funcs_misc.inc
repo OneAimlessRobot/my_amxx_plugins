@@ -42,7 +42,7 @@ stock progressBar(id, seconds)
 //----------------------------------------------------------------------------------------------
 stock progressBar(id, seconds)
 {
-	message_begin(MSG_ONE, g_msgBarTime, {0,0,0}, id)
+	message_begin(MSG_ONE_UNRELIABLE, g_msgBarTime, {0,0,0}, id)
 	write_byte(seconds)
 	write_byte(0)
 	message_end()
@@ -66,7 +66,7 @@ stock native_playanim(id,anim)
 		return
 	}
 	set_pev(id, pev_weaponanim, anim)
-	message_begin(MSG_ONE, SVC_WEAPONANIM, {0, 0, 0}, id)
+	message_begin(MSG_ONE_UNRELIABLE, SVC_WEAPONANIM, {0, 0, 0}, id)
 	write_byte(anim)
 	write_byte(pev(id, pev_body))
 	message_end()
@@ -390,7 +390,7 @@ stock bool: can_see_fm( iEntity1, iEntity2 ) {
 }
 
 
-stock my_get_aim_origin(index, Float:origin[3]) {
+stock my_get_aim_origin(index, Float:origin[3], &aiming_ent = -1, &body_hit = 0) {
 	
 	static Float:start[3], Float:view_ofs[3];
 	
@@ -422,11 +422,16 @@ stock my_get_aim_origin(index, Float:origin[3]) {
 	engfunc(EngFunc_TraceLine, start, dest, 0, index, tr);
 	
 	get_tr2(tr, TR_vecEndPos, origin);
+
+	aiming_ent = get_tr2(tr, TR_pHit)
+
+	body_hit = get_tr2(tr, TR_iHitgroup)
 	
 	free_tr2(tr)
 
 	return 1;
 }
+
 #define my_remove_entity_safe(%1) engfunc(EngFunc_RemoveEntity, %1)
 
 stock bool:my_is_ent_visible(index, entity, ignoremonsters = 0, debug_val = 0) {
@@ -634,7 +639,7 @@ stock bool:is_entity_brush(ent_id){
 	static model_name[48]
 
 	entity_get_string(ent_id, EV_SZ_model, model_name, charsmax(model_name))
-	if( contain(model_name, "*") != -1 ) {
+	if( model_name[0] == '*') {
 		return true
 	}
 
@@ -802,14 +807,29 @@ stock fake_smoke(id, trace_result, sprite_id)
 	message_end()
 }
 
-stock make_bullet(id, Float:Origin[3])
+stock make_bullet(id, Float:Origin[3], Float:Damage = 70.0)
 {
-	// Find target
-	new decal = random_num(38, 42)
-	const loop_time = 2
+	static decal;
 	
+	decal = random_num(38, 42)
+	
+	static loop_time = 0;
+
+	loop_time = 1;
+	
+	if(Damage > 100.0){
+	
+		loop_time = 2
+	}
+
+	static Float:dummy_vector_here[3]
+
 	static Body, Target
-	get_user_aiming(id, Target, Body, 999999)
+	
+	Body = 0
+	Target = 0
+
+	my_get_aim_origin(id, dummy_vector_here, Target, Body)
 	
 	if(is_user_connected(Target))
 		return

@@ -334,7 +334,9 @@ public fw_TraceAttack_World(Victim, Attacker, Float:Damage, Float:Direction[3], 
 	get_tr2(Ptr, TR_vecEndPos, flEnd)
 	get_tr2(Ptr, TR_vecPlaneNormal, vecPlane)		
 	
-	make_bullet(Attacker, flEnd)
+	if(is_entity_brush(Victim)){
+		make_bullet(Attacker, flEnd,Damage)
+	}
 	fake_smoke(Attacker, Ptr, g_SmokePuff_Id)
 
 		

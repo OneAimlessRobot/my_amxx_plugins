@@ -120,7 +120,7 @@ public fw_traceline(Float:v1[3],Float:v2[3],noMonsters,id, trace)
 	if(DEBUG){
 
 		sh_chat_message(id,gHeroID,"Which entity did we hit? %d What about the bodypart? %s",ent,hitpoint_names[the_bodypart])
-		laser_line(id,v1,flMyAim,false, sh_custom_color:{RED,RED,RED},false,false,false)
+		laser_line(id,v1,flMyAim,false, sh_custom_color:{RED,RED,RED},true,false,false)
 	
 	}
 	

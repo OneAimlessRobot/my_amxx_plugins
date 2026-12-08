@@ -308,7 +308,7 @@ public StartNVG(id)
 {
 	if ( !sh_get_user_has_hero(id,gHeroID) || !sh_is_active() || !is_user_alive(id) ) return
 	
-	message_begin(MSG_ONE, NVGToggle, {0,0,0}, id)
+	message_begin(MSG_ONE_UNRELIABLE, NVGToggle, {0,0,0}, id)
 	write_byte( 0 )
 	message_end()
 	
@@ -338,7 +338,7 @@ public RunNVG(id)
 	get_user_origin(id,origin)
 	
 	//NVG Entity
-	message_begin(MSG_ONE,SVC_TEMPENTITY,{0,0,0},id)
+	message_begin(MSG_ONE_UNRELIABLE,SVC_TEMPENTITY,{0,0,0},id)
 	write_byte(27)			//entity type
 	write_coord(origin[0])	//x
 	write_coord(origin[1])	//y
@@ -366,7 +366,7 @@ public RunRedNVG(id)
 	entity_get_vector(id,EV_VEC_origin,origin)
 	
 	//NVG Entity
-	message_begin(MSG_ONE,SVC_TEMPENTITY,{0,0,0},id)
+	message_begin(MSG_ONE_UNRELIABLE,SVC_TEMPENTITY,{0,0,0},id)
 	write_byte(27)			//entity type
 	write_coord_f(origin[0])	//x
 	write_coord_f(origin[1])	//y
@@ -548,7 +548,7 @@ if ( has_hero  && weapon == CSW_SCOUT && is_user_alive(id) && ( g_huntTimer[atta
 	
 	
 	// beeeg explody!
-	message_begin(MSG_ALL, SVC_TEMPENTITY)
+	message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
 	write_byte(3)			// TE_EXPLOSION
 	write_coord(origin[0])
 	write_coord(origin[1])
@@ -560,7 +560,7 @@ if ( has_hero  && weapon == CSW_SCOUT && is_user_alive(id) && ( g_huntTimer[atta
 	message_end()
 	
 	// do turn down that awful racket..to be replaced by a blood spurt!
-	message_begin(MSG_ALL, SVC_TEMPENTITY)
+	message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
 	write_byte(10)	// TE_LAVASPLASH
 	write_coord(origin[0])
 	write_coord(origin[1])

@@ -996,73 +996,68 @@ public powerup_effect(parm[])
 	if ( !is_user_alive(id) ) return
 
 	new Size = parm[1]
-	new players[SH_MAXSLOTS], pnum
-	new idOthers, Origin[3]
 
-	get_players(players, pnum, "ah")
 
-	// Show a powerup to all alive players except the one being powered up.
-	for (new i = 0; i < pnum; i++) {
-		idOthers = players[i]
-		if ( !is_user_alive(idOthers) ) continue
 
-		get_user_origin(id, Origin)
 
-		// power up sprite - additive sprite, plays 1 cycle
-		message_begin(MSG_ONE, SVC_TEMPENTITY, Origin, idOthers)
-		write_byte(17)			// TE_SPRITE
-		write_coord(Origin[0])	// center position
-		write_coord(Origin[1])
-		write_coord(Origin[2]+20)
-		write_short(g_spritePowerUp)	// sprite index
-		write_byte(Size)		// scale in 0.1's
-		write_byte(50)			// brightness
-		message_end()
+	static Origin[3]
 
-		// power up sprite - additive sprite, plays 1 cycle
-		message_begin(MSG_ONE, SVC_TEMPENTITY, Origin, idOthers)
-		write_byte(17)			// TE_SPRITE
-		write_coord(Origin[0]+5) // center position
-		write_coord(Origin[1])
-		write_coord(Origin[2]+20)
-		write_short(g_spritePowerUp)	// sprite index
-		write_byte(Size)		// scale in 0.1's
-		write_byte(50)			// brightness
-		message_end()
+	get_user_origin(id, Origin)
 
-		// power up sprite - additive sprite, plays 1 cycle
-		message_begin(MSG_ONE, SVC_TEMPENTITY, Origin, idOthers)
-		write_byte(17)			// TE_SPRITE
-		write_coord(Origin[0]-5)	// center position
-		write_coord(Origin[1])
-		write_coord(Origin[2]+20)
-		write_short(g_spritePowerUp)	// sprite index
-		write_byte(Size)		// scale in 0.1's
-		write_byte(50)			// brightness
-		message_end()
+	// power up sprite - additive sprite, plays 1 cycle
+	message_begin(MSG_BROADCAST, SVC_TEMPENTITY, Origin)
+	write_byte(17)			// TE_SPRITE
+	write_coord(Origin[0])	// center position
+	write_coord(Origin[1])
+	write_coord(Origin[2]+20)
+	write_short(g_spritePowerUp)	// sprite index
+	write_byte(Size)		// scale in 0.1's
+	write_byte(50)			// brightness
+	message_end()
 
-		// power up sprite - additive sprite, plays 1 cycle
-		message_begin(MSG_ONE, SVC_TEMPENTITY, Origin, idOthers)
-		write_byte(17)			// TE_SPRITE
-		write_coord(Origin[0])	// center position
-		write_coord(Origin[1]+5)
-		write_coord(Origin[2]+10)
-		write_short(g_spritePowerUp)	// sprite index
-		write_byte(Size)		// scale in 0.1's
-		write_byte(50)			// brightness
-		message_end()
+	// power up sprite - additive sprite, plays 1 cycle
+	message_begin(MSG_BROADCAST, SVC_TEMPENTITY, Origin)
+	write_byte(17)			// TE_SPRITE
+	write_coord(Origin[0]+5) // center position
+	write_coord(Origin[1])
+	write_coord(Origin[2]+20)
+	write_short(g_spritePowerUp)	// sprite index
+	write_byte(Size)		// scale in 0.1's
+	write_byte(50)			// brightness
+	message_end()
 
-		// power up sprite - additive sprite, plays 1 cycle
-		message_begin(MSG_ONE, SVC_TEMPENTITY, Origin, idOthers)
-		write_byte(17)			// TE_SPRITE
-		write_coord(Origin[0])	// center position
-		write_coord(Origin[1]-5)
-		write_coord(Origin[2]+10)
-		write_short(g_spritePowerUp)	// sprite index
-		write_byte(Size)		// scale in 0.1's
-		write_byte(50)			// brightness
-		message_end()
-	}
+	// power up sprite - additive sprite, plays 1 cycle
+	message_begin(MSG_BROADCAST, SVC_TEMPENTITY, Origin)
+	write_byte(17)			// TE_SPRITE
+	write_coord(Origin[0]-5)	// center position
+	write_coord(Origin[1])
+	write_coord(Origin[2]+20)
+	write_short(g_spritePowerUp)	// sprite index
+	write_byte(Size)		// scale in 0.1's
+	write_byte(50)			// brightness
+	message_end()
+
+	// power up sprite - additive sprite, plays 1 cycle
+	message_begin(MSG_BROADCAST, SVC_TEMPENTITY, Origin)
+	write_byte(17)			// TE_SPRITE
+	write_coord(Origin[0])	// center position
+	write_coord(Origin[1]+5)
+	write_coord(Origin[2]+10)
+	write_short(g_spritePowerUp)	// sprite index
+	write_byte(Size)		// scale in 0.1's
+	write_byte(50)			// brightness
+	message_end()
+
+	// power up sprite - additive sprite, plays 1 cycle
+	message_begin(MSG_BROADCAST, SVC_TEMPENTITY, Origin)
+	write_byte(17)			// TE_SPRITE
+	write_coord(Origin[0])	// center position
+	write_coord(Origin[1]-5)
+	write_coord(Origin[2]+10)
+	write_short(g_spritePowerUp)	// sprite index
+	write_byte(Size)		// scale in 0.1's
+	write_byte(50)			// brightness
+	message_end()
 }
 //----------------------------------------------------------------------------------------------
 public sh_round_end()

@@ -306,7 +306,7 @@ public fw_TraceAttack(Ent, Attacker, Float:Damage, Float:Dir[3], ptr, DamageType
 	
 
 	if(is_entity_brush(Ent)){
-		make_bullet(Attacker, flEnd)
+		make_bullet(Attacker, flEnd,Damage)
 	}
 	fake_smoke(Attacker, ptr, g_SmokePuff_Id)
 	

@@ -139,7 +139,7 @@ public _ammo_hud(iPlugins, iParams){
 
 	if(sw)
 	{
-		message_begin( MSG_ONE, gMsgID_Status_icon, {0,0,0}, id )
+		message_begin( MSG_ONE_UNRELIABLE, gMsgID_Status_icon, {0,0,0}, id )
 		write_byte( ICON_SHOW ) // status
 		write_string( s_sprite ) // sprite name
 		write_byte( 0 ) // red
@@ -149,7 +149,7 @@ public _ammo_hud(iPlugins, iParams){
 	}
 	else
 	{
-		message_begin( MSG_ONE, gMsgID_Status_icon, {0,0,0}, id )
+		message_begin( MSG_ONE_UNRELIABLE, gMsgID_Status_icon, {0,0,0}, id )
 		write_byte( ICON_HIDE ) // status
 		write_string( s_sprite ) // sprite name
 		write_byte( 0 ) // red
@@ -497,7 +497,7 @@ public _fade_screen_user(iPlugins, iParams){
 
 	new id=get_param(1)
 
-	message_begin(MSG_ONE, g_msgFade, {0,0,0}, id); // use the magic #1 for "one client" 
+	message_begin(MSG_ONE_UNRELIABLE, g_msgFade, {0,0,0}, id); // use the magic #1 for "one client" 
 	write_short(0); // fade lasts this long duration 
 	write_short(0); // fade lasts this long hold time 
 	write_short(SH_FFADE_IN); // fade type 
@@ -512,7 +512,7 @@ public _unfade_screen_user(iPlugins, iParams){
 
 	new id=get_param(1)
 
-	message_begin(MSG_ONE, g_msgFade, {0,0,0}, id); // use the magic #1 for "one client"  
+	message_begin(MSG_ONE_UNRELIABLE, g_msgFade, {0,0,0}, id); // use the magic #1 for "one client"  
 	write_short(1<<12); // fade lasts this long duration  
 	write_short(1<<8); // fade lasts this long hold time  
 	write_short(SH_FFADE_MODULATE); // fade type
@@ -916,7 +916,7 @@ public _set_damage_icon(iPlugins, iParams){
 
 	new Float:the_remove_timer=get_param_f(5)
 
-	message_begin(MSG_ONE, gMsgID_Status_icon, {0,0,0}, id)
+	message_begin(MSG_ONE_UNRELIABLE, gMsgID_Status_icon, {0,0,0}, id)
 	write_byte(hide_show_or_flash)				// status (0=hide, 1=show, 2=flash)
 	write_string(damage_icon_strings_arr[the_icon_type_to_show])	// sprite name
 	write_byte(color[0])		// red
@@ -969,7 +969,7 @@ public remove_damage_icon_task(array[],id){
 	
 	if(!is_user_connected(id)) return
 
-	message_begin(MSG_ONE, gMsgID_Status_icon, {0,0,0}, id)
+	message_begin(MSG_ONE_UNRELIABLE, gMsgID_Status_icon, {0,0,0}, id)
 	write_byte(0)				// status (0=hide, 1=show, 2=flash)
 	write_string(damage_icon_strings_arr[the_icon_to_remove])	// sprite name
 	write_byte(0)		// red

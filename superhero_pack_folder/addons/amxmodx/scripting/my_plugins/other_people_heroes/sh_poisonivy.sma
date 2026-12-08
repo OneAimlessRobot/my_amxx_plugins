@@ -190,7 +190,7 @@ public poisonivy_loop()
 				get_user_origin(id, origin)
 
 				// Poison HUD Icon
-				message_begin(MSG_ONE, gmsgIcon, {0,0,0}, id)
+				message_begin(MSG_ONE_UNRELIABLE, gmsgIcon, {0,0,0}, id)
 				write_byte(1)				// status (0=hide, 1=show, 2=flash)
 				write_string("dmg_poison")	// sprite name
 				write_byte(0)		// red

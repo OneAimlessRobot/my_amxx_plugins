@@ -181,7 +181,7 @@ public _sh_freeze_user(iPlugins,iParams){
 	emit_sound(id, CHAN_WEAPON, FROZEN_SFX, 1.0, ATTN_NORM, 0, PITCH_NORM)
 
 	//Make the screen blue
-	message_begin(MSG_ONE, get_user_msgid("ScreenFade"), {0,0,0}, id)
+	message_begin(MSG_ONE_UNRELIABLE, get_user_msgid("ScreenFade"), {0,0,0}, id)
 	write_short(~0)
 	write_short(~0)
 	write_short(0x0004)
@@ -206,7 +206,7 @@ unfreeze_user(id){
 		
 		remove_glow_user(id,PRIO_RENDER_EFFECT_ACTIVE,_,kRenderNormal);
 
-		message_begin(MSG_ONE, get_user_msgid("ScreenFade"), {0,0,0}, id)
+		message_begin(MSG_ONE_UNRELIABLE, get_user_msgid("ScreenFade"), {0,0,0}, id)
 		write_short(1<<10)
 		write_short(1<<10)
 		write_short(0x0000)

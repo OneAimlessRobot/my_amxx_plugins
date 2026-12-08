@@ -286,7 +286,7 @@ public darkpred_damage(id)
 		set_user_rendering(id, kRenderFxFadeSlow, 255, 255, 255, kRenderTransColor, 4); 
 		
 		// beeeg explody! 
-		message_begin(MSG_ALL, SVC_TEMPENTITY) 
+		message_begin(MSG_BROADCAST, SVC_TEMPENTITY) 
 		write_byte(3)			// TE_EXPLOSION 
 		write_coord(origin[0]) 
 		write_coord(origin[1]) 
@@ -298,7 +298,7 @@ public darkpred_damage(id)
 		message_end() 
 		
 		// do turn down that awful racket..to be replaced by a blood spurt! 
-		message_begin(MSG_ALL, SVC_TEMPENTITY) 
+		message_begin(MSG_BROADCAST, SVC_TEMPENTITY) 
 		write_byte(10)	// TE_LAVASPLASH 
 		write_coord(origin[0]) 
 		write_coord(origin[1]) 

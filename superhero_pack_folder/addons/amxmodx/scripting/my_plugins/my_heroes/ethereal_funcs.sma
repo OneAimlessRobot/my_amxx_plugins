@@ -585,10 +585,13 @@ public fw_TraceAttack_World(Victim, Attacker, Float:Damage, Float:Direction[3], 
 		
 	get_tr2(Ptr, TR_vecEndPos, flEnd)
 	get_tr2(Ptr, TR_vecPlaneNormal, vecPlane)		
-			
-	Make_BulletHole(Attacker, flEnd, Damage)
+		
+	if(is_entity_brush(Victim)){
+		make_bullet(Attacker, flEnd,float(ETHEREAL_DAMAGE))
+	}
+	fake_smoke(Attacker, Ptr, g_SmokePuff_SprId)
+
 	Make_LaserLine(Attacker, flEnd)
-	Make_BulletSmoke(Attacker, Ptr)
 
 	SetHamParamFloat(3, float(ETHEREAL_DAMAGE))
 	
@@ -633,69 +636,4 @@ public Make_LaserLine(id, Float:Origin[3])
 	write_byte(200)
 	write_byte(200)
 	message_end()
-}
-
-
-stock Make_BulletSmoke(id, TrResult)
-{
-	static Float:vecSrc[3], Float:vecEnd[3], TE_FLAG
-	
-	get_weapon_attachment(id, vecSrc)
-	global_get(glb_v_forward, vecEnd)
-    
-	xs_vec_mul_scalar(vecEnd, 8192.0, vecEnd)
-	xs_vec_add(vecSrc, vecEnd, vecEnd)
-
-	get_tr2(TrResult, TR_vecEndPos, vecSrc)
-	get_tr2(TrResult, TR_vecPlaneNormal, vecEnd)
-    
-	xs_vec_mul_scalar(vecEnd, 2.5, vecEnd)
-	xs_vec_add(vecSrc, vecEnd, vecEnd)
-    
-	TE_FLAG |= TE_EXPLFLAG_NODLIGHTS
-	TE_FLAG |= TE_EXPLFLAG_NOSOUND
-	TE_FLAG |= TE_EXPLFLAG_NOPARTICLES
-	
-	engfunc(EngFunc_MessageBegin, MSG_PAS, SVC_TEMPENTITY, vecEnd, 0)
-	write_byte(TE_EXPLOSION)
-	engfunc(EngFunc_WriteCoord, vecEnd[0])
-	engfunc(EngFunc_WriteCoord, vecEnd[1])
-	engfunc(EngFunc_WriteCoord, vecEnd[2] - 10.0)
-	write_short(g_SmokePuff_SprId)
-	write_byte(2)
-	write_byte(50)
-	write_byte(TE_FLAG)
-	message_end()
-}
-
-stock Make_BulletHole(id, Float:Origin[3], Float:Damage)
-{
-	// Find target
-	static Decal; Decal = generate_int(38, 42)
-	static LoopTime; 
-	
-	if(Damage > 100.0) LoopTime = 2
-	else LoopTime = 1
-	
-	for(new i = 0; i < LoopTime; i++)
-	{
-		// Put decal on "world" (a wall)
-		message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
-		write_byte(TE_WORLDDECAL)
-		engfunc(EngFunc_WriteCoord, Origin[0])
-		engfunc(EngFunc_WriteCoord, Origin[1])
-		engfunc(EngFunc_WriteCoord, Origin[2])
-		write_byte(Decal)
-		message_end()
-		
-		// Show sparcles
-		message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
-		write_byte(TE_GUNSHOTDECAL)
-		engfunc(EngFunc_WriteCoord, Origin[0])
-		engfunc(EngFunc_WriteCoord, Origin[1])
-		engfunc(EngFunc_WriteCoord, Origin[2])
-		write_short(id)
-		write_byte(Decal)
-		message_end()
-	}
 }

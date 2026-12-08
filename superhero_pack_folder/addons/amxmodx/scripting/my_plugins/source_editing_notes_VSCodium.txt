@@ -32,6 +32,91 @@
 	register_custom_touchable(DART_CLASSNAME,"chorazy_II_toumpaeeeehm",player_vector,1)
 
 
+stock my_get_aim_origin(index, Float:origin[3], &aiming_ent = -1, &body_hit = 0) {
+	
+	static Float:start[3], Float:view_ofs[3];
+	
+	pev(index, pev_origin, start);
+	
+	pev(index, pev_view_ofs, view_ofs);
+	
+	xs_vec_add(start, view_ofs, start);
+
+	static Float:dest[3];
+	
+	pev(index, pev_v_angle, dest);
+	
+	engfunc(EngFunc_MakeVectors, dest);
+	
+	global_get(glb_v_forward, dest);
+	
+	xs_vec_mul_scalar(dest, 9999.0, dest);
+	
+	xs_vec_add(start, dest, dest);
+
+	static tr;
+	tr = create_tr2()
+	if(tr<=0){
+
+		return 0;
+	}
+	
+	engfunc(EngFunc_TraceLine, start, dest, 0, index, tr);
+	
+	get_tr2(tr, TR_vecEndPos, origin);
+
+	aiming_ent = get_tr2(tr, TR_pHit)
+
+	body_hit = get_tr2(tr, TR_iHitgroup)
+	
+	free_tr2(tr)
+
+	return 1;
+}
+
+
+stock make_bullet(id, Float:Origin[3], Target = -1, Float:Damage = 70.0)
+{
+	if(is_user_connected(Target))
+		return
+
+	static decal;
+	
+	decal = random_num(38, 42)
+	
+	static loop_time = 0;
+
+	loop_time = 1;
+	
+	if(Damage > 100.0){
+	
+		loop_time = 2
+	}
+
+	
+	for(new i = 0; i < loop_time; i++)
+	{
+		// Put decal on "world" (a wall)
+		message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
+		write_byte(TE_WORLDDECAL)
+		engfunc(EngFunc_WriteCoord, Origin[0])
+		engfunc(EngFunc_WriteCoord, Origin[1])
+		engfunc(EngFunc_WriteCoord, Origin[2])
+		write_byte(decal)
+		message_end()
+		
+		// Show sparcles
+		message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
+		write_byte(TE_GUNSHOTDECAL)
+		engfunc(EngFunc_WriteCoord, Origin[0])
+		engfunc(EngFunc_WriteCoord, Origin[1])
+		engfunc(EngFunc_WriteCoord, Origin[2])
+		write_short(id)
+		write_byte(decal)
+		message_end()
+	}
+}
+
 */
 
 
