@@ -627,23 +627,23 @@ stock register_ham_for_weapon_bitsum(Ham:ham_constant,weapon_bitsum,const functi
 	}
 }
 stock bool:is_entity_brush(ent_id){
+	
+	if(!ent_id){
+
+		return true
+	}
 	if(!is_valid_ent(ent_id)){
 
 		return false
 	}
 
-	if(!ent_id){
-
-		return true
-	}
 	static model_name[48]
+	
+	model_name[0] = 0
 
 	entity_get_string(ent_id, EV_SZ_model, model_name, charsmax(model_name))
-	if( model_name[0] == '*') {
-		return true
-	}
 
-	return false
+	return ( model_name[0] == '*')
 }
 public orient_user(id,Float:angles[3],Float:v_angle[3])
 {

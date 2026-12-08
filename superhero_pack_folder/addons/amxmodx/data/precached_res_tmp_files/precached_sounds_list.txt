@@ -60,13 +60,12 @@ misc/victim15_revive.wav
 shmod/sablina/sablina_light_attack.wav
 shmod/sablina/sablina_heavy_attack.wav
 shmod/sablina/sablina_attack_hit.wav
-shmod/sacana/ghostly_acknowledgement.wav
+shmod/zatana/ghostly_acknowledgement.wav
 shmod/flora/fields/field_charging.wav
 shmod/sequoia/beam/beam_water_torrent_sound_micro_pulse.wav
 shmod/sequoia/beam/beam_water_torrent_sound_windup.wav
 shmod/generic_shero_sfx/mga_menu_prompt.wav
 shmod/generic_shero_sfx/mga_menu_dismiss.wav
-shmod/zatana/ghostly_acknowledgement.wav
 weapons/gauss2.wav
 ambience/techamb2.wav
 weapons/egon_off1.wav
@@ -440,4 +439,3 @@ squeek/sqk_hunt1.wav
 squeek/sqk_hunt2.wav
 squeek/sqk_hunt3.wav
 squeek/sqk_deploy1.wav
-shmod/frostnova.wav
