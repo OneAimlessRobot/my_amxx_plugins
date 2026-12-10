@@ -16,6 +16,7 @@ debris/metal2.wav
 debris/metal3.wav
 common/wpn_denyselect.wav
 plats/elevbell1.wav
+player/pl_pain2.wav
 shmod/zeus_lightningbolt.wav
 weapons/electro5.wav
 ambience/particle_suck2.wav
@@ -28,7 +29,10 @@ shmod/pokemon_stat_up_sfx.wav
 shmod/pokemon_stat_down_sfx.wav
 shmod/frostnova.wav
 shmod/larissa/sleep/snore.wav
-shmod/grief_drive/grief_drive_cycle3.wav
+shmod/hallucin8/hallucination_drone.wav
+shmod/hallucin8/hallucination_humming_noise.wav
+shmod/hallucin8/I_see_it.wav
+shmod/hallucin8/maybe_slice_sound.wav
 shmod/custom_grenades/shock_grenade.wav
 ambience/burning1.wav
 scientist/c1a0_sci_catscream.wav
@@ -92,7 +96,6 @@ shmod/goku_powerup1.wav
 shmod/goku_powerup2.wav
 shmod/goku_powerup3.wav
 shmod/goku_powerup4.wav
-player/pl_pain2.wav
 weapons/xbow_hit2.wav
 shmod/vegeto_galitgun.wav
 shmod/vegeto_finalflashb.wav
@@ -125,6 +128,7 @@ shmod/grief_drive/ozoi_x_yakui_maid_Y_X_O.wav
 shmod/grief_drive/Shinda_boku_no_kanojo_Hades_end_song.wav
 shmod/grief_drive/Teamaid_Welcome_Home_My_Master.wav
 shmod/grief_drive/YAKUITHEMAID_Gravity_Defying.wav
+shmod/grief_drive/grief_drive_cycle3.wav
 shmod/grief_drive/grief_drive_pain.wav
 shmod/ion/radio_draw.wav
 shmod/ion/radio_use.wav
@@ -161,6 +165,7 @@ roach/rch_smash.wav
 weapons/m60-1.wav
 weapons/xbow_hit1.wav
 shmod/generic_shero_sfx/pipe_bomb1.wav
+shmod/generic_shero_sfx/weapon_mode_change.wav
 shmod/ester/flight/flight_ignition.wav
 shmod/ester/flight/flight_hum.wav
 shmod/ester/flight/flight_power.wav
@@ -218,6 +223,7 @@ shmod/ksun/launcher/spore_notification.wav
 shmod/ksun/ultimate/cynthoni_-_ANNIHILATION.wav
 shmod/ksun/ultimate/cynthoni_-_lvstlove.wav
 shmod/larissa/silent_tranq/mga_soccom_pistol_sound.wav
+shmod/larissa/silent_tranq/makarob.wav
 shmod/camman/camera/camera_booting.wav
 shmod/camman/camera/camera_click.wav
 shmod/camman/camera/camera_booted.wav
@@ -444,4 +450,3 @@ squeek/sqk_hunt1.wav
 squeek/sqk_hunt2.wav
 squeek/sqk_hunt3.wav
 squeek/sqk_deploy1.wav
-shmod/frostnova.wav

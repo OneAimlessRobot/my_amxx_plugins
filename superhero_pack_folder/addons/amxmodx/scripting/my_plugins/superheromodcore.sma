@@ -417,6 +417,8 @@ public plugin_precache()
 	engfunc(EngFunc_PrecacheSound,"common/wpn_denyselect.wav")
 	engfunc(EngFunc_PrecacheSound,gSoundLevel)
 
+	engfunc(EngFunc_PrecacheSound,"player/pl_pain2.wav")
+
 	// Create this cvar in precache incase a hero wants to create a debug msg during precache
 	sh_debug_messages = create_cvar("sh_debug_messages", "0")
 }
@@ -2949,6 +2951,7 @@ public sh_extra_damage_result:_sh_extra_damage()
 			sh_extra_damage_flags:sh_extra_dmg_flags,
 			bool:dmgStun,
 			bool:dmgFFmsg,
+			bool:make_hurt_sound,
 			dmg_type,
 			sh_thrash_brat_dmg_type:thrashbrat_dmg_type,
 			custom_wpn_id
@@ -2976,6 +2979,9 @@ public sh_extra_damage_result:_sh_extra_damage()
 
 	dmgStun= bool:(sh_extra_dmg_flags & SH_EXTRA_DMG_FLAG_STUN),
 	dmgFFmsg = bool:(sh_extra_dmg_flags & SH_EXTRA_DMG_FLAG_dmgFFmsg);
+
+	make_hurt_sound = bool:(sh_extra_dmg_flags & SH_EXTRA_DMG_FLAG_hurt_sound);
+
 
 	static Float:dmgOrigin[3]
 	get_array_f(7, dmgOrigin, 3)
@@ -3350,7 +3356,7 @@ public sh_extra_damage_result:_sh_extra_damage()
 		cs_set_user_armor(victim, plrArmor, armorType)
 
 		// Slow down from damage, does not effect z vector
-		if ( dmgStun && pev(victim, pev_movetype) & MOVETYPE_WALK ) {
+		if ( dmgStun && (pev(victim, pev_movetype) & MOVETYPE_WALK) ) {
 
 			// Fake a slowdown from damage
 			// Method needs improvement can not find how cs does it
@@ -3368,7 +3374,9 @@ public sh_extra_damage_result:_sh_extra_damage()
 			// Damage origin is attacker
 			pev(attacker, pev_origin, dmgOrigin)
 		}
-		new dmg_save= floatround(flArmor)
+		static dmg_save;
+		
+		dmg_save= floatround(flArmor)
 		// Damage message for showing damage bits only
 		message_begin(MSG_ONE_UNRELIABLE, gmsgDamage, _, victim)
 		write_byte(dmg_save)		// dmg_save
@@ -3379,6 +3387,12 @@ public sh_extra_damage_result:_sh_extra_damage()
 		engfunc(EngFunc_WriteCoord, dmgOrigin[2])	// damageOrigin.z
 		message_end()
 		
+		if(make_hurt_sound){
+		
+			emit_sound(victim, CHAN_BODY, "player/pl_pain2.wav", 1.0, ATTN_NORM, 0, PITCH_NORM)
+		
+		}
+
 		passed_preparedWpnDmgOriginIntPost=PrepareArray(_:dmgOrigin,3)
 
 		(thrashbrat_dmg_type != SH_NEW_DMG_HEALTH_SET)?
@@ -3401,7 +3415,8 @@ public sh_extra_damage_result:_sh_extra_damage()
 		logHit(attacker, victim, wpnDescription,damage_after, floatround(flArmor),bodypart,custom_wpn_id,thrashbrat_dmg_type))
 							:
 		(logHit(attacker, victim, wpnDescription,damage_after, floatround(flArmor),bodypart,custom_wpn_id,thrashbrat_dmg_type))
-
+		
+		
 		return sh_extra_damage_result:damage_after
 		
 

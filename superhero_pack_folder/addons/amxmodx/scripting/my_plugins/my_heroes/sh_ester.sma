@@ -161,6 +161,8 @@ public plugin_init()
 	sh_assign_hero_bit(gHeroID,SH_RESPAWN_HERO, true)
 
 	sh_assign_hero_bit(gHeroID, SH_BOT_RESTRICTED, true)
+	
+	sh_assign_hero_bit(gHeroID, SH_DISGUTING_FREAK, true)
 
 	sh_assign_hero_bit(gHeroID,SH_SMALL_HERO, true)
 

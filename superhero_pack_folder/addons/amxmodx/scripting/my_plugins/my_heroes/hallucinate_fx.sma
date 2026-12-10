@@ -5,6 +5,7 @@
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_MATH_VECTORS
+#define I_WANT_BASIC_MACROS
 #define I_WANT_MATH_FUNCS
 #define I_WANT_PRECACHE_UTILITIES
 #define I_WANT_INIT_UTILITIES
@@ -21,8 +22,8 @@
 
 #define SPAM_SUBLOOP_MAX_TIMES 6
 
-#define RENDER_CHANGE_COUNTER 1
-#define PREDICT_CHANGE_COUNTER 1
+#define RENDER_CHANGE_COUNTER 3
+#define PREDICT_CHANGE_COUNTER 50
 #define PLUGIN "Superhero hallucinate fx"
 #define VERSION "1.0.0"
 #include "../my_include/my_author_header.inc"
@@ -36,12 +37,13 @@
 
 
 #define CUP_POURING_REGEN_CONST 24
-#define SOUND_TICK_CONST 10
-#define SPEED_MULT 0.7
-#define SPEED_INC 40
+#define MOVEMENT_PHASE_ALTERNATE_CONST 40
+#define SOUND_TICK_CONST 60
+#define SPEED_MULT 0.4
+#define SPEED_INC 15
 #define ORIGIN_INC 40
 
-#define FRAME_PERIOD (HALLUCINATIONS_TIMER_PERIOD*float(PREDICT_CHANGE_COUNTER))
+#define FRAME_PERIOD (HALLUCINATIONS_TIMER_PERIOD*float(escalated_prediction_const))
 new num_spam_sentences = 0
 new spam_sentences[][]={
 
@@ -50,17 +52,55 @@ new spam_sentences[][]={
 
 }
 
+new num_random_sounds = 0
+new random_sounds[][]={
 
-#define NOISE "shmod/grief_drive/grief_drive_cycle3.wav"
+    "shmod/hallucin8/hallucination_drone.wav",
+	"shmod/hallucin8/hallucination_humming_noise.wav",
+	"shmod/hallucin8/I_see_it.wav",
+	"shmod/hallucin8/maybe_slice_sound.wav",
+    ""
+
+}
+
+new curr_player_sound[SH_MAXSLOTS+1]
 
 
+new const DISABLE_DOLLS = 1
 
-new const DEBUG = 0
+new const DEBUG = 1
+
+new const HEAVY_DEBUG = 1
+
+new const DRASTIC_DEBUG = 0
 
 enum fade_phase{
 
 	phase_regen = 0,
 	phase_fade
+
+
+}
+enum movement_phase{
+
+	phase_velocity = 0,
+	phase_origin,
+	phase_sequence
+
+
+}
+new fade_phase_names[fade_phase][]={
+
+	"phase_regen",
+	"phase_fade"
+
+
+}
+new movement_phase_names[movement_phase][]={
+
+	"phase_velocity",
+	"phase_origin",
+	"phase_sequence"
 
 
 }
@@ -79,7 +119,9 @@ enum hallucinate_struct{
 	spam_sentence_ids[SPAM_SUBLOOP_MAX_TIMES],
 	client_position_available_bitmask[SH_MAXSLOTS+1],
 	fade_phase:client_fade_phase,
+	movement_phase:client_movement_phase,
 	client_fade_tick_counter,
+	client_movement_tick_counter,
 	client_sound_tick_counter,
 	sh_custom_color:spam_sentence_colors[SPAM_SUBLOOP_MAX_TIMES]
 
@@ -96,6 +138,7 @@ new pcvar_zoom,
 new global_hallucination_structs_arr[SH_MAXSLOTS+1][hallucinate_struct]
 
 new	Float:client_position_prediction_offsets[SH_MAXSLOTS+1][SH_MAXSLOTS+1][3]
+new	Float:client_position_prediction_stored[SH_MAXSLOTS+1][SH_MAXSLOTS+1][3]
 new	Float:client_velocity_prediction_multipliers[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
 new	Float:client_velocity_prediction_offsets[SH_MAXSLOTS+1][SH_MAXSLOTS+1][3]
 new	Float:client_velocity_prediction_stored[SH_MAXSLOTS+1][SH_MAXSLOTS+1][3]
@@ -106,7 +149,25 @@ new sleep_hallucination_timer_timerstruct[init_timer_entity_struct]
 			
 			= {"sleep_hallucinations_timer","sleep_hallucinations_timer_task",HALLUCINATIONS_TIMER_PERIOD,-1,-1}
 
+Float:get_escalation_mult(id){
 
+
+return clamp_macro(1.0- (global_hallucination_structs_arr[id][time_remaining]/global_hallucination_structs_arr[id][user_initial_time]),0.01,0.99)
+
+
+
+}
+get_escalated_value(id, min, max,bool:inv=false){
+
+
+return min +
+
+		floatround(float((max-min))
+
+			*
+		(inv?(1.0-get_escalation_mult(id)):get_escalation_mult(id)))
+
+}
 public plugin_init(){
 
 register_plugin(PLUGIN, VERSION, AUTHOR);
@@ -225,6 +286,10 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 
 		if(sh_get_id_bit(sick_id, SH_USER_IS_HALLUCINATING)&&(owner_id==sick_id)){
 
+			static escalated_cup_pouring_const
+
+			escalated_cup_pouring_const = get_escalated_value(sick_id,CUP_POURING_REGEN_CONST, 5*CUP_POURING_REGEN_CONST,true)
+			
 			
 			static Float:the_ratio = 0.0;
 
@@ -234,13 +299,13 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 			
 							(float(global_hallucination_structs_arr[sick_id][client_fade_tick_counter])
 											/
-										float(CUP_POURING_REGEN_CONST))
+										float(escalated_cup_pouring_const))
 
 											:
 			
 							(1.0 - (float(global_hallucination_structs_arr[sick_id][client_fade_tick_counter]))
 											/
-										float(CUP_POURING_REGEN_CONST)))
+										float(escalated_cup_pouring_const)))
 
 			
 			set_es(es_handle,ES_RenderAmt, floatround(255.0*the_ratio))
@@ -249,9 +314,10 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 			set_es(es_handle,ES_RenderFx, kRenderFxNone)
 			
 			//set_es(es_handle, ES_RenderColor, LineColors[global_hallucination_structs_arr[sick_id][user_curr_draw_color_for_dummies]] );
-
-
-			set_es(es_handle, ES_Sequence, global_hallucination_structs_arr[sick_id][user_curr_sequence] );
+			
+			if(global_hallucination_structs_arr[sick_id][client_movement_phase] == phase_sequence){
+				set_es(es_handle, ES_Sequence, global_hallucination_structs_arr[sick_id][user_curr_sequence] );
+			}
 		}
 
 
@@ -262,59 +328,103 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 							&&
 				ExecuteHam(Ham_FVisible,sick_id,ent)){
 		
-		static Float:origin_here[3],
-				Float:tmp[3]
+		static Float:tmp[3]
 
 
-		
+		static escalated_prediction_const,
+					escalated_cup_pouring_const
 
 		
 		if(Get_BitVar(global_hallucination_structs_arr[sick_id][client_position_available_bitmask],ent)){
-			if(floatround(vector_length(client_velocity_prediction_stored[sick_id][ent]))<=0){
+			
 
-				pev(ent, pev_velocity, client_velocity_prediction_stored[sick_id][ent])
+			escalated_prediction_const = floatround(float(PREDICT_CHANGE_COUNTER) * (1.0-get_escalation_mult(sick_id)))
+	
+			
+			entity_get_vector(ent, EV_VEC_velocity, client_velocity_prediction_stored[sick_id][ent])
+
+			entity_get_vector(ent,EV_VEC_origin, client_position_prediction_stored[sick_id][ent])
+			
+
+			
+			switch(global_hallucination_structs_arr[sick_id][client_movement_phase]){
+
+				case phase_sequence:{
+				
+					set_es(es_handle,ES_Sequence,global_hallucination_structs_arr[sick_id][user_curr_sequence] )
+					
+				}
+				case phase_origin:{
+
+
+					add_3d_vectors(client_position_prediction_stored[sick_id][ent],
+								client_position_prediction_offsets[sick_id][ent],
+								client_position_prediction_stored[sick_id][ent])
+					
+				}
+				case phase_velocity:{
+					
+
+					multiply_3d_vector_by_scalar(client_velocity_prediction_offsets[sick_id][ent],
+									FRAME_PERIOD*client_velocity_prediction_multipliers[sick_id][ent],
+									tmp)
+
+					add_3d_vectors(client_velocity_prediction_stored[sick_id][ent],tmp,client_velocity_prediction_stored[sick_id][ent])
+
+					
+					
+					add_3d_vectors(client_position_prediction_stored[sick_id][ent],
+											client_velocity_prediction_stored[sick_id][ent],
+													client_position_prediction_stored[sick_id][ent])
+
+					set_es(es_handle,ES_Velocity, client_velocity_prediction_stored[sick_id][ent])
+
+				}
+
+
 			}
+
+			if(
+				(global_hallucination_structs_arr[sick_id][client_movement_phase]==phase_origin)
+				
+											||
+				(global_hallucination_structs_arr[sick_id][client_movement_phase]==phase_velocity)){
 			
-			multiply_3d_vector_by_scalar(client_velocity_prediction_offsets[sick_id][ent],
-							FRAME_PERIOD*client_velocity_prediction_multipliers[sick_id][ent],
-							tmp)
+				set_es(es_handle,ES_Origin, client_position_prediction_stored[sick_id][ent])
 
-			add_3d_vectors(client_velocity_prediction_stored[sick_id][ent],tmp,client_velocity_prediction_stored[sick_id][ent])
+			}
 
-			
-			
-			set_es(es_handle,ES_Velocity, client_velocity_prediction_stored[sick_id][ent])
+			if(DRASTIC_DEBUG){
 
-			get_es(es_handle,ES_Origin, origin_here)
-
-			add_3d_vectors(origin_here,client_position_prediction_offsets[sick_id][ent],origin_here)
-			
-			add_3d_vectors(origin_here,client_velocity_prediction_stored[sick_id][ent],origin_here)
-
-			set_es(es_handle,ES_Origin, origin_here)
-
-			set_es(es_handle,ES_Sequence,global_hallucination_structs_arr[sick_id][user_curr_sequence] )
-			static Float:the_ratio = 0.0;
-
-			the_ratio = ((global_hallucination_structs_arr[sick_id][client_fade_phase]==phase_fade) 
-											
-											?
-			
-							(float(global_hallucination_structs_arr[sick_id][client_fade_tick_counter])
-											/
-										float(CUP_POURING_REGEN_CONST))
-
-											:
-			
-							(1.0 - (float(global_hallucination_structs_arr[sick_id][client_fade_tick_counter]))
-											/
-										float(CUP_POURING_REGEN_CONST)))
-
-			
-			set_es(es_handle,ES_RenderAmt, floatround(255.0*the_ratio))
-			set_es(es_handle,ES_RenderMode,kRenderTransColor )
-			set_es(es_handle,ES_RenderFx, kRenderFxNone)
+				server_print("Okay what is this projected position?")
+				print_vector(client_position_prediction_stored[sick_id][ent])
+				server_print("Okay what is this projected velocity?")
+				print_vector(client_velocity_prediction_stored[sick_id][ent])
+			}
 		}
+
+		escalated_cup_pouring_const = get_escalated_value(sick_id,CUP_POURING_REGEN_CONST, 5*CUP_POURING_REGEN_CONST,true)
+		
+		static Float:the_ratio = 0.0;
+
+		the_ratio = ((global_hallucination_structs_arr[sick_id][client_fade_phase]==phase_fade) 
+										
+										?
+		
+						(float(global_hallucination_structs_arr[sick_id][client_fade_tick_counter])
+										/
+									float(escalated_cup_pouring_const))
+
+										:
+		
+						(1.0 - (float(global_hallucination_structs_arr[sick_id][client_fade_tick_counter]))
+										/
+									float(escalated_cup_pouring_const)))
+
+		
+		set_es(es_handle,ES_RenderAmt, floatround(255.0*the_ratio))
+		set_es(es_handle,ES_RenderMode,kRenderTransColor )
+		set_es(es_handle,ES_RenderFx, kRenderFxNone)
 	}
 
 
@@ -497,7 +607,40 @@ public sleep_hallucinations_timer_task(entity_id){
 
 			if((cvar_val(num,pcvar_exclude_bots)<=0)||!is_user_bot(id)){
 
+				
+				static escalated_speed_inc,
+						escalated_origin_inc,
+						escalated_movement_const,
+						escalated_sound_tick_const,
+						escalated_prediction_const,
+						escalated_cup_pouring_const
 
+				escalated_speed_inc = get_escalated_value(id, ORIGIN_INC, SPEED_INC*10)
+				escalated_origin_inc = get_escalated_value(id, ORIGIN_INC, ORIGIN_INC*5)
+				escalated_movement_const = get_escalated_value(id,floatround(float(MOVEMENT_PHASE_ALTERNATE_CONST)*0.25), 2*MOVEMENT_PHASE_ALTERNATE_CONST,true)
+				escalated_cup_pouring_const = get_escalated_value(id,CUP_POURING_REGEN_CONST, 5*CUP_POURING_REGEN_CONST,true)
+				escalated_sound_tick_const = get_escalated_value(id,3,SOUND_TICK_CONST,true)
+				escalated_prediction_const = floatround(float(PREDICT_CHANGE_COUNTER) * (1.0-get_escalation_mult(id)))
+
+				if(DEBUG){
+
+					sh_chat_message(id,_,"Obtained speed inc: %0.2f (%d)!",escalated_speed_inc,escalated_speed_inc)
+					sh_chat_message(id,_,"Obtained origin inc: %0.2f (%d)!",escalated_origin_inc,escalated_origin_inc)
+					sh_chat_message(id,_,"Obtained movement_const : %0.2f (%d)!",escalated_movement_const,escalated_movement_const)
+					sh_chat_message(id,_,"Obtained escalated_sound_tick_const : %0.2f (%d)!",escalated_sound_tick_const,escalated_sound_tick_const)
+					sh_chat_message(id,_,"Obtained prediction const: %0.2f (%d)",escalated_prediction_const,escalated_prediction_const)
+				}
+				
+				if(DEBUG){
+
+					sh_chat_message(id,_,"Client movement tick counter (%d)!",global_hallucination_structs_arr[id][client_movement_tick_counter] )
+					sh_chat_message(id,_,"Client fade tick counter (%d)!",global_hallucination_structs_arr[id][client_fade_tick_counter] )
+					sh_chat_message(id,_,"Client sound tick counter (%d)!",global_hallucination_structs_arr[id][client_sound_tick_counter] )
+					sh_chat_message(id,_,"Client move phase is %s!",movement_phase_names[global_hallucination_structs_arr[id][client_movement_phase]] )
+					sh_chat_message(id,_,"Client fade phase is %s!",fade_phase_names[global_hallucination_structs_arr[id][client_fade_phase]] )
+				
+				}
+					
 				/*
 
 				static sh_custom_color:curr_color = enum_zero,
@@ -516,7 +659,7 @@ public sleep_hallucinations_timer_task(entity_id){
 				if(global_hallucination_structs_arr[id][next_render_change_counter]<=0){
 					
 
-					if(DEBUG){
+					if(HEAVY_DEBUG){
 
 						sh_chat_message(id,_,"Render change!")
 						sh_chat_message(id,_,"Prev sequence is: %d",global_hallucination_structs_arr[id][user_curr_sequence])
@@ -538,7 +681,7 @@ public sleep_hallucinations_timer_task(entity_id){
 					
 
 
-					if(DEBUG){
+					if(HEAVY_DEBUG){
 
 						sh_chat_message(id,_,"Curr sequence is: %d",global_hallucination_structs_arr[id][user_curr_sequence])
 						sh_chat_message(id,_,"Curr Color Vector is: %d",global_hallucination_structs_arr[id][user_curr_sequence])
@@ -550,66 +693,110 @@ public sleep_hallucinations_timer_task(entity_id){
 
 				if(global_hallucination_structs_arr[id][next_predict_regenerate_counter]<=0){
 					
-					static player_array_here[SH_MAXSLOTS], num_players_here,l
-					get_players(player_array_here,num_players_here,"ah")
+					if((global_hallucination_structs_arr[id][client_movement_phase]==phase_origin)
+						
+													||
+						(global_hallucination_structs_arr[id][client_movement_phase]==phase_velocity)){
+
+							static player_array_here[SH_MAXSLOTS], num_players_here,l
+							get_players(player_array_here,num_players_here,"ah")
 
 
-					if(DEBUG){
+							if(HEAVY_DEBUG){
 
-						sh_chat_message(id,_,"Prediction vector change!")
-					}
+								sh_chat_message(id,_,"Prediction vector change!")
+							}
 
-					for(new k=0;k<num_players_here;k++){
+							for(new k=0;k<num_players_here;k++){
 
-						l = player_array_here[k]
+								l = player_array_here[k]
 
 
-						UnSet_BitVar(global_hallucination_structs_arr[id][client_position_available_bitmask],l)
+								UnSet_BitVar(global_hallucination_structs_arr[id][client_position_available_bitmask],l)
 
-						if(pev_valid(l)!=2){
+								if(pev_valid(l)!=2){
 
-							continue
-						}
+									continue
+								}
 
-						if(!is_valid_ent(l)){
+								if(!is_valid_ent(l)){
 
-							continue
+									continue
 
-						}
+								}
 
-						if(!ExecuteHam(Ham_FVisible,id,l)){
-							
-							continue
+								if(!ExecuteHam(Ham_FVisible,id,l)){
+									
+									continue
 
-						}
-						for(new m = 0; m< 3; m++){
+								}
 
-							client_position_prediction_offsets[id][l][m] = float(generate_int(-ORIGIN_INC,ORIGIN_INC,60))
-							client_velocity_prediction_offsets[id][l][m] = float(generate_int(-SPEED_INC,SPEED_INC,60))*FRAME_PERIOD
+
+								switch(global_hallucination_structs_arr[id][client_movement_phase]){
+
+									case phase_origin:{
+										
+										for(new m = 0; m< 3; m++){
+
+											client_position_prediction_offsets[id][l][m] = float(generate_int(-escalated_origin_inc,escalated_origin_inc,60))*sqroot(3)
+
+
+										}
+										if(HEAVY_DEBUG){
+
+											server_print("Player predicted position offset here:^n")
+											print_vector(client_position_prediction_offsets[id][l])
+											server_print("Player stored position offset here:^n")
+											print_vector(client_position_prediction_stored[id][l])
+										}
+									
+									}
+									case phase_velocity:{
+
+										for(new m = 0; m< 3; m++){
+										
+											client_velocity_prediction_offsets[id][l][m] = float(
+														
+														generate_int(-escalated_speed_inc,escalated_speed_inc,60))*FRAME_PERIOD*sqroot(3)
+										
+										}
+
+										if(HEAVY_DEBUG){
+
+											server_print("Player predicted velocity offset here:^n")
+											print_vector(client_velocity_prediction_offsets[id][l])
+											server_print("Player stored velocity offset here:^n")
+											print_vector(client_velocity_prediction_stored[id][l])
+										}
+									
+										client_velocity_prediction_multipliers[id][l] = float(generate_int(-100,100,60))*0.01*SPEED_MULT*FRAME_PERIOD
+
+
+									}
+
+								}
+									
+
+								client_sequence_prediction_offsets[id][l] = generate_int(0,NUM_SEQUENCES_VANILLA_PLAYER_MODELS-1,20)
+								
+								Set_BitVar(global_hallucination_structs_arr[id][client_position_available_bitmask],l)
+
 								
 
+							}
 						}
 
-						client_velocity_prediction_multipliers[id][l] = float(generate_int(-100,100,60))*0.01*SPEED_MULT*FRAME_PERIOD
+					global_hallucination_structs_arr[id][next_predict_regenerate_counter] = escalated_prediction_const
 
-						client_sequence_prediction_offsets[id][l] = generate_int(0,NUM_SEQUENCES_VANILLA_PLAYER_MODELS-1,20)
-						
-						Set_BitVar(global_hallucination_structs_arr[id][client_position_available_bitmask],l)
-
-						
-
-					}
-
-					global_hallucination_structs_arr[id][next_predict_regenerate_counter] = PREDICT_CHANGE_COUNTER
 				}
 				
 				global_hallucination_structs_arr[id][next_predict_regenerate_counter]-= ((global_hallucination_structs_arr[id][next_predict_regenerate_counter]>0) ? 1:0)
 				
 				global_hallucination_structs_arr[id][next_render_change_counter]-= ((global_hallucination_structs_arr[id][next_render_change_counter]>0) ? 1:0)
 				
-
-				spawn_random_doll(id)
-				
+				if(!DISABLE_DOLLS){
+					spawn_random_doll(id)
+				}
 				if(global_hallucination_structs_arr[id][client_fade_tick_counter]>0){
 
 				
@@ -622,8 +809,27 @@ public sleep_hallucinations_timer_task(entity_id){
 					
 									((global_hallucination_structs_arr[id][client_fade_phase]+enum_one)%(any:2))
 					
-					global_hallucination_structs_arr[id][client_fade_tick_counter] = CUP_POURING_REGEN_CONST
+					global_hallucination_structs_arr[id][client_fade_tick_counter] = escalated_cup_pouring_const
 
+	
+				}
+				if(global_hallucination_structs_arr[id][client_movement_tick_counter]>0){
+
+				
+					global_hallucination_structs_arr[id][client_movement_tick_counter]--
+				
+				}
+				else{
+
+					global_hallucination_structs_arr[id][client_movement_phase] =
+					
+									((global_hallucination_structs_arr[id][client_movement_phase]+enum_one)%(any:3))
+					
+					global_hallucination_structs_arr[id][client_movement_tick_counter] = generate_int(escalated_movement_const,escalated_movement_const*3,60)
+
+
+
+					
 				}
 				if(global_hallucination_structs_arr[id][client_sound_tick_counter]>0){
 
@@ -631,9 +837,15 @@ public sleep_hallucinations_timer_task(entity_id){
 				}
 				else{
 
+					curr_player_sound[id] = generate_int(0,num_random_sounds-1,60)
+
+					static tick_waiting;
 					
-					global_hallucination_structs_arr[id][client_sound_tick_counter] = SOUND_TICK_CONST
-					engfunc(EngFunc_EmitSound, id,CHAN_VOICE,NOISE,VOL_NORM,ATTN_NORM, 0, PITCH_NORM);
+					tick_waiting = generate_int(escalated_sound_tick_const,escalated_sound_tick_const*3,60)
+					global_hallucination_structs_arr[id][client_sound_tick_counter] = tick_waiting
+					engfunc(EngFunc_EmitSound, id,CHAN_VOICE,
+											random_sounds[curr_player_sound[id]]
+											,VOL_NORM,ATTN_NORM, 0, PITCH_NORM);
 
 				}
 				 
@@ -660,14 +872,17 @@ public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags
 	if ( !is_user_alive(id) ||(channel!=CHAN_VOICE)|| !sh_is_active() || !sh_get_id_bit(id, SH_USER_IS_HALLUCINATING) ){
 		return FMRES_IGNORED;
 	}
-	if(!equal(sample,NOISE)){
-		
-		
+	
+	for(new i=0;i<num_random_sounds;i++){
 
-		return FMRES_SUPERCEDE
+		if(equal(sample,random_sounds[i])){
+
+			return FMRES_IGNORED
+		}
+
 	}
 	
-	return FMRES_IGNORED;
+	return FMRES_SUPERCEDE;
 }
 //----------------------------------------------------------------------------------------------
 public sh_client_spawn(id)
@@ -724,9 +939,17 @@ public plugin_precache(){
 															"Hallucinate murmur",
 															"Sentence",
 															DEBUG)
+	
+
+	num_random_sounds = count_null_terminated_string_array(random_sounds,
+															"Random sounds",
+															"Filename",
+															DEBUG)
+
+	precache_null_terminated_resource_list(random_sounds,PRECACHE_SOUNDS, DEBUG)
+	
 	precache_player_models(DEBUG>0)
 
-	engfunc(EngFunc_PrecacheSound,NOISE)
 
 }
 
@@ -740,7 +963,6 @@ public _sh_unhallucinate_user(iPlugin,iParams){
 
 
 }
-
 hallucinate_user(id,attacker, Float:the_time, Float:degen_hp_pct = 0.15, heroID){
 	if ( !sh_is_active() ||!is_user_alive(id)||!is_user_alive(attacker)) return
 
@@ -754,15 +976,18 @@ hallucinate_user(id,attacker, Float:the_time, Float:degen_hp_pct = 0.15, heroID)
 	global_hallucination_structs_arr[id][next_predict_regenerate_counter] = 0
 
 	global_hallucination_structs_arr[id][client_fade_phase] = enum_zero
-	global_hallucination_structs_arr[id][client_fade_tick_counter] = CUP_POURING_REGEN_CONST
-	global_hallucination_structs_arr[id][client_sound_tick_counter] = SOUND_TICK_CONST
 	
-	for(new i=0; i< SH_MAXSLOTS+1;i++){
+	global_hallucination_structs_arr[id][client_fade_tick_counter] = CUP_POURING_REGEN_CONST
 
-
-		arrayset(client_velocity_prediction_stored[id][i],0.0,3)
-
-	}
+	global_hallucination_structs_arr[id][client_movement_phase] = enum_zero
+	
+	global_hallucination_structs_arr[id][client_movement_tick_counter] = MOVEMENT_PHASE_ALTERNATE_CONST
+	
+	static tick_waiting;
+	
+	tick_waiting = generate_int(SOUND_TICK_CONST,SOUND_TICK_CONST*3,60)
+	global_hallucination_structs_arr[id][client_sound_tick_counter] = tick_waiting
+	
 
 
 
@@ -792,7 +1017,9 @@ unhallucinate_user(id){
 	if(sh_get_id_bit(id,SH_USER_IS_HALLUCINATING)){
 
 
-		emit_sound(id,CHAN_VOICE,NOISE,VOL_NORM,ATTN_NORM,SND_STOP,PITCH_NORM)
+		engfunc(EngFunc_EmitSound, id,CHAN_VOICE,
+								random_sounds[curr_player_sound[id]]
+								,VOL_NORM,ATTN_NORM, SND_STOP, PITCH_NORM);
 		
 		send_fov_message(id)
 

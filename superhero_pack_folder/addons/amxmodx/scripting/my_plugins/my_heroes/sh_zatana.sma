@@ -4,6 +4,7 @@
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_MATH_FUNCS
 
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #define I_WANT_CUSTOM_COLORS
@@ -836,18 +837,21 @@ public zatana_hurt_task(array[2],task_id){
 
     FVecIVec(forigin,origin)
 
+    static bool:alien;
+
+    alien = sh_get_player_has_hero_prop(tg_id,SH_DISGUTING_FREAK)
 
 
     if((g_zatana_damage_times_left[id] == 1)){
 
         sh_bleed_user(tg_id,id,BLEED_NORMAL,gHeroID,0)
         fx_blood_large(origin,2)
-        blood_spray(forigin,4)
+        blood_spray(forigin,4,alien)
 
     }
     else{
         fx_blood_small(origin,2)
-        blood_spray(forigin,2)
+        blood_spray(forigin,2,alien)
     }
 
 

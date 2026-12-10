@@ -34,9 +34,30 @@ stock remove_entity_safe(ent_id){
 	}
 }
 
-stock set_user_fov(id){
+stock get_entity_head_coordinates(ent_id,Float:the_coords[3]){
+
+	if((pev_valid(ent_id)!=2)
+
+				||
+
+		(!is_valid_ent(ent_id))
+
+				){
+
+		return 
+	}
+
+	static Float:ent_id_origin[3],
+			Float:ent_id_view_ofs[3]
+
+	bzero_float(the_coords)
+
+	entity_get_vector(ent_id,EV_VEC_origin,ent_id_origin)
+	entity_get_vector(ent_id, EV_VEC_view_ofs, ent_id_view_ofs)
 
 
-stock MsgSetFOV
+	add_3d_vectors(ent_id_origin, ent_id_view_ofs, the_coords)
+
+
 
 }

@@ -13,7 +13,7 @@ native fx_invisible(id)
 
 native fx_blood(origin[3],origin2[3],my_hitpoint_enum:HitPlace,bool:alien=false)
 
-native blood_spray(Float:vicOrigin[3], scale)
+native blood_spray(Float:vicOrigin[3], scale, bool:alien = false)
 
 native strip_weapon_for_my_grenade_heroes(id,const message[]="You ran out",classid=CSW_DEAGLE,bool:optional_bool=true)
 

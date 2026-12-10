@@ -72,7 +72,9 @@ static const sh_hero_property_structs_array[hero_property_flags_id][hero_propert
 
 			{"Elderly hero", "Heroes that are very old", 100},
 
-			{"Neurodivergent hero", "For heroes that think in a different way", 110}
+			{"Neurodivergent hero", "For heroes that think in a different way", 110},
+
+			{"Disgusting freaks", "Gross...", 110}
 }
 
 enum property_counter{

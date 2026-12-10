@@ -233,7 +233,8 @@ public soccer_ball_should_collide(Player,Ball ) {
 	static Float:velocity[3],
 			my_hitpoint_enum:the_hitpoint,
 			damage
-		
+	
+
 	entity_get_vector(Ball,EV_VEC_velocity,velocity)
 	entity_set_int(Ball,EV_INT_iuser2,true)
 
@@ -258,16 +259,20 @@ public soccer_ball_should_collide(Player,Ball ) {
 		sh_chat_message(oid,gHeroID,"EIO PANELEIRO! FOI MAO, CARALHO");
 	}
 
-	sh_extra_damage(Player,oid,damage,
-			the_hitpoint
-			,_,_,_,_,
-			SH_NEW_DMG_BLUNT_FORCE_TRAUMA,
-			custom_dmg_id_free_kick)
-	
-	sh_set_stun(Player,3.0)
-	emit_sound(0, CHAN_AUTO, cheers, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-	sh_chat_message(oid,gHeroID,"*WWWWWWWWHHHHHHOOOOOAAAAAAAHHHHHHH!!!!*");
+	static sh_extra_damage_result:the_extra_damage_result;
+		
+	the_extra_damage_result = sh_extra_damage(Player,oid,damage,
+					the_hitpoint
+					,_,_,_,_,
+					SH_NEW_DMG_BLUNT_FORCE_TRAUMA,
+					custom_dmg_id_free_kick)
 
+	if((the_extra_damage_result>enum_zero)||(the_extra_damage_result ==SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
+					
+		sh_set_stun(Player,3.0)
+		emit_sound(0, CHAN_AUTO, cheers, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+		sh_chat_message(oid,gHeroID,"*WWWWWWWWHHHHHHOOOOOAAAAAAAHHHHHHH!!!!*");
+	}
 	return FMRES_IGNORED
 }
 public bool:kick_ball(iPlugin,iParams)

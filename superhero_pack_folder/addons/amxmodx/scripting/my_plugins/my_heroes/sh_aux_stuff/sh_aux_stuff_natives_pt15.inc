@@ -98,11 +98,16 @@ native my_hitpoint_enum:get_projectile_hit_hitpoint(hitting_entity,
 				Float:velocity[3],
 				bool:fake_headshots_allowed,
 				&entity_hit = 0,
-				debug_value = 0)
+				debug_value = 0,
+				Float:stored_origin[3] = {0.0,0.0,0.0})
 
 
 
-native bleed_fx_for_projectile_funcs(affected_id,Float:origin[3],bool:headshot, bool:debug_value=false)
+native bleed_fx_for_projectile_funcs(affected_id,Float:origin[3],bool:headshot,
+											bool:debug_value=false,
+											scale_for_headshots=5,
+											scale_for_bodyhits=2,
+											my_hitpoint_enum:hitpoint_val_for_debugging = MY_HIT_GENERIC)
 
 
 native teleport_entity_ahead(the_entity_id,

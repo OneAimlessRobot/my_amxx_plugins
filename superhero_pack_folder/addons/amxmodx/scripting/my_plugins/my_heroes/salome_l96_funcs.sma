@@ -39,7 +39,6 @@
 #define SALOME_PROJECTILE_DAMAGE 300.0
 #define SALOME_PROJECTILE_DAMAGE_FALLOFF_DIST 2500.0
 
-#define SALOME_PROJECTILE_HEADSHOT_THRESHOLD_DIST 20.0
 
 #define SALOME_PROJECTILE_DEPLOY_TIME 1.8888889
 #define SALOME_PROJECTILE_SHOOT_PERIOD 0.66666667
@@ -57,7 +56,7 @@
 #define SALOME_AIR_RESISTANCE 0.20
 #define SALOME_PROJECTILE_DRAG_CONST (SALOME_PROJECTILE_AREA*SALOME_PROJECTILE_CAR*SALOME_AIR_RESISTANCE)
 
-#define SALOME_L96_RECOIL 2.0
+#define SALOME_L96_RECOIL 4.0
 
 #define SALOME_PROJECTILE_LIFE 5.0
 
@@ -624,6 +623,8 @@ public bullettttte_hit_fucker(pToucher,pTouched){
 		bool:headshot=false
 
 
+	headshot = false;
+	
 	static Float:speed[3]
 
 	entity_get_vector(pToucher, EV_VEC_vuser2, speed)
@@ -633,7 +634,6 @@ public bullettttte_hit_fucker(pToucher,pTouched){
 
 
 	
-	entity_get_vector(pToucher,EV_VEC_origin,origin);
 				
 	entity_get_vector(pToucher,EV_VEC_vuser1,bullet_launch_pos)
 
@@ -701,21 +701,34 @@ public bullettttte_hit_fucker(pToucher,pTouched){
 
 	}
 
-	bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
-
-	sh_extra_damage(pTouched,oid,max_macro(1,floatround(damage)),
-		the_hitpoint,
-		_,_,_,
-		DMG_BULLET,
-		SH_NEW_DMG_SUPER_BULLET,
-		custom_dmg_id_l96,100);
+	static sh_extra_damage_result:the_extra_damage_result;
 		
+	the_extra_damage_result = sh_extra_damage(pTouched,oid,max_macro(1,floatround(damage)),
+						the_hitpoint,
+						_,SH_EXTRA_DMG_FLAG_STUN|SH_EXTRA_DMG_FLAG_hurt_sound,_,
+						DMG_BULLET,
+						SH_NEW_DMG_SUPER_BULLET,
+						custom_dmg_id_l96,100);
+		
+	if((the_extra_damage_result>enum_zero)||(the_extra_damage_result ==SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
+			
+		entity_get_vector(pToucher,EV_VEC_origin,origin);
 
-	sh_screen_shake(pTouched,14.5,the_time/3.0,20.0)
+		bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
 
-	sh_set_stun(pTouched,the_time/3.0)
-	unfade_screen_user(pTouched)
-	set_velocity_from_origin(pTouched,origin,SALOME_PROJECTILE_KNOCKBACK-(35.0*falloff_coeff))
+		if((the_extra_damage_result>enum_zero)){
+		
+			
+			sh_screen_shake(pTouched,14.5,the_time/3.0,20.0)
+
+			sh_set_stun(pTouched,the_time/3.0)
+			unfade_screen_user(pTouched)
+			set_velocity_from_origin(pTouched,origin,SALOME_PROJECTILE_KNOCKBACK-(35.0*falloff_coeff))
+		}
+	}
+	
+
+
 	
 	if((cvar_val(num,pcvar_track_on_hit)>0)&&(gatling_get_fx_num(pTouched)!=RADIOACTIVE)){
 			track_user(pTouched,oid,1,0.07,the_period,the_time,ORANGE,true)

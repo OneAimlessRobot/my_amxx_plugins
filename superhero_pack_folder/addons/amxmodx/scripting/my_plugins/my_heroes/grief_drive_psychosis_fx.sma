@@ -217,6 +217,18 @@ public psychosis_leap(id, uc_handle)
 				add_3d_vectors(velocity,aimdir,velocity)
 
 				set_pev(id,pev_velocity,velocity)
+				
+				static Float:vecTemp[3]
+
+				pev(id, pev_punchangle, vecTemp)
+				vecTemp[0] = -10.0
+				set_pev(id, pev_punchangle, vecTemp)
+
+				set_pdata_int(id, m_Activity, ACT_LEAP,XO_PLAYER)
+				set_pdata_int(id, m_IdealActivity, ACT_LEAP,XO_PLAYER)
+				set_pev(id, pev_gaitsequence, PLAYER_SUPERJUMP)
+				set_pev(id, pev_frame, 0.0)
+				
 				Set_BitVar(g_grief_drive_leaped_mask,id)
 				
 				

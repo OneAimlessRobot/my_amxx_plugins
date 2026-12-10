@@ -332,6 +332,12 @@ public charge_task(id){
 }
 public JetpackJump( id,intensity){
 	
+	static Float:vecTemp[3]
+
+	pev(id, pev_punchangle, vecTemp)
+	vecTemp[0] = -10.0
+	set_pev(id, pev_punchangle, vecTemp)
+
 	static Float:velocity[3];
 	velocity_by_aim(id, intensity, velocity);
 	new Float:vector_len=vector_length(velocity);
@@ -343,6 +349,12 @@ public JetpackJump( id,intensity){
 	velocity[1]=velocity[1]*float(intensity);
 	velocity[2]=velocity[2]*float(intensity);
 	velocity[2]=max_macro(max_macro(0.0,cvar_val(float, pcvar_min_launch_height)),float_abs_macro(velocity[2]));
+
+
+	set_pdata_int(id, m_Activity, ACT_LEAP,XO_PLAYER)
+	set_pdata_int(id, m_IdealActivity, ACT_LEAP,XO_PLAYER)
+	set_pev(id, pev_gaitsequence, PLAYER_SUPERJUMP)
+	set_pev(id, pev_frame, 0.0)
 	set_pev(id, pev_velocity, velocity);
 }
 

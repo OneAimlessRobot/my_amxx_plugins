@@ -108,6 +108,8 @@ public plugin_init()
 
 	sh_assign_hero_bit(gHeroID, SH_PARASITE_HERO_I_HATE_THEM, true)
 
+	sh_assign_hero_bit(gHeroID, SH_DISGUTING_FREAK, true)
+
 
 	SHINOBU_POISON_KICK_DELAYED_TASKID=allocate_typed_task_id(player_task)
 	

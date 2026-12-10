@@ -310,7 +310,7 @@ public _trail(iPlugins, iParams){
 }
 public _make_sparks(iPlugins, iParams){
 
-	new Float:the_pos[3]
+	static Float:the_pos[3]
 
 	get_array_f(1,the_pos,3)
 

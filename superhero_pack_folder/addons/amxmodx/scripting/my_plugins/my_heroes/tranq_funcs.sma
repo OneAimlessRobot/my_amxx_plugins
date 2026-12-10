@@ -10,8 +10,10 @@
 #define I_WANT_BASIC_MACROS
 #include "../my_include/superheromod.inc"
 #include "tranq_gun_inc/sh_larissa_get_set.inc"
+#include "bleed_knife_inc/sh_bknife_fx.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "sh_aux_stuff/sh_pokemon_dmg_framework.inc"
 #include "tranq_gun_inc/sh_tranq_fx.inc"
@@ -25,6 +27,7 @@
 
 
 #define SILENT_TRANQS_SFX  "shmod/larissa/silent_tranq/mga_soccom_pistol_sound.wav"
+#define UNSILENT_TRANQS_SFX  "shmod/larissa/silent_tranq/makarob.wav"
 
 
 
@@ -49,35 +52,58 @@ enum{
 }
 
 
+new const DEBUG = 0
+
 
 #define DART_DAMAGE 35.0
+#define DART_DAMAGE_UNSIL 55.0
+
 #define DART_DAMAGE_FALLOFF_DIST 2500.0
-#define DART_HEADSHOT_THRESHOLD_DIST 20.0
-#define DART_SPEED 3500.0
-
-#define DART_SHOOT_PERIOD 0.15
-#define DART_DEPLOY_TIME 1.0
-
-#define DART_SHOOT_RANDOMNESS 0.0
+#define DART_DAMAGE_FALLOFF_DIST_UNSIL 5500.0
 
 
-#define DART_GRAVITY_MULT 0.3
+#define DART_SPEED_SIL 1500.0
+#define DART_SPEED_UNSIL 2500.0
+
+#define DART_SHOOT_PERIOD 0.135
+#define DART_DEPLOY_TIME 1.25
+
+
+
+#define DART_GRAVITY_MULT 0.34
+#define DART_GRAVITY_MULT_UNSIL 0.1
+
+
+#define DART_PROJECTILE_KNOCKBACK 75.0
+
 #define DART_PHYS_UPDATE_TIME 0.05
 
 #define DART_MASS 1.0
-#define DART_CAR 0.2146
-#define DART_DIAMETER 2.0
+#define DART_CAR 0.15146
+#define DART_CAR_UNSIL 0.0958
+#define DART_DIAMETER_SIL 2.0
+#define DART_DIAMETER_UNSIL 1.0
+#define DART_DIAMETER (dart_is_sil?DART_DIAMETER_SIL:DART_DIAMETER_UNSIL)
 #define DART_AREA ((DART_DIAMETER*DART_DIAMETER)*M_PI)
 #define TRANQ_AIR_RESISTANCE 0.125
-#define DART_DRAG_CONST (DART_AREA*DART_CAR*TRANQ_AIR_RESISTANCE)
+#define DART_DRAG_CONST (DART_AREA*(dart_is_sil?(DART_CAR):DART_CAR_UNSIL)*TRANQ_AIR_RESISTANCE)
 
-#define DART_PISTOL_RECOIL 1.0
-#define DART_PISTOL_CLIP_SIZE 10
+#define DART_PISTOL_RECOIL 20.5
+#define DART_PISTOL_RECOIL_UNSIL 30.5
+
+
+#define DART_SHOOT_RANDOMNESS 0.07
+
+
+#define DART_PISTOL_CLIP_SIZE 8
 
 
 new Float:g_Recoil[SH_MAXSLOTS+1][3]
 new trigger_is_down_mask = 0
 new trigger_was_down_mask = 0
+new silencer_mode_mask = 0
+new mode_selector_is_down_mask = 0
+new mode_selector_was_down_mask = 0
 new g_Tranq_Clip[SH_MAXSLOTS+1]
 
 new pcvar_fake_headshots_allowed_here
@@ -86,6 +112,10 @@ new wpn_name_for_future_lookup[50]
 new super_dart_weapon_id
 new dmg_source_name_short_super_dart[SAFE_BUFFER_SIZE+1]="super_dart"
 new dmg_source_name_log_super_dart[SAFE_BUFFER_SIZE+1]="super_dart"
+
+new dart_weapon_id
+new dmg_source_name_short_dart[SAFE_BUFFER_SIZE+1]="dart"
+new dmg_source_name_log_dart[SAFE_BUFFER_SIZE+1]="dart"
 
 public plugin_init(){
 
@@ -160,12 +190,21 @@ public sh_round_end(){
 public plugin_cfg(){
 
 	gHeroID = larissa_get_hero_id()
+
 	super_dart_weapon_id=sh_log_custom_damage_source(
 								-1,
 								dmg_source_name_short_super_dart,
 								dmg_source_name_log_super_dart,
 								0)
 
+
+	dart_weapon_id=sh_log_custom_damage_source(
+								-1,
+								dmg_source_name_short_dart,
+								dmg_source_name_log_dart,
+								0)
+
+	
 }
 public FwdTouchWorld( dirt, World ) {
 
@@ -173,11 +212,20 @@ public FwdTouchWorld( dirt, World ) {
 
 	static Float:origin[3]
 	entity_get_vector(dirt,EV_VEC_origin,origin);
+	
+	static is_sil;
 
-	emit_sound(dirt, CHAN_WEAPON, GLASS_BREAK_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-	make_sparks(origin);
-	gun_shot_decal(origin);
+	is_sil = entity_get_int(dirt, EV_INT_iuser2)
+	if(is_sil){
+		emit_sound(dirt, CHAN_WEAPON, GLASS_BREAK_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+		make_sparks(origin);
+		gun_shot_decal(origin);
+	}
+	else{
 
+		gun_shot_decal(origin,true,dirt);
+
+	}
 	remove_entity_safe(dirt)
 }
 public tranque_thinque(ent){
@@ -194,11 +242,13 @@ public tranque_thinque(ent){
 	}
 
 
+	static dart_is_sil;
+	dart_is_sil =entity_get_int(ent,EV_INT_iuser2)
 
-	orient_entity_with_move_vector(ent)
+	orient_entity_with_move_vector(ent, EV_VEC_vuser2)
 
 
-	projectile_air_drag_update_speed(ent,DART_DRAG_CONST,DART_GRAVITY_MULT,DART_PHYS_UPDATE_TIME)
+	projectile_air_drag_update_speed(ent,DART_DRAG_CONST,dart_is_sil?(DART_GRAVITY_MULT):DART_GRAVITY_MULT_UNSIL,DART_PHYS_UPDATE_TIME)
 
 
 	entity_set_float( ent, EV_FL_nextthink, floatadd(get_gametime( ) ,DART_PHYS_UPDATE_TIME));
@@ -216,13 +266,15 @@ public CmdStart(id, uc_handle)
 	if (!client_is_weapon_user(id, SH_TRANQ_DART_GUN)) return FMRES_IGNORED;
 
 	
+	Assign_BitVar(mode_selector_was_down_mask, id,Get_BitVar(mode_selector_is_down_mask, id));
 	
-	Assign_BitVar(trigger_was_down_mask, id,Get_BitVar(trigger_is_down_mask, id))
+	Assign_BitVar(trigger_was_down_mask, id,Get_BitVar(trigger_is_down_mask, id));
 
 	static button;
 	
 	button = get_uc(uc_handle, UC_Buttons);
 	
+	Assign_BitVar(mode_selector_is_down_mask, id,(button & IN_ATTACK2));
 	
 	Assign_BitVar(trigger_is_down_mask, id,(button & IN_ATTACK))
 
@@ -239,6 +291,21 @@ public CmdStart(id, uc_handle)
 				return FMRES_SUPERCEDE
 			}
 
+		}
+
+		if(Get_BitVar(mode_selector_is_down_mask, id)){
+			
+			button &= ~IN_ATTACK2;
+			if(!Get_BitVar(mode_selector_was_down_mask,id)){
+				set_uc(uc_handle, UC_Buttons, button);
+				Assign_BitVar(silencer_mode_mask,id,!Get_BitVar(silencer_mode_mask, id))
+
+				if(!is_user_bot(id)){
+					client_print(id,print_center,"Tranquilizer guns: %s",Get_BitVar(silencer_mode_mask, id)?"Silencer on":"Silencer off")
+				}
+				emit_sound( id, CHAN_WEAPON,GENERIC_WEAPON_MODE_CHANGE,VOL_NORM, ATTN_NORM, 0, PITCH_NORM )
+
+			}
 		}
 	}
 
@@ -372,6 +439,12 @@ public fw_WeaponPrimaryAttackPre(entity)
 	
 	set_pdata_float(entity, m_flNextPrimaryAttack, DART_SHOOT_PERIOD ,XO_WEAPON)
 	set_pdata_float(entity, m_flTimeWeaponIdle, DART_SHOOT_PERIOD ,XO_WEAPON)
+	if(floatround(vector_length(g_Recoil[pPlayer]))<=0){
+		static Float:mults_vector[3]
+		generate_vector(g_Recoil[pPlayer],-Get_BitVar(silencer_mode_mask,pPlayer)?DART_PISTOL_RECOIL:DART_PISTOL_RECOIL_UNSIL,
+										Get_BitVar(silencer_mode_mask,pPlayer)?DART_PISTOL_RECOIL:DART_PISTOL_RECOIL_UNSIL,90)
+
+	}
 	entity_get_vector(pPlayer, EV_VEC_punchangle, g_Recoil[pPlayer])
 	native_playanim(pPlayer, generate_int(seq_shoot_left1,seq_shoot_rightlast))
 	unregister_forward(FM_PlaybackEvent, iPlaybackEvent)
@@ -399,7 +472,8 @@ public fw_Weapon_PrimaryAttack_Post(Ent)
 	pev(id, pev_punchangle, Push)
 	sub_3d_vectors(Push, g_Recoil[id], Push)
 
-	multiply_3d_vector_by_scalar(Push, DART_PISTOL_RECOIL, Push)
+	multiply_3d_vector_by_scalar(Push,
+					Get_BitVar(silencer_mode_mask,id)?DART_PISTOL_RECOIL:DART_PISTOL_RECOIL_UNSIL, Push)
 	add_3d_vectors(Push, g_Recoil[id], Push)
 	set_pev(id, pev_punchangle, Push)
 }
@@ -424,19 +498,37 @@ launch_dart(id)
 
 	static Float:MinBox[3] = {-1.0, -1.0, -1.0},
 		Float:MaxBox[3] = {1.0, 1.0, 1.0}
+	
 	entity_set_vector(Ent, EV_VEC_mins, MinBox)
 	entity_set_vector(Ent, EV_VEC_maxs, MaxBox)
 
 	entity_set_origin(Ent, Origin)
 	entity_set_vector(Ent, EV_VEC_angles, vAngle)
 
-	entity_set_int(Ent, EV_INT_effects, 2)
-	entity_set_int(Ent, EV_INT_solid, 2)
-	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
-	entity_set_float(Ent,EV_FL_gravity, DART_GRAVITY_MULT)
+	entity_set_int(Ent, EV_INT_effects, EF_MUZZLEFLASH)
+	entity_set_int(Ent, EV_INT_solid, SOLID_BBOX)
+	entity_set_int(Ent, EV_INT_movetype, (MOVETYPE_TOSS))
+
+	entity_set_float(Ent,EV_FL_gravity, Get_BitVar(silencer_mode_mask,id)?(DART_GRAVITY_MULT):(DART_GRAVITY_MULT_UNSIL))
+
 	entity_set_edict(Ent, EV_ENT_owner, id)
 
-	velocity_by_aim(id, floatround(DART_SPEED) , Velocity)
+	velocity_by_aim(id, floatround(Get_BitVar(silencer_mode_mask,id)?(DART_SPEED_SIL):DART_SPEED_UNSIL) , Velocity)
+	
+	if(!Get_BitVar(silencer_mode_mask, id)){
+
+		new Float:coeff_to_multiply_with = 0.0
+		static Float:user_movement_velocity[3]
+		entity_get_vector(id,EV_VEC_velocity,user_movement_velocity)
+		new Float:user_maxspeed=get_user_maxspeed(id);
+		new Float:user_current_speed=vector_length(user_movement_velocity)
+		new Float:coeff_to_multiply_with_extra=(user_current_speed/user_maxspeed)
+		coeff_to_multiply_with=coeff_to_multiply_with_extra*DART_SHOOT_RANDOMNESS
+
+		randomize_vector_with_coeff(coeff_to_multiply_with,Velocity)
+	}
+
+	
 	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
 
 	sh_dec_id_custom_weapon_ammo_ammount(id, SH_TRANQ_DART_GUN)
@@ -451,8 +543,12 @@ launch_dart(id)
 		entity_set_vector(Ent,EV_VEC_vuser1,Origin)
 
 	}
+	//dart can be silence shot or not
+	entity_set_int(Ent,EV_INT_iuser2,Get_BitVar(silencer_mode_mask,id))
 	
-	emit_sound(id, CHAN_WEAPON, SILENT_TRANQS_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+
+	emit_sound(id, CHAN_WEAPON, Get_BitVar(silencer_mode_mask,id)?(SILENT_TRANQS_SFX):UNSILENT_TRANQS_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+
 
 	trail(Ent,dart_hurts?RED:WHITE,3,2)
 
@@ -485,7 +581,9 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 	}
 
 	
-	static dart_hurts,
+	
+	static dart_is_sil,
+		dart_hurts,
 		Float:bullet_launch_pos[3],
 		Float:origin[3],
 		Float:velocity[3],
@@ -496,30 +594,34 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 		bool:headshot=false
 
 
+	headshot = false;
 
 	dart_hurts = entity_get_int(pToucher,EV_INT_iuser1)
 				
+	
+	dart_is_sil = entity_get_int(pToucher,EV_INT_iuser2)
 
-	entity_get_vector(pToucher,EV_VEC_velocity,velocity)
+	entity_get_vector(pToucher,EV_VEC_vuser2,velocity)
 
 
 	
 	the_hitpoint= get_projectile_hit_hitpoint(pToucher,
 										pTouched,
 										velocity,
-										cvar_val(num, pcvar_fake_headshots_allowed_here)>0)
+										cvar_val(num, pcvar_fake_headshots_allowed_here)>0
+										,_,DEBUG,origin)
 	
-	if(dart_hurts){
+	if(dart_hurts||!dart_is_sil){
+		
 
-		entity_get_vector(pToucher,EV_VEC_origin,origin);
 
 		entity_get_vector(pToucher,EV_VEC_vuser1,bullet_launch_pos)
 
 		damage = calculate_nuanced_projectile_damage(pToucher,
 							bullet_launch_pos,
-							DART_DAMAGE,
-							DART_DAMAGE_FALLOFF_DIST,
-							DART_SPEED,
+							dart_is_sil?(DART_DAMAGE):DART_DAMAGE_UNSIL,
+							dart_is_sil?(DART_DAMAGE_FALLOFF_DIST):DART_DAMAGE_FALLOFF_DIST_UNSIL,
+							dart_is_sil?(DART_SPEED_SIL):DART_SPEED_UNSIL,
 							distance,
 							falloff_coeff)
 
@@ -528,20 +630,30 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 			headshot=true;
 			damage*=4.0;
 		}
-
-		bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
-
-		sh_extra_damage(pTouched,oid,floatround(damage),
+		static sh_extra_damage_result:the_extra_damage_result;
+		
+		the_extra_damage_result = sh_extra_damage(pTouched,oid,floatround(damage),
 					the_hitpoint,
-					_,_,_,_,
+					_,SH_EXTRA_DMG_FLAG_STUN|SH_EXTRA_DMG_FLAG_hurt_sound,_,_,
 					SH_NEW_DMG_SUPER_BULLET,
-					super_dart_weapon_id)
+					dart_hurts?super_dart_weapon_id:dart_weapon_id)
 		
-		if(sh_get_user_has_hero(oid,gHeroID)){
+		if((the_extra_damage_result>enum_zero)||(the_extra_damage_result ==SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
+			
+			bleed_fx_for_projectile_funcs(pTouched,origin,headshot,DEBUG>0,dart_hurts?3:1,dart_hurts?2:1,the_hitpoint)
 
-			sh_effect_user_direct(oid,oid,5.0,gHeroID,COCAINE)
+			if((the_extra_damage_result>enum_zero)&&!dart_is_sil){
+			
+				set_velocity_from_origin(pTouched,origin,DART_PROJECTILE_KNOCKBACK-(35.0*falloff_coeff))
+				
+				
+			}
+
+			if(dart_hurts&&sh_get_user_has_hero(oid,gHeroID)){
+
+				sh_effect_user_direct(oid,oid,5.0,gHeroID,COCAINE)
+			}
 		}
-		
 
 	}
 	static stages_to_apply = 1;
@@ -557,15 +669,15 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 
 	static bool:stat_applied = false
 
-	stat_applied = sh_apply_staged_stat_boost(pTouched,oid,STAT_ATTACK_MULT,stages_to_apply,false)
+	stat_applied = sh_apply_staged_stat_boost(pTouched,oid,dart_is_sil?STAT_ATTACK_MULT:STAT_DEFENSE_MULT,stages_to_apply,false)
 
 	if(!stat_applied){
 
-		sh_sleep_user(pTouched,oid,6.0,_,_,gHeroID)
+		sh_apply_staged_stat_boost(oid,oid, STAT_ATTACK_MULT,stages_to_apply,true)
+		dart_is_sil?sh_sleep_user(pTouched,oid,6.0,_,_,gHeroID):sh_bleed_user(pTouched,oid, BLEED_MINI,gHeroID)
 
 	}
 	
-	sh_apply_staged_stat_boost(oid,oid,STAT_ATTACK_MULT,stages_to_apply,true)
 	
 	remove_entity_safe(pToucher)
 
@@ -577,6 +689,10 @@ public plugin_precache()
 	engfunc(EngFunc_PrecacheModel,"models/shell.mdl")
 	engfunc(EngFunc_PrecacheSound, GLASS_BREAK_SFX)
 	engfunc(EngFunc_PrecacheSound, SILENT_TRANQS_SFX)
+	engfunc(EngFunc_PrecacheSound, UNSILENT_TRANQS_SFX)
+	engfunc(EngFunc_PrecacheSound, GENERIC_WEAPON_MODE_CHANGE)
+	
+	
 
 
 }

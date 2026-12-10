@@ -1,11 +1,13 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MISC_FUNCS_3
 #define I_WANT_MATH_FUNCS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_RESOURCE_ALIASES
 #include <amxmisc>
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 
@@ -549,18 +551,31 @@ public _bleed_fx_for_projectile_funcs(iPlugins, iParams){
 	static affected_id,
 			Float:origin[3],
 			bool:headshot,
-			bool:debug_value=false
+			bool:debug_value=false,
+			scale_for_headshots,
+			scale_for_bodyhits,
+			my_hitpoint_enum:the_hitpoint_here;
 
 
 	debug_value = false
 
 
 	affected_id = get_param(1)
-	get_array_f(2,origin,3)
-	headshot = bool:get_param(3)
-	debug_value = bool:get_param(4)
-	
 
+	
+	headshot = bool:get_param(3)
+
+
+	(headshot)?
+			get_entity_head_coordinates(affected_id,origin)
+						:
+				get_array_f(2,origin,3)
+
+	debug_value = bool:get_param(4)
+	scale_for_headshots = get_param(5)
+	scale_for_bodyhits = get_param(6)
+	
+	the_hitpoint_here = my_hitpoint_enum:get_param(7)
 
 	static pcvar_val_for_allowing_blood_and_such = -1
 
@@ -569,6 +584,10 @@ public _bleed_fx_for_projectile_funcs(iPlugins, iParams){
 		pcvar_val_for_allowing_blood_and_such = get_cvar_pointer("sh_allow_gross_blood_spurts")
 	}
 
+
+	static bool:alien;
+
+	alien = sh_get_player_has_hero_prop(affected_id,SH_DISGUTING_FREAK)
 
 
 	static CsArmorType:armor_type,
@@ -588,11 +607,15 @@ public _bleed_fx_for_projectile_funcs(iPlugins, iParams){
 	if(debug_value){
 
 
-		server_print("were we requested a headshot? %s^nWhat is the type of armor of our target? %s^nHow much armor do they have? %d^nDo we allow blood effects? %s^n",
+		server_print("were we requested a headshot? %s^nWhat is the type of armor of our target? %s^nHow much armor do they have? %d^nWhat armor sound ought we to produce? %s^nDo we allow blood effects? %s^n",
 																headshot?"Yes!":"No...",
 																armor_type_names[armor_type],
 																armor_ammount,
+																headshot?"player/bhit_helmet-1.wav":"player/bhit_kevlar-1.wav",
 																will_produce_blood_fx?"Yes!":"No...")
+
+											
+		server_print("What is the hitpoint name? %s^n",hitpoint_names[the_hitpoint_here])
 
 
 	}
@@ -603,7 +626,7 @@ public _bleed_fx_for_projectile_funcs(iPlugins, iParams){
 		
 		if(will_produce_blood_fx){
 
-			blood_spray(origin, headshot?5:2)
+			blood_spray(origin, headshot?scale_for_headshots:scale_for_bodyhits,alien)
 		}
 		return
 
@@ -618,7 +641,7 @@ public _bleed_fx_for_projectile_funcs(iPlugins, iParams){
 			
 			if(will_produce_blood_fx){
 
-				blood_spray(origin, headshot?5:2)
+				blood_spray(origin, headshot?scale_for_headshots:scale_for_bodyhits,alien)
 			}
 
 			
@@ -631,17 +654,19 @@ public _bleed_fx_for_projectile_funcs(iPlugins, iParams){
 			if((headshot&&will_produce_blood_fx)){
 
 				
-				blood_spray(origin, 2)
+				blood_spray(origin, max_macro(1,scale_for_headshots/2),alien)
 			
 			}
-			else{
+			else if(headshot){
 				
 				make_sparks(origin);
 			}
 		}
 		case CS_ARMOR_VESTHELM:{
 			emit_sound(affected_id, CHAN_VOICE,headshot?"player/bhit_helmet-1.wav":"player/bhit_kevlar-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-			make_sparks(origin);
+			if(headshot){
+				make_sparks(origin);
+			}
 		}
 	}
 }
@@ -713,7 +738,8 @@ public my_hitpoint_enum:_get_projectile_hit_hitpoint(iPlugins, iParams){
 				Float:velocity[3],
 				bool:fake_headshots_allowed,
 				entity_hit = 0,
-				debug_value = 0;
+				debug_value = 0,
+				Float:stored_origin[3];
 
 	entity_hit = 0
 
@@ -801,12 +827,24 @@ public my_hitpoint_enum:_get_projectile_hit_hitpoint(iPlugins, iParams){
 	the_hitpoint =	my_hitpoint_enum:get_tr2(tr_handle, TR_iHitgroup)
 	
 	entity_hit = get_tr2(tr_handle, TR_pHit)
+
+	get_tr2(tr_handle, TR_vecEndPos, stored_origin)
 	
 	free_tr2(tr_handle)
 
 	if(debug_value){
 
 		server_print("Entity hit: %d^nHitpoint obtained: %s^n",entity_hit,hitpoint_names[the_hitpoint])
+		
+
+	}
+	if(debug_value){
+
+		server_print("Hit pos: ^n")
+		print_vector(stored_origin)
+
+		server_print("projectile pos: ^n")
+		print_vector(hitter_origin)
 		
 
 	}
@@ -835,6 +873,7 @@ public my_hitpoint_enum:_get_projectile_hit_hitpoint(iPlugins, iParams){
 
 	}
 	set_param_byref(5,entity_hit)
+	set_array_f(7,stored_origin,sizeof stored_origin)
 
 	return the_hitpoint;
 }

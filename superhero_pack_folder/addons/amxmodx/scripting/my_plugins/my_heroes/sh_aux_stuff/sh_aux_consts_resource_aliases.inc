@@ -26,7 +26,7 @@
 #define GENERIC_PICKUP_AMMO_SOUND "shmod/generic_shero_sfx/default_reload.wav"
 #define GENERIC_HEALTH_PICKUP_SOUND "shmod/generic_shero_sfx/health_pickup.wav"
 #define GENERIC_FIRE_EXTINGUISH_SOUND "shmod/generic_shero_sfx/fire_extinguish.wav"
-
+#define GENERIC_WEAPON_MODE_CHANGE "shmod/generic_shero_sfx/weapon_mode_change.wav"
 
 
 

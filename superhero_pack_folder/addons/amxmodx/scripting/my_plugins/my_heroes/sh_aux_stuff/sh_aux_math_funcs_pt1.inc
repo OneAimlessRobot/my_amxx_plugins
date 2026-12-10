@@ -369,7 +369,13 @@ stock projectile_air_drag_update_speed(pid,Float:drag_const,Float:gravity_mult,F
 	}
 	static Float:speedz,Float:speedx,Float:speedy,
 				Float:velocity[3],
-				Float:velocity_copy[3]
+				Float:velocity_copy[3],
+				Float:delta_x,
+				Float:delta_y,
+				Float:delta_z,
+				Float:velocity_num,
+				Float:gravity_const
+				
 	
 	
 	entity_get_vector(pid,EV_VEC_velocity,velocity);
@@ -377,12 +383,12 @@ stock projectile_air_drag_update_speed(pid,Float:drag_const,Float:gravity_mult,F
 	speedx=velocity[0]
 	speedy=velocity[1]
 	speedz=velocity[2]
-	new Float:velocity_num=vector_length(velocity_copy)
+	velocity_num=vector_length(velocity_copy)
 	
-	new Float:gravity_const=get_pcvar_float(sv_gravity_pcvar)*gravity_mult
-	new Float:delta_z=((drag_const*velocity_num*speedz)/gravity_const)*phys_update_time;
-	new Float:delta_x=((drag_const*velocity_num*speedx)/gravity_const)*phys_update_time;
-	new Float:delta_y=((drag_const*velocity_num*speedy)/gravity_const)*phys_update_time;
+	gravity_const=get_pcvar_float(sv_gravity_pcvar)*gravity_mult
+	delta_z=((drag_const*velocity_num*speedz)/gravity_const)*phys_update_time;
+	delta_x=((drag_const*velocity_num*speedx)/gravity_const)*phys_update_time;
+	delta_y=((drag_const*velocity_num*speedy)/gravity_const)*phys_update_time;
 	
 	speedx-=delta_x
 	speedy-=delta_y

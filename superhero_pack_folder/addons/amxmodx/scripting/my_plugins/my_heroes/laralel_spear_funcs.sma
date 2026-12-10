@@ -1008,19 +1008,29 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 			damage_to_really_do *= cvar_val(float, pcvar_headshot_damage_mult)
 
 		}
-		static Float:origin[3]
+		
 
-		entity_get_vector(pTouched, EV_VEC_origin, origin)
-
-		bleed_fx_for_projectile_funcs(pTouched,origin,the_hitpoint == MY_HIT_HEAD)
-
-		sh_extra_damage(pTouched,oid,max_macro(1,floatround(damage_to_really_do)),
+		
+		static sh_extra_damage_result:the_extra_damage_result;
+			
+		the_extra_damage_result = sh_extra_damage(pTouched,oid,max_macro(1,floatround(damage_to_really_do)),
 											the_hitpoint,
 											SH_DMG_NORM,
 											_,_,_,
 											SH_NEW_DMG_SUPER_MELEE,
 											custom_dmg_id_laralel_spear,
 											-1)
+
+		if((the_extra_damage_result>enum_zero)||(the_extra_damage_result ==SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
+			
+			static Float:origin[3]
+
+			entity_get_vector(pTouched, EV_VEC_origin, origin)
+
+			bleed_fx_for_projectile_funcs(pTouched,origin,the_hitpoint == MY_HIT_HEAD)
+
+		}
+	
 	}
 	if(!is_valid_ent(pToucher)){
 

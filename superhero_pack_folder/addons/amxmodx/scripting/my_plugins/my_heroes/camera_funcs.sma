@@ -461,7 +461,15 @@ set_camera_aiming(other_ent,cam_id,bool:change_origin=true){
 	vTraceEnd[1] = vTraceDirection[1] + vOrigin[1]
 	vTraceEnd[2] = vTraceDirection[2] + vOrigin[2]
 	
-	new Float:fraction, tr = 0
+	static Float:fraction, tr = 0
+
+	tr = create_tr2()
+
+	if(tr<=0){
+
+		return;
+	}
+
 	engfunc(EngFunc_TraceLine, vOrigin, vTraceEnd, 0, other_ent, tr)
 	get_tr2(tr, TR_vecEndPos, vTraceResult)
 	get_tr2(tr, TR_vecPlaneNormal, vNormal)

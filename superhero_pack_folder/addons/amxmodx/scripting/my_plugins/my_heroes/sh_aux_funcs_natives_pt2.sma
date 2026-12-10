@@ -431,27 +431,33 @@ public _gross_kill_gibs_fx(iPlugins,iParm){
 public _blood_spray(iPlugins, iParams){
 
 
-	new Float:vicOrigin[3]
+	static Float:vicOrigin[3]
 
 	get_array_f(1,vicOrigin,3)
 
-	new scale=get_param(2)
+	static bool:alien,
+			scale;
+	
+	scale = get_param(2)
+
+	alien = bool:get_param(3)
+
 
 	new Float:x
 	new Float:y
 	for(new i = 0; i < 2; i++) {
-		x = float(generate_int(-10, 10))
-		y = float(generate_int(-10, 10))
+		x = float(generate_int(-10, 10,10))
+		y = float(generate_int(-10, 10,10))
 		for(new Float:j = 0.0; j < 2.0; j+=1.0) {
 			// Blood spray
 			message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
-			write_byte(115)				// TE_BLOODSPRITE
+			write_byte(TE_BLOODSPRITE)				// TE_BLOODSPRITE
 			write_coord_f(vicOrigin[0]+(x*j))	// position
 			write_coord_f(vicOrigin[1]+(y*j))
 			write_coord_f(vicOrigin[2]+21.0)
 			write_short(spr_blood_drop)	// sprite1 index
 			write_short(spr_blood_spray)	// sprite2 index
-			write_byte(248) 			// color RED = 248 YELLOW = 196
+			write_byte(alien?BLOOD_COLOR_YELLOW:BLOOD_COLOR_RED) 			// color RED = 248 YELLOW = 196
 			write_byte(scale) 			// scale
 			message_end()
 		}

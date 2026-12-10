@@ -43,6 +43,15 @@
 
 	*/
 
+	#define PLAYER_SUPERJUMP 7
+	#define ACT_LEAP 8
+	
+
+	#define m_Activity 73
+	#define m_IdealActivity 74
+	#define m_afButtonPressed 246
+
+
 	#define m_flNextAttack 83					//when is next user attack allowed with any weapon?
 
 	#define m_rgpPlayerItems_Slot0 367		//what item id does player have in slot 0?

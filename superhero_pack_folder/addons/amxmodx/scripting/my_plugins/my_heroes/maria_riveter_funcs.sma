@@ -45,7 +45,7 @@
 
 
 #define MARIA_PROJECTILE_DEPLOY_TIME 1.0
-#define MARIA_PROJECTILE_SHOOT_PERIOD 0.1
+#define MARIA_PROJECTILE_SHOOT_PERIOD 0.15
 #define MARIA_PROJECTILE_SHOOT_PERIOD_SEMI_AUTO_MULT 2.5
 
 #define MARIA_PROJECTILE_SHOOT_RANDOMNESS 0.15
@@ -260,6 +260,7 @@ public CmdStart(id, uc_handle)
 				if(!is_user_bot(id)){
 					client_print(id,print_center,"Riveter: %s",Get_BitVar(semi_automatic_mode_mask, id)?"semi auto":"full auto")
 				}
+				emit_sound( id, CHAN_WEAPON,GENERIC_WEAPON_MODE_CHANGE,VOL_NORM, ATTN_NORM, 0, PITCH_NORM )
 
 			}
 		}
@@ -472,7 +473,7 @@ velocity_by_aim(id, floatround(MARIA_PROJECTILE_SPEED) , Velocity)
 if(!Get_BitVar(semi_automatic_mode_mask, id)){
 
 	new Float:coeff_to_multiply_with = 0.0
-	new Float:user_movement_velocity[3]
+	static Float:user_movement_velocity[3]
 	entity_get_vector(id,EV_VEC_velocity,user_movement_velocity)
 	new Float:user_maxspeed=get_user_maxspeed(id);
 	new Float:user_current_speed=vector_length(user_movement_velocity)
@@ -559,6 +560,9 @@ engfunc(EngFunc_PrecacheModel,"models/grenade.mdl")
 engfunc(EngFunc_PrecacheSound, MARIA_RIVETER_SHOTSOUND)
 engfunc(EngFunc_PrecacheSound, MARIA_RIVETER_WALLHIT_SOUND)
 engfunc(EngFunc_PrecacheSound, GENERIC_EXPLOSIVE_PIPE_BOMB_SAMPLE_SOUND)
+engfunc(EngFunc_PrecacheSound, GENERIC_WEAPON_MODE_CHANGE)
+
+
 
 
 }

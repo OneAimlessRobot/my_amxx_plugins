@@ -445,8 +445,10 @@ public shell_hit_player(pToucher, pTouched){
 		Float:velocity[3],
 		my_hitpoint_enum:the_hitpoint,
 		bool:headshot=false
-		
-	entity_get_vector(pToucher,EV_VEC_origin,origin);
+	
+
+	headshot = false;
+	
 
 	entity_get_vector(pToucher,EV_VEC_vuser2,velocity)
 	
@@ -493,15 +495,25 @@ public shell_hit_player(pToucher, pTouched){
 		damage*=4;
 	}
 
-	bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
 
-	sh_extra_damage(pTouched,oid,floatround(damage),
-		the_hitpoint,
-		SH_DMG_NORM,
-		_,_,
-		DMG_BULLET,
-		SH_NEW_DMG_SUPER_BULLET,
-		custom_dmg_id_mg_gatling,100);
+	static sh_extra_damage_result:the_extra_damage_result;
+	
+	the_extra_damage_result = sh_extra_damage(pTouched,oid,floatround(damage),
+																		the_hitpoint,
+																		SH_DMG_NORM,
+																		_,_,
+																		DMG_BULLET,
+																		SH_NEW_DMG_SUPER_BULLET,
+																		custom_dmg_id_mg_gatling,100);
+
+	if((the_extra_damage_result>enum_zero)||(the_extra_damage_result ==SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
+			
+		entity_get_vector(pToucher,EV_VEC_origin,origin);
+
+		bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
+
+	}
+	
 	remove_entity_safe(pToucher)
 	
 	return PLUGIN_CONTINUE
