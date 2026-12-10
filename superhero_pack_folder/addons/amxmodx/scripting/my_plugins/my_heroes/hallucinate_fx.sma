@@ -37,9 +37,11 @@
 
 #define CUP_POURING_REGEN_CONST 24
 #define SOUND_TICK_CONST 10
+#define SPEED_MULT 0.7
+#define SPEED_INC 40
+#define ORIGIN_INC 40
 
-
-#define FRAME_PERIOD(%1) (get_gametime()-global_hallucination_structs_arr[(%1)][user_last_think_time] )
+#define FRAME_PERIOD (HALLUCINATIONS_TIMER_PERIOD*float(PREDICT_CHANGE_COUNTER))
 new num_spam_sentences = 0
 new spam_sentences[][]={
 
@@ -53,7 +55,7 @@ new spam_sentences[][]={
 
 
 
-new const DEBUG = 1
+new const DEBUG = 0
 
 enum fade_phase{
 
@@ -74,7 +76,6 @@ enum hallucinate_struct{
 	next_render_change_counter,
 	next_predict_regenerate_counter,
 	Float:user_render_color[3],
-	Float:user_last_think_time,
 	spam_sentence_ids[SPAM_SUBLOOP_MAX_TIMES],
 	client_position_available_bitmask[SH_MAXSLOTS+1],
 	fade_phase:client_fade_phase,
@@ -97,6 +98,7 @@ new global_hallucination_structs_arr[SH_MAXSLOTS+1][hallucinate_struct]
 new	Float:client_position_prediction_offsets[SH_MAXSLOTS+1][SH_MAXSLOTS+1][3]
 new	Float:client_velocity_prediction_multipliers[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
 new	Float:client_velocity_prediction_offsets[SH_MAXSLOTS+1][SH_MAXSLOTS+1][3]
+new	Float:client_velocity_prediction_stored[SH_MAXSLOTS+1][SH_MAXSLOTS+1][3]
 
 new	client_sequence_prediction_offsets[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
 
@@ -164,7 +166,7 @@ public fm_Add_To_Full_Pack_pre(es_handle, e, ent, sick_id, flags, player, pSet)
 
 		owner_id = entity_get_edict(ent, EV_ENT_owner)
 
-		if(!sh_get_id_bit(sick_id, SH_USER_IS_HALLUCINATING)||(owner_id!=sick_id)){
+		if(!sh_get_id_bit(sick_id, SH_USER_IS_HALLUCINATING)||(owner_id!=sick_id)||!ExecuteHam(Ham_FVisible,ent,sick_id)){
 
 			return FMRES_SUPERCEDE
 		}
@@ -192,19 +194,15 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 	}
 
 	if(!is_user_alive(sick_id)){
-
-		global_hallucination_structs_arr[sick_id][user_last_think_time] = get_gametime()
 		return FMRES_IGNORED;
 	}
 	if(!is_valid_ent(ent)){
 
-		global_hallucination_structs_arr[sick_id][user_last_think_time] = get_gametime()
 		return FMRES_IGNORED;
 
 	}
 	if(pev_valid(ent)!=2){
 
-		global_hallucination_structs_arr[sick_id][user_last_think_time] = get_gametime()
 		return FMRES_IGNORED;
 
 	}
@@ -212,7 +210,6 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 
 	if(global_hallucination_structs_arr[sick_id][client_position_available_bitmask]==0){
 
-		global_hallucination_structs_arr[sick_id][user_last_think_time] = get_gametime()
 		return FMRES_IGNORED;
 
 	}
@@ -266,31 +263,35 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 				ExecuteHam(Ham_FVisible,sick_id,ent)){
 		
 		static Float:origin_here[3],
-				Float:velocity_here[3],
 				Float:tmp[3]
 
 
-		get_es(es_handle,ES_Velocity, velocity_here)
 		
-		multiply_3d_vector_by_scalar(velocity_here,client_velocity_prediction_multipliers[sick_id][ent],velocity_here)
-		
-		multiply_3d_vector_by_scalar(client_velocity_prediction_offsets[sick_id][ent],FRAME_PERIOD(sick_id),tmp)
-		add_3d_vectors(velocity_here,tmp,velocity_here)
-		
-		set_es(es_handle,ES_Velocity, velocity_here)
-		
-
-		get_es(es_handle,ES_Origin, origin_here)
-
-		add_3d_vectors(origin_here,client_position_prediction_offsets[sick_id][ent],origin_here)
-		
-		add_3d_vectors(origin_here,velocity_here,origin_here)
-
-		set_es(es_handle,ES_Origin, origin_here)
 
 		
 		if(Get_BitVar(global_hallucination_structs_arr[sick_id][client_position_available_bitmask],ent)){
+			if(floatround(vector_length(client_velocity_prediction_stored[sick_id][ent]))<=0){
 
+				pev(ent, pev_velocity, client_velocity_prediction_stored[sick_id][ent])
+			}
+			
+			multiply_3d_vector_by_scalar(client_velocity_prediction_offsets[sick_id][ent],
+							FRAME_PERIOD*client_velocity_prediction_multipliers[sick_id][ent],
+							tmp)
+
+			add_3d_vectors(client_velocity_prediction_stored[sick_id][ent],tmp,client_velocity_prediction_stored[sick_id][ent])
+
+			
+			
+			set_es(es_handle,ES_Velocity, client_velocity_prediction_stored[sick_id][ent])
+
+			get_es(es_handle,ES_Origin, origin_here)
+
+			add_3d_vectors(origin_here,client_position_prediction_offsets[sick_id][ent],origin_here)
+			
+			add_3d_vectors(origin_here,client_velocity_prediction_stored[sick_id][ent],origin_here)
+
+			set_es(es_handle,ES_Origin, origin_here)
 
 			set_es(es_handle,ES_Sequence,global_hallucination_structs_arr[sick_id][user_curr_sequence] )
 			static Float:the_ratio = 0.0;
@@ -316,7 +317,6 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 		}
 	}
 
-	global_hallucination_structs_arr[sick_id][user_last_think_time] = get_gametime()
 
 	return FMRES_IGNORED
 
@@ -584,13 +584,13 @@ public sleep_hallucinations_timer_task(entity_id){
 						}
 						for(new m = 0; m< 3; m++){
 
-							client_position_prediction_offsets[id][l][m] = float(generate_int(-80,80,60))
-							client_velocity_prediction_offsets[id][l][m] = float(generate_int(-600,600,60))
+							client_position_prediction_offsets[id][l][m] = float(generate_int(-ORIGIN_INC,ORIGIN_INC,60))
+							client_velocity_prediction_offsets[id][l][m] = float(generate_int(-SPEED_INC,SPEED_INC,60))*FRAME_PERIOD
 								
 
 						}
 
-						client_velocity_prediction_multipliers[id][l] = float(generate_int(-100,100,60))*0.025
+						client_velocity_prediction_multipliers[id][l] = float(generate_int(-100,100,60))*0.01*SPEED_MULT*FRAME_PERIOD
 
 						client_sequence_prediction_offsets[id][l] = generate_int(0,NUM_SEQUENCES_VANILLA_PLAYER_MODELS-1,20)
 						
@@ -756,9 +756,13 @@ hallucinate_user(id,attacker, Float:the_time, Float:degen_hp_pct = 0.15, heroID)
 	global_hallucination_structs_arr[id][client_fade_phase] = enum_zero
 	global_hallucination_structs_arr[id][client_fade_tick_counter] = CUP_POURING_REGEN_CONST
 	global_hallucination_structs_arr[id][client_sound_tick_counter] = SOUND_TICK_CONST
-	global_hallucination_structs_arr[id][user_last_think_time] = get_gametime()
-
 	
+	for(new i=0; i< SH_MAXSLOTS+1;i++){
+
+
+		arrayset(client_velocity_prediction_stored[id][i],0.0,3)
+
+	}
 
 
 

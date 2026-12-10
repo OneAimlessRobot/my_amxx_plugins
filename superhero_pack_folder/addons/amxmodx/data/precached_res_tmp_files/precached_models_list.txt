@@ -33,12 +33,12 @@ models/player/leet/leet.mdl
 models/player/guerilla/guerilla.mdl
 models/player/terror/terror.mdl
 sprites/shmod/kaiokenbonini.spr
+sprites/mushroom.spr
 sprites/shmod/tracker_target.spr
 models/shmod/jaws.mdl
 models/shmod/deagle.mdl
 sprites/zerogxplode.spr
 sprites/xssmke1.spr
-sprites/mushroom.spr
 models/shmod/sablina/rockgibs/rockgibs.mdl
 models/shmod/jaqueo/shield/shield.mdl
 models/shmod/camman/camera/camera.mdl

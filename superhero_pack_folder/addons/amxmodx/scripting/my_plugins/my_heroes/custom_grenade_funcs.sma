@@ -17,6 +17,7 @@
 
 #include "freeze_fx/freeze_fx.inc"
 
+#include "hallucinate_fx_inc/hallucinate_fx.inc"
 #include "co2_fx_inc/co2_fx.inc"
 
 #include "shock_fx_inc/shock_fx.inc"
@@ -64,6 +65,7 @@
 
 #define LANCIRANO_COCK_SOUND "weapons/lancirano/lancirano_cockback.wav"
 #define LANCIRANO_SOUND "weapons/lancirano/lancirano_fire.wav"
+#define LANCIRANO_PILL_MODEL "models/grenade.mdl"
 
 enum cs_grenade_animation_sequences{
 
@@ -826,7 +828,41 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					false,
 					"",
 					false,
-					"These are supposed to reduce a player's attack stat by 3 stages!"}
+					"These are supposed to reduce a player's attack stat by 3 stages!"},
+
+	//do whatever you want here
+	{"lsd_grenade",
+					"models/shmod/custom_nades_hackaround/w_flashbang.mdl",
+					"models/v_smokegrenade.mdl",
+					"models/p_hegrenade.mdl",
+					SMOKE_EXPLODE_SOUND,
+					"",
+					MY_CSW_SMOKEGRENADE,
+					LAVENDER,
+					500.0,
+					1200.0,
+					1.0,
+					5.0,
+					1.5,
+					0.5,
+					10.0,
+					insta_if_lancirano,
+					insta_if_lancirano,
+					false,
+					false,
+					-1.0,
+					-1.0,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					-1,
+					"",
+					false,
+					"",
+					false,
+					"These release LSD and cause players to hallucinate..."}
 
 }
 
@@ -839,7 +875,7 @@ enum player_charging_struct{
 
 }
 
-stock const DEBUG = 1
+stock const DEBUG = 0
 
 new const H_E_A_V_Y__DEBUG = 0
 
@@ -1138,12 +1174,12 @@ bool:spawn_grenade_entity_field(grenade_id, sh_grenade_type:the_gren_type){
 
 	glow(field_ent,LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][0],
 				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][1],
-				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][2],0,1)
+				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][2],255,1)
 	
 	entity_set_int(field_ent, EV_INT_movetype, MOVETYPE_TOSS)
 
 
-	entity_set_size(  field_ent, Float:{ -1.0, -1.0, -1.0 }, Float:{ 15.0, 15.0, 15.0 } );
+	entity_set_size(  field_ent, Float:{ -30.0, -30.0, -30.0 }, Float:{ 30.0, 30.0, 30.0 } );
 
 	
 	entity_set_float(field_ent, EV_FL_gravity, 6.0)
@@ -1153,8 +1189,10 @@ bool:spawn_grenade_entity_field(grenade_id, sh_grenade_type:the_gren_type){
 
 	entity_get_vector(grenade_id,EV_VEC_origin,gren_origin)
 
-	//gren_origin[2] += 15.0
+	gren_origin[2] += 100.0
 	entity_set_origin(field_ent,gren_origin)
+
+	drop_to_floor(field_ent);
 	
 	if(sh_grenade_structs_arr[the_gren_type][create_callback_id]>=0){
 
@@ -1761,6 +1799,11 @@ public give_grenades(id,level,cid){
 	}
 	return PLUGIN_HANDLED
 }
+Float:calculate_charge_ratio(id, sh_grenade_type:type){
+
+	return (clamp_macro((curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[type][max_charge_time]),0.1,0.99))
+
+}
 Float:calculate_lancirano_fuse(id, sh_grenade_type:type){
 
 	return sh_grenade_structs_arr[type][min_charge_time] +
@@ -1772,7 +1815,7 @@ Float:calculate_lancirano_fuse(id, sh_grenade_type:type){
 
 												*
 
-			(1.0-clamp_macro((curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[type][max_charge_time]),0.1,0.99))
+			(1.0-calculate_charge_ratio(id, type))
 
 			)
 
@@ -2209,7 +2252,11 @@ grenade_flags_and_fields[Ent][lancirano_fuse] = calculate_lancirano_fuse(id,the_
 grenade_flags_and_fields[Ent][insta_player_decision] = sh_grenade_structs_arr[the_type][should_insta_on_player_touch]
 grenade_flags_and_fields[Ent][insta_world_decision] = sh_grenade_structs_arr[the_type][should_insta_on_world]
 
-emit_sound(id, CHAN_WEAPON, !was_user_lancirano?THROWABLE_LAUNCH_SFX:LANCIRANO_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+emit_sound(id, CHAN_WEAPON, !was_user_lancirano?THROWABLE_LAUNCH_SFX:LANCIRANO_SOUND, VOL_NORM, ATTN_NORM, 0, was_user_lancirano
+																																	?
+																														calculate_ratioed_pitch(calculate_charge_ratio(id,the_type),35,180)
+																																	:
+																																PITCH_NORM)
 
 gren_trail_fx(Ent,the_type)
 
@@ -2295,13 +2342,22 @@ func_id = get_func_id("custom_grenade_post_launch_callback",PLUGIN_ID_HERE)
 
 curr_grenade_charge[id][the_grenade_type] = the_type;
 
+static the_model_name_here[128]
 
+USER_IS_LANCIRANO_ON_CURRENT_NADE(id)
+						?
+		copy(the_model_name_here, charsmax(the_model_name_here), LANCIRANO_PILL_MODEL)
+
+						:
+		copy(the_model_name_here, charsmax(the_model_name_here), sh_grenade_structs_arr[the_type][sh_grenade_modelname])
+
+		
 launch_projectile_native(id,
 	(USER_IS_LANCIRANO_ON_CURRENT_NADE(id)?cvar_val(float, pcvar_lancirano_speed_mult):1.0)*sh_grenade_structs_arr[the_type][sh_grenade_throw_speed]*
 				(curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[the_type][max_charge_time]),
 	GRENADE_REAL_THINK_TIME,
 	SH_CUSTOM_GRENADE_CLASSNAME,
-	sh_grenade_structs_arr[the_type][sh_grenade_modelname],
+	the_model_name_here,
 	"info_target",
 	Float:{-2.0,-2.0,-2.0},
 	Float:{2.0,2.0,2.0},
@@ -2569,6 +2625,8 @@ engfunc(EngFunc_PrecacheSound, LANCIRANO_SOUND)
 engfunc(EngFunc_PrecacheModel, LANCIRANO_P_MODEL)
 
 engfunc(EngFunc_PrecacheModel, LANCIRANO_P_MODEL)
+
+engfunc(EngFunc_PrecacheModel, LANCIRANO_PILL_MODEL)
 
 engfunc(EngFunc_PrecacheSound, GENERIC_FIRE_EXTINGUISH_SOUND)
 
@@ -2842,6 +2900,10 @@ gren_effect_user(grenade_ent,tg,attacker,sh_grenade_type:gren_type){
 		case GREN_TEST6:{
 		
 			sh_apply_staged_stat_boost(tg,attacker,STAT_ATTACK_MULT,3,false)
+		}
+		case GREN_LSD:{
+		
+			sh_hallucinate_user(tg,attacker,300.0,0.0,-1)
 		}
 
 	}

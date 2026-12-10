@@ -27,7 +27,8 @@ enum sh_grenade_type{
     GREN_TEST3,
     GREN_TEST4,
     GREN_TEST5,
-    GREN_TEST6
+    GREN_TEST6,
+    GREN_LSD
 
 }
 native get_custom_grenade_ammo(id, sh_grenade_type:gren_type)

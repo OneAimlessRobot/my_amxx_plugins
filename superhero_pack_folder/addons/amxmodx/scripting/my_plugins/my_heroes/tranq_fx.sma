@@ -160,6 +160,12 @@ public sleep_timer_task(entity_id){
 			
 			set_pev(id, pev_flags, pev(id, pev_flags) & ~FL_FROZEN);
 			unsleep_user(id)
+			
+			if(!global_sleep_struct_arr[id][is_fever_dream]&&(floatround(global_sleep_struct_arr[id][user_heal_pct]*100.0)>0)){
+
+				sh_unhallucinate_user(id)
+
+			}
 			if (!ExecuteForward(on_sleep_end_fwd, _,
 									id,
 										global_sleep_struct_arr[id][user_attacker],

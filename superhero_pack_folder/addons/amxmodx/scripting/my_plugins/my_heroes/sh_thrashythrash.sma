@@ -187,6 +187,8 @@ public fw_CmdStart( id, uc_handle, seed )
 public plugin_precache()
 {
 	engfunc(EngFunc_PrecacheSound,"weapons/zoom.wav")
+
+	blast_shroom = engfunc(EngFunc_PrecacheModel,"sprites/mushroom.spr")
 }
 
 //----------------------------------------------------------------------------------------------

@@ -39,6 +39,13 @@ stock progressBar(id, seconds)
 
 
 */
+
+stock calculate_ratioed_pitch(Float:pitch_ratio, lower_pitch_bound = PITCH_LOW,
+												higher_pitch_bound = PITCH_HIGH){
+
+	return floatround(float(lower_pitch_bound) + ((float(higher_pitch_bound)-float(lower_pitch_bound))*pitch_ratio))
+
+}
 //----------------------------------------------------------------------------------------------
 stock progressBar(id, seconds)
 {
