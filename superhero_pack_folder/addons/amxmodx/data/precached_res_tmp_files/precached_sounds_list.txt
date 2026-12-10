@@ -28,6 +28,7 @@ shmod/pokemon_stat_up_sfx.wav
 shmod/pokemon_stat_down_sfx.wav
 shmod/frostnova.wav
 shmod/larissa/sleep/snore.wav
+shmod/grief_drive/grief_drive_cycle3.wav
 shmod/custom_grenades/shock_grenade.wav
 ambience/burning1.wav
 scientist/c1a0_sci_catscream.wav
@@ -124,7 +125,6 @@ shmod/grief_drive/ozoi_x_yakui_maid_Y_X_O.wav
 shmod/grief_drive/Shinda_boku_no_kanojo_Hades_end_song.wav
 shmod/grief_drive/Teamaid_Welcome_Home_My_Master.wav
 shmod/grief_drive/YAKUITHEMAID_Gravity_Defying.wav
-shmod/grief_drive/grief_drive_cycle3.wav
 shmod/grief_drive/grief_drive_pain.wav
 shmod/ion/radio_draw.wav
 shmod/ion/radio_use.wav
@@ -432,8 +432,13 @@ weapons/ric5.wav
 weapons/ric_metal-1.wav
 weapons/ric_metal-2.wav
 weapons/ric_conc-2.wav
-debris/bustcrate1.wav
-debris/bustcrate2.wav
+plats/vehicle6.wav
+plats/vehicle_brake1.wav
+plats/vehicle_start1.wav
+plats/vehicle4.wav
+plats/vehicle7.wav
+doors/doormove6.wav
+doors/doorstop4.wav
 squeek/sqk_blast1.wav
 squeek/sqk_die1.wav
 squeek/sqk_hunt1.wav

@@ -82,8 +82,8 @@ stock const jetplane_color[4]={100,100,100,50}
 
 
 
-new dmg_source_name_short_grief_drive_mayday[SAFE_BUFFER_SIZE+1]="grief_drive_mayday"
-new dmg_source_name_log_grief_drive_mayday[SAFE_BUFFER_SIZE+1]="grief_drive_mayday"
+new dmg_source_name_short_grief_drive_mayday[SAFE_BUFFER_SIZE+1]="mayday"
+new dmg_source_name_log_grief_drive_mayday[SAFE_BUFFER_SIZE+1]="mayday"
 new custom_dmg_id_grief_drive_mayday
 
 stock hud_sync_jetplane
@@ -534,7 +534,12 @@ public FwdTouchWorld( jet, World ) {
 			pev(jet,pev_velocity,vector_velocity)
 			multiply_3d_vector_by_scalar(vector_velocity,JET_RESTITUTION_COEFF,vector_velocity)
 			set_pev(jet,pev_velocity,vector_velocity)
+			set_pev(jet,pev_solid,SOLID_BBOX)
 
+		}
+		else{
+
+			set_pev(jet,pev_solid,SOLID_SLIDEBOX)
 		}
 	}
 }

@@ -288,11 +288,11 @@ public plugin_natives(){
 public _zenitsu_init_battery(iPlugin,iParams){
 	
 	new id= get_param(1)
-	sh_sleep_user(id,id,8.0,gHeroID)
+	sh_sleep_user(id,id,8.0,_,_,gHeroID)
 
 
 }
-public sh_on_sleep_end_fwd(id,attacker,Float:the_time,heroID){
+public sh_on_sleep_end_fwd(id,attacker,Float:the_time,Float:heal_user_pct,bool:fever_dream,heroID){
 	if(!is_user_alive(id)){
 		return
 	}
@@ -306,6 +306,16 @@ public sh_on_sleep_end_fwd(id,attacker,Float:the_time,heroID){
 	if(sh_get_id_bit(id,SH_ZENITSU_HAS_STRUCK)){
 
 		return
+	}
+	if(floatround(heal_user_pct*100.0)<=0){
+
+		return
+
+	}
+	if(fever_dream){
+
+		return
+
 	}
 	new bool:self_started_sleep = (id == attacker)
 
@@ -551,7 +561,7 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_
 					if(!sh_get_id_bit(victim, SH_IS_SLEEPING)&&!sh_get_id_bit(victim, SH_ZENITSU_HAS_BEEN_SLEEP_TRIGGERED)&&!sh_get_id_bit(victim, SH_ZENITSU_HAS_STRUCK)&&!sh_get_id_bit(victim, SH_ZENITSU_CHARGE_IS_ON)&&(g_zenitsu_charge_ammount[victim]>cvar_val(float, pcvar_zenitsu_init_battery))){
 						
 						sh_assign_id_bit(victim, SH_ZENITSU_HAS_BEEN_SLEEP_TRIGGERED, true)
-						sh_sleep_user(victim,attacker,5.0,-1)
+						sh_sleep_user(victim,attacker,5.0,_,_,-1)
 
 					}
 					values_should_change = true

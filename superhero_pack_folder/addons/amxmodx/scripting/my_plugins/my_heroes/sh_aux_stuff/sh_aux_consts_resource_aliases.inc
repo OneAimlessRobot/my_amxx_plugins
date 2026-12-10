@@ -54,4 +54,81 @@ stock const g_czero_burnDecal[5] = {53, 54, 55, 56, 57}
 stock const g_gunshot_decals_bulletholes[5] = {38,39,40,41,42}
 
 
+enum team_model_index_ct{
 
+  SAS = 0,
+  GSG9,
+  URBAN,
+  GIGN
+
+
+}
+
+enum team_model_index_t{
+
+  ARCTIC = 0,
+  LEET,
+  GUERILLA,
+  TERROR
+
+
+}
+
+stock const CTSkins[team_model_index_ct][10] = {"sas", "gsg9", "urban", "gign"}
+stock const TSkins[team_model_index_t][10] = {"arctic", "leet", "guerilla", "terror"}
+
+#define NUM_SEQUENCES_VANILLA_PLAYER_MODELS 102
+
+stock model_filename_arrays_ct[team_model_index_ct][128]
+stock model_filename_arrays_t[team_model_index_t][128]
+
+
+stock precache_player_models(bool:debug_value = false){
+
+  for(new team_model_index_ct:i = enum_zero; i < team_model_index_ct ; i++){
+
+      formatex(model_filename_arrays_ct[i],charsmax(model_filename_arrays_ct[]),"models/player/%s/%s.mdl",
+
+                CTSkins[i], CTSkins[i])
+
+      if(debug_value){
+        
+        server_print("Attempting to precache model ^"%s^"!^n",model_filename_arrays_ct[i])
+
+      }
+      
+      engfunc(EngFunc_PrecacheModel, model_filename_arrays_ct[i])
+      
+      if(debug_value){
+        
+        server_print("Success!")
+
+      }
+
+
+  }
+
+  for(new team_model_index_t:i = enum_zero; i < team_model_index_t ; i++){
+
+      formatex(model_filename_arrays_t[i],charsmax(model_filename_arrays_t[]),"models/player/%s/%s.mdl",
+
+                TSkins[i], TSkins[i])
+
+      if(debug_value){
+        
+        server_print("Attempting to precache model ^"%s^"!^n",model_filename_arrays_t[i])
+
+      }
+      
+      engfunc(EngFunc_PrecacheModel, model_filename_arrays_t[i])
+      
+      if(debug_value){
+        
+        server_print("Success!")
+
+      }
+  }
+
+
+
+}

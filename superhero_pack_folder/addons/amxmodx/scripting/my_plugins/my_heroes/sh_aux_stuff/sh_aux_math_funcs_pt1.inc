@@ -11,6 +11,79 @@ stock init_gravity_pcvar(){
 
 }
 
+stock put_object_on_wall_from_aimer(aimer_id,ent_id, const Float:imput_mins[3], const Float:input_maxs[3], Float:in_and_out_vec[3]={0.0,0.0,0.0},
+							bool:use_custom_direction_vec = false,
+							Float:custom_direction_vector[3] = {0.1,0.0,0.0},
+							Float:max_dist_if_custom = 9999.0,
+							ignore_monsters_flag_sum = 0){
+
+
+	static Float:vOrigin[3]
+	pev(aimer_id, pev_origin, vOrigin)
+
+	static Float:vTraceDirection[3], Float:vTraceEnd[3]
+	
+
+	if(use_custom_direction_vec){
+
+		vector_norm(custom_direction_vector,custom_direction_vector);
+		multiply_3d_vector_by_scalar(custom_direction_vector, max_dist_if_custom,vTraceDirection)
+
+	}
+	else{
+		
+		my_velocity_by_aim(aimer_id, 9999.0, vTraceDirection,dummy_vector);
+
+	}
+	vTraceEnd[0] = vTraceDirection[0] + vOrigin[0]
+	vTraceEnd[1] = vTraceDirection[1] + vOrigin[1]
+	vTraceEnd[2] = vTraceDirection[2] + vOrigin[2]
+
+	static  tr = 0;
+	tr = create_tr2()
+	if(tr<=0){
+
+		return;
+	}
+
+	engfunc(EngFunc_TraceLine, vOrigin, vTraceEnd, ignore_monsters_flag_sum, aimer_id, tr)
+	get_tr2(tr, TR_vecEndPos, in_and_out_vec)
+
+	free_tr2(tr)
+
+	static Float:fGaps[6], Float:fVec1[3],
+		Float:fCurrentGap
+
+	fGaps[0] = -imput_mins[0]
+	fGaps[1] = input_maxs[0]
+	fGaps[2] = -imput_mins[1]
+	fGaps[3] = input_maxs[1]
+	fGaps[4] = -imput_mins[2]
+	fGaps[5] = input_maxs[2]
+
+	xs_vec_sub(in_and_out_vec, Float:{0.0, 0.0, 9999.9}, fVec1)
+	engfunc(EngFunc_TraceLine, in_and_out_vec, fVec1, DONT_IGNORE_MONSTERS, ent_id, 0)
+	get_tr2(0, TR_vecEndPos,in_and_out_vec)
+
+	for ( new i = 0; i < 6; i ++ )
+	{
+		xs_vec_mul_scalar(fDirections[i], 9999.9, fVec1)
+		xs_vec_add(fVec1, in_and_out_vec, fVec1)
+		engfunc(EngFunc_TraceLine, in_and_out_vec, fVec1, DONT_IGNORE_MONSTERS, ent_id, 0)
+		get_tr2(0, TR_vecEndPos, fVec1)
+		fCurrentGap = xs_vec_distance(in_and_out_vec, fVec1)
+
+		if ( fCurrentGap < fGaps[i] )
+		{
+			get_tr2(0, TR_vecPlaneNormal, fVec1)
+			xs_vec_mul_scalar(fVec1, fGaps[i] - fCurrentGap, fVec1)
+			xs_vec_add(in_and_out_vec, fVec1, in_and_out_vec)
+		}
+	}
+
+	engfunc(EngFunc_SetOrigin, ent_id, in_and_out_vec)
+	entity_set_vector(ent_id,EV_VEC_vuser2,in_and_out_vec)
+}
 stock randomize_vector_with_coeff(Float:coeff,Float:vec_to_randomize[3]){
 	
 	

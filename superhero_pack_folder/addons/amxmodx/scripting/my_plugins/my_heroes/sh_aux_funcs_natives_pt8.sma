@@ -15,8 +15,6 @@ new gMessageId_curweapon,
 	gMessageId_Armor
 
 
-new NUM_PLAYERS_TASKID
-
 public plugin_init(){
 
 
@@ -33,9 +31,6 @@ public plugin_init(){
 	register_message(gMessageId_Armor, "on_Battery_msg")
 	register_forward(FM_UpdateClientData, "fm_UpdateClientDataPost", 1)
 	
-	NUM_PLAYERS_TASKID = allocate_typed_task_id(generic_task)
-
-	set_task(0.1,"num_players_task",)
 }
 
 public plugin_cfg(){

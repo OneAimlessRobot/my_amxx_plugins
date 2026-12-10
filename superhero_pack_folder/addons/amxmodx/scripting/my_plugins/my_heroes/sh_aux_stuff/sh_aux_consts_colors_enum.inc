@@ -69,7 +69,8 @@ enum sh_custom_color{
 		FX_COCAINE,
 		FX_BLIND,
 		FX_METYLPHENIDATE,
-		FX_BATH
+		FX_BATH,
+		FX_LSD
 }
 
 
@@ -120,5 +121,6 @@ stock const LineColors[sh_custom_color][3] = {
 	{250, 10, 30},  //fx_cocaine
 	{255, 255, 255}, //fx_blind
 	{50, 50, 50},  //fx_metylphenidate
-	{179, 66, 5} //fx_bath
+	{179, 66, 5}, //fx_bath
+	{139, 122, 158} //fx_lsd
 }

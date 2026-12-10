@@ -7,7 +7,7 @@
 #define ALPHA_PCT_CALC_FROM_RENDER_MODE_AND_AMT(%1,%2) (((%1==kRenderTransAlpha)||(%1==kRenderTransColor))?floatround(100.0*(1.0-(%2/255.0))):0)
 
 
-stock g_msgBarTime
+stock g_msgBarTime = -1
 
 /*
 
@@ -42,14 +42,25 @@ stock progressBar(id, seconds)
 //----------------------------------------------------------------------------------------------
 stock progressBar(id, seconds)
 {
-	message_begin(MSG_ONE_UNRELIABLE, g_msgBarTime, {0,0,0}, id)
-	write_byte(seconds)
-	write_byte(0)
-	message_end()
-}
-stock init_progress_bar_msg_var(){
+	if(g_msgBarTime > 0){
 
-	g_msgBarTime = get_user_msgid("BarTime")
+		message_begin(MSG_ONE_UNRELIABLE, g_msgBarTime, {0,0,0}, id)
+		write_byte(seconds)
+		write_byte(0)
+		message_end()
+	
+	}
+
+}
+
+stock init_progress_bar_msg_var(){
+	
+	if(g_msgBarTime <= 0){
+	
+		g_msgBarTime = get_user_msgid("BarTime")
+
+	}	
+
 }
 
 stock Eject_Shell(id, Shell_ModelIndex, Float:Time) // By Dias

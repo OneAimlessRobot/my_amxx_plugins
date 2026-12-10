@@ -282,7 +282,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					true,
 					10.33,
 					100.0,
-					"",
+					"cause_grenade_effect_callback",
 					false,
 					-1,
 					"",
@@ -839,7 +839,7 @@ enum player_charging_struct{
 
 }
 
-stock const DEBUG = 0
+stock const DEBUG = 1
 
 new const H_E_A_V_Y__DEBUG = 0
 
@@ -1138,7 +1138,7 @@ bool:spawn_grenade_entity_field(grenade_id, sh_grenade_type:the_gren_type){
 
 	glow(field_ent,LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][0],
 				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][1],
-				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][2],40,1)
+				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][2],0,1)
 	
 	entity_set_int(field_ent, EV_INT_movetype, MOVETYPE_TOSS)
 
@@ -1153,7 +1153,7 @@ bool:spawn_grenade_entity_field(grenade_id, sh_grenade_type:the_gren_type){
 
 	entity_get_vector(grenade_id,EV_VEC_origin,gren_origin)
 
-
+	//gren_origin[2] += 15.0
 	entity_set_origin(field_ent,gren_origin)
 	
 	if(sh_grenade_structs_arr[the_gren_type][create_callback_id]>=0){
@@ -1377,6 +1377,8 @@ public sh_effect_field_think(field_ent){
 	if(remaining_time<=0.0){
 
 
+		suck_in_fx(field_ent,0)
+
 		remove_entity_safe(field_ent)
 
 		return PLUGIN_CONTINUE
@@ -1393,6 +1395,7 @@ public sh_effect_field_think(field_ent){
 		new bool:result_neutral_fx= gren_effect_neutral(field_ent,the_gren_type,origin_field,false)
 
 		if(!result_neutral_fx){
+			
 
 			remove_entity_safe(field_ent)
 
@@ -1419,6 +1422,10 @@ public sh_effect_field_think(field_ent){
 
 		}
 	}
+	if(DEBUG){
+		draw_bbox(field_ent,0)
+	}
+
 	entity_set_float(field_ent, EV_FL_fuser1, max_macro(0.0,remaining_time - sh_grenade_structs_arr[the_gren_type][effect_field_think_period]))
 
 
@@ -1440,6 +1447,15 @@ public produce_grenade_field_create_sound_callback(field_ent,owner_ent,sh_grenad
 												0,
 												PITCH_NORM)
 	}
+	return PLUGIN_CONTINUE
+}
+public cause_grenade_effect_callback(field_ent,owner_ent,sh_grenade_type:the_gren_type){
+
+	if(!is_valid_ent(field_ent)){
+
+		return PLUGIN_CONTINUE
+	}
+	grenade_apply_radius_effect(field_ent,owner_ent,the_gren_type)
 	return PLUGIN_CONTINUE
 }
 
@@ -2753,7 +2769,8 @@ gren_effect_user(grenade_ent,tg,attacker,sh_grenade_type:gren_type){
 
 		case GREN_SLEEP:{
 
-			sh_sleep_user(tg,attacker, _,-1)
+			sh_sleep_user(tg,attacker, _,_,true,-1)
+		
 		}
 		case GREN_CHAFF:{
 

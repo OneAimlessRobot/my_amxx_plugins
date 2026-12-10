@@ -5,7 +5,7 @@
 
 script_name="make_hero_pack.sh"
 
-the_dir="/mnt/REBORN/half_life_stuff/Half-Life/cstrike"
+the_dir="/home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike"
 
 #use this for xz
 #backup_script_extension=".tar.xz"

@@ -9,6 +9,7 @@
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
+#include "hallucinate_fx_inc/hallucinate_fx.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
 #include "jetplane_inc/sh_grief_drive_get_set.inc"
 #include "grief_drive_inc/sh_grief_drive_psychosis.inc"
@@ -33,8 +34,6 @@ stock g_grief_drive_leaped_mask
 
 stock Float:gPsychosisTime[SH_MAXSLOTS+1]
 
-stock MsgSetFOV
-
 
 stock curr_player_pain_sound[SH_MAXSLOTS+1]
 
@@ -44,7 +43,6 @@ stock curr_player_pain_sound[SH_MAXSLOTS+1]
 #include "../my_include/my_author_header.inc"
 
 new pcvar_psychosis_cooldown
-new pcvar_zoom
 new pcvar_psychosis_time
 new pcvar_psychosis_add_ap
 new pcvar_psychosis_dmg_cushion
@@ -58,14 +56,12 @@ public plugin_init(){
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 
 	pcvar_psychosis_time = create_cvar("grief_drive_psychosis_time", "5")
-	pcvar_zoom = create_cvar("grief_drive_psychosis_zoom", "5")
 	pcvar_psychosis_add_ap = create_cvar("grief_drive_psychosis_add_ap", "5")
 	pcvar_psychosis_dmg_cushion = create_cvar("grief_drive_psychosis_dmg_cushion", "5")
 	pcvar_psychosis_cooldown = create_cvar("grief_drive_psychosis_cooldown", "30")
 
 	RegisterHam(Ham_Player_PostThink,"player","Ham_Think_Post",_,true)
 	RegisterHam(Ham_TakeDamage,"player","psychosis_ham_damage",_,true)
-	MsgSetFOV = get_user_msgid("SetFOV")
 	register_forward(FM_CmdStart, "psychosis_leap")
 	
 	YANDERE_PSYCHOSIS_TASKID=allocate_typed_task_id(generic_task)
@@ -291,10 +287,6 @@ psychosis_off(id)
 
 	cs_set_user_armor(id,0,CS_ARMOR_NONE)
 
-	// Reset Zoom
-	message_begin(MSG_ONE_UNRELIABLE, MsgSetFOV, {0,0,0}, id)
-	write_byte(90)	//Normal, not Zooming
-	message_end()
 
 }
 psychosis_on(id){
@@ -308,11 +300,9 @@ psychosis_on(id){
 	emit_sound(id, CHAN_AUTO,grief_drive_pain_sounds[curr_player_pain_sound[id]] , VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
 
 	cs_set_user_armor(id,cs_get_user_armor(id)+cvar_val(num, pcvar_psychosis_add_ap),CS_ARMOR_VESTHELM)
-	message_begin(MSG_ONE_UNRELIABLE, MsgSetFOV, {0,0,0}, id)
-	write_byte(cvar_val(num, pcvar_zoom))
-	message_end()
 	gPsychosisTime[id]=cvar_val(float, pcvar_psychosis_time)
 	sh_set_cooldown(id, cvar_val(float, pcvar_psychosis_cooldown) * 1.0)
+	sh_hallucinate_user(id,id,gPsychosisTime[id],_,gHeroID)
 	sh_assign_id_bit(id,SH_IS_PSYCHOSIS,true)
 
 }

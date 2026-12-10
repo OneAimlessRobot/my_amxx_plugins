@@ -6,8 +6,7 @@
 enum task_type{
         player_task=0,
         entity_task,
-        generic_task,
-        max_task_type
+        generic_task
 };
 
 

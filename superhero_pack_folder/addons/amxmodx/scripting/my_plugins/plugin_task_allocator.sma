@@ -1,7 +1,7 @@
-#include "../include/amxmod.inc"
-#include "../include/amxmodx.inc"
+
 #include "../include/amxmisc.inc"
 #include "task_allocator_inc/task_allocator_aux_stuff.inc"
+#include "my_include/auxiliar_stuff_macros.inc"
 
 
 #define PLUGIN "task allocator aux stuff"
@@ -32,7 +32,7 @@ const default_slots_per_player_task = 40
 const default_slots_per_entity_task = 2000
 const default_slots_per_generic_task = 10
 
-stock const default_slots_per_player_task_arr[_:max_task_type]={
+stock const default_slots_per_player_task_arr[task_type]={
         
         default_slots_per_player_task,
         default_slots_per_entity_task,
@@ -40,7 +40,7 @@ stock const default_slots_per_player_task_arr[_:max_task_type]={
         
 };
 
-stock const default_slots_task_type_strings[_:max_task_type][_:task_type_string_max_field][]={
+stock const default_slots_task_type_strings[task_type][task_type_string_max_field][]={
         
         {"ta_slots_per_player_task","40","player_task"},
         {"ta_slots_per_entity_task","2000","entity_task"},
@@ -48,7 +48,7 @@ stock const default_slots_task_type_strings[_:max_task_type][_:task_type_string_
         
 };
 
-stock slots_per_task_type[_:max_task_type];
+stock slots_per_task_type[task_type];
 
 
 
@@ -59,7 +59,7 @@ stock curr_num_of_tasks,
 
 
 
-stock starting_id_pcvar, slots_per_task_type_pcvars[_:max_task_type];
+stock starting_id_pcvar, slots_per_task_type_pcvars[task_type];
 
 
 public plugin_end(){
@@ -76,7 +76,7 @@ initialize_default_stuff(){
 
 
 	starting_id = default_starting_id
-	for(new i=0;i<_:max_task_type;i++){
+	for(new any:i=enum_zero;i<task_type;i++){
 
 		slots_per_task_type[i]=default_slots_per_player_task_arr[i]
 	}
@@ -88,8 +88,8 @@ public plugin_init(){
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 
 	starting_id_pcvar = create_cvar("ta_starting_slot_id","1000")
-	for(new i=0;i<_:max_task_type;i++){
-		slots_per_task_type_pcvars[i] = create_cvar(default_slots_task_type_strings[i][_:convar_string],default_slots_task_type_strings[i][_:default_value_string])
+	for(new any:i=enum_zero;i<task_type;i++){
+		slots_per_task_type_pcvars[i] = create_cvar(default_slots_task_type_strings[i][convar_string],default_slots_task_type_strings[i][default_value_string])
 	}
 	initialize_default_stuff()
 
@@ -113,7 +113,7 @@ loadCVARS(){
 
 	starting_id = get_pcvar_num(starting_id_pcvar);
 
-	for(new i=0;i<_:max_task_type;i++){
+	for(new any:i=enum_zero;i<task_type;i++){
 		slots_per_task_type[i] = get_pcvar_num(slots_per_task_type_pcvars[i]);
 	}
 
@@ -176,7 +176,7 @@ stock print_allocator_state(){
 
 public _allocate_typed_task_id(iPlugin,iParams){
 
-	new the_type = get_param(1)
+	new task_type:the_type = task_type:get_param(1)
 	new stack_ammount= get_param(2)
 	prev_task_id_given = task_id_to_give
 

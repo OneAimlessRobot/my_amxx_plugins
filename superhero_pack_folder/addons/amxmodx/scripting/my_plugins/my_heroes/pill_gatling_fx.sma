@@ -17,6 +17,7 @@
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt12.inc"
+#include "hallucinate_fx_inc/hallucinate_fx.inc"
 #include "track_fx_inc/track_fx.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt4.inc"
 #include "special_fx_inc/sh_gatling_special_fx.inc"
@@ -55,6 +56,8 @@
 
 #define FOCUS_XPMULT 4.0
 
+
+#define LSD_DEGEN_DMG_PCT 0.15
 
 
 new g_last_weapon[SH_MAXSLOTS+1]
@@ -97,7 +100,9 @@ stock fx_task_parameters[fx_id][fx_task_parameter_id]={
 	
 	{0.5,90,-1,"task_cycle","uneffect_task_generic","metylphenidate","Removed ur college pills!",0,DMG_ICON_SHOCK,PRIO_RENDER_EFFECT_ACTIVE, kRenderNormal,16},
 	
-	{0.5,100,-1,"task_cycle","uneffect_task_generic","bath salts","Removed ur spicy college pills!",0,DMG_ICON_ARMOR,PRIO_RENDER_EFFECT_ACTIVE, kRenderNormal,16}
+	{0.5,95,-1,"task_cycle","uneffect_task_generic","bath salts","Removed ur spicy college pills!",0,DMG_ICON_ARMOR,PRIO_RENDER_EFFECT_ACTIVE, kRenderNormal,16},
+
+	{0.5,100,-1,"lsd_task","","LSD","Removed ur hippie makeout candy!",0,DMG_ICON_HEALTH,PRIO_RENDER_EFFECT_ACTIVE, kRenderNormal,16}
 
 }
 
@@ -455,7 +460,7 @@ public _sh_get_fx_color_name(iPlugins,iParams){
 }
 fx_task_user(id,attacker,Float:the_time,fx_id:fx_num){
 	if ( !sh_is_active() ||!is_user_alive(id)) return
-	new any:array[3]
+	static any:array[3]
 	array[0] = fx_num
 	array[1] = attacker
 	array[2] = floatround(floatdiv(the_time,fx_task_parameters[fx_num][fx_task_period]))
@@ -610,7 +615,7 @@ public _sh_uneffect_user(iPlugin,iParams){
 
 	new user=get_param(1)
 	
-	if((gatling_get_fx_num(user)>KILL)&&(gatling_get_fx_num(user)<=BATH)){
+	if((gatling_get_fx_num(user)>KILL)&&(gatling_get_fx_num(user)<fx_id)){
 		uneffect_user_primitive(user)
 	}
 
@@ -699,6 +704,13 @@ public radioactive_task(array[3],id){
 						float(array[2]) * fx_task_parameters[fx_id:array[0]][fx_task_period],
 						FX_COLOR_OFFSET(fx_id:array[0]),true)
 }
+public lsd_task(array[3],id){
+	id-=fx_task_parameters[fx_id:array[0]][fx_task_apply_id]
+	new attacker=array[1]
+	sh_hallucinate_user(id,attacker,
+						float(array[2]) * fx_task_parameters[fx_id:array[0]][fx_task_period],
+						LSD_DEGEN_DMG_PCT,-1)
+}
 public morphine_task(any:array[3],id){
 	id-=fx_task_parameters[array[0]][fx_task_apply_id]
 	if ( !sh_is_active() ||!is_user_alive(id)) return
@@ -767,7 +779,7 @@ public sh_client_death(id)
 		
 		new fx_id:the_fx=gatling_get_fx_num(id)
 
-		if((the_fx>KILL)&&(the_fx<=BATH)){
+		if((the_fx>KILL)&&(the_fx<fx_id)){
 			uneffect_user_primitive(id)
 		}
 	}
@@ -779,7 +791,7 @@ public sh_client_spawn(id)
 		
 		new fx_id:the_fx=gatling_get_fx_num(id)
 
-		if((the_fx>KILL)&&(the_fx<=BATH)){
+		if((the_fx>KILL)&&(the_fx<fx_id)){
 			uneffect_user_primitive(id)
 		}
 	}

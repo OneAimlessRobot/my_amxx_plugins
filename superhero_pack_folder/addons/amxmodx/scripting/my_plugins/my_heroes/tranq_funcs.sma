@@ -561,7 +561,7 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 
 	if(!stat_applied){
 
-		sh_sleep_user(pTouched,oid,6.0,gHeroID)
+		sh_sleep_user(pTouched,oid,6.0,_,_,gHeroID)
 
 	}
 	

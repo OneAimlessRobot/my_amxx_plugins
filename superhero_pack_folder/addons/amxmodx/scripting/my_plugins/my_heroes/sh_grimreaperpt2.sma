@@ -8,6 +8,7 @@
 #define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
+#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "grim_reaper_inc/grim_reaper_inc.inc"
 #include "../my_include/my_author_header.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
@@ -16,7 +17,7 @@
 
 #define GRIM_SWING_SFX "shmod/Grimpt2/Stolen1.wav"
 
-
+new TASKID_REMOVE_SWINGS_FLAG = -1 
 // GLOBAL VARIABLES
 
 #define gHeroName "Grim Reaper pt2"
@@ -73,6 +74,9 @@ public plugin_init()
 	RegisterHam(Ham_Weapon_SecondaryAttack, "weapon_knife", "swing_scythe",_,true)
 	RegisterHam(Ham_Weapon_PrimaryAttack, "weapon_knife", "swing_scythe_post",1,true)
 	RegisterHam(Ham_Weapon_SecondaryAttack, "weapon_knife", "swing_scythe_post",1,true)
+
+	TASKID_REMOVE_SWINGS_FLAG = allocate_typed_task_id(player_task)
+
 	register_forward(FM_EmitSound, "fw_EmitSound");
 
 }
@@ -137,13 +141,31 @@ public swing_scythe_post(weaponent)
 
 		static value_now;
 		value_now = sh_dec_id_custom_weapon_ammo_ammount(id,SH_GRIM_REAPER_SCYTHE_SWINGS, cvar_val(bool, inf_swings)? 0:1);
-
-		sh_assign_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING,value_now>0)
-
-
 		
+		if(value_now<=0){
+
+			if(task_exists(id+TASKID_REMOVE_SWINGS_FLAG)){
+
+				remove_task(id+TASKID_REMOVE_SWINGS_FLAG)
+			}
+			
+			set_task(0.1,"set_flag_to_zero_taskid",id+TASKID_REMOVE_SWINGS_FLAG)
+			
+		
+		}
+
 	}
 	return HAM_IGNORED
+}
+public set_flag_to_zero_taskid(taskid){
+
+	static id;
+
+	id = taskid - TASKID_REMOVE_SWINGS_FLAG
+
+	sh_assign_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING,false)
+
+
 }
 public weaponChange(id)
 {
@@ -175,6 +197,10 @@ public sh_client_spawn(id)
 {
 if ( sh_get_user_has_hero(id,gHeroID) &&is_user_alive(id) && sh_is_active() ) {
 	
+	if(task_exists(id+TASKID_REMOVE_SWINGS_FLAG)){
+
+		remove_task(id+TASKID_REMOVE_SWINGS_FLAG)
+	}
 	reset_greaper2_user(id)
 	sh_set_id_custom_weapon_ammo_ammount(id,SH_GRIM_REAPER_SCYTHE_SWINGS, cvar_val(num,num_swings));
 	sh_assign_id_bit(id,SH_USER_HAS_GREAPER_SWINGS_REMAINING,true)
@@ -275,6 +301,7 @@ public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags
 	if ( sample[0] == 'w' && sample[6] == 's' && sample[8] == 'k' && sample[13] == '_' && sample[14] != 'd' )	//9 sounds dealing with knife, 1 of which not useful
 	{
 		engfunc(EngFunc_EmitSound, id, channel, GRIM_SWING_SFX, volume, attn, flags, pitch);
+
 		return FMRES_SUPERCEDE;
 	}
 	return FMRES_IGNORED;
@@ -294,4 +321,17 @@ engfunc(EngFunc_PrecacheSound, GRIM_SWING_SFX)
 public sh_client_death(id)
 {
 	reset_greaper2_user(id)
+}
+
+
+public client_disconnected(id){
+
+	task_safeguard_macro_for_player_task(id,TASKID_REMOVE_SWINGS_FLAG,SH_MAXSLOTS)
+	
+}
+public client_connect(id){
+
+
+	task_safeguard_macro_for_player_task(id,TASKID_REMOVE_SWINGS_FLAG,SH_MAXSLOTS)
+	
 }

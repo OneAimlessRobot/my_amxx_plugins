@@ -523,16 +523,13 @@ public sequoia_spam_task(taskid){
 
         return
     }
-    static spam_buff[512]
-
-    formatex(spam_buff,charsmax(spam_buff),"%s",attack_phase_names[ANNIHILATION])
 
     for(new i = 0; i< SPAM_SUBLOOP_TIMES; i++){
         
-        set_dhudmessage(LineColors[RED][0],LineColors[RED][1],LineColors[RED][2],generate_float(-0.99,0.99),generate_float(-0.99,0.99),
+        set_dhudmessage(LineColors[RED][0],LineColors[RED][1],LineColors[RED][2],generate_float(0.1,0.99),generate_float(0.1,0.99),
                         1,SPAM_LINGER,SPAM_LINGER,0.1,SPAM_LINGER)
-        //ShowSyncHudMsg(id, Sequoia_hudsync_for_spam,"%s",spam_buff)
-        show_dhudmessage(id, "%s",spam_buff)
+                        
+        show_dhudmessage(id, "%s",attack_phase_names[ANNIHILATION])
 
     }
     g_sequoia_spamming_left[id]--

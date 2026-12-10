@@ -12,6 +12,7 @@
 #define I_WANT_BASIC_MACROS
 #define I_WANT_MISC_FUNCS_3
 #define I_WANT_PDATA_ALIASES
+#define I_WANT_MATH_VECTORS
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
@@ -91,15 +92,6 @@ new pcvar_sablina_spike_min_radius,
 new SH_SABLINA_SPIKE_CHARGE_TASKID
 new SH_SABLINA_SPIKE_DIE_TASKID
 
-new Float:g_fDirections[][] =
-{
-    {-1.0, 0.0, 0.0},
-    {1.0, 0.0, 0.0},
-    {0.0, -1.0, 0.0},
-    {0.0, 1.0, 0.0},
-    {0.0, 0.0, -1.0},
-    {0.0, 0.0, 1.0}
-}
 
 //----------------------------------------------------------------------------------------------
 public plugin_init()
@@ -504,58 +496,6 @@ public sablina_ku(id)
 	cancel_sablina_strike(id)
 
 }
-put_object_on_wall_from_aimer(aimer_id,ent_id, Float:in_and_out_vec[3]){
-
-
-	static Float:vOrigin[3]
-	pev(aimer_id, pev_origin, vOrigin)
-
-	static Float:vTraceDirection[3], Float:vTraceEnd[3]
-
-	velocity_by_aim(aimer_id, 9999, vTraceDirection)
-	vTraceEnd[0] = vTraceDirection[0] + vOrigin[0]
-	vTraceEnd[1] = vTraceDirection[1] + vOrigin[1]
-	vTraceEnd[2] = vTraceDirection[2] + vOrigin[2]
-
-	new  tr = 0
-	engfunc(EngFunc_TraceLine, vOrigin, vTraceEnd, 0, aimer_id, tr)
-	get_tr2(tr, TR_vecEndPos, in_and_out_vec)
-
-	free_tr2(tr)
-
-	new Float:fGaps[6], Float:fVec1[3],
-		Float:fCurrentGap
-
-	fGaps[0] = -spike_min_dims[0]
-	fGaps[1] = spike_max_dims[0]
-	fGaps[2] = -spike_min_dims[1]
-	fGaps[3] = spike_max_dims[1]
-	fGaps[4] = -spike_min_dims[2]
-	fGaps[5] = spike_max_dims[2]
-
-	xs_vec_sub(in_and_out_vec, Float:{0.0, 0.0, 9999.9}, fVec1)
-	engfunc(EngFunc_TraceLine, in_and_out_vec, fVec1, DONT_IGNORE_MONSTERS, ent_id, 0)
-	get_tr2(0, TR_vecEndPos,in_and_out_vec)
-
-	for ( new i = 0; i < 6; i ++ )
-	{
-		xs_vec_mul_scalar(g_fDirections[i], 9999.9, fVec1)
-		xs_vec_add(fVec1, in_and_out_vec, fVec1)
-		engfunc(EngFunc_TraceLine, in_and_out_vec, fVec1, DONT_IGNORE_MONSTERS, ent_id, 0)
-		get_tr2(0, TR_vecEndPos, fVec1)
-		fCurrentGap = xs_vec_distance(in_and_out_vec, fVec1)
-
-		if ( fCurrentGap < fGaps[i] )
-		{
-			get_tr2(0, TR_vecPlaneNormal, fVec1)
-			xs_vec_mul_scalar(fVec1, fGaps[i] - fCurrentGap, fVec1)
-			xs_vec_add(in_and_out_vec, fVec1, in_and_out_vec)
-		}
-	}
-
-	engfunc(EngFunc_SetOrigin, ent_id, in_and_out_vec)
-	entity_set_vector(ent_id,EV_VEC_vuser2,in_and_out_vec)
-}
 public sablina_spike_think(ent_id){
 
 
@@ -710,8 +650,6 @@ public sablina_spike_think(ent_id){
 }
 sablina_strike(id){
 
-
-	new Float:aim_orig[3]
 	new ent_id = create_entity("info_target")
 	if (!is_valid_ent(ent_id)){
 		console_print(id,"Error while creating hitter entity!^n")
@@ -737,7 +675,7 @@ sablina_strike(id){
 	
 
 	
-	put_object_on_wall_from_aimer(id,ent_id,aim_orig)
+	put_object_on_wall_from_aimer(id,ent_id,spike_min_dims, spike_max_dims)
 
 
 	entity_set_float(ent_id,EV_FL_nextthink,get_gametime()+0.05)

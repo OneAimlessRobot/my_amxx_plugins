@@ -17,7 +17,8 @@ enum fx_id{
 	COCAINE,
 	BLIND,
 	METYLPHENIDATE,
-	BATH
+	BATH,
+	LSD
 }
 
 #define FX_ID_IS_APPLIABLE(%1) (((%1)>KILL) && (%1)<fx_id)

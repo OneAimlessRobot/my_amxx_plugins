@@ -35,20 +35,20 @@ fi
 #this session
 #to the session names file
 
-session_name_half_life_array=("half_life"
+session_name_half_life_testing_array=("half_life_testing"
 								"0.5"
 								"3.5"
 								"1"
-								"pushd /mnt/REBORN/half_life_stuff/Half-Life ; bash launch*game*sh"
-								"pushd /mnt/REBORN/half_life_stuff/Half-Life"
-								"pushd /mnt/REBORN/half_life_stuff/Half-Life"
-								"pushd /mnt/REBORN/half_life_stuff/Half-Life"
-								"pushd /mnt/REBORN/half_life_stuff/Half-Life"
-								"pushd /mnt/REBORN/half_life_stuff/Half-Life ; bash launch*disp*sh"
-								"pushd /mnt/REBORN/half_life_stuff/Half-Life ; bash launch*prox*sh")
+								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life ; bash launch*game*sh"
+								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life"
+								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life"
+								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life"
+								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life"
+								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life ; bash launch*disp*sh"
+								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life ; bash launch*prox*sh")
 
 array_of_all_tmux_sessions=(
-					session_name_half_life_array)
+					session_name_half_life_testing_array)
 
 #array_of_all_tmux_sessions=(
 #					session_name_ups_timer_daemon

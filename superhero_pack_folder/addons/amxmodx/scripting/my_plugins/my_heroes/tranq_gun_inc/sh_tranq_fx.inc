@@ -8,10 +8,10 @@
 #define SLEEP_TIME 15.0
 
 
-forward sh_on_sleep_start_fwd(id, attacker, Float:the_time, heroID)
-forward sh_on_sleep_end_fwd(id, attacker, Float:the_time, heroID)
+forward sh_on_sleep_start_fwd(id, attacker, Float:the_time, Float:heal_hp_pct, bool:fever_dream, heroID)
+forward sh_on_sleep_end_fwd(id, attacker, Float:the_time, Float:heal_hp_pct, bool:fever_dream, heroID)
 
-native sh_sleep_user(id,attacker, Float:the_time = SLEEP_TIME,gHeroID)
+native sh_sleep_user(id,attacker, Float:the_time = SLEEP_TIME, Float:heal_hp_pct = 0.15, bool:fever_dream = false, heroID)
 native sh_unsleep_user(id)
 
 
