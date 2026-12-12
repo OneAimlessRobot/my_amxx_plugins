@@ -6,7 +6,7 @@
 
 
 native gatling_set_fx_num(id,fx_id:value_to_set)
-native fx_id:gatling_get_fx_num(id)
+#define get_id_fx_num(%1)  fx_id:sh_get_id_custom_weapon_ammo_ammount((%1),SH_YAKUI_PILLGATLING_FX_NUM)
 
 
 native yakui_get_hero_id()

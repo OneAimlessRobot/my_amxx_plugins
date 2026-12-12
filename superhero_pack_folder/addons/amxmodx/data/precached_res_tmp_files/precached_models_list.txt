@@ -128,6 +128,12 @@ sprites/640hud7_2.spr
 sprites/640hud74_2.spr
 models/shmod/flora/field/fungus_small.mdl
 models/shmod/flora/field/fungus_smallT.mdl
+models/shmod/flora/field/fungus_large.mdl
+models/shmod/flora/field/fungus_largeT.mdl
+models/shmod/flora/field/fungus_larger.mdl
+models/shmod/flora/field/fungus_largerT.mdl
+models/shmod/flora/field/fungus_largest.mdl
+models/shmod/flora/field/fungus_largestT.mdl
 models/shmod/teliko/v_knife.mdl
 models/shmod/sapper/mine/mine.mdl
 models/shmod/grief_drive/jetplane/projectiles/GradRocket.mdl

@@ -78,8 +78,6 @@ public plugin_init(){
 	
 	register_entity_as_wall_touchable(BALL_CLASSNAME,"FwdTouchWorld")
 	
-
-	register_forward(FM_ShouldCollide, "soccer_ball_should_collide")
 	register_custom_touchable(BALL_CLASSNAME,"ball_touch_player",player_vector,1)
 
 	init_gravity_pcvar()
@@ -158,58 +156,16 @@ public ball_touch_player(Ball, Player ) {
 		return PLUGIN_CONTINUE
 
 	}
-	if(!sh_get_user_has_hero(Player,gHeroID)||(Player!=oid)||!ball_pickable)
+	if(sh_get_user_has_hero(Player,gHeroID)&&(Player==oid)&&ball_pickable)
 	{
-		return PLUGIN_CONTINUE
-
-	}
-
-	sh_inc_id_custom_weapon_ammo_ammount(oid, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)
-	sh_chat_message(oid,gHeroID,"Youve picked up your ball back! You now have %d",
-									sh_get_id_custom_weapon_ammo_ammount(oid, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK))
-	
-	emit_sound(Ball,CHAN_AUTO,GENERIC_PICKUP_AMMO_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
-	
-	remove_entity_safe(Ball);
-
-	return PLUGIN_CONTINUE
-
-}
-public soccer_ball_should_collide(Player,Ball ) {
-
-	if(!pev_valid(Ball)){
-
-		return FMRES_IGNORED
-
-	}
-	static classname[128]
-
-	pev(Ball, pev_classname, classname, charsmax(classname))
-
-	if(!equal(BALL_CLASSNAME,classname)){
-
-
-		return FMRES_IGNORED
+		sh_inc_id_custom_weapon_ammo_ammount(oid, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)
+		sh_chat_message(oid,gHeroID,"Youve picked up your ball back! You now have %d",
+										sh_get_id_custom_weapon_ammo_ammount(oid, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK))
 		
-	}
-
-	if(!is_user_alive(Player)){
-
-		return FMRES_IGNORED
-
-	}
-	static oid;
-	
-	oid = entity_get_edict(Ball, EV_ENT_euser1)
-
-	if(!is_user_connected(oid)){
-		return FMRES_IGNORED
-	}
-	//get pickability status
-	new ball_pickable=entity_get_int(Ball,EV_INT_iuser2)
-	if(sh_clients_are_same_team(Player,oid)||(Player==oid)||ball_pickable){
-
-		return FMRES_IGNORED
+		emit_sound(Ball,CHAN_AUTO,GENERIC_PICKUP_AMMO_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
+		
+		remove_entity_safe(Ball);
+		return PLUGIN_CONTINUE
 
 	}
 
@@ -235,7 +191,7 @@ public soccer_ball_should_collide(Player,Ball ) {
 			damage
 	
 
-	entity_get_vector(Ball,EV_VEC_velocity,velocity)
+	entity_get_vector(Ball,EV_VEC_vuser2,velocity)
 	entity_set_int(Ball,EV_INT_iuser2,true)
 
 	Set_BitVar(touched_someone,Player)
@@ -273,7 +229,8 @@ public soccer_ball_should_collide(Player,Ball ) {
 		emit_sound(0, CHAN_AUTO, cheers, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 		sh_chat_message(oid,gHeroID,"*WWWWWWWWHHHHHHOOOOOAAAAAAAHHHHHHH!!!!*");
 	}
-	return FMRES_IGNORED
+	return PLUGIN_CONTINUE
+
 }
 public bool:kick_ball(iPlugin,iParams)
 {
@@ -333,6 +290,8 @@ public bool:kick_ball(iPlugin,iParams)
 	if(!is_user_bot(id)){
 		client_print(id,print_center,"You have %d balls left!",balls_left)
 	}
+	
+	orient_entity_with_move_vector(Ent, EV_VEC_vuser2)
 	
 	//set removal timer
 	entity_set_float( Ent, EV_FL_fuser1, BALL_REM_TIME);
@@ -435,12 +394,13 @@ public ball_think(ent)
 		newVelocity[1] = velocityVec[1]*(min_macro(BALL_SPEED,length))/length
 		newVelocity[2]= velocityVec[2]
 		
-		
+	
+
 		entity_set_vector(ent, EV_VEC_velocity ,newVelocity)
 		set_pev(ent, pev_vuser1, newVelocity)
 	}
 
-	orient_entity_with_move_vector(ent)
+	orient_entity_with_move_vector(ent, EV_VEC_vuser2)
 
 
 	projectile_air_drag_update_speed(ent,BALL_DRAG_CONST,BALL_GRAVITY_MULT,BALL_PHYS_UPDATE_TIME)

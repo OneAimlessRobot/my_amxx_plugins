@@ -405,7 +405,7 @@ public Ester_Knockback(id)
 	if ( !sh_is_active() ||!is_user_alive(id)|| 
 		!sh_get_id_bit(id,SH_IS_REBORN)) return HAM_IGNORED
 	
-	set_pdata_float(id, fPainShock, 1.0, 5)
+	set_pdata_float(id, fPainShock, 1.0, XO_PLAYER)
 
 	return HAM_IGNORED
 }

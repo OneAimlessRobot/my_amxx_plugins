@@ -15,7 +15,6 @@
 #define VERSION "1.0.0"
 #include "../my_include/my_author_header.inc"
 
-new fx_id:gCurrFX[SH_MAXSLOTS+1]
 
 new const DEBUG = 0
 
@@ -24,15 +23,12 @@ public plugin_init(){
 
 register_plugin(PLUGIN, VERSION, AUTHOR);
 
-arrayset(gCurrFX,0,SH_MAXSLOTS+1)
+sh_set_all_custom_weapon_ammo_ammounts(SH_YAKUI_PILLGATLING_FX_NUM)
 }
 
 public plugin_natives(){
 
 
-	
-	register_native("gatling_set_fx_num","_gatling_set_fx_num");
-	register_native("gatling_get_fx_num","_gatling_get_fx_num");
 	
 	register_native( "make_effect","_make_effect")
 	register_native( "sh_get_pill_color","_sh_get_pill_color")
@@ -54,7 +50,8 @@ public _make_effect(iPlugin,iParams){
 	
 	}
 
-	new fx_id:true_fx_num= ((fx_num<enum_zero)||!(FX_ID_IS_APPLIABLE(fx_num)||(fx_num==KILL)||(fx_num==FX_ID_NONE)))?sh_gen_effect():fx_num
+	static fx_id:true_fx_num;
+	true_fx_num = ((fx_num<enum_zero)||!(FX_ID_IS_APPLIABLE(fx_num)||(fx_num==KILL)||(fx_num==FX_ID_NONE)))?sh_gen_effect():fx_num
 	
 	if(DEBUG){
 	
@@ -66,7 +63,9 @@ public _make_effect(iPlugin,iParams){
 		
 		return
 	}
-	new fx_id:vic_fx_id =sh_get_user_effect(vic)
+	static fx_id:vic_fx_id;
+	
+	vic_fx_id = fx_id:(sh_get_id_custom_weapon_ammo_ammount(vic, SH_YAKUI_PILLGATLING_FX_NUM));
 	if(FX_ID_IS_APPLIABLE(vic_fx_id)&&!override){
 
 		return
@@ -77,32 +76,6 @@ public _make_effect(iPlugin,iParams){
 }
 
 
-
-
-public _gatling_get_fx_num(iPlugin,iParams){
-
-
-	new id= get_param(1)
-	if(!is_user_connected(id)){
-		
-		return FX_ID_NONE
-	}
-	return gCurrFX[id]
-
-}
-
-public _gatling_set_fx_num(iPlugin,iParams){
-
-
-	new id= get_param(1)
-	new fx_id:value_to_set= fx_id:get_param(2)
-	if(!is_user_connected(id)){
-		
-		return
-	}
-	gCurrFX[id]=value_to_set
-
-}
 
 public _sh_get_pill_color(iPlugin,iParams){
 	new fx_num=get_param(1)

@@ -127,12 +127,16 @@ public flora_kd(id)
 		
 		
 	}
+
+	static curr_num;
+
+	curr_num = sh_get_id_custom_weapon_ammo_ammount(id, SH_FLORA_FIELDS_ACTIVE_NUM)
 	
-	if(flora_get_user_num_active_fields(id)>=cvar_val(num,pcvar_flora_field_max_active_ammount)){
+	if(curr_num>=cvar_val(num,pcvar_flora_field_max_active_ammount)){
 		
 		
 		if(!is_user_bot(id)){
-				sh_chat_message(id, gHeroID, "Already at %d fields out of %d (the max)",flora_get_user_num_active_fields(id),
+				sh_chat_message(id, gHeroID, "Already at %d fields out of %d (the max)",curr_num,
 							cvar_val(num,pcvar_flora_field_max_active_ammount))
 		}
 		return PLUGIN_HANDLED
@@ -149,7 +153,7 @@ public flora_ku(id)
 		return PLUGIN_HANDLED
 	}
 	
-	if(flora_get_user_num_active_fields(id)<
+	if(sh_get_id_custom_weapon_ammo_ammount(id, SH_FLORA_FIELDS_ACTIVE_NUM)<
 			cvar_val(num,pcvar_flora_field_max_active_ammount)){
 		
 		field_uncharge_user(id)

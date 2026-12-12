@@ -2,13 +2,18 @@
   #endinput
 #endif
 #define sh_aux_math_funcs_pt1
-stock sv_gravity_pcvar,
+
+stock sv_gravity_pcvar = -1,
 	Float:dummy_vector[3]
 
 stock init_gravity_pcvar(){
 
-	sv_gravity_pcvar=create_cvar("sv_gravity","800")
-
+	
+	if(sv_gravity_pcvar <=0){
+	
+		sv_gravity_pcvar=create_cvar("sv_gravity","800")
+	
+	}
 }
 
 stock put_object_on_wall_from_aimer(aimer_id,ent_id, const Float:imput_mins[3], const Float:input_maxs[3], Float:in_and_out_vec[3]={0.0,0.0,0.0},
@@ -334,6 +339,13 @@ stock print_vector2d(Float:vec_in[2], id=0) {
 	
 	}
 	
+}
+stock Float:square_cube_law_inc(Float:minor_inc, Float:major_inc){
+
+
+	return floatpower(minor_inc*minor_inc*minor_inc   +   major_inc*major_inc*major_inc,0.33333)
+	
+
 }
 stock rotate_vector3(Float:vec_result[3], Float:vec_input[3], Float:angle_to_rotate_by_in_radians) {
 	

@@ -213,6 +213,7 @@ shmod/graciete/jp/rocketfire1.wav
 shmod/graciete/jp/rocket1.wav
 weapons/salome_rifle/salome_rifle.wav
 shmod/generic_shero_sfx/tacky_grenadier_explode2.wav
+shmod/flora/fields/dbz_fusion_sfx.wav
 shmod/flora/fields/flora_deployed.wav
 shmod/flora/fields/field_destroy.wav
 shmod/flora/fields/flora_fieldambience.wav
@@ -445,4 +446,3 @@ squeek/sqk_hunt1.wav
 squeek/sqk_hunt2.wav
 squeek/sqk_hunt3.wav
 squeek/sqk_deploy1.wav
-shmod/frostnova.wav

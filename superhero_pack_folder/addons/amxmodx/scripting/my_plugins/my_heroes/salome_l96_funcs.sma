@@ -708,6 +708,8 @@ public bullettttte_hit_fucker(pToucher,pTouched){
 
 	}
 
+	entity_get_vector(pToucher,EV_VEC_origin,origin);
+
 	static sh_extra_damage_result:the_extra_damage_result;
 		
 	the_extra_damage_result = sh_extra_damage(pTouched,oid,max_macro(1,floatround(damage)),
@@ -716,10 +718,9 @@ public bullettttte_hit_fucker(pToucher,pTouched){
 						DMG_BULLET,
 						SH_NEW_DMG_SUPER_BULLET,
 						custom_dmg_id_l96,100);
-		
+						
 	if((the_extra_damage_result>enum_zero)||(the_extra_damage_result ==SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
 			
-		entity_get_vector(pToucher,EV_VEC_origin,origin);
 
 		bleed_fx_for_projectile_funcs(pTouched,origin,headshot)
 
@@ -737,7 +738,7 @@ public bullettttte_hit_fucker(pToucher,pTouched){
 
 
 	
-	if((cvar_val(num,pcvar_track_on_hit)>0)&&(gatling_get_fx_num(pTouched)!=RADIOACTIVE)){
+	if((cvar_val(num,pcvar_track_on_hit)>0)&&(get_id_fx_num(pTouched)!=RADIOACTIVE)){
 			track_user(pTouched,oid,1,0.07,the_period,the_time,ORANGE,true)
 	}
 	

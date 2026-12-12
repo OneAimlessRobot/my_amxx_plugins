@@ -94,7 +94,7 @@ public tracked_damage(id, idinflictor, attacker, Float:damage, damagebits)
 
 	if ( !is_user_connected(attacker)) return return_result
 	
-	new fx_num_vic=(gatling_get_fx_num(id));
+	new fx_num_vic=sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM);
 	switch(fx_num_vic){
 
 		case RADIOACTIVE:{
@@ -131,7 +131,10 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 	
 	if (!sh_is_active() || !is_user_alive(victim) || !is_user_alive(attacker) || !(CUSTOM_DMG_TYPE_IS_SPECIAL(new_dmg_type))) return DMG_FWD_PASS
 
-	new fx_num_vic=(gatling_get_fx_num(victim));
+	static fx_id:fx_num_vic;
+	
+	fx_num_vic=(get_id_fx_num(victim));
+	
 	switch(fx_num_vic){
 
 		case RADIOACTIVE:{
@@ -176,7 +179,7 @@ public track_task(any:array[NUM_INIT_TRACK_PARAMS+SH_MAXSLOTS+1],id){
 		sh_uneffect_user(id);
 		return
 	}
-	if(gatling_get_fx_num(id)!=RADIOACTIVE){
+	if(get_id_fx_num(id)!=RADIOACTIVE){
 
 		return
 	}
@@ -268,7 +271,7 @@ public _track_user(iPlugins, iParams){
 	static players[SH_MAXSLOTS]
 	static team_name[32]
 	new player_count;
-	gatling_set_fx_num(id, RADIOACTIVE)
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM,RADIOACTIVE);
 	
 	player_damage_vulns_mults[id] = track_damage_vuln_mult
 

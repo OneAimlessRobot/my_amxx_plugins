@@ -156,8 +156,12 @@ public poisonivy_damage(id)
 	if ( sh_get_user_has_hero(attacker,gHeroID)&& weapon != CSW_HEGRENADE && is_user_alive(id) && !sh_get_cooldown_flag(attacker)&& id != attacker ) {
 		// Set a poisoned player
 		emit_sound(id, CHAN_STATIC, PIERCE_WOUND_SFX, 1.0, ATTN_NORM, 0, PITCH_NORM)
-		Assign_BitVar(gIsPoisonedMask[id],attacker,true_for_macro) 
-		if((gatling_get_fx_num(id)>KILL)&&(gatling_get_fx_num(id)<fx_id)){
+		Assign_BitVar(gIsPoisonedMask[id],attacker,true_for_macro)
+
+		static fx_id:the_fx_num_here;
+
+		the_fx_num_here = get_id_fx_num(id)
+		if(!FX_ID_IS_APPLIABLE(the_fx_num_here)){
 			gatling_set_fx_num(id,POISON)
 		}
 
@@ -245,15 +249,15 @@ public reset_poisoned(victim)
 //----------------------------------------------------------------------------------------------
 public remove_poison(attacker)
 {
-	new players[SH_MAXSLOTS], pnum, victim
-	get_players(players, pnum, "ah")
+	static players[SH_MAXSLOTS], pnum, victim
+	get_players(players, pnum, "h")
 
 	// Removes poison on alive players that the attacker poisoned
 	for (new i = 0; i < pnum; i++) {
 		victim = players[i]
 		if ( Get_BitVar(gIsPoisonedMask[victim],attacker)  ) {
 			Assign_BitVar(gIsPoisonedMask[victim],attacker,false_for_macro) 
-			if(gatling_get_fx_num(victim)==POISON){
+			if(get_id_fx_num(victim)==POISON){
 				gatling_set_fx_num(victim,FX_ID_NONE)
 			}
 		}

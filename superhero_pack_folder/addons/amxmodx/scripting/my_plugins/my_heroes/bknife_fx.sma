@@ -41,7 +41,8 @@ stock bleed_task_parameters[fx_bleed_type][bleed_task_parameter_id]={
 					{-1.0,5.0,0.0,0,-1,"no bleeding",{0,0}, FX_NONE},
 					{0.25,5.0,0.05,0,-1,"mini bleeding",{50,16}, RED},
 					{0.25,5.0,0.1,0,-1,"bleeding",{75,16}, DEEP_RED},
-					{0.25,5.0,0.25,0,-1,"ultrableeding",{180,16}, SEVERE_RED}
+					{0.25,5.0,0.25,0,-1,"ultrableeding",{180,16}, SEVERE_RED},
+					{0.25,2.5,0.01,0,-1,"brief cut",{180,16}, PINK}
 
 }
 
@@ -180,7 +181,7 @@ return HAM_IGNORED
 
 bleed_task_user(id,attacker,heal_user,my_hitpoint_enum:hitplace, fx_bleed_type:bleed_type){
 	if ( !sh_is_active()  || !is_user_alive(id)||!is_user_connected(attacker)) return
-	new any:array[5]
+	static any:array[5]
 	array[0] = bleed_type
 	array[1] = attacker
 	array[2] = heal_user
@@ -288,13 +289,21 @@ public bleed_task(any:array[5],id){
 							_,
 							bleed_task_parameters[fx_bleed_type:array[0]][bleed_task_period],_,_,kRenderNormal,PRIO_RENDER_EFFECT_ACTIVE)
 	}
-	make_bleed_fx(id,array[3])
-	sh_extra_damage(id,array[1],
+	static sh_extra_damage_result:result;
+	
+	
+	result = sh_extra_damage(id,array[1],
 							floatround(damage_to_deal),
 			_,_,_,_,_,_,
 			SH_NEW_DMG_BLEED,
 			custom_dmg_id_bleeding)
 
+	if(result > enum_zero){
+
+		make_bleed_fx(id,array[3])
+
+
+	}
 
 	if(array[4]<bleed_task_parameters[fx_bleed_type:array[0]][bleed_task_repeats]){
 

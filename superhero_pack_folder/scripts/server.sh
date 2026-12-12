@@ -17,6 +17,9 @@ cd "$GAMEROOT"
 STATUS=42
 #DEBUGGER="gdb"
 while [ $STATUS -eq 42 ]; do
+	
+	printf 'Argument: <%s>\n' "$@"
+
 	${DEBUGGER} ${GAMEROOT}/hlds_linux ${@}
 	STATUS=$?
 done

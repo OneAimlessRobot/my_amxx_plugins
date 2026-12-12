@@ -293,7 +293,7 @@ public weaponChange(id)
 		return PLUGIN_CONTINUE
 	}
 	new wpnid = read_data(2)
-	new fx_id:the_fx_id = sh_get_user_effect(id)
+	new fx_id:the_fx_id = fx_id:(sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM));
 	if (wpnid == MORALIZER_WEAPON_ID) {
 		if(gGunLastDeployed[id]!=wpnid){
 			if(!FX_ID_IS_APPLIABLE(the_fx_id)){
@@ -574,7 +574,7 @@ public fw_HamTraceAttack(id, attacker, Float:damage, Float:Direction[3], Ptr, Da
 	new CsTeams:att_team=CS_TEAM_UNASSIGNED,CsTeams:vic_team=CS_TEAM_UNASSIGNED;
 	att_team=cs_get_user_team(attacker)
 	vic_team=cs_get_user_team(id)
-	new fx_id:the_fx_id = sh_get_user_effect(id)
+	new fx_id:the_fx_id = fx_id:(sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM));
 	new bool:fx_is_appliable_here = (FX_ID_IS_APPLIABLE(the_fx_id))
 	new is_teamate=(vic_team==att_team)
 
@@ -639,7 +639,7 @@ public fw_HamTakeDamage(id, idinflictor, attacker, Float:damage, damagebits)
 	new CsTeams:att_team=CS_TEAM_UNASSIGNED,CsTeams:vic_team=CS_TEAM_UNASSIGNED;
 	att_team=cs_get_user_team(attacker)
 	vic_team=cs_get_user_team(id)
-	new fx_id:the_fx_id = sh_get_user_effect(id)
+	new fx_id:the_fx_id = fx_id:(sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM));
 	new bool:fx_is_appliable_here = (FX_ID_IS_APPLIABLE(the_fx_id))
 	new is_teamate=(vic_team==att_team)
 

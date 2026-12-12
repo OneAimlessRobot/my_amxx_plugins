@@ -54,7 +54,7 @@ enum{
 
 
 new const DEBUG = 0
-new const PUNCH_ANGLE_DEBUG = 1
+new const PUNCH_ANGLE_DEBUG = 0
 
 
 #define DART_DAMAGE 35.0
@@ -657,6 +657,7 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 					_,SH_EXTRA_DMG_FLAG_STUN|SH_EXTRA_DMG_FLAG_hurt_sound,_,_,_,
 					SH_NEW_DMG_SUPER_BULLET,
 					dart_hurts?super_dart_weapon_id:dart_weapon_id)
+					
 		
 		if((the_extra_damage_result>enum_zero)||(the_extra_damage_result ==SH_DMG_RESULT_DMG_KILLED_OPPONENT)){
 			
@@ -694,7 +695,7 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 				if(!stat_applied){
 
 					sh_apply_staged_stat_boost(oid,oid, STAT_ATTACK_MULT,stages_to_apply,true)
-					sh_bleed_user(pTouched,oid, BLEED_MINI,gHeroID)
+					sh_bleed_user(pTouched,oid, BLEED_BRIEF_CUT,gHeroID)
 
 				}
 			}

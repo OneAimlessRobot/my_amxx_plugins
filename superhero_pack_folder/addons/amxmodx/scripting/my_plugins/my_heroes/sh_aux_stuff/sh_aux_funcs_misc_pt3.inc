@@ -33,6 +33,7 @@ stock remove_entity_safe(ent_id){
 		entity_set_float(ent_id, EV_FL_nextthink, get_gametime())
 	}
 }
+#define ent_about_to_die(%1) (is_valid_ent(%1)&&(entity_get_int((%1),EV_INT_flags)&FL_KILLME))
 
 stock get_entity_head_coordinates(ent_id,Float:the_coords[3]){
 

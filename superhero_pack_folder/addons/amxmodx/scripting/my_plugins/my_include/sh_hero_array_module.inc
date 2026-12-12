@@ -169,7 +169,10 @@ enum sh_custom_weapon_ids{
 	SH_TELIKO_SLITTER_HOOKS,
 	SH_LARISSA_GUTTING_HOOKS,
 	SH_GRIM_REAPER_SCYTHE_SWINGS,
-	SH_SQUALL_GUN_BLADE_AMMO
+	SH_SQUALL_GUN_BLADE_AMMO,
+	SH_FLORA_FIELD_AMMO,
+	SH_FLORA_FIELDS_ACTIVE_NUM,
+	SH_YAKUI_PILLGATLING_FX_NUM
 
 
 
@@ -464,7 +467,14 @@ enum sh_custom_weapon_ids{
 };
 
 */
+/*
 
+	note that the storage that these natives control is dumb.
+	Ive given these specific names due to the purpose they had at the beginning.
+
+	but you can use these floats and integers however you like
+
+*/
 native sh_assign_id_custom_weapon_bit(player_id, sh_custom_weapon_ids:the_weapon_id, bool:the_polarity);
 
 native sh_get_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id);

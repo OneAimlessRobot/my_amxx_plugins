@@ -29,7 +29,7 @@
 
 
 #define FLORA_CHARGE_PERIOD 0.1
-#define FLORA_THINK_PERIOD 0.22
+#define FLORA_THINK_PERIOD 0.33
 
 #define FLORA_CHARGE_RATE 100.0
 #define FIELD_ACTIVE_TIME_BUFFER 10.0
@@ -40,9 +40,19 @@
 #define FIELD_DESTROYED "shmod/flora/fields/field_destroy.wav"
 #define FIELD_CHARGING "shmod/flora/fields/field_charging.wav"
 #define FIELD_TELEPORT "shmod/flora/fields/flora_teleport.wav"
+#define FIELD_JOIN_SFX "shmod/flora/fields/dbz_fusion_sfx.wav"
 #define FIELD_DIG_SOUND "ambience/port_suckin1.wav"
 #define FLORA_FIELD_MODEL "models/shmod/flora/field/fungus_small.mdl"
 #define FLORA_FIELD_MODEL_T "models/shmod/flora/field/fungus_smallT.mdl"
+#define FLORA_FIELD_MODEL_LARGE "models/shmod/flora/field/fungus_large.mdl"
+#define FLORA_FIELD_MODEL_LARGE_T "models/shmod/flora/field/fungus_largeT.mdl"
+#define FLORA_FIELD_MODEL_LARGER "models/shmod/flora/field/fungus_larger.mdl"
+#define FLORA_FIELD_MODEL_LARGER_T "models/shmod/flora/field/fungus_largerT.mdl"
+#define FLORA_FIELD_MODEL_LARGEST "models/shmod/flora/field/fungus_largest.mdl"
+#define FLORA_FIELD_MODEL_LARGEST_T "models/shmod/flora/field/fungus_largestT.mdl"
+
+#define FLORA_FIELD_DURATION_MERGE_EXTRA_MULT 1.15
+#define FLORA_FIELD_RADIUS_MERGE_EXTRA_MULT 1.15
 
 #define FLORA_HEAL_GLOW_TIME 3.0
 enum flora_sheltered_values{
@@ -61,8 +71,7 @@ stock const sh_custom_color:flora_damage_colors[flora_sheltered_values]={
 }
 
 
-new g_flora_field_loaded_mask=0,
-	g_curr_flora_noclip_mask=0,
+new g_curr_flora_noclip_mask=0,
 	g_prev_flora_noclip_mask=0;
 
 new const FLORA_HEAL_GLOWING_ON=0
@@ -70,7 +79,6 @@ new Float:g_flora_field_cooldown[SH_MAXSLOTS+1];
 
 new g_prev_flora_button[SH_MAXSLOTS+1];
 new g_curr_flora_button[SH_MAXSLOTS+1];
-new g_flora_num_of_active_fields[SH_MAXSLOTS+1]
 new g_flora_prev_inside[SH_MAXSLOTS+1]
 new g_flora_curr_inside[SH_MAXSLOTS+1]
 new g_flora_curr_charging[SH_MAXSLOTS+1]
@@ -95,7 +103,6 @@ new pcvar_flora_base_stun_speed
 new pcvar_flora_invis_alpha_min
 new pcvar_flora_invis_alpha_dec_per_lvl
 new pcvar_flora_teleport_reach_max_distance
-new pcvar_flora_field_max_active_ammount
 new pcvar_bad_resurface_dmg_penalty_max_hp_ratio
 new pcvar_flora_field_start_ammount
 
@@ -103,12 +110,6 @@ new field_drain_wpn_id
 new dmg_source_name_short_field_drain[SAFE_BUFFER_SIZE+1]="field_drain"
 new dmg_source_name_log_field_drain[SAFE_BUFFER_SIZE+1]="field_drain"
 
-stock FLORA_COOLDOWN_TASKID,
-		FLORA_LOAD_TASKID
-
-
-
-new g_flora_num_of_fields[SH_MAXSLOTS+1]
 
 
 new cut_her_some_slack_start_of_round_mask = 0
@@ -116,16 +117,19 @@ new cut_her_some_slack_start_of_round_mask = 0
 #define FLORA_MONITOR_THINK_PERIOD 0.14
 #define FLORA_MONITOR_THINKER_ENTITY_CLASSNAME "Flora_Monitor_Proximity_Entity"
 
+#define FLORA_FIELD_MERGE_SIZE_RATIO 1.33333
+
 new flora_monitor_proximity_thinker_entity = -1
 
 new thinker_forward_id = -1
+
+new const DEBUG = 0
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
 	// Plugin Info
 	register_plugin(PLUGIN, VERSION, AUTHOR)
 	
-	pcvar_flora_field_max_active_ammount = create_cvar("flora_field_max_active_ammount", "10" )
 	pcvar_field_cooldown = create_cvar("flora_field_cooldown" ,"9.0" )
 	pcvar_field_radius = create_cvar("flora_field_radius" ,"1000.0")
 	pcvar_field_core_radius = create_cvar("flora_field_core_radius" ,"1000.0")
@@ -134,7 +138,6 @@ public plugin_init()
 					create_cvar("flora_bad_resurface_max_hp_penalty_ratio" ,"0.75")
 
 	pcvar_flora_field_start_ammount = create_cvar("flora_field_start_ammount", "10" )
-	pcvar_flora_field_max_active_ammount = create_cvar("flora_field_max_active_ammount", "10" )
 	pcvar_flora_field_time = create_cvar("flora_field_time" ,"30.0" )
 	pcvar_flora_dmg_coeff = create_cvar("flora_dmg_coeff" ,"0.5" )
 	pcvar_flora_field_heal_mult = create_cvar("flora_field_heal_mult" ,"0.5" )
@@ -149,15 +152,13 @@ public plugin_init()
 	register_forward(FM_CmdStart, "flora_noclip_control")
 
 	register_think(FLORA_FIELD_CLASSNAME, "field_think")
-
-	FLORA_COOLDOWN_TASKID=allocate_typed_task_id(player_task)
-	FLORA_LOAD_TASKID=allocate_typed_task_id(player_task)
 	
 	init_monitor_entity_based_global(FLORA_MONITOR_THINKER_ENTITY_CLASSNAME, "flora_checks", FLORA_MONITOR_THINK_PERIOD,
 											flora_monitor_proximity_thinker_entity,
 											thinker_forward_id)
 
 
+	init_progress_bar_msg_var()
 
 }
 
@@ -201,6 +202,14 @@ public sh_round_new(){
 	cut_her_some_slack_start_of_round_mask = exhausted_bitsum
 
 }
+/*
+
+
+
+sh_get_id_custom_weapon_ammo_ammount(id, SH_FLORA_FIELD_AMMO)
+sh_get_id_custom_weapon_ammo_ammount(id, SH_FLORA_FIELDS_ACTIVE_NUM)
+
+*/
 public plugin_natives(){
 
 	register_native("reset_flora_user","_reset_flora_user");
@@ -208,7 +217,6 @@ public plugin_natives(){
 	register_native("field_uncharge_user","_field_uncharge_user")
 	register_native("form_field","_form_field")
 	register_native("field_loaded","_field_loaded")
-	register_native("flora_get_user_num_active_fields","_flora_get_user_num_active_fields")
 
 }
 
@@ -240,21 +248,8 @@ unoclip_flora(id){
 	entity_set_int(id,EV_INT_movetype,MOVETYPE_WALK)
 }
 
-public _flora_get_user_num_active_fields(iPlugin,iParams){
-	new id=get_param(1)
-	
-	return g_flora_num_of_active_fields[id]
 
-}
-public _flora_inc_user_num_active_fields(iPlugin,iParams){
-	new id=get_param(1)
-	new value=get_param(2)
 
-	g_flora_num_of_active_fields[id]=((g_flora_num_of_active_fields[id]+value)>=
-		cvar_val(num,pcvar_flora_field_max_active_ammount))?
-		cvar_val(num,pcvar_flora_field_max_active_ammount):g_flora_num_of_active_fields[id]+value
-
-}
 public _field_uncharge_user(iPlugin,iParams){
 	new id=get_param(1)
 	uncharge_user(id)
@@ -264,7 +259,7 @@ public _field_uncharge_user(iPlugin,iParams){
 public _field_loaded(iPlugin,iParams){
 	new id=get_param(1)
 	
-	return Get_BitVar(g_flora_field_loaded_mask,id)
+	return (g_flora_field_cooldown[id]<=0.0)
 
 
 }
@@ -315,13 +310,12 @@ public _reset_flora_user(iPlugin,iParams){
 	Assign_BitVar(cut_her_some_slack_start_of_round_mask, id, newRound)
 	clear_user_fields(id, newRound)
 	uncharge_user(id)
-	Assign_BitVar(g_flora_field_loaded_mask,id,true_for_macro);
 	g_flora_field_cooldown[id]=0.0;
-	g_flora_num_of_active_fields[id]=0;
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_FLORA_FIELDS_ACTIVE_NUM);
 	g_flora_curr_charging[id]=-1
 	g_flora_curr_inside[id]=-1
 	g_flora_prev_inside[id]=-1
-	g_flora_num_of_fields[id]=cvar_val(num,pcvar_flora_field_start_ammount)
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_FLORA_FIELD_AMMO,cvar_val(num,pcvar_flora_field_start_ammount))
 	unoclip_flora(id)
 	
 	
@@ -339,9 +333,12 @@ flora_damage_code_reduction(id,Float:the_suffocation_health_fraction=1.0, remove
 	if(my_get_user_godmode(id)&&!remove_god){
 		return
 	}
-	new Float:the_hp= entity_get_float(id,EV_FL_health)
+	static Float:the_hp,
+		Float:damage_to_take;
+	
+	the_hp = entity_get_float(id,EV_FL_health)
 
-	new Float:damage_to_take = (the_hp*the_suffocation_health_fraction)
+	damage_to_take = (the_hp*the_suffocation_health_fraction)
 
 	sh_screen_shake(id, 6.0,4.0,30.0)
 	
@@ -374,34 +371,46 @@ flora_damage_code_reduction(id,Float:the_suffocation_health_fraction=1.0, remove
 	}
 	sh_extra_damage(id,id,floatround(damage_to_take),
 		_,_,_,_,_,_,
-		SH_NEW_DMG_SUFFOCATION,
+		remove_god?SH_NEW_DMG_HEALTH_SET:SH_NEW_DMG_SUFFOCATION,
 		generic_suffocation_wpn_id)
 }
 destroy_field(field_id,make_sound=0,planting=0, bool:start_of_round= false, bool:drastic_removal=false){
 
 	if(is_valid_ent(field_id)){
-		new owner=entity_get_edict(field_id,EV_ENT_owner)
-		if(make_sound){
-			emit_sound(field_id, CHAN_AUTO, FIELD_DESTROYED, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+
+		if(entity_get_int(field_id, EV_INT_flags)&FL_KILLME){
+
+			return
 		}
+		static owner;
+		owner = entity_get_edict(field_id,EV_ENT_owner)
+		
+		if(make_sound){
+		
+			emit_sound(field_id, CHAN_AUTO, FIELD_DESTROYED, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+		
+		}
+		
 		suck_in_fx(field_id,0)
 		emit_sound(field_id, CHAN_ITEM, FIELD_HUM, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM)
 		emit_sound(field_id, CHAN_ITEM, FIELD_CHARGING, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM)
 		if(is_user_connected(owner)){
 			if(sh_get_user_has_hero(owner,gHeroID)){
-				new prev_num_active_here = g_flora_num_of_active_fields[owner]
+				static prev_num_active_here;
+				prev_num_active_here = sh_get_id_custom_weapon_ammo_ammount(owner, SH_FLORA_FIELDS_ACTIVE_NUM);
 				if(!planting){
-					g_flora_num_of_active_fields[owner]=
-								(g_flora_num_of_active_fields[owner]>0)? (g_flora_num_of_active_fields[owner]-1):0
+
+					sh_dec_id_custom_weapon_ammo_ammount(owner, SH_FLORA_FIELDS_ACTIVE_NUM);
 
 				}
 				if(is_user_alive(owner)&&!start_of_round){
 					if(Get_BitVar(g_curr_flora_noclip_mask,owner)){
-						new bool:flora_has_to_die = (prev_num_active_here<=1)
+						static bool:flora_has_to_die;
+						flora_has_to_die = (prev_num_active_here<=1)
 							
 						
 						
-						new Float:user_origin[3]
+						static Float:user_origin[3]
 						entity_get_vector(owner,EV_VEC_origin,user_origin)
 						if(!sh_hull_vacant(owner,user_origin,HULL_HUMAN)){
 							/*
@@ -448,6 +457,7 @@ destroy_field(field_id,make_sound=0,planting=0, bool:start_of_round= false, bool
 							*/
 							if(flora_has_to_die){
 								Assign_BitVar(g_curr_flora_noclip_mask, owner, false_for_macro)
+								sh_chat_message(owner, gHeroID, "You forgot, sweetie...")
 							}
 							sh_chat_message(owner, gHeroID, flora_has_to_die?"You had one field left. Im sorry, Flora":"Hey, please go back to a field. You'll suffocate")
 							flora_damage_code_reduction(owner,1.0/(float(prev_num_active_here)),flora_has_to_die)
@@ -477,17 +487,34 @@ find_next_nearest_flora_field(player_id,field_to_exclude=-1,Float:distance){
 			return -1
 	
 	}
-	new Float:distance_to_contain=
-				min_macro(cvar_val(float,pcvar_flora_teleport_reach_max_distance),max_macro(distance,cvar_val(float,pcvar_field_radius)*2.0))
+	static Float:distance_to_contain,
+		bool:field_passed_is_valid,
+		Float:mini_distance_to_use
+
+	field_passed_is_valid = bool:is_valid_ent(field_to_exclude)
+
+
+	static Float:distance_ratio;
+	
+	distance_ratio = field_passed_is_valid?FLORA_FIELD_MERGE_SIZE_RATIO:2.0;
+
+	mini_distance_to_use = (field_passed_is_valid?(entity_get_float(field_to_exclude, EV_FL_fuser3)):cvar_val(float,pcvar_field_radius))
+	
+	distance_to_contain = min_macro(cvar_val(float,pcvar_flora_teleport_reach_max_distance),max_macro(distance,mini_distance_to_use*distance_ratio))
 	
 	
-	new Float:best_distance=9999999.0
+	static Float:best_distance;
+	
+	best_distance =9999999.0
+	
 	new field_id = find_ent_by_owner(-1, FLORA_FIELD_CLASSNAME,player_id)
+	
 	new best_id=-1
+
 	while(field_id) {
 		new new_field_id= find_ent_by_owner(field_id, FLORA_FIELD_CLASSNAME,player_id)
 		
-		if(is_valid_ent(field_to_exclude)){
+		if(field_passed_is_valid){
 			
 			if(field_to_exclude==field_id){
 				field_id=new_field_id
@@ -497,7 +524,10 @@ find_next_nearest_flora_field(player_id,field_to_exclude=-1,Float:distance){
 			
 		}
 		
-		new Float:distance_between=entity_range(player_id,field_id)
+		static Float:distance_between;
+		
+		distance_between = entity_range(field_passed_is_valid?field_to_exclude:player_id,field_id)
+		
 		if((distance_between<distance_to_contain)&&(distance_between<best_distance)){
 			
 				best_distance=distance_between
@@ -538,34 +568,62 @@ public flora_checks(entity_id){
 
 		if(!sh_get_user_has_hero(id,gHeroID)) continue
 		
-		if(sh_get_stun(id)) continue
+
+		
+		if(g_flora_field_cooldown[id]>0.0){
+		
+			g_flora_field_cooldown[id] =  max_macro(0.0, g_flora_field_cooldown[id]  - FLORA_CHARGE_PERIOD)
+		
+		}
+		
+		floatround(cvar_val(float,pcvar_field_cooldown))
+
 		
 		g_prev_flora_button[id]=g_curr_flora_button[id]
-		new button = entity_get_int(id,EV_INT_button);
+		static button;
+		button = entity_get_int(id,EV_INT_button);
 		g_curr_flora_button[id]=button;
 
 		Assign_BitVar(g_prev_flora_noclip_mask,id,Get_BitVar(g_curr_flora_noclip_mask,id));
 		
 
-		new is_on_the_ground = (entity_get_int( id, EV_INT_flags ) & FL_ONGROUND  ),
-			is_crouched= (g_curr_flora_button[id] & IN_DUCK )
+		static is_on_the_ground,
+			bool:is_crouched
+		
+		
+		is_on_the_ground = (entity_get_int( id, EV_INT_flags ) & FL_ONGROUND  )
+
+		is_crouched = bool:(g_curr_flora_button[id] & IN_DUCK )
 		
 		if((!is_on_the_ground&&!Get_BitVar(g_curr_flora_noclip_mask,id))){
 			g_flora_sheltered_value[id]=enum_zero;
 			apply_cloak(id)
 			continue
 		}
+		
 		g_flora_prev_sheltered_value[id]=g_flora_sheltered_value[id]
-		new field_id,flora_sheltered_values:flora_sheltered_value=is_flora_user_in_owned_field(id,field_id)
+		
+		static field_id,
+			flora_sheltered_values:flora_sheltered_value;
+		
+		flora_sheltered_value = is_flora_user_in_owned_field(id,field_id,is_crouched)
+		
 		g_flora_sheltered_value[id]=flora_sheltered_value;
 		
 
-		new bool:did_we_get_stuck = false
+		static bool:did_we_get_stuck;
+		
+		did_we_get_stuck = false
 		
 		if(Get_BitVar(g_curr_flora_noclip_mask,id)){
 			static Float:player_origin[3]
-			new the_ent_we_got_stuck_on = 0
+			
+			static the_ent_we_got_stuck_on;
+			
+			the_ent_we_got_stuck_on = 0
+			
 			entity_get_vector(id,EV_VEC_origin,player_origin)
+			
 			/*
 
 			she doesnt like free air. free air == stuck for her
@@ -576,17 +634,30 @@ public flora_checks(entity_id){
 			did_we_get_stuck=sh_hull_vacant(id,player_origin,HULL_HUMAN,the_ent_we_got_stuck_on)
 			if(did_we_get_stuck){
 				unoclip_flora(id)
-				if(Get_BitVar(cut_her_some_slack_start_of_round_mask,id)){
-					//the slack has been cut
-					Assign_BitVar(cut_her_some_slack_start_of_round_mask,id, false_for_macro)
-					sh_chat_message(id, gHeroID, "We cut you some slack due to being at round start")
+				if(Get_BitVar(cut_her_some_slack_start_of_round_mask,id)||(g_flora_sheltered_value[id]>OUTSIDE)){
+					
+					if((g_flora_sheltered_value[id]<=OUTSIDE)){
+					
+						//the slack has been cut
+					
+						Assign_BitVar(cut_her_some_slack_start_of_round_mask,id, false_for_macro)
+					
+						sh_chat_message(id, gHeroID, "We cut you some slack due to being at round start")
+					
+					}
 				}
 				else if((g_flora_sheltered_value[id]<=OUTSIDE)){
 					sh_chat_message(id, gHeroID, "You got stuck on furniture. You shall get punished.")
 					
-					new Float:max_distance = cvar_val(float,pcvar_flora_teleport_reach_max_distance),
+					static Float:max_distance,
 						Float:the_distance=999999.0,
-						field_id_nearest=find_next_nearest_flora_field(id,_,the_distance);
+						field_id_nearest
+					
+					max_distance = cvar_val(float,pcvar_flora_teleport_reach_max_distance),
+					
+					the_distance = 999999.0,
+					
+					field_id_nearest = find_next_nearest_flora_field(id,_,the_distance);
 
 					if(is_valid_ent(field_id_nearest)){
 						the_distance = entity_range(field_id_nearest,id)
@@ -595,7 +666,9 @@ public flora_checks(entity_id){
 						the_distance= max_distance
 						
 					}
-					new Float:distance_ratio = clamp_macro((the_distance/max_distance),0.01,cvar_val(float, pcvar_bad_resurface_dmg_penalty_max_hp_ratio))
+					static Float:distance_ratio;
+					
+					distance_ratio = clamp_macro((the_distance/max_distance),0.01,cvar_val(float, pcvar_bad_resurface_dmg_penalty_max_hp_ratio))
 
 					flora_damage_code_reduction(id,distance_ratio)
 					apply_cloak(id)
@@ -608,10 +681,15 @@ public flora_checks(entity_id){
 		}
 		
 		if(g_flora_curr_inside[id]!=field_id){
-			g_flora_curr_dmg_mult[id]=((g_flora_sheltered_value[id]>enum_zero?1.0:0.0))
+			if(Get_BitVar(g_curr_flora_noclip_mask,id)){
+
+
+			}
+			g_flora_curr_dmg_mult[id]= ((g_flora_sheltered_value[id]>enum_zero?1.0:0.0))
 							*floatpower(
 							cvar_val(float,pcvar_flora_field_heal_mult),
-							float(_:(g_flora_sheltered_value[id]-enum_one)))
+							float(_:((Get_BitVar(g_curr_flora_noclip_mask,id)?DUNGEON_DWELLER:g_flora_sheltered_value[id])-enum_one)))
+							
 
 			g_flora_prev_inside[id]=g_flora_curr_inside[id]
 			g_flora_curr_inside[id]=g_flora_sheltered_value[id]<=OUTSIDE?-1:field_id
@@ -647,7 +725,8 @@ public flora_checks(entity_id){
 			is_crouched){
 			
 
-			new flags= entity_get_int(id,EV_INT_flags)
+			static flags;
+			flags = entity_get_int(id,EV_INT_flags)
 			flags&= (~FL_DUCKING)
 			entity_set_int(id,EV_INT_flags,flags)
 
@@ -693,18 +772,35 @@ public flora_checks(entity_id){
 	entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + FLORA_MONITOR_THINK_PERIOD)
 	return PLUGIN_CONTINUE
 }
-flora_sheltered_values:is_flora_user_in_owned_field(player_id,&field_id=-1){
+flora_sheltered_values:is_flora_user_in_owned_field(player_id,&field_id=-1, bool:user_is_crouched = false){
 	
 	new grenada = find_ent_by_owner(-1, FLORA_FIELD_CLASSNAME,player_id)
 	while(grenada) {
 		if(entity_get_int(grenada,EV_INT_iuser1)){
-			new Float:distance=entity_range(grenada,player_id)
-			if(distance<cvar_val(float,pcvar_field_radius)){
-				field_id=grenada;
-				if(distance<cvar_val(float,pcvar_field_core_radius)){
+			
+			static Float:distance,
+					Float:normal_radius_here,
+					Float:core_radius_here
+
+			normal_radius_here = entity_get_float(grenada, EV_FL_fuser3)
+			
+			core_radius_here = entity_get_float(grenada, EV_FL_fuser4)
+
+			distance=entity_range(grenada,player_id)
+			
+
+			if((distance < normal_radius_here)){
+				
+				field_id = grenada;
+
+				if((distance < core_radius_here)&&user_is_crouched){
+				
 					return DUNGEON_DWELLER
+				
 				}
+				
 				return SHELTERED
+			
 			}
 		}
 		grenada = find_ent_by_owner(grenada, FLORA_FIELD_CLASSNAME,player_id)
@@ -718,6 +814,18 @@ public plugin_precache(){
 
 	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL)
 	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL_T)
+	
+	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL_LARGE)
+	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL_LARGE_T)
+	
+	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL_LARGER)
+	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL_LARGER_T)
+	
+	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL_LARGEST)
+	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL_LARGEST_T)
+
+
+	engfunc(EngFunc_PrecacheSound,FIELD_JOIN_SFX)
 	engfunc(EngFunc_PrecacheSound,FIELD_DEPLOYED)
 	engfunc(EngFunc_PrecacheSound,FIELD_DESTROYED)
 	engfunc(EngFunc_PrecacheSound,FIELD_HUM)
@@ -738,13 +846,13 @@ public _form_field(iPlugin,iParams)
 
 	if(!sh_get_user_has_hero(id,gHeroID)) return
 	
-	if(!g_flora_num_of_fields[id]){
+	if(sh_get_id_custom_weapon_ammo_ammount(id, SH_FLORA_FIELD_AMMO)<=0){
 		
 		client_print(id,print_center,"You ran out of fields")
 		return
 		
 	}
-	if(!Get_BitVar(g_flora_field_loaded_mask,id)){
+	if(g_flora_field_cooldown[id]>0.0){
 		
 		sh_chat_message(id,gHeroID,"Field not loaded")
 		return
@@ -781,9 +889,8 @@ public _form_field(iPlugin,iParams)
 	entity_set_float(Ent,EV_FL_fuser1,0.0)
 	entity_set_origin(Ent,Origin);
 	g_flora_curr_charging[id]=Ent;
-	Assign_BitVar(g_flora_field_loaded_mask,id,false_for_macro);
 	
-	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS) //5 = movetype_fly, No grav, but collides.
+	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
 	entity_set_int(Ent,EV_INT_rendermode,kRenderTransAlpha)
 	entity_set_int(Ent,EV_INT_renderfx,kRenderFxGlowShell)
 	
@@ -792,26 +899,242 @@ public _form_field(iPlugin,iParams)
 	glow(Ent,LineColors[ORANGE][0],LineColors[ORANGE][1],LineColors[ORANGE][2],100,1)
 	//set deployed status
 	entity_set_int(Ent,EV_INT_iuser1,0)
+	//set field size
+	entity_set_int(Ent,EV_INT_iuser2,0)
+	//who will this fool merge with? Nobody for now...
+	entity_set_edict(Ent, EV_ENT_euser1,0)
+
+
+	progressBar(id, floatround(cvar_val(float,pcvar_flora_charge_time)))
+
 
 	emit_sound(Ent, CHAN_ITEM, FIELD_CHARGING, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
 	entity_set_float(Ent,EV_FL_nextthink,floatadd(get_gametime(),FLORA_CHARGE_PERIOD))
 }
-public cooldown_update_task(id){
-	
-	id-=FLORA_COOLDOWN_TASKID
-	g_flora_field_cooldown[id]=g_flora_field_cooldown[id]-FLORA_CHARGE_PERIOD
-	if(g_flora_field_cooldown[id]<=0.0){
-		Assign_BitVar(g_flora_field_loaded_mask,id,true_for_macro);
+/*
+
+	we assume field two is already fully initialized!
+
+	field one is the "new guy" and will be destroyed!
+
+*/
+form_merged_fields(id, field_one, field_two){
+
+	if(!is_user_alive(id)){
+
+				
+		if(DEBUG){
+			sh_chat_message(id,gHeroID,"Creator isnt alive! Nor merging")
+		}
+		return
+	}
+
+	if(pev_valid(field_one)!=2){
+		
+		if(DEBUG){
+			sh_chat_message(id,gHeroID,"Donor pdata unsafe! not merging")
+		}
+		return
 	
 	}
 	
+	if(pev_valid(field_two)!=2){
+		
+				
+		if(DEBUG){
+			sh_chat_message(id,gHeroID,"Host pdata unsafe! not merging")
+		}
+		return
 	
-}
-public end_cooldown_update_tasks(id){
+	}
+	
+	if(!is_valid_ent(field_one)){
+
+				
+		if(DEBUG){
+			sh_chat_message(id,gHeroID,"Donor invalid! not merging")
+		}
+		return
+	}
+
+	if(!is_valid_ent(field_two)){
+
+				
+		if(DEBUG){
+			sh_chat_message(id,gHeroID,"Host invalid! not merging")
+		}
+		return
+	}
+
+	if(ent_about_to_die(field_one)){
+
+
+				
+		if(DEBUG){
+			sh_chat_message(id,gHeroID,"Donor about to die! not merging")
+		}
+		return
+	}
+	if(ent_about_to_die(field_two)){
+
+
+				
+		if(DEBUG){
+			sh_chat_message(id,gHeroID,"Host about to die! not merging")
+		}
+		return
+	}
+
+	static Float:origin_one[3],
+			Float:origin_two[3],
+			Float:ground_midpoint[3],
+			Float:field_one_time,
+			Float:field_one_radius,
+			Float:field_one_core_radius,
+
+			Float:field_two_time,
+			Float:field_two_radius,
+			Float:field_two_core_radius,
+
+			field_one_size,
+			field_two_size
+
+
+	field_one_time = entity_get_float(field_one,EV_FL_fuser2)
+
+	field_one_radius = entity_get_float(field_one, EV_FL_fuser3)
+
+	field_one_core_radius = entity_get_float(field_one, EV_FL_fuser4)
+
+	field_two_time = entity_get_float(field_two,EV_FL_fuser2)
+
+	field_two_radius = entity_get_float(field_two, EV_FL_fuser3)
+
+	field_two_core_radius = entity_get_float(field_two, EV_FL_fuser4)
+
+
+	field_one_size = entity_get_int(field_one,EV_INT_iuser2)
+
+	field_two_size = entity_get_int(field_two,EV_INT_iuser2)
+
+
+	entity_get_vector(field_one, EV_VEC_origin, origin_one)
+	entity_get_vector(field_two, EV_VEC_origin, origin_two)
+
+	add_3d_vectors(origin_two,origin_one,ground_midpoint)
+
+	multiply_3d_vector_by_scalar(ground_midpoint,0.5,ground_midpoint)
+	
+	static Float:new_time,
+			Float:new_radius,
+			Float:new_core_radius
+
+	new_radius = square_cube_law_inc(field_one_radius,field_two_radius)*FLORA_FIELD_RADIUS_MERGE_EXTRA_MULT
+
+	new_core_radius = square_cube_law_inc(field_one_core_radius,field_two_core_radius)*FLORA_FIELD_RADIUS_MERGE_EXTRA_MULT
+	
+	new_time = square_cube_law_inc(field_one_time,field_two_time)*FLORA_FIELD_DURATION_MERGE_EXTRA_MULT
+
+	entity_set_float(field_two,EV_FL_fuser2,new_time )
+
+	entity_set_float(field_two, EV_FL_fuser3, new_radius)
+	entity_set_float(field_two, EV_FL_fuser4, new_core_radius)
+
+	sh_chat_message(id,gHeroID,"Hey, Flora. Note it down. This field will last %0.2f seconds. Can your remember that for mommie, sweetie?",
+
+																	new_time)
+
+	//is field maxxed out yet
+	static bool:is_maxxed_out;
+
+	is_maxxed_out = ((entity_get_int(field_two,EV_INT_iuser3))>0)
+
+	entity_set_int(field_two,EV_INT_iuser2,field_two_size+field_one_size)
+	
+	entity_set_float(field_two,EV_FL_fuser1,cvar_val(float,pcvar_flora_charge_time))
+	entity_set_origin(field_two, ground_midpoint)
+	
+	if(DEBUG){
+
+		sh_chat_message(id,gHeroID,"Donor size is: %d", field_one_size)
+		sh_chat_message(id,gHeroID,"Host size is: %d", field_two_size)
+
+	}
+	/*
+	
+		old size was 1. replace the model
 	
 	
-	remove_task(id+FLORA_COOLDOWN_TASKID)
+	*/
+
+	static final_size;
+	final_size = field_two_size+field_one_size
+	switch(final_size){
+		case 0,1,2:{
+
+
+			if(DEBUG){
+				
+				if(final_size!=2){
+					sh_chat_message(id,gHeroID,"What?")
+				}
+
+			}
+			
+		}
+		case 3,4:{
+
+
+			entity_set_model(  field_two , FLORA_FIELD_MODEL_LARGE );
+
+			if(DEBUG){
+
+				sh_chat_message(id,gHeroID,"We just set the model to the large one!")
+				
+
+			}
+
+		}
+		case 5,6:{
+
+
+			entity_set_model(  field_two , FLORA_FIELD_MODEL_LARGER );
+
+			if(DEBUG){
+
+				sh_chat_message(id,gHeroID,"We just set the model to the larger one!")
+				
+
+			}
+
+		}
+		default:{
+
+			if(!is_maxxed_out){
+				
+				entity_set_int(field_two,EV_INT_iuser3,!is_maxxed_out)
+
+				entity_set_model(  field_two , FLORA_FIELD_MODEL_LARGEST );
+
+				if(DEBUG){
+
+					sh_chat_message(id,gHeroID,"We just set the model to the LARGEST one!")
+					
+
+				}
+				sh_chat_message(id,gHeroID,"That one is huge, sweetie! I'm so proud of you.")
+			}
+		}
+	}
+
+	sh_chat_message(id,gHeroID,"This spore is close to another one of yours! A bigger one will be formed between them.")
+	sh_chat_message(id,gHeroID,"Did you hear what he said, Flora? You need to remember this. Promise?")
+
+
+
+
+
 }
 public field_deploy_task(id,field_id){
 	
@@ -820,37 +1143,59 @@ public field_deploy_task(id,field_id){
 		return
 	
 	}
+	
+
 	entity_set_int(field_id,EV_INT_solid, SOLID_BBOX)
 	entity_set_vector(field_id,EV_VEC_velocity,null_vector)
-	entity_set_int(field_id,EV_INT_movetype, MOVETYPE_FLY)
-	g_flora_num_of_fields[id]= (g_flora_num_of_fields[id]>0)? (g_flora_num_of_fields[id]-1):0
+	entity_set_int(field_id,EV_INT_movetype, MOVETYPE_TOSS)
 	
-	g_flora_num_of_active_fields[id]=((g_flora_num_of_active_fields[id]+1)>=
-		cvar_val(num,pcvar_flora_field_max_active_ammount))?
-		cvar_val(num,pcvar_flora_field_max_active_ammount):g_flora_num_of_active_fields[id]+1
+	static curr_num;
 	
-	client_print(id,print_center,"You have %d fields left!",g_flora_num_of_fields[id])
-	g_flora_field_cooldown[id]=cvar_val(float,pcvar_field_cooldown)
-	set_task(FLORA_CHARGE_PERIOD,"cooldown_update_task",id+FLORA_COOLDOWN_TASKID,"", 0,  "a",
-			floatround(cvar_val(float,pcvar_field_cooldown)/FLORA_CHARGE_PERIOD)+1)
+	curr_num = sh_dec_id_custom_weapon_ammo_ammount(id, SH_FLORA_FIELD_AMMO)
+
+	sh_inc_id_custom_weapon_ammo_ammount(id, SH_FLORA_FIELDS_ACTIVE_NUM);
 	
-	entity_set_float(field_id,EV_FL_fuser2,floatadd(
-			cvar_val(float,pcvar_flora_field_time),FIELD_ACTIVE_TIME_BUFFER))
 	g_flora_curr_charging[id]=-1
+
+	client_print(id,print_center,"You have %d fields left!",curr_num)
+	progressBar(id,0)
+	g_flora_field_cooldown[id]=cvar_val(float,pcvar_field_cooldown)
 	
+
+	//set field size
+	entity_set_int(field_id,EV_INT_iuser2,1)
+
+	//field not maxxed out yet
+	entity_set_int(field_id,EV_INT_iuser3,0)
+
+	
+
+
+
+	static Float:new_time,
+			Float:new_radius,
+			Float:new_core_radius
+
+	new_radius = cvar_val(float, pcvar_field_radius)
+
+	new_core_radius = cvar_val(float, pcvar_field_core_radius)
+	
+	new_time = cvar_val(float,pcvar_flora_field_time)
+
+	entity_set_float(field_id,EV_FL_fuser2,new_time +FIELD_ACTIVE_TIME_BUFFER)
+
+	entity_set_float(field_id, EV_FL_fuser3, new_radius)
+	entity_set_float(field_id, EV_FL_fuser4, new_core_radius)
+	
+	sh_chat_message(id,gHeroID,"Hey, Flora. Note it down. This field will last %0.2f seconds. Can your remember that for mommie, sweetie?",
+
+																	new_time)
+
+
+
 	emit_sound(field_id, CHAN_ITEM, FIELD_HUM, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	entity_set_float(field_id,EV_FL_nextthink,floatadd(get_gametime(),FLORA_THINK_PERIOD))
-	
-}
-public client_disconnected(id){
 
-	task_safeguard_macro_for_player_task(id,FLORA_COOLDOWN_TASKID,SH_MAXSLOTS)
-	
-}
-public client_connect(id){
-
-
-	task_safeguard_macro_for_player_task(id,FLORA_COOLDOWN_TASKID,SH_MAXSLOTS)
 	
 }
 
@@ -870,16 +1215,28 @@ public apply_teleport(id,field_inside) {
 	entity_get_vector( id, EV_VEC_origin, fOrigin );
 	
 
-	if(flora_get_user_num_active_fields(id)>1){
+	if(sh_get_id_custom_weapon_ammo_ammount(id, SH_FLORA_FIELDS_ACTIVE_NUM)>1){
 		new field_id=find_next_nearest_flora_field(id,field_inside,999999.0)
 		if(is_valid_ent(field_id)){
+
+
 			entity_get_vector( field_id, EV_VEC_origin, other_field_origin );
 
-			other_field_origin[2] += 16.0
+			other_field_origin[2] += 50.0
+			if(!sh_hull_vacant(id,other_field_origin,HULL_HUMAN)){
+				
+				sh_chat_message(id, gHeroID, "You will get stuck. Dont do it")
+				return
+			}
 			entity_set_origin( id,  other_field_origin );
 			emit_sound(id, CHAN_AUTO, FIELD_TELEPORT, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 			static entlist[33];
-			new numfound = find_sphere_class(field_id,"player", cvar_val(float,pcvar_field_radius) ,entlist, 32);
+			
+			static Float:normal_radius_here
+
+			normal_radius_here = entity_get_float(field_id, EV_FL_fuser3)
+
+			new numfound = find_sphere_class(field_id,"player", normal_radius_here ,entlist, 32);
 
 			for( new i= 0;(i< numfound);i++){
 			
@@ -943,17 +1300,26 @@ public field_think(ent)
 			return
 	
 	}
-	new Float:gametime
+	static Float:gametime
 	static Float:ent_pos[3]
 	static entlist[33];
 	gametime = get_gametime()
-	new owner=entity_get_edict(ent,EV_ENT_owner)
+	static owner;
+	owner = entity_get_edict(ent,EV_ENT_owner)
 
+	if(!is_user_alive(owner)){
+
+		return
+	}
 	//get deployed status
-	new deployed=entity_get_int(ent,EV_INT_iuser1)
+	static deployed;
+	deployed = entity_get_int(ent,EV_INT_iuser1)
 	if(!deployed){
+		
+
 
 		charge_iteration(owner,ent)
+
 		return
 	}
 	if (entity_get_float(ent,EV_FL_fuser2)<FIELD_ACTIVE_TIME_BUFFER) {
@@ -965,63 +1331,143 @@ public field_think(ent)
 		return
 	}
 	else{//60
-		entity_get_vector(ent, EV_VEC_origin, ent_pos)
-		make_shockwave(ent_pos,cvar_val(float,pcvar_field_radius),{255, 255, 0},_,_,_,_,60)
-		make_shockwave(ent_pos,cvar_val(float,pcvar_field_core_radius),{255, 128, 0},_,_,_,_,60)
-		new numfound = find_sphere_class(ent,"player", cvar_val(float,pcvar_field_radius) ,entlist, 32);
-
-		for( new i= 0;(i< numfound);i++){
 		
-			new pid = entlist[i];
+		static ent_to_merge,
+			Float:field_size;
 
-			if(pid==owner){
+		field_size = max_macro(1.0,float(entity_get_int(ent,EV_INT_iuser2)))
 
-				continue
-			}
+		ent_to_merge = entity_get_edict(ent, EV_ENT_euser1)
+		if(is_valid_ent(ent_to_merge)&&!ent_about_to_die(ent_to_merge)){
+			
+			//who will this fool merge with? Nobody for now...
+			form_merged_fields(owner, ent_to_merge, ent)
+			
+			
+			emit_sound(ent,CHAN_BODY,FIELD_JOIN_SFX,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
 
-			if(!is_user_alive(pid)){
-				if(is_user_connected(pid)){
-					set_render_with_color_const(pid,INVIS,1,10,_,0,_,_,_,_,_,PRIO_RENDER_INVISIBILITY)
+			destroy_field(ent_to_merge,1,0,true)
+
+
+			entity_set_edict(ent, EV_ENT_euser1,0)
+
+
+			entity_set_float(ent,EV_FL_nextthink,floatadd(gametime,FLORA_THINK_PERIOD*3.0))
+			
+			return
+		}
+		if(!is_valid_ent(ent_to_merge)){
+			
+			static test_edict;
+			test_edict = find_next_nearest_flora_field(owner,ent,0.0)
+
+			if(is_valid_ent(test_edict)){
+				
+				if(entity_get_int(test_edict,EV_INT_iuser1)&&!ent_about_to_die(test_edict)){
+				
+
+		
+					
+					entity_set_edict(ent, EV_ENT_euser1,test_edict)
+
+					entity_set_float(ent,EV_FL_fuser2,floatsub(entity_get_float(ent,EV_FL_fuser2),FLORA_THINK_PERIOD))
+					entity_set_float(ent,EV_FL_nextthink,floatadd(gametime,FLORA_THINK_PERIOD))
+					
+				
+					return
 				}
 				
-				continue
+			}
+		}
+		static Float:normal_radius_here,
+			Float:core_radius_here
+
+		normal_radius_here = entity_get_float(ent, EV_FL_fuser3)
+		
+		core_radius_here = entity_get_float(ent, EV_FL_fuser4)
+		
+		entity_get_vector(ent, EV_VEC_origin, ent_pos)
+		make_shockwave(ent_pos, normal_radius_here,{255, 255, 0},_,_,_,_,60)
+		make_shockwave(ent_pos, core_radius_here, {255, 128, 0},_,_,_,_,60)
+
+		static bool:is_crouched;
+		
+		is_crouched = bool:(g_curr_flora_button[owner] & IN_DUCK )
+		
+		if(is_crouched){
+
+			static numfound;
+			numfound = find_sphere_class(ent,"player", normal_radius_here,entlist, 32);
+
+			for( new i= 0;(i< numfound);i++){
 			
-			}
-			//oh my days...
-			if(pev_valid(ent)!=2){
+				static pid;
+				pid = entlist[i];
 
-				return
+				if(pid==owner){
 
-			}
+					continue
+				}
+
+				if(!is_user_alive(pid)){
+					if(is_user_connected(pid)){
+						set_render_with_color_const(pid,INVIS,1,10,_,0,_,_,_,_,_,PRIO_RENDER_INVISIBILITY)
+					}
+					
+					continue
 				
+				}
+				//oh my days...
+				if(pev_valid(ent)!=2){
 
-			if(!ExecuteHam( Ham_FVisible,ent,pid)){
-				
-				continue
+					return
 
-			}
-			if(sh_clients_are_same_team(pid,owner)){
+				}
+					
 
-				continue
-			}
-			if(g_flora_sheltered_value[owner]>OUTSIDE){
-				new Float:fdamage=min_macro(float(get_user_health(owner)) , floatmul(float(get_user_health(pid)),min_macro(max_macro(0.0,cvar_val(float,pcvar_flora_dmg_coeff)*g_flora_curr_dmg_mult[owner]),0.99)))
-				new Float: needs_health=float(sh_get_max_hp(owner)-get_user_health(owner))
-				new actual_damage=floatround(max_macro(0.0+(g_flora_sheltered_value[owner]>SHELTERED?1.0:0.0),min_macro(needs_health-1.0,fdamage)))
-								
-				sh_extra_damage(pid,owner,actual_damage,
-								_,_,_,_,_,_,
-								SH_NEW_DMG_DRAIN,
-								field_drain_wpn_id)
-				
-				if(actual_damage>0){
+				if(!ExecuteHam( Ham_FVisible,ent,pid)){
+					
+					continue
 
-					sh_set_stun(pid,cvar_val(float,pcvar_flora_stun_time),cvar_val(float,pcvar_flora_base_stun_speed))
-					set_render_with_color_const(pid,g_flora_dmg_color[owner],1,255,90,1,_,
-									cvar_val(float,pcvar_flora_stun_time),0,_,_,PRIO_RENDER_INFORMATIVE)
-					set_damage_icon(pid,2,DMG_ICON_BIO,LineColors[g_flora_dmg_color[owner]],1.0)
-					generic_heal(owner,fdamage,_,g_flora_dmg_color[owner],FLORA_HEAL_GLOWING_ON,FLORA_HEAL_GLOW_TIME,100,1,1,FIELD_HEAL)
-				
+				}
+				if(sh_clients_are_same_team(pid,owner)){
+
+					continue
+				}
+				if(g_flora_sheltered_value[owner]>OUTSIDE){
+					static Float:fdamage,
+						Float:needs_health,
+						actual_damage,
+						Float:owner_health,
+						Float:pid_health
+
+					owner_health = entity_get_float(owner, EV_FL_health)
+
+					pid_health = entity_get_float(pid, EV_FL_health)
+					
+					fdamage = min_macro(owner_health , floatmul(pid_health,min_macro(max_macro(0.0,cvar_val(float,pcvar_flora_dmg_coeff)*g_flora_curr_dmg_mult[owner]*floatpower(g_flora_curr_dmg_mult[owner],max_macro(1.0,0.66667*field_size))),0.99)))
+					
+					
+					needs_health =float(sh_get_max_hp(owner))-owner_health
+					
+					actual_damage=floatround(max_macro(0.0+(g_flora_sheltered_value[owner]>SHELTERED?(field_size*2.0):0.0),min_macro(needs_health-1.0,fdamage)))
+									
+					static sh_extra_damage_result:result_here;
+					
+					result_here = sh_extra_damage(pid,owner,actual_damage,
+									_,_,_,_,_,_,
+									SH_NEW_DMG_DRAIN,
+									field_drain_wpn_id)
+					
+					if(result_here>enum_zero){
+
+						sh_set_stun(pid,cvar_val(float,pcvar_flora_stun_time),cvar_val(float,pcvar_flora_base_stun_speed))
+						set_render_with_color_const(pid,g_flora_dmg_color[owner],1,255,90,1,_,
+										cvar_val(float,pcvar_flora_stun_time),0,_,_,PRIO_RENDER_INFORMATIVE)
+						set_damage_icon(pid,2,DMG_ICON_BIO,LineColors[g_flora_dmg_color[owner]],1.0)
+						generic_heal(owner,float(_:result_here),_,g_flora_dmg_color[owner],FLORA_HEAL_GLOWING_ON,FLORA_HEAL_GLOW_TIME,100,1,1,FIELD_HEAL)
+					
+					}
 				}
 			}
 		}
@@ -1037,7 +1483,9 @@ uncharge_user(id){
 		emit_sound(g_flora_curr_charging[id], CHAN_ITEM, NULL_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 		emit_sound(g_flora_curr_charging[id], CHAN_ITEM, FIELD_CHARGING, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM)
 		destroy_field(g_flora_curr_charging[id],0,1)
-		Assign_BitVar(g_flora_field_loaded_mask,id,true_for_macro);
+	
+		progressBar(id,0)
+
 		g_flora_curr_charging[id]=-1;
 	}
 	
@@ -1045,14 +1493,6 @@ uncharge_user(id){
 	
 }
 
-public load_field(id){
-	id-=FLORA_LOAD_TASKID;
-	
-	Assign_BitVar(g_flora_field_loaded_mask,id,true_for_macro);
-	sh_chat_message(id,gHeroID,"Field loaded");
-	
-	
-}
 public charge_iteration(owner,field_id){
 
 	
@@ -1067,13 +1507,6 @@ public charge_iteration(owner,field_id){
 		return
 	}
 	
-	new test_edict=find_next_nearest_flora_field(owner,field_id,0.0)
-	if(is_valid_ent(test_edict)){
-		sh_sound_deny(owner)
-		sh_chat_message(owner,gHeroID,"This spore is too close to another one of yours! Will not plant.")
-		uncharge_user(owner)
-		return
-	}
 	
 	if(!(entity_get_int( owner, EV_INT_flags ) & FL_ONGROUND  )){
 		
@@ -1099,10 +1532,7 @@ public charge_iteration(owner,field_id){
 		sh_switch_weapon(owner,CSW_KNIFE)
 	}
 	
-	static hud_msg[128];
 	entity_set_float(field_id,EV_FL_fuser1,floatadd(entity_get_float(field_id,EV_FL_fuser1),FLORA_CHARGE_PERIOD))
-	formatex(hud_msg,127,"[SH] flora: Charging... ^n %0.2f percent done",(entity_get_float(field_id,EV_FL_fuser1)/cvar_val(float,pcvar_flora_charge_time))*100.0);
-	client_print(owner,print_center,"%s",hud_msg)
 	
 	
 	if(entity_get_float(field_id,EV_FL_fuser1)>cvar_val(float,pcvar_flora_charge_time)){
@@ -1113,8 +1543,9 @@ public charge_iteration(owner,field_id){
 		entity_set_int(field_id,EV_INT_iuser1,1)
 		field_deploy_task(owner,field_id)
 	}
-	entity_set_float(field_id,EV_FL_nextthink,floatadd(get_gametime(),FLORA_CHARGE_PERIOD))
-	
+	else{
+		entity_set_float(field_id,EV_FL_nextthink,floatadd(get_gametime(),FLORA_CHARGE_PERIOD))
+	}
 	
 	
 	

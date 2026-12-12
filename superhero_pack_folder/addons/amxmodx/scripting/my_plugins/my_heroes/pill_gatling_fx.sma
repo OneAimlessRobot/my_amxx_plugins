@@ -182,7 +182,6 @@ public plugin_natives(){
 
 	register_native("sh_effect_user","_sh_effect_user");
 	register_native("sh_gen_effect","_get_fx_num");
-	register_native("sh_get_user_effect","_sh_get_user_effect");
 	register_native("sh_effect_user_direct","_sh_effect_user_direct");
 	register_native("sh_uneffect_user","_sh_uneffect_user");
 	register_native("sh_get_fx_color_name","_sh_get_fx_color_name");
@@ -204,7 +203,7 @@ public fw_Weapon_Reload_Post(iEnt)
 	if(!is_user_alive(id)){
 		return HAM_IGNORED
 	}
-	if (!sh_is_active()||(gatling_get_fx_num(id)!=COCAINE)){
+	if (!sh_is_active()||(fx_id:(sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM))!=COCAINE)){
 		return HAM_IGNORED
 	}
 	static my_weapon_ids:weapon_class_id; weapon_class_id = my_weapon_ids:get_pdata_int(iEnt, m_iId, XO_WEAPON)
@@ -232,8 +231,10 @@ public fx_damage(id, idinflictor, attacker, Float:damage, damagebits)
 	pev(id, pev_dmg_take, damage)
 
 	
-	new fx_num_att=(gatling_get_fx_num(attacker));
-	new fx_num_vic=(gatling_get_fx_num(id));
+	static fx_id:fx_num_att,
+		fx_id:fx_num_vic
+	fx_num_att = fx_id:(sh_get_id_custom_weapon_ammo_ammount(attacker, SH_YAKUI_PILLGATLING_FX_NUM));
+	fx_num_vic = fx_id:(sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM));
 	switch (fx_num_att){
 		case POISON:{
 			new Float:extraDamage = damage * POISON_DMG_MULT - damage
@@ -290,8 +291,10 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 
 	if (!sh_is_active() || !is_user_alive(victim) || !is_user_alive(attacker)) return DMG_FWD_PASS
 
-	new fx_id:fx_num_att=(gatling_get_fx_num(attacker)),
-		fx_id:fx_num_vic=(gatling_get_fx_num(victim));
+	static fx_id:fx_num_att,
+		fx_id:fx_num_vic
+	fx_num_att = fx_id:(sh_get_id_custom_weapon_ammo_ammount(attacker, SH_YAKUI_PILLGATLING_FX_NUM));
+	fx_num_vic = fx_id:(sh_get_id_custom_weapon_ammo_ammount(victim, SH_YAKUI_PILLGATLING_FX_NUM));
 
 	switch (fx_num_att){
 		case POISON:{
@@ -339,7 +342,8 @@ public Ham_Weapon_PrimaryAttack_Pre(weapon_ent)
 	static my_weapon_ids:weapon_class_id; weapon_class_id = my_weapon_ids:get_pdata_int(weapon_ent, m_iId, XO_WEAPON)
 	
 	
-	new fx_id:fx_num_of_owner=gatling_get_fx_num(owner)
+	static fx_id:fx_num_of_owner;
+	fx_num_of_owner = fx_id:(sh_get_id_custom_weapon_ammo_ammount(owner, SH_YAKUI_PILLGATLING_FX_NUM));
 	switch(fx_num_of_owner){
 		case METYLPHENIDATE:{
 
@@ -377,7 +381,10 @@ public Ham_Weapon_PrimaryAttack_Post(weapon_ent)
 		return
 
 	}
-	new fx_id:fx_num_of_owner=gatling_get_fx_num(owner)
+	
+	static fx_id:fx_num_of_owner;
+	fx_num_of_owner = fx_id:(sh_get_id_custom_weapon_ammo_ammount(owner, SH_YAKUI_PILLGATLING_FX_NUM));
+
 	switch(fx_num_of_owner){
 		case METYLPHENIDATE:{
 
@@ -400,7 +407,8 @@ public make_tracer(Victim, Attacker, Float:Damage, Float:Direction[3], Ptr, Dama
 	if(!sh_is_active() ||  !is_user_alive(Attacker)){
 		return
 	}
-	new fx_id:fx_num_of_owner=gatling_get_fx_num(Attacker)
+	static fx_id:fx_num_of_owner;
+	fx_num_of_owner = fx_id:(sh_get_id_custom_weapon_ammo_ammount(Attacker, SH_YAKUI_PILLGATLING_FX_NUM));
 
 	generic_weapon_tracer_logic(Attacker,((fx_num_of_owner==POISON)||(fx_num_of_owner==COCAINE)),
 				-1,
@@ -414,13 +422,14 @@ public Player_TakeDamage_Post(id, idinflictor, idattacker, Float:damage, damageb
 	if ( !sh_is_active() || !is_user_alive(id)){
 		return
 	}
-	new fx_id:fx_num = (gatling_get_fx_num(id))
+	static fx_id:fx_num;
+	fx_num = fx_id:sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM);
 
 	switch(fx_num){
 
 		case BATH:{
 
-			set_pdata_float(id, fPainShock, 1.0, 5)
+			set_pdata_float(id, fPainShock, 1.0, XO_PLAYER)
 		}
 
 
@@ -432,7 +441,8 @@ public Player_TakeDamage_Pre(id, idinflictor, idattacker, Float:damage, damagebi
 		return HAM_IGNORED
 	}
 
-	new fx_id:fx_num = (gatling_get_fx_num(id))
+	static fx_id:fx_num;
+	fx_num = fx_id:(sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM));
 
 	switch(fx_num){
 
@@ -446,17 +456,6 @@ public Player_TakeDamage_Pre(id, idinflictor, idattacker, Float:damage, damagebi
 	return HAM_IGNORED
 }
 
-public fx_id:_sh_get_user_effect(iPlugins,iParams){
-	
-	new id=get_param(1)
-	if(!is_user_alive(id)||!sh_is_active()){
-		
-		return fx_id:FX_ID_NONE;
-	}
-	
-	return gatling_get_fx_num(id)
-
-}
 
 public _sh_get_fx_color_name(iPlugins,iParams){
 	
@@ -497,7 +496,7 @@ public task_cycle(any:array[3],id){
 
 
 
-	if((array[2]>0)&&is_user_alive(id)&&sh_is_inround()&&(gatling_get_fx_num(id)==fx_id:array[0])){
+	if((array[2]>0)&&is_user_alive(id)&&sh_is_inround()&&(get_id_fx_num(id)==fx_id:array[0])){
 
 		set_render_with_color_const(id,FX_COLOR_OFFSET(fx_id:array[0]),_,
 						fx_task_parameters[fx_id:array[0]][render_ammount],_,fx_task_parameters[fx_id:array[0]][fx_task_will_glow_user_screen],_,
@@ -579,7 +578,8 @@ fx_id:sh_effect_user_direct_aux(user,attacker,Float:the_time,heroID,fx_id:fx_num
 
 	}
 	else if(fx_num){
-		gatling_set_fx_num(user,fx_num)
+		
+		sh_set_id_custom_weapon_ammo_ammount(user, SH_YAKUI_PILLGATLING_FX_NUM,fx_num);
 		fx_task_user(user,attacker, the_time,fx_id:fx_num)
 		switch(fx_num){
 			case STUN:{
@@ -622,15 +622,27 @@ public fx_id:_sh_effect_user(iPlugin,iParams){
 
 public _sh_uneffect_user(iPlugin,iParams){
 
-	new user=get_param(1)
+	static user
+	user = get_param(1)
+
+	uneffect_user_particle_of_primitive(user)
+
+
+
+
+}
+
+uneffect_user_particle_of_primitive(id){
+
+
+	static fx_id:the_fx;
 	
-	if((gatling_get_fx_num(user)>KILL)&&(gatling_get_fx_num(user)<fx_id)){
-		uneffect_user_primitive(user)
+	the_fx = get_id_fx_num(id)
+
+	if(FX_ID_IS_APPLIABLE(the_fx)){
+		uneffect_user_primitive(id)
 	}
-
-
-
-
+	
 }
 kill_user(id,attacker){
 	
@@ -648,7 +660,7 @@ kill_user(id,attacker){
 				SH_NEW_DMG_DRUG_POISON,
 				custom_dmg_id_cyanide)
 
-	gatling_set_fx_num(id,FX_ID_NONE)
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM);
 
 
 }
@@ -764,21 +776,27 @@ public uncocaine_task(array[3],id){
 
 uneffect_user_primitive(id){
 	if ( !sh_is_active() ||!is_user_connected(id)) return
-	new fx_id:the_fx_id=gatling_get_fx_num(id)
+	
+	static fx_id:the_fx_id;
+	
+	the_fx_id = fx_id:sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM);
 	
 	remove_glow_user(id,fx_task_parameters[the_fx_id][effect_render_priority],
 				fx_task_parameters[the_fx_id][render_ammount],
 				fx_task_parameters[the_fx_id][render_mode]);
 	
-	new bool:will_remove_task
-				=
+	static bool:will_remove_task;
+
+
+	will_remove_task =
 				bool:task_exists(id+fx_task_parameters[the_fx_id][fx_task_apply_id])
 
 	if(will_remove_task){
 		
 		remove_task(id+fx_task_parameters[the_fx_id][fx_task_apply_id])
 	}
-	gatling_set_fx_num(id, FX_ID_NONE)
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM);
+	
 
 }
 
@@ -786,11 +804,8 @@ public sh_client_death(id)
 {
 	if(is_user_connected(id)&&sh_is_active()){
 		
-		new fx_id:the_fx=gatling_get_fx_num(id)
-
-		if((the_fx>KILL)&&(the_fx<fx_id)){
-			uneffect_user_primitive(id)
-		}
+		
+		uneffect_user_particle_of_primitive(id)
 	}
 	
 }
@@ -798,11 +813,7 @@ public sh_client_spawn(id)
 {
 	if(is_user_connected(id)&&sh_is_active()){
 		
-		new fx_id:the_fx=gatling_get_fx_num(id)
-
-		if((the_fx>KILL)&&(the_fx<fx_id)){
-			uneffect_user_primitive(id)
-		}
+		uneffect_user_particle_of_primitive(id)
 	}
 	
 }
@@ -810,9 +821,11 @@ public sh_client_spawn(id)
 
 public weaponChange(id)
 {
-	if ( (gatling_get_fx_num(id)!=COCAINE)||!sh_is_active()) return
+	if ( (fx_id:sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM)!=COCAINE)||!sh_is_active()) return
 
-	new wpnid = read_data(2)
+	static wpnid;
+	
+	wpnid = read_data(2)
 
 	if ( g_last_weapon[id] != wpnid ) {
 		

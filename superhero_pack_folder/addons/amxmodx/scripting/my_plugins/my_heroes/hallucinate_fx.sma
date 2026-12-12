@@ -39,8 +39,6 @@
 #define CUP_POURING_REGEN_CONST 24
 #define MOVEMENT_PHASE_ALTERNATE_CONST 40
 #define SOUND_TICK_CONST 60
-#define SPEED_MULT 0.4
-#define SPEED_INC 15
 #define ORIGIN_INC 40
 
 #define FRAME_PERIOD (HALLUCINATIONS_TIMER_PERIOD*float(escalated_prediction_const))
@@ -66,11 +64,11 @@ new random_sounds[][]={
 new curr_player_sound[SH_MAXSLOTS+1]
 
 
-new const DISABLE_DOLLS = 1
+new const DISABLE_DOLLS = 0
 
-new const DEBUG = 1
+new const DEBUG = 0
 
-new const HEAVY_DEBUG = 1
+new const HEAVY_DEBUG = 0
 
 new const DRASTIC_DEBUG = 0
 
@@ -83,8 +81,7 @@ enum fade_phase{
 }
 enum movement_phase{
 
-	phase_velocity = 0,
-	phase_origin,
+	phase_origin = 0,
 	phase_sequence
 
 
@@ -98,7 +95,6 @@ new fade_phase_names[fade_phase][]={
 }
 new movement_phase_names[movement_phase][]={
 
-	"phase_velocity",
 	"phase_origin",
 	"phase_sequence"
 
@@ -139,9 +135,6 @@ new global_hallucination_structs_arr[SH_MAXSLOTS+1][hallucinate_struct]
 
 new	Float:client_position_prediction_offsets[SH_MAXSLOTS+1][SH_MAXSLOTS+1][3]
 new	Float:client_position_prediction_stored[SH_MAXSLOTS+1][SH_MAXSLOTS+1][3]
-new	Float:client_velocity_prediction_multipliers[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
-new	Float:client_velocity_prediction_offsets[SH_MAXSLOTS+1][SH_MAXSLOTS+1][3]
-new	Float:client_velocity_prediction_stored[SH_MAXSLOTS+1][SH_MAXSLOTS+1][3]
 
 new	client_sequence_prediction_offsets[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
 
@@ -328,20 +321,13 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 							&&
 				ExecuteHam(Ham_FVisible,sick_id,ent)){
 		
-		static Float:tmp[3]
 
-
-		static escalated_prediction_const,
-					escalated_cup_pouring_const
+		static escalated_cup_pouring_const
 
 		
 		if(Get_BitVar(global_hallucination_structs_arr[sick_id][client_position_available_bitmask],ent)){
 			
 
-			escalated_prediction_const = floatround(float(PREDICT_CHANGE_COUNTER) * (1.0-get_escalation_mult(sick_id)))
-	
-			
-			entity_get_vector(ent, EV_VEC_velocity, client_velocity_prediction_stored[sick_id][ent])
 
 			entity_get_vector(ent,EV_VEC_origin, client_position_prediction_stored[sick_id][ent])
 			
@@ -362,33 +348,12 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 								client_position_prediction_stored[sick_id][ent])
 					
 				}
-				case phase_velocity:{
-					
-
-					multiply_3d_vector_by_scalar(client_velocity_prediction_offsets[sick_id][ent],
-									FRAME_PERIOD*client_velocity_prediction_multipliers[sick_id][ent],
-									tmp)
-
-					add_3d_vectors(client_velocity_prediction_stored[sick_id][ent],tmp,client_velocity_prediction_stored[sick_id][ent])
-
-					
-					
-					add_3d_vectors(client_position_prediction_stored[sick_id][ent],
-											client_velocity_prediction_stored[sick_id][ent],
-													client_position_prediction_stored[sick_id][ent])
-
-					set_es(es_handle,ES_Velocity, client_velocity_prediction_stored[sick_id][ent])
-
-				}
 
 
 			}
 
 			if(
-				(global_hallucination_structs_arr[sick_id][client_movement_phase]==phase_origin)
-				
-											||
-				(global_hallucination_structs_arr[sick_id][client_movement_phase]==phase_velocity)){
+				(global_hallucination_structs_arr[sick_id][client_movement_phase]==phase_origin)){
 			
 				set_es(es_handle,ES_Origin, client_position_prediction_stored[sick_id][ent])
 
@@ -398,8 +363,6 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 
 				server_print("Okay what is this projected position?")
 				print_vector(client_position_prediction_stored[sick_id][ent])
-				server_print("Okay what is this projected velocity?")
-				print_vector(client_velocity_prediction_stored[sick_id][ent])
 			}
 		}
 
@@ -608,14 +571,12 @@ public sleep_hallucinations_timer_task(entity_id){
 			if((cvar_val(num,pcvar_exclude_bots)<=0)||!is_user_bot(id)){
 
 				
-				static escalated_speed_inc,
-						escalated_origin_inc,
+				static escalated_origin_inc,
 						escalated_movement_const,
 						escalated_sound_tick_const,
 						escalated_prediction_const,
 						escalated_cup_pouring_const
 
-				escalated_speed_inc = get_escalated_value(id, ORIGIN_INC, SPEED_INC*10)
 				escalated_origin_inc = get_escalated_value(id, ORIGIN_INC, ORIGIN_INC*5)
 				escalated_movement_const = get_escalated_value(id,floatround(float(MOVEMENT_PHASE_ALTERNATE_CONST)*0.25), 2*MOVEMENT_PHASE_ALTERNATE_CONST,true)
 				escalated_cup_pouring_const = get_escalated_value(id,CUP_POURING_REGEN_CONST, 5*CUP_POURING_REGEN_CONST,true)
@@ -624,7 +585,6 @@ public sleep_hallucinations_timer_task(entity_id){
 
 				if(DEBUG){
 
-					sh_chat_message(id,_,"Obtained speed inc: %0.2f (%d)!",escalated_speed_inc,escalated_speed_inc)
 					sh_chat_message(id,_,"Obtained origin inc: %0.2f (%d)!",escalated_origin_inc,escalated_origin_inc)
 					sh_chat_message(id,_,"Obtained movement_const : %0.2f (%d)!",escalated_movement_const,escalated_movement_const)
 					sh_chat_message(id,_,"Obtained escalated_sound_tick_const : %0.2f (%d)!",escalated_sound_tick_const,escalated_sound_tick_const)
@@ -693,10 +653,7 @@ public sleep_hallucinations_timer_task(entity_id){
 
 				if(global_hallucination_structs_arr[id][next_predict_regenerate_counter]<=0){
 					
-					if((global_hallucination_structs_arr[id][client_movement_phase]==phase_origin)
-						
-													||
-						(global_hallucination_structs_arr[id][client_movement_phase]==phase_velocity)){
+					if((global_hallucination_structs_arr[id][client_movement_phase]==phase_origin)){
 
 							static player_array_here[SH_MAXSLOTS], num_players_here,l
 							get_players(player_array_here,num_players_here,"ah")
@@ -750,28 +707,6 @@ public sleep_hallucinations_timer_task(entity_id){
 											print_vector(client_position_prediction_stored[id][l])
 										}
 									
-									}
-									case phase_velocity:{
-
-										for(new m = 0; m< 3; m++){
-										
-											client_velocity_prediction_offsets[id][l][m] = float(
-														
-														generate_int(-escalated_speed_inc,escalated_speed_inc,60))*FRAME_PERIOD*sqroot(3)
-										
-										}
-
-										if(HEAVY_DEBUG){
-
-											server_print("Player predicted velocity offset here:^n")
-											print_vector(client_velocity_prediction_offsets[id][l])
-											server_print("Player stored velocity offset here:^n")
-											print_vector(client_velocity_prediction_stored[id][l])
-										}
-									
-										client_velocity_prediction_multipliers[id][l] = float(generate_int(-100,100,60))*0.01*SPEED_MULT*FRAME_PERIOD
-
-
 									}
 
 								}

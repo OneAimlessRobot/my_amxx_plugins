@@ -30,7 +30,6 @@ native fx_id:sh_gen_effect()
 native sh_effect_user_direct(id,attacker,Float:the_time,heroID,fx_id:fx_num)
 native sh_uneffect_user(id)
 native sh_get_fx_color_name(fx_id:fx_num,fx_arr[3],name[128])
-native fx_id:sh_get_user_effect(id)
 
 
 

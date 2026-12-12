@@ -12,7 +12,8 @@ enum fx_bleed_type{
 	BLEED_NONE=0,
   BLEED_MINI,
   BLEED_NORMAL,
-  BLEED_ULTRA
+  BLEED_ULTRA,
+  BLEED_BRIEF_CUT
 }
 
 native sh_bleed_user(id,attacker,fx_bleed_type:bleed_type,gHeroID,heal_user=1,my_hitpoint_enum:hitpoint=MY_HIT_STOMACH)
