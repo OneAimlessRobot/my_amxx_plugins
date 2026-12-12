@@ -162,7 +162,7 @@ public poisonivy_damage(id)
 
 		the_fx_num_here = get_id_fx_num(id)
 		if(!FX_ID_IS_APPLIABLE(the_fx_num_here)){
-			gatling_set_fx_num(id,POISON)
+			set_id_fx_num(id,POISON)
 		}
 
 		// Set a cooldown if there is one until user can poison another player
@@ -258,7 +258,7 @@ public remove_poison(attacker)
 		if ( Get_BitVar(gIsPoisonedMask[victim],attacker)  ) {
 			Assign_BitVar(gIsPoisonedMask[victim],attacker,false_for_macro) 
 			if(get_id_fx_num(victim)==POISON){
-				gatling_set_fx_num(victim,FX_ID_NONE)
+				set_id_fx_num(victim,FX_ID_NONE)
 			}
 		}
 	}
