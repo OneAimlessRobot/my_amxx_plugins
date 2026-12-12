@@ -697,7 +697,7 @@ public goku_power_touch(pToucher, pTouched) {
 				damage = floatround(damage / 2.0)
 			}
 			sh_extra_damage(vic, id, damage,
-								_,_,_,_,_,
+								_,_,_,_,_,_,
 								SH_NEW_DMG_ENERGY_BLAST,
 								goku_dmgs_arr[g_powerNum[id]][the_wpn_id],
 								goku_dmgs_arr[g_powerNum[id]][gore_threshold])

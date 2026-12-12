@@ -290,7 +290,7 @@ public client_damage(attacker, victim, damage, wpnindex, hitplace)
 		if ( extraDamage > 0){
 			sh_extra_damage( victim, attacker, extraDamage,
 								my_hitpoint_enum:hitplace,
-								_,_,_,_,
+								_,_,_,_,_,
 								SH_NEW_DMG_SUPER_BULLET,
 								custom_dmg_id_ricochet_bullet)
 		}

@@ -195,7 +195,7 @@ public Marksman_damage(id)
 		if (extraDamage > 0){
 			sh_extra_damage(id, attacker, extraDamage,
 						my_hitpoint_enum:bodypart,
-						_,_,_,_,
+						_,_,_,_,_,
 						SH_NEW_DMG_SUPER_BULLET,good_rifle_wpn_id)
 		}
 	}
@@ -204,7 +204,7 @@ public Marksman_damage(id)
 		if(extraDamage > 0){
 			sh_extra_damage(id, attacker, extraDamage,
 						my_hitpoint_enum:bodypart,
-						_,_,_,_,
+						_,_,_,_,_,
 						SH_NEW_DMG_SUPER_BULLET,evil_rifle_wpn_id)
 		}
 	}

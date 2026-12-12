@@ -197,7 +197,7 @@ burndmgfunc(id, attacker, my_hitpoint_enum:the_hitpoint, Float:damage){
 	if (floatround(extraDamage)>0){
 		sh_extra_damage(id,attacker,floatround(extraDamage),
 					the_hitpoint,
-					_,_,_,_,
+					_,_,_,_,_,
 					SH_NEW_DMG_FIRE,
 					custom_dmg_id_gunburn)
 
@@ -319,7 +319,7 @@ public knifeburn(args[])
 
 
 		sh_extra_damage(id, attacker, knifeDmg,
-				_,_,_,_,_,
+				_,_,_,_,_,_,
 				SH_NEW_DMG_FIRE,
 				custom_dmg_id_knifeburn)
 	}
@@ -369,7 +369,7 @@ public gunburn(args[])
 
 		new gunDmg = get_pcvar_num(CvarGunDmg)
 		sh_extra_damage(id, attacker, gunDmg,
-				_,_,_,_,_,
+				_,_,_,_,_,_,
 				SH_NEW_DMG_FIRE,
 				custom_dmg_id_gunburn)
 	}

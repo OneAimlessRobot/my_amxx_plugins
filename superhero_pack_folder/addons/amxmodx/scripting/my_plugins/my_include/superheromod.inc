@@ -41,8 +41,9 @@ forward dmg_fwd_ret_id:sh_extra_damage_fwd_pre(
 			&sh_damage_mode:dmgMode,
 			&sh_extra_damage_flags:sh_extra_dmg_flags,
 			const Float:dmgOrigin[3],
+			&Float:punch_angle_multiplier,
 			&dmg_type,
-			const const sh_thrash_brat_dmg_type:new_dmg_type,
+			const sh_thrash_brat_dmg_type:new_dmg_type,
 			const custom_wpn_id,
 			&bool:values_should_change);
 /**
@@ -65,6 +66,7 @@ forward sh_extra_damage_fwd_post(
 			sh_damage_mode:dmgMode,
 			sh_extra_damage_flags:sh_extra_dmg_flags,
 			const Float:dmgOrigin[3],
+			Float:punch_angle_multiplier,
 			dmg_type,
 			const sh_thrash_brat_dmg_type:new_dmg_type,
 			const custom_wpn_id);
@@ -532,6 +534,7 @@ native sh_extra_damage_result:sh_extra_damage(victim,
 				sh_damage_mode:dmgMode = SH_DMG_MULT,
 				sh_extra_damage_flags:sh_extra_damage_flags=SH_EXTRA_DMG_FLAG_NONE,
 				const Float:dmgOrigin[3] = {0.0,0.0,0.0},
+				Float:punch_angle_multiplier = 1.0,
 				dmg_type=DMG_GENERIC,
 				const sh_thrash_brat_dmg_type:new_dmg_type=SH_NEW_DMG_NONE,
 				custom_wpn_id=-1,

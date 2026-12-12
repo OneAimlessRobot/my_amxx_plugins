@@ -1,5 +1,6 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MISC_FUNCS_4
 #include <float>
 #include <xs>
 #define I_WANT_CUSTOM_WEAPONS
@@ -141,7 +142,11 @@ public Get_Arifle(id)
 	my_give_item(id, wpn_name_for_future_lookup)
 	
 	static Ent; Ent = my_get_user_weapon_entity(id, CSW_ARIFLE)
-	if(pev_valid(Ent)) cs_set_weapon_ammo(Ent, A_RIFLE_CLIP)
+	if(pev_valid(Ent)){
+	
+		cs_set_weapon_ammo(Ent, A_RIFLE_CLIP)
+	
+	}
 
 	// Set BpAmmo
 	cs_set_user_bpammo(id, CSW_ARIFLE, A_RIFLE_RESERVE)
@@ -160,11 +165,21 @@ public Remove_Arifle(id)
 
 public Event_CurWeapon(id)
 {
-	if(!sh_get_id_custom_weapon_bit(id, SH_ASSAULT_RIFLE))	
+	if(!sh_get_id_custom_weapon_bit(id, SH_ASSAULT_RIFLE)){
 		return
+	}
+
+	static my_weapon_ids:weapon_id;
+	weapon_id = my_weapon_ids:read_data(2);
+
+	if(weapon_id!=CSW_ARIFLE){
+
+		return
+	}
+
 
 	static Float:Delay, Float:Delay2
-	static Ent; Ent = my_get_user_weapon_entity(id, CSW_ARIFLE)
+	static Ent; Ent = experimental_get_user_weapon_ent_with_id(id)
 	ent_check(Ent,)
 
 	Delay = get_pdata_float(Ent, m_flNextPrimaryAttack, XO_WEAPON) * A_RIFLE_SPEED

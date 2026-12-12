@@ -226,7 +226,7 @@ if(my_get_user_godmode(this)&&!sh_get_id_bit(this, SH_CONTROLLING_VEHICLE)){
 sh_extra_damage(this,attacker,1000,
 				MY_HIT_HEAD,
 				SH_DMG_KILL,
-				_,_,_,
+				_,_,_,_,
 				SH_NEW_DMG_DARK_ARTS,
 				custom_dmg_id_scythe);
 

@@ -521,7 +521,7 @@ if(sh_get_user_has_hero(attacker,gHeroID) &&!(cs_get_user_team(id)==att_team)&&i
 					}
 					sh_extra_damage(target,attacker,1,
 						MY_HIT_HEAD,
-						SH_DMG_KILL,_,_,_,
+						SH_DMG_KILL,_,_,_,_,
 						SH_NEW_DMG_SUPER_MELEE,
 						custom_dmg_id_sneak)
 					

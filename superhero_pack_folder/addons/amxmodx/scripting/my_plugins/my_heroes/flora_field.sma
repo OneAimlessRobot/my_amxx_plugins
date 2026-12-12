@@ -29,7 +29,7 @@
 
 
 #define FLORA_CHARGE_PERIOD 0.1
-#define FLORA_THINK_PERIOD 0.07
+#define FLORA_THINK_PERIOD 0.22
 
 #define FLORA_CHARGE_RATE 100.0
 #define FIELD_ACTIVE_TIME_BUFFER 10.0
@@ -41,7 +41,8 @@
 #define FIELD_CHARGING "shmod/flora/fields/field_charging.wav"
 #define FIELD_TELEPORT "shmod/flora/fields/flora_teleport.wav"
 #define FIELD_DIG_SOUND "ambience/port_suckin1.wav"
-
+#define FLORA_FIELD_MODEL "models/shmod/flora/field/fungus_small.mdl"
+#define FLORA_FIELD_MODEL_T "models/shmod/flora/field/fungus_smallT.mdl"
 
 #define FLORA_HEAL_GLOW_TIME 3.0
 enum flora_sheltered_values{
@@ -372,7 +373,7 @@ flora_damage_code_reduction(id,Float:the_suffocation_health_fraction=1.0, remove
 		
 	}
 	sh_extra_damage(id,id,floatround(damage_to_take),
-		_,_,_,_,_,
+		_,_,_,_,_,_,
 		SH_NEW_DMG_SUFFOCATION,
 		generic_suffocation_wpn_id)
 }
@@ -715,7 +716,8 @@ flora_sheltered_values:is_flora_user_in_owned_field(player_id,&field_id=-1){
 public plugin_precache(){
 
 
-	engfunc(EngFunc_PrecacheModel,SPHERE_MODEL)
+	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL)
+	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL_T)
 	engfunc(EngFunc_PrecacheSound,FIELD_DEPLOYED)
 	engfunc(EngFunc_PrecacheSound,FIELD_DESTROYED)
 	engfunc(EngFunc_PrecacheSound,FIELD_HUM)
@@ -749,11 +751,10 @@ public _form_field(iPlugin,iParams)
 	}
 
 	
-	new Float: Origin[3],  Ent
+	static Float:Origin[3],  Ent
 	
 	entity_get_vector(id, EV_VEC_origin , Origin)
 	
-	Origin[2]+=50.0
 	Ent = create_entity("info_target")
 	
 	if(pev_valid(Ent)!=2){
@@ -764,12 +765,12 @@ public _form_field(iPlugin,iParams)
 	
 	entity_set_string(  Ent, EV_SZ_classname, FLORA_FIELD_CLASSNAME );
 	entity_set_int(  Ent , EV_INT_solid, SOLID_BBOX);
-	entity_set_model(  Ent , SPHERE_MODEL );
-	new Float:fl_vecminsx[3]
-	new Float:fl_vecmaxsx[3]
+	entity_set_model(  Ent , FLORA_FIELD_MODEL );
+	static Float:fl_vecminsx[3],
+			Float:fl_vecmaxsx[3]
 	for (new i=0;i<3;i++){
-		fl_vecminsx[i]=-cvar_val(float,pcvar_field_core_radius)
-		fl_vecmaxsx[i]=cvar_val(float,pcvar_field_core_radius)
+		fl_vecminsx[i]=-1.0
+		fl_vecmaxsx[i]=1.0
 	
 	}
 	entity_set_vector(Ent, EV_VEC_mins,fl_vecminsx)
@@ -782,7 +783,7 @@ public _form_field(iPlugin,iParams)
 	g_flora_curr_charging[id]=Ent;
 	Assign_BitVar(g_flora_field_loaded_mask,id,false_for_macro);
 	
-	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_FLY) //5 = movetype_fly, No grav, but collides.
+	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS) //5 = movetype_fly, No grav, but collides.
 	entity_set_int(Ent,EV_INT_rendermode,kRenderTransAlpha)
 	entity_set_int(Ent,EV_INT_renderfx,kRenderFxGlowShell)
 	
@@ -1009,7 +1010,7 @@ public field_think(ent)
 				new actual_damage=floatround(max_macro(0.0+(g_flora_sheltered_value[owner]>SHELTERED?1.0:0.0),min_macro(needs_health-1.0,fdamage)))
 								
 				sh_extra_damage(pid,owner,actual_damage,
-								_,_,_,_,_,
+								_,_,_,_,_,_,
 								SH_NEW_DMG_DRAIN,
 								field_drain_wpn_id)
 				
@@ -1082,18 +1083,12 @@ public charge_iteration(owner,field_id){
 		return
 		
 	}
-	new Float:vOrigin[3]
-	new Float:vAngles[3]
-	new Float:velocity[3]
+	static Float:vOrigin[3],
+		Float:velocity[3]
 	entity_get_vector(owner, EV_VEC_origin, vOrigin)
-	entity_get_vector(owner, EV_VEC_v_angle, vAngles)
-	new notFloat_vOrigin[3]
-	notFloat_vOrigin[0] = floatround(vOrigin[0])
-	notFloat_vOrigin[1] = floatround(vOrigin[1])
-	notFloat_vOrigin[2] = floatround(vOrigin[2])
 	
+	vOrigin[2]-=10.0
 	entity_set_origin(field_id, vOrigin)
-	entity_set_vector(field_id, EV_VEC_angles, vAngles)
 	entity_get_vector(owner, EV_VEC_velocity, velocity)
 	entity_set_vector(field_id, EV_VEC_velocity,  velocity)
 	

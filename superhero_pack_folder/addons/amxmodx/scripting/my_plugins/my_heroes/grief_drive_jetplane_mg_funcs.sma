@@ -501,7 +501,7 @@ public shell_hit_player(pToucher, pTouched){
 	the_extra_damage_result = sh_extra_damage(pTouched,oid,floatround(damage),
 																		the_hitpoint,
 																		SH_DMG_NORM,
-																		_,_,
+																		_,_,_,
 																		DMG_BULLET,
 																		SH_NEW_DMG_SUPER_BULLET,
 																		custom_dmg_id_mg_gatling,100);

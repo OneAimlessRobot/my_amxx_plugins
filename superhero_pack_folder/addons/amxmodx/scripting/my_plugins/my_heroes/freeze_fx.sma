@@ -87,7 +87,7 @@ public frozen_damage(id, idinflictor, attacker, Float:damage, damagebits)
 		if (floatround(extraDamage)>0){
 			sh_extra_damage(id, attacker, floatround(extraDamage),
 										the_hitpoint ,
-										_,_,_,_,
+										_,_,_,_,_,
 										SH_NEW_DMG_BLUNT_FORCE_TRAUMA,
 										custom_dmg_source_blunt_trauma)
 		}
@@ -95,8 +95,17 @@ public frozen_damage(id, idinflictor, attacker, Float:damage, damagebits)
 	return return_result
 }
 
-public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage, &my_hitpoint_enum:bodypart ,&sh_damage_mode:dmgMode, &sh_extra_damage_flags:sh_extra_dmg_flags, const Float:dmgOrigin[3],&dmg_type,const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id, &bool:values_should_change){
-	
+public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
+							&attacker,
+							&damage,
+							&my_hitpoint_enum:bodypart,
+							&sh_damage_mode:dmgMode,
+							&sh_extra_damage_flags:sh_extra_dmg_flags,
+							const Float:dmgOrigin[3],
+							&Float:punch_angle_multiplier,
+							&dmg_type,
+							const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id,
+							&bool:values_should_change){
 	if(damage <= 0){
             
 		return DMG_FWD_PASS

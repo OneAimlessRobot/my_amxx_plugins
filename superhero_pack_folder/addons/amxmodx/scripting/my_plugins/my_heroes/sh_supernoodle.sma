@@ -178,7 +178,7 @@ public SuperNoodle_damage(id, idinflictor, attacker, Float:damage, damagebits)
 	if (extraDamage > 0){
 		sh_extra_damage( id, attacker,extraDamage,
 							the_hitpoint,
-							_,_,_,_,
+							_,_,_,_,_,
 							SH_NEW_DMG_SUPER_BULLET,
 							custom_wpn_to_use)
 	}

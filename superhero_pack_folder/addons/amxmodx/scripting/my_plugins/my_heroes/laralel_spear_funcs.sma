@@ -849,7 +849,7 @@ public lara_spear_decide_func(id){
 
 			explosion(gHeroID,id,
 						charge_index*SPEAR_SMASH_EXPLODE_RADIUS*2,
-						charge_index*SPEAR_SMASH_DAMAGE,
+						charge_index*SPEAR_SMASH_DAMAGE,_,
 						charge_index*SPEAR_SMASH_FORCE,
 						1,1,_,DEFAULT_EXPLOSION_SFX_MASK|explosion_sfx_show_custom_sound,DEEP_RED,
 									SPEAR_DETONATE_SFX,custom_dmg_id_laralel_blast,_,_,false)
@@ -987,7 +987,7 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 	//it should explode on first contact and then not anymore
 	if(should_spear_explode_here){
 		
-		explosion(gHeroID,pToucher,damage_index*SPEAR_LAUNCH_EXPLODE_RADIUS*2.0,damage_to_really_do, damage_index*SPEAR_LAUNCH_FORCE,0,
+		explosion(gHeroID,pToucher,damage_index*SPEAR_LAUNCH_EXPLODE_RADIUS*2.0,damage_to_really_do,_, damage_index*SPEAR_LAUNCH_FORCE,0,
 							1,_,DEFAULT_EXPLOSION_SFX_MASK|explosion_sfx_show_custom_sound,DEEP_RED,
 								SPEAR_DETONATE_SFX,custom_dmg_id_laralel_spear,_,_,false,EV_ENT_euser1)
 	
@@ -1016,7 +1016,7 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 		the_extra_damage_result = sh_extra_damage(pTouched,oid,max_macro(1,floatround(damage_to_really_do)),
 											the_hitpoint,
 											SH_DMG_NORM,
-											_,_,_,
+											_,_,_,_,
 											SH_NEW_DMG_SUPER_MELEE,
 											custom_dmg_id_laralel_spear,
 											-1)

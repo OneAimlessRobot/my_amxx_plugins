@@ -84,31 +84,6 @@ stock put_object_on_wall_from_aimer(aimer_id,ent_id, const Float:imput_mins[3], 
 	engfunc(EngFunc_SetOrigin, ent_id, in_and_out_vec)
 	entity_set_vector(ent_id,EV_VEC_vuser2,in_and_out_vec)
 }
-stock randomize_vector_with_coeff(Float:coeff,Float:vec_to_randomize[3]){
-	
-	
-	static Float:normal_speed[3],
-		Float:norm_speed_random[3],
-		Float:speed,
-		Float:norm_random_speed;
-	
-	speed = vector_length(vec_to_randomize)
-
-	multiply_3d_vector_by_scalar(vec_to_randomize,1.0/speed,normal_speed);
-
-	new Float:rnd_floatx=generate_float(-coeff,coeff)*float(generate_bool()?0:1),
-		Float:rnd_floaty=generate_float(-coeff,coeff)*float(generate_bool()?0:1),
-		Float:rnd_floatz=generate_float(-coeff,coeff)*float(generate_bool()?0:1)
-
-	norm_speed_random[0]=normal_speed[0]+rnd_floatx
-	norm_speed_random[1]=normal_speed[1]+rnd_floaty
-	norm_speed_random[2]=normal_speed[2]+rnd_floatz
-
-	norm_random_speed=vector_length(norm_speed_random);
-	multiply_3d_vector_by_scalar(norm_speed_random,speed/norm_random_speed,norm_speed_random);
-	multiply_3d_vector_by_scalar(norm_speed_random,1.0,vec_to_randomize);
-	
-}
 stock multiply_3d_vector_by_scalar(Float:in_vec[3],Float:scalar,Float:out_vec[3]){
 	
 	for(new i=0;i<3;i++){
@@ -144,7 +119,7 @@ stock sub_3d_vectors(Float:a_vec[3],Float:b_vec[3],Float:out_vec[3]){
 stock mirror_3d_vec(Float:in_vec[3],Float:out_vec[3]){
 	
 	for(new i=0;i<3;i++){
-		out_vec[i]=in_vec[i]*1.0
+		out_vec[i]=-in_vec[i]
 			
 	}
 
@@ -152,7 +127,8 @@ stock mirror_3d_vec(Float:in_vec[3],Float:out_vec[3]){
 
 stock Float:dot_product( Float:input_a[], Float:input_b[], vec_size = 3) {
 	
-	new Float:result = 0.0;
+	static Float:result;
+	result = 0.0;
 	for (new i = 0; i < vec_size; i++) {
 		
 		result += input_a[i] * input_b[i];
@@ -161,15 +137,47 @@ stock Float:dot_product( Float:input_a[], Float:input_b[], vec_size = 3) {
 	return result;
 	
 }
+stock cellwise_product( Float:input_a[], Float:input_b[], Float:output[], vec_size = 3) {
+	
+	for (new i = 0; i < vec_size; i++) {
+		
+		output[i] = input_a[i] * input_b[i];
+		
+	}
+	
+}
+/*
+
+	it will multiply input_a[] by a scalar
+	and then insert the sum of that with input_b[] into the output
+
+	leaving it alone at 1.0 just creates a normal vector sum between raw a and and raw b 
+
+*/
+stock linear_comb_vectors( Float:input_a[], Float:input_b[], Float:output[], Float:scalar_val = 1.0, vec_size = 3) {
+	
+	for (new i = 0; i < vec_size; i++) {
+		
+		output[i] = (input_a[i]*scalar_val) + input_b[i];
+		
+	}
+	
+}
 
 stock Float:angle_between_vectors_radians(Float:input_a[3], Float:input_b[3], vec_size = 3) {
 	
 	
-	new Float:dot_product_between_vecs = dot_product(input_a, input_b, vec_size);
-	new Float:vector_len_product = VecLength(input_a) * VecLength(input_b);
-	new Float:before_last = (dot_product_between_vecs / (vector_len_product));
+	static Float:dot_product_between_vecs,
+		Float:vector_len_product,
+		Float:before_last,
+		Float:angle_between_input_a_and_input_b
+
+	dot_product_between_vecs = dot_product(input_a, input_b, vec_size);
+	vector_len_product = vector_length_var(input_a) * vector_length_var(input_b);
+	before_last = (dot_product_between_vecs / (vector_len_product));
 	before_last = clamp_macro(before_last, -1.0, 1.0);
-	new Float:angle_between_input_a_and_input_b = floatacos(before_last,anglemode:radian);
+	angle_between_input_a_and_input_b = floatacos(before_last,anglemode:radian);
+	
 	return angle_between_input_a_and_input_b;
 	
 }

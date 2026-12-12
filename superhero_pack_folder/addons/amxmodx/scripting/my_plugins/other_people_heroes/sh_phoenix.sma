@@ -191,7 +191,7 @@ public BlowUp(id)
 	remove_glow_user(id, PRIO_RENDER_POWERUP,16,kRenderNormal,_,gHeroID)
 	set_hudmessage(192, 80, 100, 0.05, 0.65, 2, 0.02, 3.0, 0.01, 0.1,-1,200)
 	ShowSyncHudMsg(0,gPhoenixHudSync,"%s was Re-Born using the power of the Phoenix!",name)
-	explosion(gHeroID,id,float(dmgRadius),float(maxDamage),_,1,_,_,_,RED,_,_,_,_,false)
+	explosion(gHeroID,id,float(dmgRadius),float(maxDamage),_,_,1,_,_,_,RED,_,_,_,_,false)
 
 }
 //----------------------------------------------------------------------------------------------

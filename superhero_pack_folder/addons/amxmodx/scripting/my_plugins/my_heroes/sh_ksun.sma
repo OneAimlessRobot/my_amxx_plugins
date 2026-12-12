@@ -181,7 +181,7 @@ stock covert_spike_damage(id, &bool:spored_someone = false){
 
 			if(spored_someone){
 				sh_extra_damage(payer,id,actual_dmg_done,
-						_,_,_,_,_,
+						_,_,_,_,_,_,
 						SH_NEW_DMG_DRAIN,
 						custom_dmg_id_ksun_debt)
 			}
@@ -590,8 +590,17 @@ public sh_client_death(id, killer){
 	}
 	
 }
-public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_hitpoint_enum:bodypart ,&sh_damage_mode:dmgMode, &sh_extra_damage_flags:sh_extra_dmg_flags, const Float:dmgOrigin[3],&dmg_type,const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id, &bool:values_should_change){
-	
+public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
+							&attacker,
+							&damage,
+							&my_hitpoint_enum:bodypart,
+							&sh_damage_mode:dmgMode,
+							&sh_extra_damage_flags:sh_extra_dmg_flags,
+							const Float:dmgOrigin[3],
+							&Float:punch_angle_multiplier,
+							&dmg_type,
+							const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id,
+							&bool:values_should_change){
 	if(damage <= 0){
             
 		return DMG_FWD_PASS

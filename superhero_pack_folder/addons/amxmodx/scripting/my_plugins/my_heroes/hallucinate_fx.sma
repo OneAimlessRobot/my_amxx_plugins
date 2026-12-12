@@ -598,7 +598,7 @@ public sleep_hallucinations_timer_task(entity_id){
 									global_hallucination_structs_arr[id][user_degen_pct]),
 								_,
 								SH_DMG_NORM,
-								_,_,_,
+								_,_,_,_,
 								SH_NEW_DMG_DRAIN,
 								generic_dmg_source_drain)
 				

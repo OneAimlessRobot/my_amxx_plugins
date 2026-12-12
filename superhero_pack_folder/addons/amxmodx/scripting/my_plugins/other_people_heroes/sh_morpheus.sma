@@ -24,10 +24,14 @@ morpheus_mp5mult 2.0		//Damage multiplyer for his MP5
 //------- Do not edit below this point ------//
 
 #define I_WANT_CONSTANTS
+#define I_WANT_CUSTOM_WEAPONS
+#define I_WANT_PDATA_ALIASES
+#define I_WANT_MISC_FUNCS
 #define I_WANT_BASIC_MACROS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
+#include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 
 // GLOBAL VARIABLES
 
@@ -48,10 +52,12 @@ public plugin_init()
 
 	// FIRE THE EVENT TO CREATE THIS SUPERHERO!
 	gHeroID = sh_create_hero(gHeroName, pcvarLevel)
-	sh_set_hero_info(gHeroID, "Dual MP5's", "Lower Gravity/Dual MP5's/Unlimited Ammo")
+	sh_set_hero_info(gHeroID, "Dual MP5's", "Lower Gravity/Dual MP5's/Unlimited Ammo/2xMP5FireRate")
 	sh_register_superheromod_weapon_model(gHeroID,CSW_MP5NAVY,gModelMP5)
 	sh_set_hero_grav(gHeroID, pcvarGravity)
 	sh_set_hero_dmgmult(gHeroID, pcvarMP5Mult, CSW_MP5NAVY)
+
+	register_ham_for_weapon_bitsum(Ham_Weapon_PrimaryAttack,(1<<CSW_MP5NAVY),"morpheus_mp5_fast_shot",_, true, true)
 
 
 	// REGISTER EVENTS THIS HERO WILL RESPOND TO!
@@ -59,6 +65,24 @@ public plugin_init()
 	register_event("CurWeapon", "weapon_change", "be", "1=1")
 #endif
 }
+
+public morpheus_mp5_fast_shot(entity)
+{
+
+	if(pev_valid(entity)!=2)
+		return HAM_IGNORED
+
+
+	static id; id = get_pdata_cbase(entity, m_pPlayer, XO_WEAPON)
+
+	if(!client_is_hero_user(id, gHeroID)){
+		return HAM_IGNORED
+	}
+	return do_fast_shot(entity,my_weapon_ids:CSW_MP5NAVY,2.0,false,
+			sh_get_player_has_hero_projectile_weapon(id,my_weapon_ids:CSW_MP5NAVY))
+
+}
+
 //----------------------------------------------------------------------------------------------
 public sh_hero_init(id, heroID, sh_init_mode:mode)
 {

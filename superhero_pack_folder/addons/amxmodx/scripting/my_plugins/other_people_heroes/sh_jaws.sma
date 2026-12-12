@@ -266,7 +266,7 @@ public jaws_loop()
 				
 				my_set_user_godmode(Players[i], 0)
 				sh_extra_damage(Players[i], JawsOwner, 1, MY_HIT_HEAD,SH_DMG_KILL,
-							_,_,_,
+							_,_,_,_,
 							SH_NEW_DMG_BLEED,jaws_dmg_id)
 			}
 		}

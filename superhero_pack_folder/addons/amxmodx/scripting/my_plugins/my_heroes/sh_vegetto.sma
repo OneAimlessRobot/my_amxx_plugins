@@ -640,7 +640,7 @@ public vegetto_power_touch(pToucher, pTouched) {
 			}
 		
 			sh_extra_damage(vic, id, damage,
-								_,_,_,_,_,
+								_,_,_,_,_,_,
 								SH_NEW_DMG_ENERGY_BLAST,
 								vegetto_dmgs_arr[g_powerNum[id]][the_wpn_id],
 								vegetto_dmgs_arr[g_powerNum[id]][gore_threshold])
@@ -927,7 +927,7 @@ public shake_n_stun(id)
 		}
 	}
 
-	explosion(gHeroID,id,float(cvar_val(num,pcvar_powerup_explode_radius_ssj4)),100.0,_,_,1,
+	explosion(gHeroID,id,float(cvar_val(num,pcvar_powerup_explode_radius_ssj4)),100.0,_,_,_,1,
 			_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,100,false)
 }
 //----------------------------------------------------------------------------------------------

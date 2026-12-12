@@ -281,7 +281,7 @@ public ester_drain_loop(task_id){
 					+1
 		
 		sh_extra_damage(id, id, lost_hp,
-					_,_,_,_,_,
+					_,_,_,_,_,_,
 					SH_NEW_DMG_DRAIN,
 					ester_flight_drain_wpn_id)
 
@@ -376,7 +376,7 @@ public Ester_DamageReflect(id, idinflictor, attacker, Float:damage, damagebits)
 		sh_get_id_bit(id,SH_IS_REBORN)){
 		
 			sh_extra_damage(attacker, id, 1 + (floatround(clamp_macro(cvar_val(float, pcvar_ester_damage_reflect_coeff),0.1,1.0)*damage)),
-				_,_,_,_,_,
+				_,_,_,_,_,_,
 				SH_NEW_DMG_SHOCK,
 				generic_dmg_source_shock)
 
@@ -798,8 +798,8 @@ public BlowUp(param[1],id)
 		param[0]++
 		explosion(gHeroID,id,
 			cvar_val(float,pcvar_ester_explosion_radius),
-			cvar_val(float,pcvar_ester_explosion_damage)
-			,_,
+			cvar_val(float,pcvar_ester_explosion_damage),
+			_,_,
 			cvar_val(bool,pcvar_ester_explosion_ignore_user),
 			_,_,_,_,_,ester_rebirth_wpn_id,SH_NEW_DMG_ENERGY_BLAST,
 			_,false)
@@ -907,7 +907,7 @@ pev(pToucher, pev_velocity,killer_velocity)
 
 killer_speed=max_macro(1.0,vector_length(killer_velocity))
 
-explosion(gHeroID,pToucher,150.0,(0.2*killer_speed),
+explosion(gHeroID,pToucher,150.0,(0.2*killer_speed),_,
 		cvar_val(float, pcvar_ester_fly_knock_enemies_force),1,
 			_,_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,
 			_,false)

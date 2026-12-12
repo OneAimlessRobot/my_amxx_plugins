@@ -251,7 +251,7 @@ if(weapon==KSUN_WEAPON_ID){
 	if (floatround(dmgAdded) > 0){
 		sh_extra_damage(id,attacker,floatround(dmgAdded),
 			the_hitpoint,
-			_,_,_,_,
+			_,_,_,_,_,_,
 			SH_NEW_DMG_DARK_ARTS,
 			custom_dmg_id_r5)
 	}
@@ -398,8 +398,17 @@ public ksun_rifle_fast_shot(entity)
 
 }
 
-public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage, &my_hitpoint_enum:bodypart ,&sh_damage_mode:dmgMode, &sh_extra_damage_flags:sh_extra_dmg_flags, const Float:dmgOrigin[3],&dmg_type,const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id, &bool:values_should_change){
-	
+public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
+							&attacker,
+							&damage,
+							&my_hitpoint_enum:bodypart,
+							&sh_damage_mode:dmgMode,
+							&sh_extra_damage_flags:sh_extra_dmg_flags,
+							const Float:dmgOrigin[3],
+							&Float:punch_angle_multiplier,
+							&dmg_type,
+							const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id,
+							&bool:values_should_change){
 	if(damage <= 0){
             
 		return DMG_FWD_PASS

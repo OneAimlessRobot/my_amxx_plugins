@@ -492,7 +492,7 @@ if(sh_get_user_has_hero(attacker,gHeroID)&&!(cs_get_user_team(id)==att_team)&&is
 						
 					sh_extra_damage(target,attacker,floatround(1.0+damage*cvar_val(float,gutting_dmg_mult_pcvar)),
 								MY_HIT_HEAD
-								,_,_,_,_,
+								,_,_,_,_,_,
 								SH_NEW_DMG_SUPER_MELEE,
 								custom_dmg_id_gutting,10)
 					

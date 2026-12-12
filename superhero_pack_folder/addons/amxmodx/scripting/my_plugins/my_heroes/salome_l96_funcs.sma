@@ -8,6 +8,7 @@
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_BASIC_MACROS
+#define I_WANT_MISC_FUNCS_4
 #define I_WANT_MISC_FUNCS_3
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
@@ -43,8 +44,6 @@
 #define SALOME_PROJECTILE_DEPLOY_TIME 1.8888889
 #define SALOME_PROJECTILE_SHOOT_PERIOD 0.66666667
 
-#define SALOME_PROJECTILE_SHOOT_RANDOMNESS 0.3
-
 #define SALOME_PROJECTILE_SPEED 6000.0
 #define SALOME_PROJECTILE_GRAVITY_MULT 1.0
 #define SALOME_PROJECTILE_PHYS_UPDATE_TIME 0.025
@@ -56,12 +55,17 @@
 #define SALOME_AIR_RESISTANCE 0.20
 #define SALOME_PROJECTILE_DRAG_CONST (SALOME_PROJECTILE_AREA*SALOME_PROJECTILE_CAR*SALOME_AIR_RESISTANCE)
 
-#define SALOME_L96_RECOIL 4.0
+#define SALOME_L96_MAX_RECOIL 8.6
+#define SALOME_L96_RECOIL 1.0
+#define SALOME_L96_RECOIL_STACK 1.5
 
 #define SALOME_PROJECTILE_LIFE 5.0
 
 #define SALOME_L96_CLIP_SIZE 4
 
+
+#define SALOME_PROJECTILE_SHOOT_RANDOMNESS 0.6
+#define SALOME_PROJECTILE_ACCURACY_RECOVERY_SPEED 1.1
 
 
 /*
@@ -404,8 +408,8 @@ public fw_WeaponPrimaryAttackPre(entity)
 		
 	static pPlayer; pPlayer = get_pdata_cbase(entity, m_pPlayer,XO_WEAPON)
 	if ( !is_user_alive(pPlayer)||sh_is_freezetime()) return HAM_IGNORED;
-	if(!sh_get_user_has_hero(pPlayer,gHeroID)){
-
+	if(!client_is_weapon_user(pPlayer, SH_L96A1)){
+		
 		return HAM_IGNORED
 	}
 	  
@@ -417,12 +421,20 @@ public fw_WeaponPrimaryAttackPre(entity)
 		iPlaybackEvent = register_forward(FM_PlaybackEvent, "fm_PlaybackEventPre")
 		
 	}
+
 	ExecuteHam(Ham_Weapon_PrimaryAttack, entity)
 	if(!iClip){
 		return HAM_SUPERCEDE
 	}
+
+	get_player_punch_angle(pPlayer,
+								SALOME_L96_RECOIL,
+								dummy_vector,
+								g_Recoil[pPlayer])
+								
 	launch_bullet(pPlayer)
 	g_L96_clip[pPlayer]=get_pdata_int(entity, m_iClip, XO_WEAPON)
+	sh_set_id_custom_weapon_next_attack(pPlayer, SH_L96A1, get_gametime() + ((SALOME_PROJECTILE_SHOOT_PERIOD*2.0)/SALOME_PROJECTILE_ACCURACY_RECOVERY_SPEED))
 	set_pdata_float(entity, m_flNextPrimaryAttack, SALOME_PROJECTILE_SHOOT_PERIOD ,XO_WEAPON)
 	set_pdata_float(entity, m_flTimeWeaponIdle, SALOME_PROJECTILE_SHOOT_PERIOD ,XO_WEAPON)
 	
@@ -450,13 +462,9 @@ public fw_Weapon_PrimaryAttack_Post(Ent)
 
 		return
 	}
-	static Float:Push[3]
-	entity_get_vector(id, EV_VEC_punchangle, Push)
-	sub_3d_vectors(Push, g_Recoil[id], Push)
-	
-	multiply_3d_vector_by_scalar(Push, SALOME_L96_RECOIL, Push)
-	add_3d_vectors(Push, g_Recoil[id], Push)
-	entity_set_vector(id, EV_VEC_punchangle, Push)
+	modulate_player_recoil(id,g_Recoil[id],
+									SALOME_L96_RECOIL_STACK,
+									SALOME_L96_MAX_RECOIL)
 }
 
 public bullet_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_speed_flag){
@@ -471,23 +479,22 @@ static Float:Origin[3]
 entity_get_vector(Ent,EV_VEC_origin, Origin)
 
 
-new Float:coeff_to_multiply_with
-new resume_zoom=get_pdata_bool(id,m_bResumeZoom,XO_PLAYER*4)
-if(!(resume_zoom)){
-	coeff_to_multiply_with=SALOME_PROJECTILE_SHOOT_RANDOMNESS;
-}
-else{
-	
-	static Float:user_movement_velocity[3]
-	entity_get_vector(id,EV_VEC_velocity,user_movement_velocity)
-	new Float:user_maxspeed=get_user_maxspeed(id);
-	new Float:user_current_speed=vector_length(user_movement_velocity)
-	new Float:coeff_to_multiply_with_extra=(user_current_speed/user_maxspeed)
-	coeff_to_multiply_with=coeff_to_multiply_with_extra*SALOME_PROJECTILE_SHOOT_RANDOMNESS
-	
-}
+static resume_zoom;
 
-randomize_vector_with_coeff(coeff_to_multiply_with,Velocity)
+resume_zoom = get_pdata_bool(id,m_bResumeZoom,XO_PLAYER*4)
+
+
+randomize_vector_using_last_player_weapon_attack(id,Velocity,((resume_zoom)?0.5:1.0)*(
+										(get_user_curr_speed_ratio(id)*SALOME_PROJECTILE_SHOOT_RANDOMNESS)
+													+
+										SALOME_PROJECTILE_SHOOT_RANDOMNESS*0.5),
+										sh_get_id_custom_weapon_next_attack(id, SH_L96A1),
+										SALOME_PROJECTILE_SHOOT_PERIOD,
+										my_weapon_ids:SALOME_WEAPON_CLASSID,
+										false)
+
+
+
 
 //bullet launch pos
 entity_set_vector(Ent,EV_VEC_vuser1,Origin)
@@ -705,7 +712,7 @@ public bullettttte_hit_fucker(pToucher,pTouched){
 		
 	the_extra_damage_result = sh_extra_damage(pTouched,oid,max_macro(1,floatround(damage)),
 						the_hitpoint,
-						_,SH_EXTRA_DMG_FLAG_STUN|SH_EXTRA_DMG_FLAG_hurt_sound,_,
+						_,SH_EXTRA_DMG_FLAG_STUN|SH_EXTRA_DMG_FLAG_hurt_sound,_,_,
 						DMG_BULLET,
 						SH_NEW_DMG_SUPER_BULLET,
 						custom_dmg_id_l96,100);
@@ -756,4 +763,25 @@ engfunc(EngFunc_PrecacheSound, SALOME_L96_SHOTSOUND_REVERB)
 //engfunc(EngFunc_PrecacheSound, SALOME_L96_WALLHIT_SOUND)
 
 }
-public fm_PlaybackEventPre() return FMRES_SUPERCEDE
+public fm_PlaybackEventPre(flags, 
+							invoker, 
+							eventid, 
+							Float:delay, 
+							Float:origin[3], 
+							Float:angles[3], 
+							Float:fparam1, 
+							Float:fparam2, 
+							iParam1, 
+							iParam2, 
+							bParam1, 
+							bParam2)
+{
+	if (!is_user_alive(invoker))
+		return FMRES_IGNORED	
+	
+	if(!client_is_weapon_user(invoker, SH_L96A1)){
+		return FMRES_IGNORED
+	}
+	
+	return FMRES_SUPERCEDE
+}

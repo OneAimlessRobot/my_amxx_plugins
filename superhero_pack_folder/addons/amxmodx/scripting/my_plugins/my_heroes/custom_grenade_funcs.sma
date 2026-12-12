@@ -27,6 +27,7 @@
 #include "special_fx_inc/sh_gatling_special_fx.inc"
 #include "sh_aux_stuff/sh_pokemon_dmg_framework.inc"
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_MISC_FUNCS_4
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
 #define I_WANT_QUICK_CHECKS
@@ -954,9 +955,12 @@ bool:user_has_grenade_on(id,&my_weapon_ids:weapon_id=my_weapon_ids:0){
 
 	if(!is_user_connected(id)) return false
 
-	new my_weapon_ids:wpn_id=my_weapon_ids:get_user_weapon(id)
+	static my_weapon_ids:wpn_id,
+		bool:result;
 	
-	new bool:result=is_weapon_id_grenade(wpn_id)
+	wpn_id = my_weapon_ids:experimental_get_user_weapon_id_with_ent(id)
+
+	result = is_weapon_id_grenade(wpn_id)
 
 	weapon_id=(result?(wpn_id):my_weapon_ids:-1)
 
@@ -1993,13 +1997,20 @@ public CmdStart(id, uc_handle)
 		return FMRES_IGNORED
 	
 	}
-	new sh_grenade_type:gren_type=curr_user_grenade[id]
-	new my_weapon_ids:wpn_id=my_weapon_ids:-1
+	static sh_grenade_type:gren_type,
+		my_weapon_ids:wpn_id;
+	
+	gren_type = curr_user_grenade[id]
+	wpn_id = my_weapon_ids:-1
+	
 	if(!user_has_grenade_on(id,wpn_id)||(gren_type<=GREN_NONE)){
 
 		return FMRES_IGNORED
 	}
-	new ent = my_find_ent_by_owner(-1,sh_grenade_structs_arr[gren_type][sh_grenade_def_wpn_name], id);
+
+	static ent;
+	
+	ent = experimental_get_user_weapon_ent_with_id(id)
 
 	static button,prev_button; 
 	button = get_uc(uc_handle, UC_Buttons)
@@ -2809,7 +2820,7 @@ bool:gren_effect_neutral(grenade_ent, sh_grenade_type:gren_type, Float:the_origi
 						255,
 						0.04*sh_grenade_structs_arr[gren_type][blast_radius])
 
-			explosion(-1,grenade_ent,sh_grenade_structs_arr[gren_type][blast_radius],100.0,2000.0,0,1,_,explosion_sfx_show_nothing,
+			explosion(-1,grenade_ent,sh_grenade_structs_arr[gren_type][blast_radius],100.0,5.0,2000.0,0,1,_,explosion_sfx_show_nothing,
 								_,_,_,_,_,true)
 			return false
 		}

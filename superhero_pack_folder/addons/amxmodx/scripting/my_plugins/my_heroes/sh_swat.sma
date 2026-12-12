@@ -175,7 +175,7 @@ public swat_damage(id, idinflictor, attacker, Float:damage, damagebits)
 			
 			sh_extra_damage(id, attacker, floatround(extraDamage),
 											the_hitpoint,
-											_,_,_,_,
+											_,_,_,_,_,
 											SH_NEW_DMG_SUPER_BULLET,
 											M4Swat_weapon_id)
 		}
@@ -186,7 +186,7 @@ public swat_damage(id, idinflictor, attacker, Float:damage, damagebits)
 		if(extraDamage > 0.0){
 			sh_extra_damage(id, attacker, floatround(extraDamage),
 											the_hitpoint,
-											_,_,_,_,
+											_,_,_,_,_,
 											SH_NEW_DMG_BLEED,
 											tactical_knife_weapon_id)
 		}
@@ -275,7 +275,7 @@ public nuke_hit(pToucher, pTouched) {
 	if(has_rocket[id] == pToucher)
 	has_rocket[id] = 0
 
-	explosion(gHeroID,pToucher,float(damradius),float(maxdamage), _,_,1,_,_,RED,
+	explosion(gHeroID,pToucher,float(damradius),float(maxdamage),_,_,_,1,_,_,RED,
 		_,_,_,100,false)
 	
 
@@ -458,8 +458,17 @@ public sh_round_start(){
 }
 //----------------------------------------------------------------------------------------------
 
-public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_hitpoint_enum:bodypart,&sh_damage_mode:dmgMode, &sh_extra_damage_flags:sh_extra_dmg_flags, const Float:dmgOrigin[3],&dmg_type,const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id, &bool:values_should_change){
-	
+public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
+							&attacker,
+							&damage,
+							&my_hitpoint_enum:bodypart,
+							&sh_damage_mode:dmgMode,
+							&sh_extra_damage_flags:sh_extra_dmg_flags,
+							const Float:dmgOrigin[3],
+							&Float:punch_angle_multiplier,
+							&dmg_type,
+							const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id,
+							&bool:values_should_change){
 	if(damage <= 0){
             
 		return DMG_FWD_PASS

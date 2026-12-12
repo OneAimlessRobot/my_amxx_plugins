@@ -140,7 +140,7 @@ power_csm_execute_extract(id){
 											MY_HIT_STOMACH,
 											SH_DMG_NORM,
 											SH_EXTRA_DMG_FLAG_STUN,
-											_,_,
+											_,_,_,
 											SH_NEW_DMG_BLEED,
 											power_csm_drain_wpn_id)
 	
@@ -219,7 +219,7 @@ public Power_Damage(id, idinflictor, attacker, Float:damage, damagebits)
 											the_hitpoint,
 											SH_DMG_NORM,
 											SH_EXTRA_DMG_FLAG_STUN,
-											_,_,
+											_,_,_,
 											SH_NEW_DMG_BLEED,
 											power_csm_bleed_dmg_boost_wpn_id)
 			
@@ -282,8 +282,17 @@ show_points_to_player(id){
 	ShowSyncHudMsg(id, power_hud_msg_sync,"%s",hud_msg_buff)
 }
 
-public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_hitpoint_enum:bodypart,&sh_damage_mode:dmgMode, &sh_extra_damage_flags:sh_extra_dmg_flags, const Float:dmgOrigin[3],&dmg_type,const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id, &bool:values_should_change){
-
+public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
+							&attacker,
+							&damage,
+							&my_hitpoint_enum:bodypart,
+							&sh_damage_mode:dmgMode,
+							&sh_extra_damage_flags:sh_extra_dmg_flags,
+							const Float:dmgOrigin[3],
+							&Float:punch_angle_multiplier,
+							&dmg_type,
+							const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id,
+							&bool:values_should_change){
 
 	if(damage <= 0){
             

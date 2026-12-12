@@ -52,6 +52,15 @@ launch_projectile_native(id,   1
 
 
 */
+
+enum weapon_recoil_struct{
+
+	Float:first_shot_inaccuracy_coeff,
+	Float:init_recoil_coeff,
+	Float:recoil_stack_coeff
+
+
+}
 native launch_projectile_native(id,
 						Float:launch_speed,
 						Float:think_period,

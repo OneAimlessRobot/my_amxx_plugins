@@ -45,7 +45,9 @@ enum sh_extra_damage_flags (<<= 1){
 	SH_EXTRA_DMG_FLAG_NONE = 0,
 	SH_EXTRA_DMG_FLAG_STUN = 1,
 	SH_EXTRA_DMG_FLAG_dmgFFmsg,
-	SH_EXTRA_DMG_FLAG_hurt_sound
+	SH_EXTRA_DMG_FLAG_hurt_sound,
+	SH_EXTRA_DMG_FLAG_punch_angle
+
 
 }
 

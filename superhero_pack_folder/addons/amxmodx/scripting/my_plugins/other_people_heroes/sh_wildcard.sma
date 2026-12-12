@@ -142,7 +142,7 @@ public client_damage(attacker, victim, damage, wpnindex, hitplace)
 
 			sh_extra_damage(victim, attacker, extraDamage,
 						my_hitpoint_enum:hitplace,
-						_,_,_,_,
+						_,_,_,_,_,
 						SH_NEW_DMG_SUPER_BULLET,
 						wildcard_superak_wpn_id)
 		}
@@ -249,7 +249,7 @@ public fm_Touch_Player(ptr, ptd)
 				SH_DMG_NORM,
 				SH_EXTRA_DMG_FLAG_STUN,
 				fl_vExplodeAt,
-				_,
+				_,_,
 				SH_NEW_DMG_BLEED,
 				wildcard_burst_wpn_id)
 	

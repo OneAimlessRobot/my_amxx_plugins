@@ -183,7 +183,7 @@ if(sh_get_user_has_hero(id,gHeroID) && Get_BitVar(g_yowai_mode_mask,id) && !sh_g
 		sh_extra_damage(id, attacker, 1,
 					MY_HIT_HEAD,
 					SH_DMG_KILL,
-					_,_,_,
+					_,_,_,_,
 					SH_NEW_DMG_DARK_ARTS,
 					custom_dmg_id_thanks)
 
@@ -231,8 +231,17 @@ sh_chat_message(id,gHeroID,"Activated yowai mode.")
 
 }
 
-public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_hitpoint_enum:bodypart,&sh_damage_mode:dmgMode, &sh_extra_damage_flags:sh_extra_dmg_flags, const Float:dmgOrigin[3],&dmg_type,const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id, &bool:values_should_change){
-	
+public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
+							&attacker,
+							&damage,
+							&my_hitpoint_enum:bodypart,
+							&sh_damage_mode:dmgMode,
+							&sh_extra_damage_flags:sh_extra_dmg_flags,
+							const Float:dmgOrigin[3],
+							&Float:punch_angle_multiplier,
+							&dmg_type,
+							const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id,
+							&bool:values_should_change){
 	if(damage <= 0){
             
 		return DMG_FWD_PASS

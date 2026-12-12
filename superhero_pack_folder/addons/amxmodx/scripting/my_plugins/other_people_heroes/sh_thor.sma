@@ -136,7 +136,7 @@ thor_thunder_damage(attacker, tg){
 	new extraDamage = floatround( cvar_val(float, pcvar_damage) )
 	
 	sh_extra_damage(tg, attacker, extraDamage,
-								_,_,_,_,_,
+								_,_,_,_,_,_,
 								SH_NEW_DMG_ENERGY_BLAST,
 								thors_hammer_wpn_id)
 

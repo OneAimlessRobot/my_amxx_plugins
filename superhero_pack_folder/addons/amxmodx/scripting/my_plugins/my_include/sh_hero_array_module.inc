@@ -465,16 +465,20 @@ enum sh_custom_weapon_ids{
 
 */
 
-native sh_assign_id_custom_weapon_bit(player_id, sh_custom_weapon_ids:the_weapon_id, bool:the_polarity)
+native sh_assign_id_custom_weapon_bit(player_id, sh_custom_weapon_ids:the_weapon_id, bool:the_polarity);
 
-native sh_get_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id)
-native sh_set_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id, how_many = 0)
-native sh_set_all_custom_weapon_ammo_ammounts(sh_custom_weapon_ids:the_weapon_id, how_many = 0)
-native sh_dec_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id, by_how_much = 1)
-native sh_inc_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id, by_how_much = 1)
-native sh_zero_out_custom_weapon_ammo_ammounts()
+native sh_get_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id);
+native sh_set_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id, how_many = 0);
+native sh_set_all_custom_weapon_ammo_ammounts(sh_custom_weapon_ids:the_weapon_id, how_many = 0);
+native sh_dec_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id, by_how_much = 1);
+native sh_inc_id_custom_weapon_ammo_ammount(player_id, sh_custom_weapon_ids:the_weapon_id, by_how_much = 1);
+native sh_zero_out_custom_weapon_ammo_ammounts();
 
 
+
+native Float:sh_get_id_custom_weapon_next_attack(player_id, sh_custom_weapon_ids:the_weapon_id);
+native Float:sh_set_id_custom_weapon_next_attack(player_id, sh_custom_weapon_ids:the_weapon_id, Float:next_attack);
+native sh_zero_out_custom_weapon_next_attack_times();
 
 //Init the lib
 //leaving a parameter at zero automatically initializes it at the maximum value within the library

@@ -870,7 +870,7 @@ public zatana_hurt_task(array[2],task_id){
     emit_sound(tg_id, CHAN_STATIC, PIERCE_WOUND_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
     sh_extra_damage(tg_id,id,floatround(the_damage_to_do, floatround_ceil),
-                                    _,_,_,_,_,
+                                    _,_,_,_,_,_,
                                     SH_NEW_DMG_DARK_ARTS,
                                     fury_swipes_wpn_id)
 

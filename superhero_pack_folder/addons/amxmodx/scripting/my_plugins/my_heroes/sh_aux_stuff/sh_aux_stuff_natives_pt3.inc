@@ -91,6 +91,7 @@ it returns the total number of entities that were affected
 */
 native explosion(hero_id,ent_id,Float:explosion_radius,
 					Float:peak_power,
+					Float:punch_angle_multiplier = 1.0,
 					Float:optional_force=-1.0,
 					ignore_owner=1,
 					set_stun=0,
@@ -104,6 +105,21 @@ native explosion(hero_id,ent_id,Float:explosion_radius,
 					bool:ignore_between_walls = false,
 					field_for_owner = EV_ENT_owner);
 
+
+native explosion_with_origin(hero_id,explosion_author_id, Float:origin[3],Float:explosion_radius,
+					Float:peak_power,
+					Float:punch_angle_multiplier = 1.0,
+					Float:optional_force=-1.0,
+					ignore_owner=1,
+					set_stun=0,
+					Float:damage_frac_ignore_owner=-1.0,
+					explosion_sfx_flags:sfx_mask=(DEFAULT_EXPLOSION_SFX_MASK),
+					sh_custom_color:color_const=WHITE,
+					custom_weapon_id=-1,
+					sh_thrash_brat_dmg_type:dmg_type_to_use= SH_NEW_DMG_FRAG_BLAST,
+					gore_on_kill_threshold = -1);
+
+
 native explosion_custom_entity(ent_id,Float:explosion_radius,
 					Float:peak_power,
 					ent_classname[]="player",
@@ -116,19 +132,6 @@ native explosion_custom_entity(ent_id,Float:explosion_radius,
 					field_for_owner = EV_ENT_owner);
 
 
-
-
-native explosion_with_origin(hero_id,explosion_author_id, Float:origin[3],Float:explosion_radius,
-					Float:peak_power,
-					Float:optional_force=-1.0,
-					ignore_owner=1,
-					set_stun=0,
-					Float:damage_frac_ignore_owner=-1.0,
-					explosion_sfx_flags:sfx_mask=(DEFAULT_EXPLOSION_SFX_MASK),
-					sh_custom_color:color_const=WHITE,
-					custom_weapon_id=-1,
-					sh_thrash_brat_dmg_type:dmg_type_to_use= SH_NEW_DMG_FRAG_BLAST,
-					gore_on_kill_threshold = -1);
 
 
 native explosion_custom_entity_with_origin(explosion_owner_id,Float:origin[3],Float:explosion_radius,

@@ -261,12 +261,13 @@ public _explosion_with_origin(iPlugins,iParams){
 		explosion_author_id=get_param(2),
 		Float:explosion_radius=get_param_f(4),
 		Float:peak_power=get_param_f(5),
-		Float:optional_force=get_param_f(6),
-		ignore_owner=get_param(7),
-		set_stun=get_param(8),
-		Float:damage_frac_ignore_owner=get_param_f(9),
-		explosion_sfx_flags:sfx_mask=explosion_sfx_flags:get_param(10),
-		sh_custom_color:fx_color=sh_custom_color:get_param(11)
+		Float:punch_angle_multiplier=get_param_f(6),
+		Float:optional_force=get_param_f(7),
+		ignore_owner=get_param(8),
+		set_stun=get_param(9),
+		Float:damage_frac_ignore_owner=get_param_f(10),
+		explosion_sfx_flags:sfx_mask=explosion_sfx_flags:get_param(11),
+		sh_custom_color:fx_color=sh_custom_color:get_param(12)
 
 	if(optional_force < 0.0){
 
@@ -277,8 +278,8 @@ public _explosion_with_origin(iPlugins,iParams){
 		damage_frac_ignore_owner = get_pcvar_float(sh_default_explode_owner_ignore_frac_cvar)
 	}
 
-	new custom_weapon_id = get_param(12)
-	new sh_thrash_brat_dmg_type:dmg_type_to_use = sh_thrash_brat_dmg_type:get_param(13)
+	new custom_weapon_id = get_param(13)
+	new sh_thrash_brat_dmg_type:dmg_type_to_use = sh_thrash_brat_dmg_type:get_param(14)
 
 	if(!is_user_connected(explosion_author_id)){
 	
@@ -289,7 +290,7 @@ public _explosion_with_origin(iPlugins,iParams){
 	
 	static gore_on_kill_threshold;
 	
-	gore_on_kill_threshold = get_param(14)
+	gore_on_kill_threshold = get_param(15)
 
 	static Float:fOrigin[3];
 	get_array_f(3,fOrigin,3)
@@ -326,7 +327,19 @@ public _explosion_with_origin(iPlugins,iParams){
 		else if(ignore_owner){
 			continue
 		}
-		num_ents_affected += _:damage_player_origin(hero_id,fOrigin,explosion_author_id,pid,explosion_radius,peak_power,optional_force,set_stun,damage_frac_ignore_owner,custom_weapon_id,dmg_type_to_use, gore_on_kill_threshold)
+		num_ents_affected += _:damage_player_origin(hero_id,
+														fOrigin,
+														explosion_author_id,
+														pid,
+														explosion_radius,
+														peak_power,
+														punch_angle_multiplier,
+														optional_force,
+														set_stun,
+														damage_frac_ignore_owner,
+														custom_weapon_id,
+														dmg_type_to_use,
+														gore_on_kill_threshold)
 	}
 	return num_ents_affected
 }
@@ -340,12 +353,13 @@ public _explosion(iPlugins,iParams){
 		ent_id=get_param(2),
 		Float:explosion_radius=get_param_f(3),
 		Float:peak_power=get_param_f(4),
-		Float:optional_force=get_param_f(5),
-		ignore_owner=get_param(6),
-		set_stun=get_param(7),
-		Float:damage_frac_ignore_owner=get_param_f(8),
-		explosion_sfx_flags:sfx_mask=explosion_sfx_flags:get_param(9),
-		sh_custom_color:fx_color=sh_custom_color:get_param(10)
+		Float:punch_angle_multiplier=get_param_f(5),
+		Float:optional_force=get_param_f(6),
+		ignore_owner=get_param(7),
+		set_stun=get_param(8),
+		Float:damage_frac_ignore_owner=get_param_f(9),
+		explosion_sfx_flags:sfx_mask=explosion_sfx_flags:get_param(10),
+		sh_custom_color:fx_color=sh_custom_color:get_param(11)
 
 	if(optional_force < 0.0){
 
@@ -357,10 +371,10 @@ public _explosion(iPlugins,iParams){
 	}
 	static custom_sound_sample[128]
 
-	get_string(11,custom_sound_sample,(sizeof custom_sound_sample)-1)
+	get_string(12,custom_sound_sample,(sizeof custom_sound_sample)-1)
 
-	new custom_weapon_id = get_param(12)
-	new sh_thrash_brat_dmg_type:dmg_type_to_use = sh_thrash_brat_dmg_type:get_param(13)
+	new custom_weapon_id = get_param(13)
+	new sh_thrash_brat_dmg_type:dmg_type_to_use = sh_thrash_brat_dmg_type:get_param(14)
 	
 	if((pev_valid(ent_id)!=2)){
 
@@ -370,18 +384,18 @@ public _explosion(iPlugins,iParams){
 	
 	static gore_on_kill_threshold;
 	
-	gore_on_kill_threshold = get_param(14)
+	gore_on_kill_threshold = get_param(15)
 
 	static bool:ignore_beyond_walls;
 
-	ignore_beyond_walls = bool:get_param(15)
+	ignore_beyond_walls = bool:get_param(16)
 
 
 	static field_for_owner;
 
 	
 
-	field_for_owner = get_param(16)
+	field_for_owner = get_param(17)
 	
 	static Float:fOrigin[3];
 	entity_get_vector( ent_id, EV_VEC_origin, fOrigin);
@@ -442,10 +456,233 @@ public _explosion(iPlugins,iParams){
 				continue
 			}
 		}
-		num_ents_affected += _:damage_player(hero_id,ent_id,owner_id,pid,explosion_radius,peak_power,optional_force,set_stun,damage_frac_ignore_owner,custom_weapon_id,dmg_type_to_use,gore_on_kill_threshold)
+		num_ents_affected += _:damage_player(hero_id,
+												ent_id,
+												owner_id,
+												pid,
+												explosion_radius,
+												peak_power,
+												punch_angle_multiplier,
+												optional_force,
+												set_stun,
+												damage_frac_ignore_owner,
+												custom_weapon_id,
+												dmg_type_to_use,
+												gore_on_kill_threshold)
 	}
 	return num_ents_affected
 }
+
+bool:damage_player_origin(hero_id,
+							Float:mine_origin[3],
+							owner_id,
+							pid,
+							Float:radius,
+							Float:peak_power,
+							Float:punch_angle_multiplier,
+							Float:optional_force=0.0,
+							set_stun=0,
+							Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,
+							custom_weapon_id=-1,
+							sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST,
+							gore_on_kill_threshold = -1){
+	
+	if(!is_user_connected(owner_id)){
+	
+		return false
+	
+	}
+	if(!is_user_alive(pid)){
+	
+		return false
+	
+	}
+	if(is_user_connected(pid)&&(pid==owner_id)){
+		
+
+		peak_power=peak_power*damage_frac_ignore_owner
+		
+		
+	
+	}
+	static client_name[128];
+	static attacker_name[128];
+	get_user_name(pid,client_name,127);
+	get_user_name(owner_id,attacker_name,127);
+	static Float:vic_origin[3]
+	entity_get_vector(pid,EV_VEC_origin,vic_origin);
+	new Float:distance=vector_distance(vic_origin,mine_origin);
+	new Float:falloff_coeff= min_macro(1.0,distance/radius);
+	new Float:force,Float:damage,idamage
+	damage=peak_power-(peak_power/2.0)*falloff_coeff
+	idamage=floatround(damage)
+	if(optional_force!=(0.0*float(hero_id))){ 
+		//im a perfectionist.
+		//Im not using this variable.
+		//and warnings annoy me. 
+		//So it gets converted into a float
+		//and multiplied by zero
+		force=optional_force-(optional_force/2.0)*falloff_coeff
+	}
+	else{
+		force=damage
+	}
+
+	if(!is_valid_custom_dmg_source(custom_weapon_id)){
+	
+		custom_weapon_id=generic_frag_blast_wpn_id
+	
+	}
+	
+	static sh_extra_damage_result:dmg_result; dmg_result = sh_extra_damage(pid,owner_id,idamage,
+			_,_,SH_EXTRA_DMG_FLAG_punch_angle|SH_EXTRA_DMG_FLAG_hurt_sound,_,punch_angle_multiplier,_,
+			dmg_type_to_use,
+			custom_weapon_id,gore_on_kill_threshold)
+
+	if(dmg_result> enum_zero){
+		set_velocity_from_origin(pid,mine_origin,force)
+
+		if(set_stun){
+			sh_set_stun(pid,3.0)
+			sh_screen_shake(pid,10.0,3.0,10.0)
+		}
+		
+		unfade_screen_user(pid)
+		return true
+	}
+	return false
+}
+
+bool:damage_player(hero_id,
+						ent_id,
+						owner_id,
+						pid,
+						Float:radius,
+						Float:peak_power,
+						Float:punch_angle_multiplier,
+						Float:optional_force=0.0,
+						set_stun=0,
+						Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,
+						custom_weapon_id=-1,
+						sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST,
+						gore_on_kill_threshold = -1){
+	
+	
+	if(!is_valid_ent(ent_id)||(pev_valid(ent_id)!=2)){
+	
+		return false
+	
+	}
+	if(!is_user_connected(owner_id)){
+	
+		return false
+	
+	}
+	if(!is_user_alive(pid)){
+	
+		return false
+	
+	}
+	if(is_user_connected(pid)&&(pid==owner_id)){
+		
+
+		peak_power=peak_power*damage_frac_ignore_owner
+		
+		
+	
+	}
+	static client_name[128];
+	static attacker_name[128];
+	get_user_name(pid,client_name,127);
+	get_user_name(owner_id,attacker_name,127);
+	static Float:vic_origin[3],Float:mine_origin[3];
+	entity_get_vector(pid,EV_VEC_origin,vic_origin);
+	entity_get_vector(ent_id,EV_VEC_origin,mine_origin);
+	new Float:distance=vector_distance(vic_origin,mine_origin);
+	new Float:falloff_coeff= min_macro(1.0,distance/radius);
+	new Float:force,Float:damage,idamage
+	damage=peak_power-(peak_power/2.0)*falloff_coeff
+	idamage=floatround(damage)
+	if(optional_force!=(0.0*float(hero_id))){ 
+		//im a perfectionist.
+		//Im not using this variable.
+		//and warnings annoy me. 
+		//So it gets converted into a float
+		//and multiplied by zero
+		force=optional_force-(optional_force/2.0)*falloff_coeff
+	}
+	else{
+		force=damage
+	}
+
+	if(!is_valid_custom_dmg_source(custom_weapon_id)){
+	
+		custom_weapon_id=generic_frag_blast_wpn_id
+	
+	}
+	
+	static sh_extra_damage_result:dmg_result; dmg_result = sh_extra_damage(pid,owner_id,idamage,
+			_,_,SH_EXTRA_DMG_FLAG_punch_angle|SH_EXTRA_DMG_FLAG_hurt_sound,_,punch_angle_multiplier,_,
+			dmg_type_to_use,
+			custom_weapon_id,gore_on_kill_threshold)
+
+	if(DEBUG){
+		
+		if(dmg_result == SH_DMG_RESULT_VICTIM_IS_IN_GODMODE){
+
+			sh_chat_message(owner_id,hero_id,"They were in godmode!")
+		}
+
+
+	}
+
+	if(dmg_result> enum_zero){
+		set_velocity_from_origin(pid,mine_origin,force)
+
+		if(set_stun){
+			sh_set_stun(pid,3.0)
+			sh_screen_shake(pid,10.0,3.0,10.0)
+		}
+		
+		unfade_screen_user(pid)
+		return true
+	}
+	return false
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 public _explosion_custom_entity(iPlugins,iParams){
 
@@ -608,90 +845,6 @@ public _explosion_custom_entity_with_origin(iPlugins,iParams){
 	}
 	return num_ents_affected
 }
-bool:damage_player(hero_id,ent_id,owner_id,pid,Float:radius,Float:peak_power,Float:optional_force=0.0,set_stun=0,Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,custom_weapon_id=-1, sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST, gore_on_kill_threshold = -1){
-	
-	
-	if(!is_valid_ent(ent_id)||(pev_valid(ent_id)!=2)){
-	
-		return false
-	
-	}
-	if(!is_user_connected(owner_id)){
-	
-		return false
-	
-	}
-	if(!is_user_alive(pid)){
-	
-		return false
-	
-	}
-	if(is_user_connected(pid)&&(pid==owner_id)){
-		
-
-		peak_power=peak_power*damage_frac_ignore_owner
-		
-		
-	
-	}
-	static client_name[128];
-	static attacker_name[128];
-	get_user_name(pid,client_name,127);
-	get_user_name(owner_id,attacker_name,127);
-	static Float:vic_origin[3],Float:mine_origin[3];
-	entity_get_vector(pid,EV_VEC_origin,vic_origin);
-	entity_get_vector(ent_id,EV_VEC_origin,mine_origin);
-	new Float:distance=vector_distance(vic_origin,mine_origin);
-	new Float:falloff_coeff= min_macro(1.0,distance/radius);
-	new Float:force,Float:damage,idamage
-	damage=peak_power-(peak_power/2.0)*falloff_coeff
-	idamage=floatround(damage)
-	if(optional_force!=(0.0*float(hero_id))){ 
-		//im a perfectionist.
-		//Im not using this variable.
-		//and warnings annoy me. 
-		//So it gets converted into a float
-		//and multiplied by zero
-		force=optional_force-(optional_force/2.0)*falloff_coeff
-	}
-	else{
-		force=damage
-	}
-
-	if(!is_valid_custom_dmg_source(custom_weapon_id)){
-	
-		custom_weapon_id=generic_frag_blast_wpn_id
-	
-	}
-	
-	static sh_extra_damage_result:dmg_result; dmg_result = sh_extra_damage(pid,owner_id,idamage,
-			_,_,_,_,_,
-			dmg_type_to_use,
-			custom_weapon_id,gore_on_kill_threshold)
-
-	if(DEBUG){
-		
-		if(dmg_result == SH_DMG_RESULT_VICTIM_IS_IN_GODMODE){
-
-			sh_chat_message(owner_id,hero_id,"They were in godmode!")
-		}
-
-
-	}
-
-	if(dmg_result> enum_zero){
-		set_velocity_from_origin(pid,mine_origin,force)
-
-		if(set_stun){
-			sh_set_stun(pid,3.0)
-			sh_screen_shake(pid,10.0,3.0,10.0)
-		}
-		
-		unfade_screen_user(pid)
-		return true
-	}
-	return false
-}
 bool:damage_entity(ent_id,owner_id,tg_id,Float:radius,Float:peak_power,ignore_owner=1,Float:optional_force=0.0){
 
 
@@ -737,73 +890,6 @@ bool:damage_entity(ent_id,owner_id,tg_id,Float:radius,Float:peak_power,ignore_ow
 }
 
 
-bool:damage_player_origin(hero_id,Float:mine_origin[3],owner_id,pid,Float:radius,Float:peak_power,Float:optional_force=0.0,set_stun=0,Float:damage_frac_ignore_owner=SH_DEFAULT_DAMAGE_FRAC_EXPLOSION_IGNORE_OWNER,custom_weapon_id=-1, sh_thrash_brat_dmg_type:dmg_type_to_use = SH_NEW_DMG_FRAG_BLAST, gore_on_kill_threshold = -1){
-	
-	if(!is_user_connected(owner_id)){
-	
-		return false
-	
-	}
-	if(!is_user_alive(pid)){
-	
-		return false
-	
-	}
-	if(is_user_connected(pid)&&(pid==owner_id)){
-		
-
-		peak_power=peak_power*damage_frac_ignore_owner
-		
-		
-	
-	}
-	static client_name[128];
-	static attacker_name[128];
-	get_user_name(pid,client_name,127);
-	get_user_name(owner_id,attacker_name,127);
-	static Float:vic_origin[3]
-	entity_get_vector(pid,EV_VEC_origin,vic_origin);
-	new Float:distance=vector_distance(vic_origin,mine_origin);
-	new Float:falloff_coeff= min_macro(1.0,distance/radius);
-	new Float:force,Float:damage,idamage
-	damage=peak_power-(peak_power/2.0)*falloff_coeff
-	idamage=floatround(damage)
-	if(optional_force!=(0.0*float(hero_id))){ 
-		//im a perfectionist.
-		//Im not using this variable.
-		//and warnings annoy me. 
-		//So it gets converted into a float
-		//and multiplied by zero
-		force=optional_force-(optional_force/2.0)*falloff_coeff
-	}
-	else{
-		force=damage
-	}
-
-	if(!is_valid_custom_dmg_source(custom_weapon_id)){
-	
-		custom_weapon_id=generic_frag_blast_wpn_id
-	
-	}
-	
-	static sh_extra_damage_result:dmg_result; dmg_result = sh_extra_damage(pid,owner_id,idamage,
-			_,_,_,_,_,
-			dmg_type_to_use,
-			custom_weapon_id,gore_on_kill_threshold)
-
-	if(dmg_result> enum_zero){
-		set_velocity_from_origin(pid,mine_origin,force)
-
-		if(set_stun){
-			sh_set_stun(pid,3.0)
-			sh_screen_shake(pid,10.0,3.0,10.0)
-		}
-		
-		unfade_screen_user(pid)
-		return true
-	}
-	return false
-}
 bool:damage_entity_origin(Float:mine_origin[3],owner_id,tg_id,Float:radius,Float:peak_power,ignore_owner=1,Float:optional_force=0.0){
 
 

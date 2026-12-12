@@ -282,7 +282,7 @@ switch(key)
 				new Float: dRatio = distanceBetween / radius
 				new adjdmg = damage - floatround(damage * dRatio)
 				sh_extra_damage(vic, id, adjdmg,
-								_,_,_,_,_,
+								_,_,_,_,_,_,
 								SH_NEW_DMG_ENERGY_BLAST,
 								lightning_bolt_wpn_id)
 			} // distance

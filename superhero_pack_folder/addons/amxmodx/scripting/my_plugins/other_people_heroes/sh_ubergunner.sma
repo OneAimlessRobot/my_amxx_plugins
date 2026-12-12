@@ -146,7 +146,7 @@ public UberGunner_damage(id, idinflictor, attacker, Float:damage, damagebits)
 		if ( extraDamage > 0.0 ){
 			sh_extra_damage( id, attacker, floatround(extraDamage),
 								the_hitpoint,
-								_,_,_,_,
+								_,_,_,_,_,
 								SH_NEW_DMG_SUPER_BULLET,
 								custom_dmg_id_super_m4)
 		}

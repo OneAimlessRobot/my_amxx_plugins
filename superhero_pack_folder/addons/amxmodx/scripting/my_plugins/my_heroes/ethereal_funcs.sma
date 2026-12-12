@@ -1,5 +1,6 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MISC_FUNCS_4
 #include <float>
 #include <xs>
 #define I_WANT_CUSTOM_WEAPONS
@@ -208,11 +209,22 @@ public Remove_Ethereal(id)
 
 public Event_CurWeapon(id)
 {
-	if(!sh_get_id_custom_weapon_bit(id, SH_ETHEREAL_RIFLE))	
+	if(!sh_get_id_custom_weapon_bit(id, SH_ETHEREAL_RIFLE)){
 		return
+	}
+
+
+	static my_weapon_ids:weapon_id;
+	weapon_id = my_weapon_ids:read_data(2);
+
+	if(weapon_id!=CSW_ETHEREAL){
+
+		return
+	}
+
 
 	static Float:Delay, Float:Delay2
-	static Ent; Ent = my_get_user_weapon_entity(id, CSW_ETHEREAL)
+	static Ent; Ent = experimental_get_user_weapon_ent_with_id(id)
 	ent_check(Ent,)
 	
 	Delay = get_pdata_float(Ent, m_flNextPrimaryAttack, XO_WEAPON) * ETHEREAL_SPEED
@@ -236,7 +248,8 @@ public fw_UpdateClientData_Post(id, sendweapons, cd_handle)
 		return FMRES_IGNORED
 
 	}
-	new pEntity = get_pdata_cbase(id, m_pActiveItem,XO_PLAYER)
+	static pEntity;
+	pEntity = get_pdata_cbase(id, m_pActiveItem,XO_PLAYER)
 	if(pev_valid(pEntity)==PDATA_SAFE){
 		set_cd(cd_handle, CD_flNextAttack, get_gametime()+1.0)
 		return FMRES_HANDLED

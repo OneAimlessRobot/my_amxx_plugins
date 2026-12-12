@@ -606,7 +606,7 @@ public sablina_spike_think(ent_id){
 	tank_impact_shot_fx(ent_id,aim_orig,
 				floatround(0.1*the_radius),255,75.0,false,true,gRockCrashSounds[floatround(sound_choosing_pct,floatround_round)])
 	
-	explosion(gHeroID,ent_id,the_radius,the_damage,0.0,1,1,_,
+	explosion(gHeroID,ent_id,the_radius,the_damage,_,0.0,1,1,_,
 				explosion_sfx_show_shockwave|explosion_sfx_show_smoke,
 										LAVENDER,_,stone_spike_wpn_id,_,_,false)
 
@@ -620,7 +620,7 @@ public sablina_spike_think(ent_id){
 
 
 	sh_extra_damage(owner_id,owner_id,floatround(the_drain,floatround_floor),
-					_,_,_,_,_,
+					_,_,_,_,_,_,
 					SH_NEW_DMG_DRAIN,
 					sablina_stone_spike_recoil_wpn_id)
 	the_cooldown = calculate_sablina_cooldown_time(owner_id)

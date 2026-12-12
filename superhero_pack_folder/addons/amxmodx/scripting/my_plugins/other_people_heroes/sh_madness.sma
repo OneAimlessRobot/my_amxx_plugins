@@ -144,7 +144,7 @@ public madness_damage(id, idinflictor, attacker, Float:damage, damagebits)
 			case CSW_M3:{
 					sh_extra_damage(id,attacker,floatround(extraDamage),
 								the_hitpoint,
-								_,_,_,_,
+								_,_,_,_,_,
 								SH_NEW_DMG_BLEED,
 								custom_dmg_id_madness_dual_shotgun)
 

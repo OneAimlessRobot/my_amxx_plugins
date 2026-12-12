@@ -6,23 +6,38 @@
 #define my_create_entity(%1) engfunc(EngFunc_CreateNamedEntity, engfunc(EngFunc_AllocString, %1))
 
 stock my_give_item(index, const item[]) {
-	if (!equal(item, "weapon_", 7) && !equal(item, "ammo_", 5) && !equal(item, "item_", 5) && !equal(item, "tf_weapon_", 10))
+	
+	if (!equal(item, "weapon_", 7) && !equal(item, "ammo_", 5) && !equal(item, "item_", 5) && !equal(item, "tf_weapon_", 10)){
+	
 		return 0;
+	
+	}
 
-	new ent = my_create_entity(item);
-	if (!pev_valid(ent))
+	static ent;
+	ent = my_create_entity(item);
+	
+	if (!pev_valid(ent)){
+
 		return 0;
+	}
 
-	new Float:origin[3];
+	static Float:origin[3];
 	pev(index, pev_origin, origin);
 	set_pev(ent, pev_origin, origin);
 	set_pev(ent, pev_spawnflags, pev(ent, pev_spawnflags) | SF_NORESPAWN);
 	dllfunc(DLLFunc_Spawn, ent);
 
-	new save = pev(ent, pev_solid);
+	static save;
+	
+	save = pev(ent, pev_solid);
+	
 	dllfunc(DLLFunc_Touch, ent, index);
-	if (pev(ent, pev_solid) != save)
+	
+	if (pev(ent, pev_solid) != save){
+	
 		return ent;
+	
+	}
 
 	engfunc(EngFunc_RemoveEntity, ent);
 
@@ -30,12 +45,17 @@ stock my_give_item(index, const item[]) {
 }
 
 stock my_get_user_weapon_entity(id, wid = 0) {
-	new weap = wid, clip, ammo;
-	if (!weap && !(weap = get_user_weapon(id, clip, ammo)))
-		return 0;
+	static weap;
 	
-	new class[32];
-	get_weaponname(weap, class, sizeof class - 1);
+	weap = wid;
+
+
+	if (!weap && !(weap = get_user_weapon(id))){
+		return 0;
+	}
+	
+	static class[32];
+	wlt_get_def_name(my_weapon_ids:weap, class, charsmax(class))
 
 	return my_find_ent_by_owner(-1, class, id);
 }

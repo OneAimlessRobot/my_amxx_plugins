@@ -571,8 +571,8 @@ if ( has_hero  && weapon == CSW_SCOUT && is_user_alive(id) && ( g_huntTimer[atta
 	new extraDamage = max_macro(1000, get_cvar_num("arcticPredator_predgun_damage"))
 
 	sh_extra_damage(  id, attacker, extraDamage,
-						my_hitpoint_enum:bodypart  ,
-						_,_,_,_,
+						my_hitpoint_enum:bodypart,
+						_,_,_,_,_,
 						SH_NEW_DMG_ENERGY_BLAST,
 						custom_dmg_id_predgun)
 }
@@ -605,7 +605,7 @@ sh_set_rendering(id)
 set_hudmessage(0, 100, 200, 0.05, 0.65, 2, 0.02, 1.0, 0.01, 0.1)
 show_hudmessage(0,"%s has exploded.",name)
 
-explosion(gHeroID,id,float(damradius),float(maxdamage),_,1,_,_,_,BLUE,_,arctic_predator_self_destroy_id)
+explosion(gHeroID,id,float(damradius),float(maxdamage),_,_,1,_,_,_,BLUE,_,arctic_predator_self_destroy_id)
 
 }
 //----------------------------------------------------------------------------------------------

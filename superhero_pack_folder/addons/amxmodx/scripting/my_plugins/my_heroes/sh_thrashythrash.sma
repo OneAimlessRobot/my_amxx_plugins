@@ -352,7 +352,7 @@ public thrashy_damage(id, idinflictor, attacker, Float:damage, damagebits)
 		
 		sh_extra_damage(  id, attacker, extraDamage,
 							the_hitpoint,
-							_,_,_,_,
+							_,_,_,_,_,
 							SH_NEW_DMG_TR45H_GUN,
 							custom_dmg_id_SUPACANNON)
 
@@ -419,7 +419,7 @@ public BlowUp(id,bool:died)
 
 	explosion(gHeroID,id,
 					float(damradius),
-					float(maxdamage),
+					float(maxdamage),_,
 					_,1,1,
 					_,_,_,_,_,_,100,false)
 	

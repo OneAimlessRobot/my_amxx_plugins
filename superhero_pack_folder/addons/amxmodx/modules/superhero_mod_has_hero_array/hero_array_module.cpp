@@ -219,6 +219,33 @@ static cell AMX_NATIVE_CALL sh_zero_out_custom_weapon_ammo_ammounts(AMX *amx,cel
 	return 0;
 }
 
+//client custom weapon next attacks
+//first parameter is always player id
+//second parameter is always custom weapon id
+//third paramater is "when should it be?"
+
+
+static cell AMX_NATIVE_CALL sh_get_id_custom_weapon_next_attack(AMX *amx,cell *params)
+{
+	(void)amx;
+	return amx_ftoc(the_hero_array.get_id_custom_weapon_next_attack((state_cell_type_t)params[1], (state_cell_type_t)params[2]));
+}
+
+static cell AMX_NATIVE_CALL sh_set_id_custom_weapon_next_attack(AMX *amx,cell *params)
+{
+	(void)amx;
+	return amx_ftoc(the_hero_array.set_id_custom_weapon_next_attack((state_cell_type_t)params[1],(state_cell_type_t) params[2], amx_ctof(params[3])));
+
+}
+
+static cell AMX_NATIVE_CALL sh_zero_out_custom_weapon_next_attack_times(AMX *amx,cell *params)
+{
+	(void)amx;
+	(void)params;
+	the_hero_array.zero_out_custom_weapon_next_attack_times();
+	return 0;
+}
+
 //set all ammo counts on a weapon.
 //we take weapon_id (params[1])
 //and ammo ammount (params[2])
@@ -355,6 +382,13 @@ AMX_NATIVE_INFO sh_array_exports[] =
 	{ "sh_dec_id_custom_weapon_ammo_ammount", sh_dec_id_custom_weapon_ammo_ammount },
 	{ "sh_inc_id_custom_weapon_ammo_ammount", sh_inc_id_custom_weapon_ammo_ammount },
 	{ "sh_zero_out_custom_weapon_ammo_ammounts", sh_zero_out_custom_weapon_ammo_ammounts },
+	
+	
+	
+	{ "sh_get_id_custom_weapon_next_attack", sh_get_id_custom_weapon_next_attack },
+	{ "sh_set_id_custom_weapon_next_attack", sh_set_id_custom_weapon_next_attack },
+	{ "sh_zero_out_custom_weapon_next_attack_times", sh_zero_out_custom_weapon_next_attack_times },
+	
 	
 	
 	{ "sh_assign_id_custom_weapon_bit", sh_assign_id_custom_weapon_bit },

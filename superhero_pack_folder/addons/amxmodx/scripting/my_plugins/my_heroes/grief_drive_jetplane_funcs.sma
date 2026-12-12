@@ -175,7 +175,8 @@ public plugin_natives(){
 	
 }
 explode_jet_entity(jet){
-	explosion(gHeroID,jet,cvar_val(float, pcvar_jetplane_hp),cvar_val(float, pcvar_jetplane_hp),-1.0,1,_,1.1,_,_,_,custom_dmg_id_grief_drive_mayday,_,100,true)
+	explosion(gHeroID,jet,cvar_val(float, pcvar_jetplane_hp),cvar_val(float, pcvar_jetplane_hp)
+								,_,-1.0,1,_,1.1,_,_,_,custom_dmg_id_grief_drive_mayday,_,100,true)
 
 	explosion_custom_entity(jet,cvar_val(float, pcvar_jetplane_hp),cvar_val(float, pcvar_jetplane_hp),JETPLANE_FUSELAGE_CLASSNAME,
 				_,
@@ -1079,7 +1080,9 @@ jet_destroy_aux(id,kill_user=false,inflictor=-1){
 				if(kill_user){
 
 					if(is_user_connected(inflictor)){
-						sh_extra_damage(id,inflictor, floatround(cvar_val(float,pcvar_jetplane_hp)),MY_HIT_HEAD,SH_DMG_KILL,_,_,_,SH_NEW_DMG_HEALTH_SET,custom_dmg_id_grief_drive_mayday)
+						sh_extra_damage(id,inflictor, floatround(cvar_val(float,pcvar_jetplane_hp)),MY_HIT_HEAD,SH_DMG_KILL,
+									_,_,_,_,
+									SH_NEW_DMG_HEALTH_SET,custom_dmg_id_grief_drive_mayday)
 					}
 				}
 			}

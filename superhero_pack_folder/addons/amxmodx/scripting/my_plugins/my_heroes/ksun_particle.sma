@@ -598,7 +598,7 @@ if ( (get_user_team(victim) != get_user_team(killer)) || ffOn )
 
 	sh_extra_damage(victim, killer, damage_to_do,
 					remove_godmode?MY_HIT_HEAD:MY_HIT_GENERIC,
-					_,_,_,_,
+					_,_,_,_,_,
 					SH_NEW_DMG_DRAIN,
 					remove_godmode?slay_wpn_id:spore_wpn_id)
 }

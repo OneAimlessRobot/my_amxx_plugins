@@ -4,6 +4,7 @@
 
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MISC_FUNCS_4
 #define I_WANT_CUSTOM_WEAPONS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_ENTITY_VECTORS
@@ -165,7 +166,7 @@ public Event_CurWeapon(id)
 
 	if((CSWID == _:CSW_QUADBARREL && g_OldWeapon[id] == _:CSW_QUADBARREL) && sh_get_id_custom_weapon_bit(id, SH_QUAD_BARREL_SHOTGUN)) 
 	{
-		static Ent; Ent = my_get_user_weapon_entity(id, _:CSW_QUADBARREL)
+		static Ent; Ent = experimental_get_user_weapon_ent_with_id(id)
 		if(pev_valid(Ent)==PDATA_SAFE)
 		{
 			set_pdata_float(Ent, m_flNextPrimaryAttack,
@@ -230,7 +231,7 @@ public fw_CmdStart(id, uc_handle, seed)
 		
 	static NewButton; NewButton = get_uc(uc_handle, UC_Buttons)
 	
-	static Ent; Ent = my_get_user_weapon_entity(id, _:CSW_QUADBARREL)
+	static Ent; Ent = experimental_get_user_weapon_ent_with_id(id)
 	ent_check(Ent,FMRES_IGNORED)
 	
 	static Float:flNextAttack; flNextAttack = get_pdata_float(id, m_flNextAttack, XO_PLAYER)

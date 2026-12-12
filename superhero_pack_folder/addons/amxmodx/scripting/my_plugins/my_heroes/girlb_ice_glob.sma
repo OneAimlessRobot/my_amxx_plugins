@@ -498,7 +498,7 @@ public bool:player_touch_logic(Glob, Other_Entity){
 	}
 	if((Other_Entity != owner_edict )&&!sh_clients_are_same_team(Other_Entity,owner_edict)){
 		sh_extra_damage(Other_Entity, owner_edict, GLOB_DMG,
-				_,_,_,_,_,
+				_,_,_,_,_,_,
 				SH_NEW_DMG_FREEZE,
 				generic_dmg_source_freezing)
 

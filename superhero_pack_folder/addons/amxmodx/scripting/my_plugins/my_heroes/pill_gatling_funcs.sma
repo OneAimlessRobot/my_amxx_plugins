@@ -8,6 +8,7 @@
 #define I_WANT_BASIC_MACROS
 
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_MISC_FUNCS_4
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "special_fx_inc/sh_yakui_get_set.inc"
@@ -15,6 +16,7 @@
 #include "special_fx_inc/sh_rpsyringe_funcs.inc"
 #include "special_fx_inc/sh_gatling_funcs.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 
@@ -41,7 +43,23 @@
 #define SHUTDOWN_TIME 1.7
 #define PILL_MASS 100.0
 
-#define PILLGATLING_RECOIL 0.1
+#define PILL_GRAVITY_MULT 1.0
+#define PILL_PHYS_UPDATE_TIME 0.05
+
+#define PILL_CAR 0.21
+#define PILL_DIAMETER 2.0
+#define PILL_AREA ((PILL_DIAMETER*PILL_DIAMETER)*M_PI)
+#define PILL_AIR_RESISTANCE 0.4
+#define PILL_DRAG_CONST (PILL_AREA*PILL_CAR*PILL_AIR_RESISTANCE)
+
+
+#define PILLGATLING_SHOOT_RANDOMNESS 0.35
+#define PILLGATLING_ACCURACY_RECOVERY_SPEED 1.0
+
+#define PILLGATLING_MAX_RECOIL 6.0
+#define PILLGATLING_RECOIL 0.5
+#define PILLGATLING_RECOIL_STACK 1.80
+
 
 enum yakui_pillgatling_anims{
 	yakui_pillgatling_anim_idle = 0,
@@ -132,6 +150,8 @@ public plugin_init(){
 	
 	register_event("CurWeapon", "weaponChange","be","1=1")
 
+
+	init_gravity_pcvar()
 
 }
 
@@ -242,8 +262,19 @@ public fw_WeaponPrimaryAttackPre(entity)
 	if(!iClip){
 		return HAM_SUPERCEDE
 	}
+
+	get_player_punch_angle(pPlayer,
+								PILLGATLING_RECOIL,
+								dummy_vector,
+								g_recoil_pillgatling[pPlayer])
+
+
+
 	fire_mode(pPlayer, entity,spin_shoot);
 	g_Pillgatling_clip[pPlayer]=get_pdata_int(entity, m_iClip, XO_WEAPON)
+	
+	sh_set_id_custom_weapon_next_attack(pPlayer, SH_PILLGATLING, get_gametime() + ((PILL_SHOOT_PERIOD*2.0)/PILLGATLING_ACCURACY_RECOVERY_SPEED))
+
 	set_pdata_float(entity, m_flNextPrimaryAttack, PILL_SHOOT_PERIOD,XO_WEAPON)
 	set_pdata_float(entity, m_flTimeWeaponIdle, PILL_SHOOT_PERIOD,XO_WEAPON)
 
@@ -276,14 +307,10 @@ public fw_Weapon_PrimaryAttack_Post(Ent)
 	if(g_plAction[id]!=act_run){
 		return
 	}
-	static Float:Push[3]
-	entity_get_vector(id, EV_VEC_punchangle, Push)
-
-	sub_3d_vectors(Push, g_recoil_pillgatling[id], Push)
 	
-	multiply_3d_vector_by_scalar(Push, PILLGATLING_RECOIL, Push)
-	add_3d_vectors(Push, g_recoil_pillgatling[id], Push)
-	entity_set_vector(id, EV_VEC_punchangle, Push)
+	modulate_player_recoil(id,g_recoil_pillgatling[id],
+									PILLGATLING_RECOIL_STACK,
+									PILLGATLING_MAX_RECOIL)
 }
 public Item_PostFrame_Pre(iEnt)
 {    
@@ -629,21 +656,34 @@ launch_pill(id)
 	entity_set_string(Ent, EV_SZ_classname, PILL_CLASSNAME)
 	entity_set_model(Ent, "models/shell.mdl")
 
-	new Float:MinBox[3] = {-1.0, -1.0, -1.0}
-	new Float:MaxBox[3] = {1.0, 1.0, 1.0}
-	entity_set_vector(Ent, EV_VEC_mins, MinBox)
-	entity_set_vector(Ent, EV_VEC_maxs, MaxBox)
+	entity_set_vector(Ent, EV_VEC_mins, Float:{-1.0, -1.0, -1.0})
+	entity_set_vector(Ent, EV_VEC_maxs, Float:{1.0, 1.0, 1.0})
 
 	entity_set_origin(Ent, Origin)
 	entity_set_vector(Ent, EV_VEC_angles, vAngle)
 
-	entity_set_int(Ent, EV_INT_effects, 2)
-	entity_set_int(Ent, EV_INT_solid, 2)
+	entity_set_int(Ent, EV_INT_effects, EF_MUZZLEFLASH)
+	entity_set_int(Ent, EV_INT_solid, SOLID_BBOX)
 
-	entity_set_int(Ent, EV_INT_movetype, 10)
+	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
+	entity_set_float(Ent,EV_FL_gravity, PILL_GRAVITY_MULT)
+
 	entity_set_edict(Ent, EV_ENT_owner, id)
 
-	velocity_by_aim(id, floatround(PILL_SPEED) , Velocity)
+	my_velocity_by_aim(id, (PILL_SPEED) , Velocity,dummy_vector)
+
+
+
+	randomize_vector_using_last_player_weapon_attack(id,Velocity,
+	
+											(get_user_curr_speed_ratio(id)*PILLGATLING_SHOOT_RANDOMNESS)
+														+
+											PILLGATLING_SHOOT_RANDOMNESS*0.5,
+											sh_get_id_custom_weapon_next_attack(id, SH_PILLGATLING),
+											PILL_SHOOT_PERIOD,
+											my_weapon_ids:YAKUI_WEAPON_CLASSID,
+											false)
+
 	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
 
 	set_pev(Ent, pev_vuser1, Velocity)
@@ -664,7 +704,7 @@ launch_pill(id)
 	trail_custom(Ent,color,10,5)
 	
 
-	entity_set_float( Ent, EV_FL_nextthink, get_gametime( ) + 0.05 );
+	entity_set_float( Ent, EV_FL_nextthink, get_gametime( ) + PILL_PHYS_UPDATE_TIME );
 
 	return PLUGIN_CONTINUE
 }
@@ -684,10 +724,21 @@ public pill_think(ent)
 		remove_entity_safe(ent)
 		return
 	}
-	new Float:newVelocity[3],Float:velocityVec[ 3 ]
-	entity_get_vector( ent, EV_VEC_velocity, velocityVec );
-	entity_get_vector( ent, EV_VEC_velocity, newVelocity );
+	static Float:velocityVec[3]
 
+	
+	orient_entity_with_move_vector(ent)
+
+	projectile_air_drag_update_speed(ent,
+						PILL_DRAG_CONST,
+						PILL_GRAVITY_MULT,
+						PILL_PHYS_UPDATE_TIME)
+
+
+	entity_get_vector( ent, EV_VEC_velocity, velocityVec );
+
+	static Float:length_here;
+	length_here = vector_length_var(velocityVec)
 
 	new Float:rnd_floatx=generate_float(-PILL_MASS,PILL_MASS)*float(generate_bool()?-1:1),
 		Float:rnd_floaty=generate_float(-PILL_MASS,PILL_MASS)*float(generate_bool()?-1:1)
@@ -695,18 +746,21 @@ public pill_think(ent)
 	velocityVec[0] = velocityVec[0]+(rnd_floatx)
 	velocityVec[1] = velocityVec[1]+(rnd_floaty)
 
-	new Float:length = vector_length(velocityVec)
+	static Float:length;
+	length = vector_length(velocityVec)
 		// Stupid Check but lets make sure you don't devide by 0
 	if ( !length ) length = 1.0
 
-	newVelocity[0]= velocityVec[0]*PILL_SPEED/length
-	newVelocity[1] = velocityVec[1]*PILL_SPEED/length
-	newVelocity[2]= velocityVec[2]
+	velocityVec[0]= velocityVec[0]*length_here/length
+	velocityVec[1] = velocityVec[1]*length_here/length
 
 
-	entity_set_vector(ent, EV_VEC_velocity ,newVelocity)
-	set_pev(ent, pev_vuser1, newVelocity)
-	entity_set_float( ent, EV_FL_nextthink, get_gametime( ) + 0.05 );
+	entity_set_vector(ent, EV_VEC_velocity ,velocityVec)
+	set_pev(ent, pev_vuser1, velocityVec)
+
+
+	
+	entity_set_float( ent, EV_FL_nextthink, get_gametime( ) + PILL_PHYS_UPDATE_TIME);
 }
 
 public fw_ItemDeployPre(entity)
@@ -800,4 +854,27 @@ public plugin_precache()
 	engfunc(EngFunc_PrecacheSound,m_SOUND[2])
 	engfunc(EngFunc_PrecacheSound,m_SOUND[3])
 
+}
+
+public fm_PlaybackEventPre(flags, 
+							invoker, 
+							eventid, 
+							Float:delay, 
+							Float:origin[3], 
+							Float:angles[3], 
+							Float:fparam1, 
+							Float:fparam2, 
+							iParam1, 
+							iParam2, 
+							bParam1, 
+							bParam2)
+{
+	if (!is_user_alive(invoker))
+		return FMRES_IGNORED	
+	
+	if(!client_is_weapon_user(invoker, SH_PILLGATLING)){
+		return FMRES_IGNORED
+	}
+	
+	return FMRES_SUPERCEDE
 }

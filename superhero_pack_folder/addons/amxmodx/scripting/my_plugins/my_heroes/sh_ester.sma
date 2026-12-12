@@ -204,7 +204,7 @@ public plugin_init()
 }
 
 ester_collapse(id){
-	explosion(gHeroID,id,float(get_user_health(id)+damage_to_do[id]),float(get_user_health(id)+damage_to_do[id]),_,0,
+	explosion(gHeroID,id,float(get_user_health(id)+damage_to_do[id]),float(get_user_health(id)+damage_to_do[id]),_,_,0,
 			_,_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST)
 	reset_status(id)
 	user_kill(id,1)
@@ -402,14 +402,14 @@ public Ester_revenge_loop(taskid)
 							sh_extra_damage(id,id,1,
 											MY_HIT_HEAD,
 											SH_DMG_KILL,
-											_,_,_,
+											_,_,_,_,
 											SH_NEW_DMG_ENERGY_BLAST,
 											neuroblast_wpn_id)
 							continue;
 						}
 						sh_extra_damage(id,id,cvar_val(num,pcvar_power_cost),
 										MY_HIT_HEAD,
-										_,_,_,_,
+										_,_,_,_,_,
 										SH_NEW_DMG_ENERGY_BLAST,
 										neuroblast_wpn_id)
 						user_health=get_user_health(id)
@@ -502,7 +502,7 @@ public Ester_instant(x, id)
 	damage_actually_done_here = 
 										_:damage_actually_done_here = sh_extra_damage(x, id, damage_to_do,
 									MY_HIT_HEAD,
-									_,_,_,_,
+									_,_,_,_,_,
 									SH_NEW_DMG_ENERGY_BLAST,
 									neuroblast_wpn_id)
 
@@ -660,7 +660,7 @@ public fw_HamTakeDamage(id, idinflictor, attacker, Float:damage, damagebits)
 					
 						sh_extra_damage(id,attacker,floatround(extraDamage),
 									the_hitpoint,
-									_,_,_,_,
+									_,_,_,_,_,
 									(weapon==MORALIZER_WEAPON_ID)?SH_NEW_DMG_ENERGY_BLAST:SH_NEW_DMG_BLUNT_FORCE_TRAUMA,
 									(weapon==MORALIZER_WEAPON_ID)?moralizing_ray_wpn_id:adulting_pan_wpn_id)
 						
@@ -698,7 +698,7 @@ public fw_HamTakeDamage(id, idinflictor, attacker, Float:damage, damagebits)
 				sh_extra_damage(attacker, id,
 								1+ floatround(floatmul(floatdiv(damage,float(damage_to_do[id])),float(gEsterDmg[id])),floatround_ceil),
 								the_hitpoint,
-								_,_,_,_,
+								_,_,_,_,_,
 								SH_NEW_DMG_SHOCK,
 								generic_dmg_shock)
 

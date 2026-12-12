@@ -285,7 +285,7 @@ public bazooka_missile_touch(pToucher, pTouched) {
 			damage = maxdamage - floatround( maxdamage * dRatio)
 
 			sh_extra_damage(i, id, damage,
-									_,_,_,_,_,
+									_,_,_,_,_,_,
 									SH_NEW_DMG_FRAG_BLAST,
 									custom_dmg_id_bazooka_warhead)
 

@@ -1,5 +1,6 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MISC_FUNCS_4
 #define I_WANT_MATH_FUNCS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_ENTITY_VECTORS
@@ -45,24 +46,31 @@
 
 
 #define MARIA_PROJECTILE_DEPLOY_TIME 1.0
-#define MARIA_PROJECTILE_SHOOT_PERIOD 0.15
-#define MARIA_PROJECTILE_SHOOT_PERIOD_SEMI_AUTO_MULT 2.5
+#define MARIA_PROJECTILE_SHOOT_PERIOD 0.33
+#define MARIA_PROJECTILE_SHOOT_PERIOD_SEMI_AUTO_MULT 1.5
 
-#define MARIA_PROJECTILE_SHOOT_RANDOMNESS 0.15
 
 
 #define MARIA_PROJECTILE_SPEED 3000.0
-#define MARIA_PROJECTILE_GRAVITY_MULT 1.0
+#define MARIA_PROJECTILE_GRAVITY_MULT 0.1
 #define MARIA_PROJECTILE_PHYS_UPDATE_TIME 0.1
 
 #define MARIA_PROJECTILE_MASS 1.0
 #define MARIA_PROJECTILE_CAR 0.1073
-#define MARIA_PROJECTILE_DIAMETER 2.0
+#define MARIA_PROJECTILE_DIAMETER 1.085
 #define MARIA_PROJECTILE_AREA ((MARIA_PROJECTILE_DIAMETER*MARIA_PROJECTILE_DIAMETER)*M_PI)
-#define MARIA_AIR_RESISTANCE 0.25
+#define MARIA_AIR_RESISTANCE 0.12
 #define MARIA_PROJECTILE_DRAG_CONST (MARIA_PROJECTILE_AREA*MARIA_PROJECTILE_CAR*MARIA_AIR_RESISTANCE)
 
-#define RIVETER_RECOIL 6.0
+
+#define MARIA_PROJECTILE_SHOOT_RANDOMNESS 0.2
+
+#define MARIA_PROJECTILE_ACC_RECOVERY_SPEED 1.5
+
+#define RIVETER_MAX_RECOIL 6.0
+#define RIVETER_RECOIL 0.8
+#define RIVETER_RECOIL_STACK 1.7
+
 
 
 
@@ -397,8 +405,15 @@ public fw_WeaponPrimaryAttackPre(entity)
 	static Float:mult_to_use;
 
 	mult_to_use = (was_semi_auto?MARIA_PROJECTILE_SHOOT_PERIOD_SEMI_AUTO_MULT:1.0)
+
+	get_player_punch_angle(pPlayer,
+								RIVETER_RECOIL,
+								dummy_vector,
+								g_Recoil[pPlayer])
+
 	launch_rivet(pPlayer);
 	g_Riveter_clip[pPlayer]=get_pdata_int(entity, m_iClip, XO_WEAPON)
+	sh_set_id_custom_weapon_next_attack(pPlayer, SH_RIVETER, get_gametime() + ((MARIA_PROJECTILE_SHOOT_PERIOD*2.0)/MARIA_PROJECTILE_ACC_RECOVERY_SPEED))
 	set_pdata_float(entity, m_flNextPrimaryAttack, mult_to_use*MARIA_PROJECTILE_SHOOT_PERIOD,XO_WEAPON)
 	set_pdata_float(entity, m_flTimeWeaponIdle, mult_to_use*MARIA_PROJECTILE_SHOOT_PERIOD,XO_WEAPON)
 
@@ -425,14 +440,10 @@ public fw_Weapon_PrimaryAttack_Post(Ent)
 
 		return
 	}
-	static Float:Push[3]
-	entity_get_vector(id, EV_VEC_punchangle, Push)
-
-	sub_3d_vectors(Push, g_Recoil[id], Push)
 	
-	multiply_3d_vector_by_scalar(Push, RIVETER_RECOIL, Push)
-	add_3d_vectors(Push, g_Recoil[id], Push)
-	entity_set_vector(id, EV_VEC_punchangle, Push)
+	modulate_player_recoil(id,g_Recoil[id],
+									RIVETER_RECOIL_STACK,
+									RIVETER_MAX_RECOIL)
 }
 launch_rivet(id)
 {
@@ -466,22 +477,28 @@ entity_set_vector(Ent, EV_VEC_angles, vAngle)
 entity_set_int(Ent, EV_INT_effects, 0)
 entity_set_int(Ent, EV_INT_solid, SOLID_BBOX)
 entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
-entity_set_float(Ent,EV_FL_gravity, MARIA_PROJECTILE_GRAVITY_MULT*0.1)
+entity_set_float(Ent,EV_FL_gravity, 1.0*MARIA_PROJECTILE_GRAVITY_MULT)
 entity_set_edict(Ent, EV_ENT_owner, id)
 
 velocity_by_aim(id, floatround(MARIA_PROJECTILE_SPEED) , Velocity)
-if(!Get_BitVar(semi_automatic_mode_mask, id)){
 
-	new Float:coeff_to_multiply_with = 0.0
-	static Float:user_movement_velocity[3]
-	entity_get_vector(id,EV_VEC_velocity,user_movement_velocity)
-	new Float:user_maxspeed=get_user_maxspeed(id);
-	new Float:user_current_speed=vector_length(user_movement_velocity)
-	new Float:coeff_to_multiply_with_extra=(user_current_speed/user_maxspeed)
-	coeff_to_multiply_with=coeff_to_multiply_with_extra*MARIA_PROJECTILE_SHOOT_RANDOMNESS
+static Float:mult_to_use,
+	bool:was_semi_auto;
 
-	randomize_vector_with_coeff(coeff_to_multiply_with,Velocity)
-}
+was_semi_auto = bool:Get_BitVar(semi_automatic_mode_mask, id)
+
+mult_to_use = (was_semi_auto?MARIA_PROJECTILE_SHOOT_PERIOD_SEMI_AUTO_MULT:1.0)
+
+
+randomize_vector_using_last_player_weapon_attack(id,Velocity,
+										(!was_semi_auto?
+											(get_user_curr_speed_ratio(id)*MARIA_PROJECTILE_SHOOT_RANDOMNESS/mult_to_use):0.0)
+													+
+										MARIA_PROJECTILE_SHOOT_RANDOMNESS/mult_to_use,
+										sh_get_id_custom_weapon_next_attack(id, SH_RIVETER),
+										MARIA_PROJECTILE_SHOOT_PERIOD/mult_to_use,
+										my_weapon_ids:MARIA_WEAPON_CLASSID,
+										false)
 
 entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
 
@@ -527,6 +544,7 @@ public rrrrroovvetoooo_touque_playor(pToucher, pTouched)
 	new Float:damage=MARIA_PROJECTILE_DAMAGE-(35.0*falloff_coeff)+damage_bonus;
 	explosion(gHeroID,pToucher,
 									MARIA_PROJECTILE_EXPLODE_RADIUS,damage,
+									_,
 									MARIA_PROJECTILE_EXPLODE_FORCE-(is_direct_hit?MARIA_PROJECTILE_KNOCKBACK_DIRECT_REDUCED:0.0),
 									is_direct_hit,
 									is_direct_hit,
@@ -566,4 +584,25 @@ engfunc(EngFunc_PrecacheSound, GENERIC_WEAPON_MODE_CHANGE)
 
 
 }
-public fm_PlaybackEventPre() return FMRES_SUPERCEDE
+public fm_PlaybackEventPre(flags, 
+							invoker, 
+							eventid, 
+							Float:delay, 
+							Float:origin[3], 
+							Float:angles[3], 
+							Float:fparam1, 
+							Float:fparam2, 
+							iParam1, 
+							iParam2, 
+							bParam1, 
+							bParam2)
+{
+	if (!is_user_alive(invoker))
+		return FMRES_IGNORED	
+	
+	if(!client_is_weapon_user(invoker, SH_RIVETER)){
+		return FMRES_IGNORED
+	}
+	
+	return FMRES_SUPERCEDE
+}

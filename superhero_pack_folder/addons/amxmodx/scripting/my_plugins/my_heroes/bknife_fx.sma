@@ -168,7 +168,7 @@ if(optional_bool&&!(sh_clients_are_same_team(id,attacker))&&(attacker!=id)){
 
 		sh_extra_damage(id,attacker,damage,
 								the_hitpoint,
-								_,_,_,_,
+								_,_,_,_,_,
 								SH_NEW_DMG_SUPER_MELEE,
 								is_valid_dmg_src?custom_wpn_id:custom_dmg_id_shanking)
 								
@@ -291,7 +291,7 @@ public bleed_task(any:array[5],id){
 	make_bleed_fx(id,array[3])
 	sh_extra_damage(id,array[1],
 							floatround(damage_to_deal),
-			_,_,_,_,_,
+			_,_,_,_,_,_,
 			SH_NEW_DMG_BLEED,
 			custom_dmg_id_bleeding)
 

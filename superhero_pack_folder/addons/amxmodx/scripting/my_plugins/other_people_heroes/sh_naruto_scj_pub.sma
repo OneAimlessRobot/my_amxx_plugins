@@ -1046,7 +1046,7 @@ public duplicate_damage(id,attacker_id)
 {
 	sh_extra_damage(id, attacker_id, get_pcvar_num(pCvardamage),
 						MY_HIT_GENERIC,
-						_,_,_,_,
+						_,_,_,_,_,
 						SH_NEW_DMG_SUPER_BULLET,
 						custom_dmg_id_clone_minigun)
 }
@@ -1055,7 +1055,7 @@ public rasengan_damage(id,attacker_id)
 
 	sh_extra_damage(id, attacker_id, get_pcvar_num(pCvarrdamage),
 						MY_HIT_GENERIC,
-						_,_,_,_,
+						_,_,_,_,_,
 						SH_NEW_DMG_ENERGY_BLAST,
 						custom_dmg_id_rasengan)
 }

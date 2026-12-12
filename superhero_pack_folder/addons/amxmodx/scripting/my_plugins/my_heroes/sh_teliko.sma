@@ -355,7 +355,7 @@ public Teliko_damage(id, idinflictor, attacker, Float:damage, damagebits)
 		if (floatround(extraDamage)>0){
 			sh_extra_damage(id, attacker, floatround(extraDamage),
 				the_hitpoint,
-				_,_,_,_,
+				_,_,_,_,_,
 				(weapon==CSW_KNIFE)?SH_NEW_DMG_SUPER_MELEE:SH_NEW_DMG_SUPER_BULLET,
 				(weapon==CSW_KNIFE)?generic_dmg_super_melee:generic_dmg_super_bullet)
 		}

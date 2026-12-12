@@ -123,7 +123,7 @@ public Jvnko_Damage(id, idinflictor, attacker, Float:damage, damagebits){
 											the_hitpoint,
 											SH_DMG_NORM,
 											SH_EXTRA_DMG_FLAG_STUN,
-											_,_,
+											_,_,_,
 											SH_NEW_DMG_TR45H_GUN,
 											JVnk0_tr45h_gun_wpn_id)
 			

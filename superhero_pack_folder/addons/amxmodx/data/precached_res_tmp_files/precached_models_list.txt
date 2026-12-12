@@ -126,6 +126,8 @@ models/shmod/adriano/ethereal/p_ethereal.mdl
 models/shmod/adriano/ethereal/w_ethereal.mdl
 sprites/640hud7_2.spr
 sprites/640hud74_2.spr
+models/shmod/flora/field/fungus_small.mdl
+models/shmod/flora/field/fungus_smallT.mdl
 models/shmod/teliko/v_knife.mdl
 models/shmod/sapper/mine/mine.mdl
 models/shmod/grief_drive/jetplane/projectiles/GradRocket.mdl
@@ -267,6 +269,7 @@ sprites/rifle_smoke2.spr
 sprites/rifle_smoke3.spr
 models/hgibs.mdl
 models/agibs.mdl
+models/woodgibs.mdl
 models/w_squeak.mdl
 models/shmod/ksun/ksun_rifle/v_r5rifle.mdl
 models/shmod/ksun/ksun_rifle/p_r5rifle.mdl
@@ -316,7 +319,6 @@ models/player/ester/ester.mdl
 models/player/thrash/thrash.mdl
 models/player/jaqueo/jaqueo.mdl
 models/player/haloune/haloune.mdl
-models/player/graciete/graciete.mdl
 models/player/L96/L96.mdl
 models/player/swat/swat.mdl
 models/player/sh_darkpredator/sh_darkpredator.mdl

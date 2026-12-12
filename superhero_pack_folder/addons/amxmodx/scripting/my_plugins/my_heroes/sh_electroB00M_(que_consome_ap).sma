@@ -242,7 +242,7 @@ public ElectroB00M_instant(x, id, damage)
 lightning_effect(id, x)
 emit_sound(x, CHAN_ITEM, "weapons/xbow_hitbod2.wav", 1.0, ATTN_NORM, 0, PITCH_NORM)
 sh_extra_damage( x, id, damage,
-						_,_,_,_,_,
+						_,_,_,_,_,_,
 						SH_NEW_DMG_SHOCK,
 						generic_dmg_shock)
 return PLUGIN_HANDLED

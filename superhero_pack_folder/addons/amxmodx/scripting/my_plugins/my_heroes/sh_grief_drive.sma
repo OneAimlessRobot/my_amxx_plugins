@@ -469,7 +469,7 @@ public grief_drive_sentence_loop(entity_id){
 					
 					sh_extra_damage(id,id,degen_dmg_2_take,
 									MY_HIT_HEAD,
-									_,_,_,_,
+									_,_,_,_,_,
 									SH_NEW_DMG_HEALTH_SET,custom_dmg_id_drain)
 					
 					fx_bleed(client_origin)
@@ -754,7 +754,7 @@ public grief_drive_damage(id, idinflictor, attacker, Float:damage, damagebits)
 				static sh_extra_damage_result:dmg_result; dmg_result =
 							sh_extra_damage(id, attacker, floatround(extraDamage),
 							the_hitpoint,
-							_,_,_,_,
+							_,_,_,_,_,
 							SH_NEW_DMG_DARK_ARTS,
 							Get_BitVar(gSuperAngryMask,attacker)&&(weapon==GRIEF_DRIVE_WEAPON_CLASSID)?
 							custom_dmg_id_senpai_avenger
@@ -808,7 +808,7 @@ public grief_drive_damage(id, idinflictor, attacker, Float:damage, damagebits)
 				my_set_user_godmode(attacker,0)
 				sh_extra_damage(attacker,id,1,_,
 							SH_DMG_KILL,
-							_,_,_,
+							_,_,_,_,
 							SH_NEW_DMG_HEALTH_SET,
 							generic_dmg_dark_arts)
 				UnSet_BitVar(g_is_cursed_masks[id],attacker)
@@ -1063,7 +1063,7 @@ public BlowUp(id)
 {
 	explosion(gHeroID,id,
 		cvar_val(float,pcvar_explode_radius),
-		cvar_val(float,pcvar_explode_maxdamage)
+		cvar_val(float,pcvar_explode_maxdamage),_
 		,_,1,
 		_,_,_,_,_,_,_,_,false)
 	

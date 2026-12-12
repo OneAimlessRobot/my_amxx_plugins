@@ -1,6 +1,7 @@
 #define AUX_STUFF_GIVE_WEAPONS
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MISC_FUNCS_4
 #define I_WANT_CUSTOM_WEAPONS
 #define I_WANT_PDATA_ALIASES
 #include <float>
@@ -127,12 +128,15 @@ public fw_PrecacheEvent_Post(type, const name[])
 public get_gatling(id)
 {
 	sh_assign_id_custom_weapon_bit(id, SH_DOUBLE_BARREL_SHOTGUN, true)
-	my_give_item(id, wpn_name_for_future_lookup)
 	
-	// Set Clip
-	static ent; ent = my_get_user_weapon_entity(id, _:CSW_GATLING)
-	if(pev_valid(ent)) cs_set_weapon_ammo(ent, D_BARREL_DEFAULT_CLIP)
+	static Ent;
+	Ent = my_give_item(id, wpn_name_for_future_lookup)
+
+	if(pev_valid(Ent)){
 	
+		cs_set_weapon_ammo(Ent, D_BARREL_DEFAULT_CLIP)
+	
+	}
 	// Set BpAmmo
 	cs_set_user_bpammo(id, _:CSW_GATLING, D_BARREL_DEFAULT_BPAMMO)
 	
@@ -151,7 +155,8 @@ public Event_CurWeapon(id)
 
 	if((CSWID == _:CSW_GATLING && g_OldWeapon[id] == _:_:CSW_GATLING) && sh_get_id_custom_weapon_bit(id, SH_DOUBLE_BARREL_SHOTGUN)) 
 	{
-		static Ent; Ent = my_get_user_weapon_entity(id, _:_:CSW_GATLING)
+		static Ent; Ent = experimental_get_user_weapon_ent_with_id(id)
+		
 		if(pev_valid(Ent)==PDATA_SAFE) 
 		{
 			set_pdata_float(Ent, m_flNextPrimaryAttack,
@@ -178,7 +183,7 @@ public fw_CmdStart(id, uc_handle, seed)
 	}
 
 	static CurButton; CurButton = get_uc(uc_handle, UC_Buttons)
-	static Ent; Ent = my_get_user_weapon_entity(id, _:CSW_GATLING)
+	static Ent; Ent =  experimental_get_user_weapon_ent_with_id(id)
 	
 	ent_check(Ent,FMRES_IGNORED)
 	
@@ -191,7 +196,7 @@ public fw_CmdStart(id, uc_handle, seed)
 		CurButton &= ~IN_RELOAD
 		set_uc(uc_handle, UC_Buttons, CurButton)
 		
-		static ent; ent = my_get_user_weapon_entity(id, _:CSW_GATLING)
+		static ent; ent = experimental_get_user_weapon_ent_with_id(id)
 		
 		ent_check(ent,FMRES_IGNORED)
 

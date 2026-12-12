@@ -104,6 +104,8 @@ protected:
 					the_hero_projectile_weapons[SH_MAX_HEROES_FINAL],
 					the_custom_weapon_masks[SH_MAX_CUSTOM_WEAPONS_FINAL],
 					the_custom_weapon_ammo_ammounts[SH_MAX_CUSTOM_WEAPONS_FINAL][SH_MAXSLOTS+1];
+					
+	float the_custom_weapon_next_attack_times[SH_MAX_CUSTOM_WEAPONS_FINAL][SH_MAXSLOTS+1];
 	
 	bool the_hero_flags[SH_MAX_HEROES_FINAL][SH_MAX_HERO_PROPERTIES_FINAL];
 	
@@ -123,6 +125,8 @@ public:
 	void zero_out_id_hero_cooldown_masks(void);
 	void zero_out_hero_damage_flags(void);
 	void zero_out_custom_weapon_bit_masks(void);
+	void zero_out_custom_weapon_ammo_ammounts(void );
+	void zero_out_custom_weapon_next_attack_times(void);
 	
 	void init_hero_array_sizes(state_cell_type_t num_of_heroes_for_init,
 							state_cell_type_t num_of_hero_props_to_init,
@@ -157,12 +161,16 @@ public:
 	bool get_hero_projectile_weapon_bit( const state_cell_type_t& the_hero_id,  const state_cell_type_t& the_weapon_id);
 	void assign_hero_projectile_weapon_bit( const state_cell_type_t& the_hero_id, const state_cell_type_t& the_weapon_id, const state_cell_type_t& the_value_to_set );
 	
-	state_cell_type_t get_id_custom_weapon_ammo_ammount( const state_cell_type_t& the_hero_id,  const state_cell_type_t& the_weapon_id);
+	state_cell_type_t get_id_custom_weapon_ammo_ammount( const state_cell_type_t& the_player_id,  const state_cell_type_t& the_weapon_id);
 	state_cell_type_t set_id_custom_weapon_ammo_ammount( const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id, const state_cell_type_t& how_many );
 	state_cell_type_t dec_id_custom_weapon_ammo_ammount( const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id, const state_cell_type_t& by_how_much );
 	state_cell_type_t inc_id_custom_weapon_ammo_ammount( const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id, const state_cell_type_t& by_how_much );
 	void set_all_custom_weapon_ammo_ammounts(const state_cell_type_t& the_weapon_id, const state_cell_type_t& by_how_much );
-	void zero_out_custom_weapon_ammo_ammounts(void );
+	
+	float get_id_custom_weapon_next_attack( const state_cell_type_t& the_player_id,  const state_cell_type_t& the_weapon_id);
+	
+	float set_id_custom_weapon_next_attack( const state_cell_type_t& the_player_id,  const state_cell_type_t& the_weapon_id, const float& next_attack_time );
+	
 	
 	
 	state_cell_type_t get_max_client_states(void);
@@ -259,6 +267,7 @@ inline void HeroArrays::zero_it_out(void){
 		this->zero_out_hero_damage_flags();
 		this->zero_out_custom_weapon_bit_masks();
 		this->zero_out_custom_weapon_ammo_ammounts();
+		this->zero_out_custom_weapon_next_attack_times();
 		
 }
 
@@ -274,6 +283,13 @@ inline void HeroArrays::zero_out_custom_weapon_ammo_ammounts(void){
 	memset(this->the_custom_weapon_ammo_ammounts,0, sizeof(the_custom_weapon_ammo_ammounts));
 
 }
+inline void HeroArrays::zero_out_custom_weapon_next_attack_times(void){
+	
+	printf("Custom weapon next attack times array has been zeroed out!\n");
+	memset(this->the_custom_weapon_next_attack_times,0.0, sizeof(the_custom_weapon_next_attack_times));
+
+}
+
 inline void HeroArrays::zero_out_hero_damage_flags(void){
 	
 	printf("Hero damage flags array has been zeroed out!\n");
@@ -539,6 +555,23 @@ inline state_cell_type_t HeroArrays::set_id_custom_weapon_ammo_ammount(const sta
 	this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id] = max(0,how_many);
 	
 	return this->the_custom_weapon_ammo_ammounts[the_weapon_id][the_player_id];
+}
+
+inline float HeroArrays::get_id_custom_weapon_next_attack(const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id){
+	
+	if( !(the_player_id) || (the_player_id > SH_MAXSLOTS)|| (the_weapon_id >= this->SH_MAX_CUSTOM_WEAPONS)){
+		return -1.0;
+	}
+	
+	return this->the_custom_weapon_next_attack_times[the_weapon_id][the_player_id];
+}
+inline float HeroArrays::set_id_custom_weapon_next_attack(const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id, const float& next_attack_time ){
+
+	if( !(the_player_id) || (the_player_id > SH_MAXSLOTS)|| (the_weapon_id >= this->SH_MAX_CUSTOM_WEAPONS)){
+		return -1.0;
+	}
+	return this->the_custom_weapon_next_attack_times[the_weapon_id][the_player_id] = next_attack_time;
+
 }
 inline void HeroArrays::set_all_custom_weapon_ammo_ammounts(const state_cell_type_t& the_weapon_id, const state_cell_type_t& how_many ){
 

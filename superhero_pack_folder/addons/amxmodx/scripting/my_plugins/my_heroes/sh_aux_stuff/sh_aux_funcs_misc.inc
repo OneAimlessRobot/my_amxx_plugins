@@ -608,7 +608,7 @@ stock get_weapon_ent_of_player(id,wpnid=0)
 	static class[32];
 	get_weaponname(weap, class, sizeof class - 1);
 
-	return find_ent_by_owner(-1,class,id);
+	return get_pdata_cbase(id, m_pActiveItem, XO_PLAYER)
 }
 /**
 hook several entities with given Ham enum in one go

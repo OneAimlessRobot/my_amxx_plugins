@@ -21,7 +21,8 @@
 #include "my_include/superheromod.inc"
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_BASIC_MACROS
-#include "my_heroes/sh_aux_stuff/sh_aux_consts.inc"
+#include "my_heroes/sh_aux_stuff/sh_aux_consts.inc" 
+#include "my_heroes/sh_aux_stuff/sh_aux_math_funcs_pt1.inc"
 #include "my_include/auxiliar_stuff_weapons.inc"
 #include "my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt12.inc"
 #include "my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
@@ -165,6 +166,8 @@ new const HUDSYNC_MODE = 1
 
 new const DEBUG = 0
 
+new const PT2_DEBUG = 0
+
 /*
 
 	Used only if in HUDSYNC_MODE!
@@ -179,6 +182,13 @@ static const sh_custom_color:the_color_const_to_use_main = GREEN,
 		Float:the_hud_sync_mode_ypos = 0.925,
 		the_hud_sync_mode_fx_type = 0,
 		the_hud_sync_mode_alpha = 255
+
+
+static const Float:min_punch_angle = 7.5,
+			Float:max_punch_angle = 70.0,
+			Float:min_damage_for_punch_angle = 30.0,
+			Float:max_damage_for_punch_angle = 700.0
+
 
 
 //Level up sound
@@ -289,8 +299,8 @@ public plugin_init()
 	fwd_RoundEnd = CreateMultiForward("sh_round_end", ET_IGNORE)
 	
 	
-	fwd_ShDamagePre = CreateMultiForward("sh_extra_damage_fwd_pre",ET_STOP,FP_VAL_BYREF,FP_VAL_BYREF,FP_VAL_BYREF,FP_VAL_BYREF,FP_VAL_BYREF,FP_VAL_BYREF,FP_ARRAY,FP_VAL_BYREF,FP_CELL,FP_CELL,FP_VAL_BYREF)
-	fwd_ShDamagePost = CreateMultiForward("sh_extra_damage_fwd_post",ET_IGNORE ,FP_CELL,FP_CELL,FP_CELL,FP_CELL,FP_CELL,FP_CELL,FP_ARRAY,FP_CELL,FP_CELL,FP_CELL)
+	fwd_ShDamagePre = CreateMultiForward("sh_extra_damage_fwd_pre",ET_STOP,FP_VAL_BYREF,FP_VAL_BYREF,FP_VAL_BYREF,FP_VAL_BYREF,FP_VAL_BYREF,FP_VAL_BYREF,FP_ARRAY,FP_VAL_BYREF,FP_VAL_BYREF,FP_CELL,FP_CELL,FP_VAL_BYREF)
+	fwd_ShDamagePost = CreateMultiForward("sh_extra_damage_fwd_post",ET_IGNORE ,FP_CELL,FP_CELL,FP_CELL,FP_CELL,FP_CELL,FP_CELL,FP_ARRAY,FP_CELL,FP_CELL,FP_CELL,FP_CELL)
 	fwd_ShXpPost = CreateMultiForward("sh_set_user_xp_fwd_post",ET_IGNORE ,FP_CELL,FP_CELL,FP_CELL)
 	fwd_CreatedHeroPost = CreateMultiForward("sh_on_create_hero_post",ET_IGNORE, FP_CELL, FP_ARRAY)
 
@@ -2952,9 +2962,11 @@ public sh_extra_damage_result:_sh_extra_damage()
 			bool:dmgStun,
 			bool:dmgFFmsg,
 			bool:make_hurt_sound,
+			bool:create_punch_angle,
 			dmg_type,
 			sh_thrash_brat_dmg_type:thrashbrat_dmg_type,
-			custom_wpn_id
+			custom_wpn_id,
+			Float:punch_angle_multiplier;
 			
 
 			
@@ -2982,12 +2994,15 @@ public sh_extra_damage_result:_sh_extra_damage()
 
 	make_hurt_sound = bool:(sh_extra_dmg_flags & SH_EXTRA_DMG_FLAG_hurt_sound);
 
+	create_punch_angle = bool:(sh_extra_dmg_flags & SH_EXTRA_DMG_FLAG_punch_angle);
+
 
 	static Float:dmgOrigin[3]
 	get_array_f(7, dmgOrigin, 3)
-	dmg_type=get_param(8)
-	thrashbrat_dmg_type=sh_thrash_brat_dmg_type:get_param(9)
-	custom_wpn_id=get_param(10)
+	punch_angle_multiplier = get_param_f(8)
+	dmg_type=get_param(9)
+	thrashbrat_dmg_type=sh_thrash_brat_dmg_type:get_param(10)
+	custom_wpn_id=get_param(11)
 
 	static Float:vic_origin[3],
 			Float:attacker_origin[3],
@@ -3018,7 +3033,8 @@ public sh_extra_damage_result:_sh_extra_damage()
 			sh_extra_damage_flags:passed_sh_extra_dmg_flags,
 			passed_dmg_type,
 			sh_thrash_brat_dmg_type:passed_thrashbrat_dmg_type,
-			passed_custom_wpn_id
+			passed_custom_wpn_id,
+			Float:passed_punch_angle_multiplier;
 			
 		passed_victim = victim;
 		passed_attacker = attacker;
@@ -3029,6 +3045,7 @@ public sh_extra_damage_result:_sh_extra_damage()
 		passed_dmg_type = dmg_type;
 		passed_thrashbrat_dmg_type= thrashbrat_dmg_type;
 		passed_custom_wpn_id = custom_wpn_id;
+		passed_punch_angle_multiplier = punch_angle_multiplier
 		
 		static Float:passed_dmgOrigin[3];
 
@@ -3057,6 +3074,7 @@ public sh_extra_damage_result:_sh_extra_damage()
 						passed_mode,
 						passed_sh_extra_dmg_flags,
 						passed_preparedWpnDmgOriginIntPre,
+						passed_punch_angle_multiplier,
 						passed_dmg_type,
 						passed_thrashbrat_dmg_type,
 						passed_custom_wpn_id,
@@ -3081,6 +3099,7 @@ public sh_extra_damage_result:_sh_extra_damage()
 			dmgOrigin[0] = passed_dmgOrigin[0]
 			dmgOrigin[1] = passed_dmgOrigin[1]
 			dmgOrigin[2] = passed_dmgOrigin[2]
+			punch_angle_multiplier = passed_punch_angle_multiplier
 
 		}
 	}
@@ -3263,7 +3282,7 @@ public sh_extra_damage_result:_sh_extra_damage()
 			pev(attacker, pev_origin, dmgOrigin)
 		}
 
-		damage_gore_threshold = get_param(11)
+		damage_gore_threshold = get_param(12)
 
 		static bool:gore_enabled_here,
 				gore_threshold_threshold_here,
@@ -3392,7 +3411,48 @@ public sh_extra_damage_result:_sh_extra_damage()
 			emit_sound(victim, CHAN_BODY, "player/pl_pain2.wav", 1.0, ATTN_NORM, 0, PITCH_NORM)
 		
 		}
+		if(create_punch_angle){
+			
+			static Float:tmp_punch_angle[3],
+					Float:damage_clamped_constant_thing,
+					Float:damage_ratio = 1.0,
+					Float:actual_punch_angle = 1.0
+			
+			damage_clamped_constant_thing = clamp_macro(float(damage_after),min_damage_for_punch_angle,max_damage_for_punch_angle);
 
+			damage_ratio = (damage_clamped_constant_thing/max_damage_for_punch_angle)
+
+			actual_punch_angle = (min_punch_angle 
+												+
+										(
+											(max_punch_angle - min_punch_angle)
+
+														*
+											
+											clamp_macro(damage_ratio,0.01,0.99)
+										)
+								) * punch_angle_multiplier
+
+			pev(victim,pev_punchangle, tmp_punch_angle)
+			
+			if(PT2_DEBUG){
+
+				server_print("We will create punch angle!^n It is like this at the beginning:^n")
+
+				print_vector(tmp_punch_angle)
+			}
+			tmp_punch_angle[0] -= actual_punch_angle
+
+			if(PT2_DEBUG){
+
+				server_print("We will create punch angle!^n It is like this at the end:^n")
+
+				print_vector(tmp_punch_angle)
+			}
+			set_pev(victim, pev_punchangle,tmp_punch_angle)
+
+
+		}
 		passed_preparedWpnDmgOriginIntPost=PrepareArray(_:dmgOrigin,3)
 
 		(thrashbrat_dmg_type != SH_NEW_DMG_HEALTH_SET)?
@@ -3407,6 +3467,7 @@ public sh_extra_damage_result:_sh_extra_damage()
 						mode,
 						sh_extra_dmg_flags,
 						passed_preparedWpnDmgOriginIntPost,
+						punch_angle_multiplier,
 						dmg_type,
 						thrashbrat_dmg_type,
 						custom_wpn_id))?

@@ -390,7 +390,7 @@ public penguin_damage(id, idinflictor, attacker, Float:damage, damagebits)
 			if (extraDamage > 0){
 				
 				sh_extra_damage( id, attacker, extraDamage,
-								_,_,_,_,_,
+								_,_,_,_,_,_,
 								SH_NEW_DMG_FRAG_BLAST,
 								custom_dmg_id_penguin_homing_grenade)
 			}

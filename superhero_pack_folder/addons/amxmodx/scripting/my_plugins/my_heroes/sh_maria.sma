@@ -280,7 +280,7 @@ maria_heal_loop(id){
 		sh_extra_damage(id,id,floatround(hp_to_give*num_healed),
 						_,
 						SH_DMG_NORM,
-						_,_,_,
+						_,_,_,_,
 						SH_NEW_DMG_HEALTH_SET,
 						selflessness_weapon_id)
 		

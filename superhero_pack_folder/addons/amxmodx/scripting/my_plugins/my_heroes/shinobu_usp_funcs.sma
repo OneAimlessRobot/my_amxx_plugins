@@ -239,7 +239,7 @@ public damage_shinobu_usp(id, idinflictor, attacker, Float:damage, damagebits)
 			
 			sh_extra_damage( id, attacker, floatround(damage),
 								my_hitpoint_enum:the_hitpoint,
-								_,_,_,_,
+								_,_,_,_,_,
 								SH_NEW_DMG_SUPER_BULLET,
 								custom_weapon_shinobu_pistol)
 			
@@ -301,11 +301,14 @@ public fw_Shut_Shinobu_Usp_Up(id, uc_handle)
 
 		return FMRES_IGNORED
 	}
-	new button = get_uc(uc_handle, UC_Buttons);
+	static button;
+	button = get_uc(uc_handle, UC_Buttons);
 	if(button & IN_ATTACK)
 	{
-		new weapon_ent = get_pdata_cbase(id, m_pActiveItem, XO_PLAYER)
-		new is_silenced=cs_get_weapon_silen(weapon_ent)
+		static weapon_ent,
+			is_silenced;
+		weapon_ent = get_pdata_cbase(id, m_pActiveItem, XO_PLAYER)
+		is_silenced = cs_get_weapon_silen(weapon_ent)
 		if(!is_silenced){
 			button &= ~IN_ATTACK;
 			set_uc(uc_handle, UC_Buttons, button);

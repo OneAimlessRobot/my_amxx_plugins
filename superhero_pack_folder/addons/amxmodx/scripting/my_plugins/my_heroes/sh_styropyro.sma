@@ -197,7 +197,7 @@ public fire_laser(id)
 		// Deal the damage...
 		sh_extra_damage(tid, id, damage,
 							my_hitpoint_enum:tbody,
-							_,_,_,_,
+							_,_,_,_,_,
 							SH_NEW_DMG_ENERGY_BLAST,
 							custom_dmg_id_chinese_laser)
 	}

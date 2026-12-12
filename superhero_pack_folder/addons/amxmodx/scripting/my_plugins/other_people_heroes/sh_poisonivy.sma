@@ -182,7 +182,7 @@ public poisonivy_loop()
 				new damage = gPoisonDamage[attacker]
 
 				sh_extra_damage(id, attacker, damage,
-											_,_,_,_,_,
+											_,_,_,_,_,_,
 											SH_NEW_DMG_DRAIN,
 											custom_dmg_id_poison_ivy_drain)
 

@@ -14,7 +14,9 @@
 native bool:generate_bool();
 native generate_int(lower = 0,upper = CELL_MAX,iten = 1)
 native Float:generate_float(Float:lower = 0.0,Float:upper = FLOAT_MAX ,iten = 1)
-native generate_vector(Float:vec[3],Float:lower = 0.0,Float:upper = FLOAT_MAX,iten = 1);
+native generate_float_vector(Float:vec[],Float:lower = 0.0,Float:upper = FLOAT_MAX,iten = 1, idx_start = 0, idx_end = 2, total_len = 3);
+
+native generate_int_vector(vec[], lower = 0,upper = 100, iten = 1, idx_start = 0, idx_end = 2, total_len = 3);
 
 native generate_string(output[],len)
 native generate_alpha_string(output[],len)

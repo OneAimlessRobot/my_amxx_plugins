@@ -105,7 +105,7 @@ shock_user(id,attacker, Float:the_time, bool:should_spread, Float:damage_to_do, 
 		sh_extra_damage(id,attacker,floatround(damage_to_do),
 						_,
 						SH_DMG_NORM,
-						_,_,_,
+						_,_,_,_,
 						SH_NEW_DMG_SHOCK,
 						custom_weapon_id)
 	}

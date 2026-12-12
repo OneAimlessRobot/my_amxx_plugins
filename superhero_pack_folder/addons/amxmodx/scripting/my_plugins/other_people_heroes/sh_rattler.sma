@@ -80,7 +80,7 @@ public rattler_damage(id)
 		{
 			sh_extra_damage( attacker, id, returnDamage, 
 								my_hitpoint_enum:bodypart,
-								_,_,_,_,
+								_,_,_,_,_,
 								SH_NEW_DMG_DARK_ARTS,
 								rat_wpn_id)
 

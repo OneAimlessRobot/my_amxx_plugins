@@ -20,13 +20,23 @@ stock my_set_kvd(entity, const key[], const value[], const classname[] = "") {
 }
 
 stock my_find_ent_by_owner(index, const classname[], owner, jghgtype = 0) {
-	new strtype[11] = "classname", ent = index;
+	static strtype[11], ent;
+
+	strtype = "classname"
+	ent = index
 	switch (jghgtype) {
-		case 1: strtype = "target";
-		case 2: strtype = "targetname";
+		case 1:{
+			strtype = "target";
+		}
+		case 2:{
+			strtype = "targetname";
+		}
 	}
 
-	while ((ent = engfunc(EngFunc_FindEntityByString, ent, strtype, classname)) && pev(ent, pev_owner) != owner) {}
+	while ((ent = engfunc(EngFunc_FindEntityByString, ent, strtype, classname)) && pev(ent, pev_owner) != owner) {
+
+		
+	}
 
 	return ent;
 }

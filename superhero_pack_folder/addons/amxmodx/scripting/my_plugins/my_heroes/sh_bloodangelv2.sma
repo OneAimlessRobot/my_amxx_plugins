@@ -192,8 +192,8 @@ public darkangel_damage(id, idinflictor, attacker, Float:damage, damagebits)
 		new Float:extraDamage = damage * m4dmgmult - damage
 		if ( extraDamage > 0.0 ){
 			sh_extra_damage(id,attacker,floatround(extraDamage),
-								the_hitpoint ,
-								_,_,_,_,
+								the_hitpoint,
+								_,_,_,_,_,
 								SH_NEW_DMG_IVE_STUDIED_THE_BLADE,
 								custom_dmg_id_darkly_dark_d)
 		}

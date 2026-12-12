@@ -985,7 +985,7 @@ public sequoia_beam_terminal_think(ent_id){
     }
 
     if(is_held){
-        explosion(gHeroID,ent_id,the_radius,the_damage,10.0,1,1,_,
+        explosion(gHeroID,ent_id,the_radius,the_damage,_,10.0,1,1,_,
                         /*(explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave|explosion_sfx_show_fireball),*/
                         (explosion_sfx_show_shockwave|explosion_sfx_show_custom_sound),
                         CHUCKY_BLUE,HYDROCVTTR_TORRENT_PULSE_SOUND,HYDROCVTTR_wpn_id,_,_,false)
@@ -994,7 +994,7 @@ public sequoia_beam_terminal_think(ent_id){
 
     }
     else{
-        explosion(gHeroID,ent_id,the_radius,the_damage,10.0,1,1,_,
+        explosion(gHeroID,ent_id,the_radius,the_damage,_,10.0,1,1,_,
                         /*(explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave|explosion_sfx_show_fireball),*/
                         (explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_fireball),
                         CHUCKY_BLUE,_,HYDROCVTTR_wpn_id,_,_,false)
@@ -1069,7 +1069,7 @@ public sequoia_beam_terminal_think(ent_id){
             sh_chat_message(owner,gHeroID,"Dumped battery: %0.2f", dumped_battery)
         }
         sh_extra_damage(owner,owner,the_health_to_take_away,
-                        _,_,_,_,_,
+                        _,_,_,_,_,_,
                         SH_NEW_DMG_DRAIN,
                         ANNIHILATION_wpn_id)
 

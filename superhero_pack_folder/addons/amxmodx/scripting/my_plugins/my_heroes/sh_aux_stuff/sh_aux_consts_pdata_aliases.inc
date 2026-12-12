@@ -60,6 +60,7 @@
 	#define m_bResumeZoom 440				//the linux offset should be multiplied by 4 
 													//as well as this constant.
 													//as it refers to a place in memory which is a single byte in size
+	#define m_iLastZoom 109
 
 	#define m_szAnimExtention 492             //its animation related, definitely
 													//this is also multiplied by 4

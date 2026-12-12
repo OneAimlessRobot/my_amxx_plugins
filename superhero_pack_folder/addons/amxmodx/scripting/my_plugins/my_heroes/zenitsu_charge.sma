@@ -491,7 +491,7 @@ public zenitsu_ele_cuerte_de_la_spada(pToucher, pTouched) {
 	
 	sh_extra_damage(pTouched,pToucher,floatround(damage_to_do),
 				MY_HIT_HEAD,
-				_,_,_,_,
+				_,_,_,_,_,
 				SH_NEW_DMG_ENERGY_BLADE,
 				generic_super_emo,1)
 
@@ -519,8 +519,17 @@ public sh_client_death(id){
 }
 
 
-public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim, &attacker, &damage,  &my_hitpoint_enum:bodypart,&sh_damage_mode:dmgMode, &sh_extra_damage_flags:sh_extra_dmg_flags, const Float:dmgOrigin[3],&dmg_type,const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id, &bool:values_should_change){
-	
+public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
+							&attacker,
+							&damage,
+							&my_hitpoint_enum:bodypart,
+							&sh_damage_mode:dmgMode,
+							&sh_extra_damage_flags:sh_extra_dmg_flags,
+							const Float:dmgOrigin[3],
+							&Float:punch_angle_multiplier,
+							&dmg_type,
+							const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id,
+							&bool:values_should_change){
 	if(damage <= 0){
             
 		return DMG_FWD_PASS

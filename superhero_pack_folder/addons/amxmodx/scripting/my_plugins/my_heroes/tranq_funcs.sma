@@ -1,12 +1,13 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MISC_FUNCS_4
+#define I_WANT_MISC_FUNCS_3
 #define I_WANT_MATH_FUNCS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_CUSTOM_COLORS
-#define I_WANT_MISC_FUNCS_3
 #define I_WANT_BASIC_MACROS
 #include "../my_include/superheromod.inc"
 #include "tranq_gun_inc/sh_larissa_get_set.inc"
@@ -53,6 +54,7 @@ enum{
 
 
 new const DEBUG = 0
+new const PUNCH_ANGLE_DEBUG = 1
 
 
 #define DART_DAMAGE 35.0
@@ -65,7 +67,7 @@ new const DEBUG = 0
 #define DART_SPEED_SIL 1500.0
 #define DART_SPEED_UNSIL 2500.0
 
-#define DART_SHOOT_PERIOD 0.135
+#define DART_SHOOT_PERIOD ((def_ELITE_fire_period)*1.2)
 #define DART_DEPLOY_TIME 1.25
 
 
@@ -88,12 +90,18 @@ new const DEBUG = 0
 #define TRANQ_AIR_RESISTANCE 0.125
 #define DART_DRAG_CONST (DART_AREA*(dart_is_sil?(DART_CAR):DART_CAR_UNSIL)*TRANQ_AIR_RESISTANCE)
 
-#define DART_PISTOL_RECOIL 20.5
-#define DART_PISTOL_RECOIL_UNSIL 30.5
+
+#define DART_PISTOL_MAX_RECOIL 3.0
+
+#define DART_PISTOL_RECOIL 0.2
+#define DART_PISTOL_RECOIL_UNSIL 0.7
+
+#define DART_PISTOL_RECOIL_STACK 1.2
+#define DART_PISTOL_RECOIL_STACK_UNSIL 1.5
 
 
-#define DART_SHOOT_RANDOMNESS 0.07
-
+#define DART_SHOOT_RANDOMNESS 0.23
+#define DART_ACCURACY_RECOVERY_SPEED 1.1
 
 #define DART_PISTOL_CLIP_SIZE 8
 
@@ -117,6 +125,8 @@ new dart_weapon_id
 new dmg_source_name_short_dart[SAFE_BUFFER_SIZE+1]="dart"
 new dmg_source_name_log_dart[SAFE_BUFFER_SIZE+1]="dart"
 
+static Float:def_ELITE_fire_period
+
 public plugin_init(){
 
 
@@ -126,6 +136,9 @@ public plugin_init(){
 	register_forward(FM_CmdStart, "CmdStart");
 
 	wlt_get_def_name(my_weapon_ids:DART_GUN_WEAPON_CLASSID,wpn_name_for_future_lookup,charsmax(wpn_name_for_future_lookup))
+	
+	def_ELITE_fire_period = wlt_get_def_prim_atk_delay(my_weapon_ids:DART_GUN_WEAPON_CLASSID)
+	
 	RegisterHam(Ham_Item_Deploy,wpn_name_for_future_lookup, "fw_ItemDeployPre",_,true)
 	RegisterHam(Ham_Weapon_PrimaryAttack,wpn_name_for_future_lookup, "fw_WeaponPrimaryAttackPre",_,true)
 	RegisterHam(Ham_Weapon_PrimaryAttack,wpn_name_for_future_lookup, "fw_Weapon_PrimaryAttack_Post", 1,true)
@@ -252,7 +265,6 @@ public tranque_thinque(ent){
 
 
 	entity_set_float( ent, EV_FL_nextthink, floatadd(get_gametime( ) ,DART_PHYS_UPDATE_TIME));
-
 
 }
 
@@ -419,8 +431,8 @@ public fw_WeaponPrimaryAttackPre(entity)
 	static pPlayer; pPlayer = get_pdata_cbase(entity, m_pPlayer,XO_WEAPON)
 
 	if ( !is_user_alive(pPlayer)||sh_is_freezetime()) return HAM_IGNORED;
-	if(!sh_get_user_has_hero(pPlayer,gHeroID)){
-
+	if(!client_is_weapon_user(pPlayer, SH_TRANQ_DART_GUN)){
+		
 		return HAM_IGNORED
 	}
 	static iClip, iPlaybackEvent
@@ -430,22 +442,32 @@ public fw_WeaponPrimaryAttackPre(entity)
 		iPlaybackEvent = register_forward(FM_PlaybackEvent, "fm_PlaybackEventPre")
 
 	}
+
 	ExecuteHam(Ham_Weapon_PrimaryAttack, entity)
+	
 	if(!iClip){
 		return HAM_SUPERCEDE
 	}
+
+	get_player_punch_angle(pPlayer,
+								Get_BitVar(silencer_mode_mask,pPlayer)
+									?
+								DART_PISTOL_RECOIL
+									:
+								DART_PISTOL_RECOIL_UNSIL,
+								dummy_vector,
+								g_Recoil[pPlayer],
+								_,
+								PUNCH_ANGLE_DEBUG>0)
+
 	launch_dart(pPlayer)
 	g_Tranq_Clip[pPlayer]=get_pdata_int(entity, m_iClip, XO_WEAPON)
 	
+	sh_set_id_custom_weapon_next_attack(pPlayer, SH_TRANQ_DART_GUN, get_gametime() + ((DART_SHOOT_PERIOD*2.0)/DART_ACCURACY_RECOVERY_SPEED))
 	set_pdata_float(entity, m_flNextPrimaryAttack, DART_SHOOT_PERIOD ,XO_WEAPON)
 	set_pdata_float(entity, m_flTimeWeaponIdle, DART_SHOOT_PERIOD ,XO_WEAPON)
-	if(floatround(vector_length(g_Recoil[pPlayer]))<=0){
-		static Float:mults_vector[3]
-		generate_vector(g_Recoil[pPlayer],-Get_BitVar(silencer_mode_mask,pPlayer)?DART_PISTOL_RECOIL:DART_PISTOL_RECOIL_UNSIL,
-										Get_BitVar(silencer_mode_mask,pPlayer)?DART_PISTOL_RECOIL:DART_PISTOL_RECOIL_UNSIL,90)
 
-	}
-	entity_get_vector(pPlayer, EV_VEC_punchangle, g_Recoil[pPlayer])
+
 	native_playanim(pPlayer, generate_int(seq_shoot_left1,seq_shoot_rightlast))
 	unregister_forward(FM_PlaybackEvent, iPlaybackEvent)
 
@@ -468,14 +490,16 @@ public fw_Weapon_PrimaryAttack_Post(Ent)
 
 		return
 	}
-	static Float:Push[3]
-	pev(id, pev_punchangle, Push)
-	sub_3d_vectors(Push, g_Recoil[id], Push)
+	modulate_player_recoil(id,g_Recoil[id],
+									Get_BitVar(silencer_mode_mask,id)
+												?
+									DART_PISTOL_RECOIL_STACK
+												:
+									DART_PISTOL_RECOIL_STACK_UNSIL,
+									DART_PISTOL_MAX_RECOIL,
+									PUNCH_ANGLE_DEBUG>0)
+	
 
-	multiply_3d_vector_by_scalar(Push,
-					Get_BitVar(silencer_mode_mask,id)?DART_PISTOL_RECOIL:DART_PISTOL_RECOIL_UNSIL, Push)
-	add_3d_vectors(Push, g_Recoil[id], Push)
-	set_pev(id, pev_punchangle, Push)
 }
 launch_dart(id)
 {
@@ -514,20 +538,16 @@ launch_dart(id)
 	entity_set_edict(Ent, EV_ENT_owner, id)
 
 	velocity_by_aim(id, floatround(Get_BitVar(silencer_mode_mask,id)?(DART_SPEED_SIL):DART_SPEED_UNSIL) , Velocity)
-	
-	if(!Get_BitVar(silencer_mode_mask, id)){
 
-		new Float:coeff_to_multiply_with = 0.0
-		static Float:user_movement_velocity[3]
-		entity_get_vector(id,EV_VEC_velocity,user_movement_velocity)
-		new Float:user_maxspeed=get_user_maxspeed(id);
-		new Float:user_current_speed=vector_length(user_movement_velocity)
-		new Float:coeff_to_multiply_with_extra=(user_current_speed/user_maxspeed)
-		coeff_to_multiply_with=coeff_to_multiply_with_extra*DART_SHOOT_RANDOMNESS
 
-		randomize_vector_with_coeff(coeff_to_multiply_with,Velocity)
-	}
-
+	randomize_vector_using_last_player_weapon_attack(id,Velocity,
+												(get_user_curr_speed_ratio(id)*DART_SHOOT_RANDOMNESS)
+															+
+												DART_SHOOT_RANDOMNESS*0.5,
+												sh_get_id_custom_weapon_next_attack(id, SH_TRANQ_DART_GUN),
+												DART_SHOOT_PERIOD,
+												my_weapon_ids:DART_GUN_WEAPON_CLASSID,
+												false,PUNCH_ANGLE_DEBUG>0)
 	
 	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
 
@@ -634,7 +654,7 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 		
 		the_extra_damage_result = sh_extra_damage(pTouched,oid,floatround(damage),
 					the_hitpoint,
-					_,SH_EXTRA_DMG_FLAG_STUN|SH_EXTRA_DMG_FLAG_hurt_sound,_,_,
+					_,SH_EXTRA_DMG_FLAG_STUN|SH_EXTRA_DMG_FLAG_hurt_sound,_,_,_,
 					SH_NEW_DMG_SUPER_BULLET,
 					dart_hurts?super_dart_weapon_id:dart_weapon_id)
 		
@@ -653,29 +673,57 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 
 				sh_effect_user_direct(oid,oid,5.0,gHeroID,COCAINE)
 			}
+
+			if(!dart_is_sil){
+
+				static stages_to_apply = 1;
+
+
+				stages_to_apply = 1
+
+				if(the_hitpoint==MY_HIT_HEAD){
+
+					stages_to_apply++
+
+				}
+
+				static bool:stat_applied = false
+
+				stat_applied = sh_apply_staged_stat_boost(pTouched,oid,STAT_DEFENSE_MULT,stages_to_apply,false)
+
+				if(!stat_applied){
+
+					sh_apply_staged_stat_boost(oid,oid, STAT_ATTACK_MULT,stages_to_apply,true)
+					sh_bleed_user(pTouched,oid, BLEED_MINI,gHeroID)
+
+				}
+			}
 		}
 
 	}
-	static stages_to_apply = 1;
+	if(dart_is_sil){
+	
+		static stages_to_apply = 1;
 
 
-	stages_to_apply = 1
+		stages_to_apply = 1
 
-	if(the_hitpoint==MY_HIT_HEAD){
+		if(the_hitpoint==MY_HIT_HEAD){
 
-		stages_to_apply++
+			stages_to_apply++
 
-	}
+		}
 
-	static bool:stat_applied = false
+		static bool:stat_applied = false
 
-	stat_applied = sh_apply_staged_stat_boost(pTouched,oid,dart_is_sil?STAT_ATTACK_MULT:STAT_DEFENSE_MULT,stages_to_apply,false)
+		stat_applied = sh_apply_staged_stat_boost(pTouched,oid, STAT_ATTACK_MULT,stages_to_apply,false)
 
-	if(!stat_applied){
+		if(!stat_applied){
 
-		sh_apply_staged_stat_boost(oid,oid, STAT_ATTACK_MULT,stages_to_apply,true)
-		dart_is_sil?sh_sleep_user(pTouched,oid,6.0,_,_,gHeroID):sh_bleed_user(pTouched,oid, BLEED_MINI,gHeroID)
+			sh_apply_staged_stat_boost(oid,oid, STAT_ATTACK_MULT,stages_to_apply,true)
+			sh_sleep_user(pTouched,oid,6.0,_,_,gHeroID)
 
+		}
 	}
 	
 	
@@ -696,4 +744,25 @@ public plugin_precache()
 
 
 }
-public fm_PlaybackEventPre() return FMRES_SUPERCEDE
+public fm_PlaybackEventPre(flags, 
+							invoker, 
+							eventid, 
+							Float:delay, 
+							Float:origin[3], 
+							Float:angles[3], 
+							Float:fparam1, 
+							Float:fparam2, 
+							iParam1, 
+							iParam2, 
+							bParam1, 
+							bParam2)
+{
+	if (!is_user_alive(invoker))
+		return FMRES_IGNORED	
+	
+	if(!client_is_weapon_user(invoker, SH_TRANQ_DART_GUN)){
+		return FMRES_IGNORED
+	}
+	
+	return FMRES_SUPERCEDE
+}
