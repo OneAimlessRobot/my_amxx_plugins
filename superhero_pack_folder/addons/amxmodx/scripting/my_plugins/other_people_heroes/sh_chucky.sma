@@ -206,9 +206,10 @@ public chucky_damage(id, idinflictor, attacker, Float:damage, damagebits)
 	if (floatround(extraDamage)>0){
 		sh_extra_damage(id, attacker, floatround(extraDamage),
 					the_hitpoint,
-					_,_,_,_,_,_,
+					_,_,_,_,_,
 					SH_NEW_DMG_DARK_ARTS,
 					custom_dmg_id_super_knife)
+
 	}
 
 	return HAM_IGNORED;
