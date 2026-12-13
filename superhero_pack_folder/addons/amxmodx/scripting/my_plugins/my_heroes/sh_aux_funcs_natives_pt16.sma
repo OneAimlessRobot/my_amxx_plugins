@@ -546,7 +546,7 @@ public debug_glow_hud_taskid(task_id){
 		}	
 		static hero_name[MAX_HERO_NAME_LENGTH]
 		
-		(player_rendering_priority_structs_array[server_slot_idx:id][curr_hero_id]<0)?formatex(hero_name,sizeof hero_name,"%s","Some Generic Hero"):sh_get_hero_name_from_id(player_rendering_priority_structs_array[server_slot_idx:id][curr_hero_id],hero_name);
+		(player_rendering_priority_structs_array[server_slot_idx:id][curr_hero_id]<0)?formatex(hero_name,sizeof hero_name,"%s","Some Generic Hero"):_:sh_get_hero_name_from_id(player_rendering_priority_structs_array[server_slot_idx:id][curr_hero_id],hero_name);
 	
 		formatex(player_rendering_priority_structs_array[server_slot_idx:id][player_hud_buffer_array],1023,
 									"Last applicant hero: %s^nPrevious glow priority: %s^nCurrent glow priority: %s^nCurrent Alpha: %d^nPrevious invisibility percentage: %d^nCurrent invisibility percentage: %d^nCurrent render mode: %s^n",

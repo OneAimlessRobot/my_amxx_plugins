@@ -24,7 +24,6 @@
 #include "../my_include/my_author_header.inc"
 
 
-#define FLORA_FIELD_CLASSNAME "flora_field"
 
 
 
@@ -53,7 +52,10 @@
 
 #define FLORA_FIELD_DURATION_MERGE_EXTRA_MULT 1.15
 #define FLORA_FIELD_RADIUS_MERGE_EXTRA_MULT 1.15
+#define FLORA_FIELD_HEALTH_MERGE_EXTRA_MULT 1.15
 
+#define FLORA_FIELD_STARTING_BBOX_SIZE 2.0
+#define FIELD_HEALTH_EXTRA_BUFF 100000.0
 #define FLORA_HEAL_GLOW_TIME 3.0
 enum flora_sheltered_values{
   NONE=0,
@@ -119,11 +121,21 @@ new cut_her_some_slack_start_of_round_mask = 0
 
 #define FLORA_FIELD_MERGE_SIZE_RATIO 1.33333
 
+#define FIELD_STARTING_HP 200.0
+
 new flora_monitor_proximity_thinker_entity = -1
 
 new thinker_forward_id = -1
 
+stock ham_is_here=0
+stock ham_is_on=0
+stock HamHook:the_damage_ham_hook;
+stock health_ham_is_here=0
+stock health_ham_is_on=0
+stock HamHook:the_health_ham_hook;
+
 new const DEBUG = 0
+new const HEAL_DEBUG = 1
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -150,6 +162,7 @@ public plugin_init()
 	pcvar_flora_base_stun_speed = create_cvar("flora_base_stun_speed","210.0")
 
 	register_forward(FM_CmdStart, "flora_noclip_control")
+
 
 	register_think(FLORA_FIELD_CLASSNAME, "field_think")
 	
@@ -812,6 +825,7 @@ flora_sheltered_values:is_flora_user_in_owned_field(player_id,&field_id=-1, bool
 public plugin_precache(){
 
 
+
 	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL)
 	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL_T)
 	
@@ -823,6 +837,10 @@ public plugin_precache(){
 	
 	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL_LARGEST)
 	engfunc(EngFunc_PrecacheModel,FLORA_FIELD_MODEL_LARGEST_T)
+
+
+	engfunc(EngFunc_PrecacheSound,GENERIC_PAIN_SOUND)
+
 
 
 	engfunc(EngFunc_PrecacheSound,FIELD_JOIN_SFX)
@@ -837,6 +855,93 @@ public plugin_precache(){
 	
 }
 
+public Field_got_hurt_sfx(this, idinflictor, idattacker, Float:damage, damagebits){
+	
+	if(!sh_is_active()){
+		return HAM_IGNORED
+	}
+	if(pev_valid(this)<=0){
+		return HAM_IGNORED
+	
+	}
+	
+	if(pev_valid(idattacker)<=0){
+		return HAM_IGNORED
+	
+	}
+	if(!is_user_connected(idattacker)){
+		return HAM_IGNORED
+	
+	}
+	if(pev_valid(idinflictor)<=0){
+		return HAM_IGNORED
+	
+	}
+	if(!entity_is_of_classname(this, FLORA_FIELD_CLASSNAME)){
+
+		return HAM_IGNORED
+	}
+
+	emit_sound(this, CHAN_WEAPON, GENERIC_PAIN_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+
+	return HAM_IGNORED;
+}
+public Field_gothealth_sfx(this, Float:health, damagebits){
+	
+	if(!sh_is_active()){
+		return HAM_IGNORED
+	}
+	if(pev_valid(this)<=0){
+		return HAM_IGNORED
+	
+	}
+	
+	if(!entity_is_of_classname(this, FLORA_FIELD_CLASSNAME)){
+
+		return HAM_IGNORED
+	}
+
+	static owner;
+
+	owner = entity_get_edict(this, EV_ENT_owner)
+
+	if(!is_user_alive(owner)){
+
+		return HAM_IGNORED
+	}
+
+	if(!sh_get_user_has_hero(owner,gHeroID)){
+
+
+		return HAM_IGNORED
+	}
+	static Float:health,
+			Float:max_health
+
+	pev(this,pev_max_health,max_health)
+	pev(this,pev_health,health)
+	
+	health -= FIELD_HEALTH_EXTRA_BUFF
+	max_health -= FIELD_HEALTH_EXTRA_BUFF
+
+	if(health<max_health){
+
+		emit_sound(this, CHAN_WEAPON, FIELD_HEAL, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+
+
+		if(HEAL_DEBUG){
+			
+			server_print("The field with id %d has %0.7f health and %0.7f max health!^n",this,health,max_health)
+
+		}
+	}
+	else if(HEAL_DEBUG){
+			
+		server_print("The field was at max health!")
+
+	}
+	return HAM_IGNORED;
+}
 public _form_field(iPlugin,iParams)
 {
 	if(!sh_is_active()||sh_is_freezetime()) return
@@ -863,7 +968,7 @@ public _form_field(iPlugin,iParams)
 	
 	entity_get_vector(id, EV_VEC_origin , Origin)
 	
-	Ent = create_entity("info_target")
+	Ent = create_entity("func_breakable")
 	
 	if(pev_valid(Ent)!=2){
 		
@@ -871,16 +976,48 @@ public _form_field(iPlugin,iParams)
 		return
 	}
 	
+	
 	entity_set_string(  Ent, EV_SZ_classname, FLORA_FIELD_CLASSNAME );
 	entity_set_int(  Ent , EV_INT_solid, SOLID_BBOX);
 	entity_set_model(  Ent , FLORA_FIELD_MODEL );
+	entity_set_float( Ent, EV_FL_takedamage, DAMAGE_NO)
+
+	
+
+	static Float:new_core_hp,
+		Float:new_core_max_hp
+
+	new_core_hp = FIELD_STARTING_HP +FIELD_HEALTH_EXTRA_BUFF
+
+	new_core_max_hp = (FIELD_STARTING_HP*2.0) +FIELD_HEALTH_EXTRA_BUFF
+
+	entity_set_float(Ent, EV_FL_health, new_core_hp)
+	entity_set_float(Ent, EV_FL_max_health, new_core_max_hp)
+
 	static Float:fl_vecminsx[3],
 			Float:fl_vecmaxsx[3]
 	for (new i=0;i<3;i++){
-		fl_vecminsx[i]=-1.0
-		fl_vecmaxsx[i]=1.0
+		fl_vecminsx[i]=-FLORA_FIELD_STARTING_BBOX_SIZE
+		fl_vecmaxsx[i]=FLORA_FIELD_STARTING_BBOX_SIZE
 	
 	}
+	if(!ham_is_here){
+		the_damage_ham_hook=RegisterHam(Ham_TakeDamage,"func_breakable","Field_got_hurt_sfx",_,true)
+		ham_is_here=1;
+	}
+	if(!ham_is_on){
+		EnableHamForward(the_damage_ham_hook)
+		ham_is_on=1;
+	}
+	if(!health_ham_is_here){
+		the_health_ham_hook=RegisterHam(Ham_TakeHealth,"func_breakable","Field_gothealth_sfx",_,true)
+		health_ham_is_here=1;
+	}
+	if(!health_ham_is_on){
+		EnableHamForward(the_health_ham_hook)
+		health_ham_is_on=1;
+	}
+
 	entity_set_vector(Ent, EV_VEC_mins,fl_vecminsx)
 	entity_set_vector(Ent, EV_VEC_maxs,fl_vecmaxsx)
 	
@@ -998,7 +1135,13 @@ form_merged_fields(id, field_one, field_two){
 			Float:field_two_core_radius,
 
 			field_one_size,
-			field_two_size
+			field_two_size,
+
+			Float:field_one_health,
+			Float:field_two_health,
+
+			Float:field_one_max_health,
+			Float:field_two_max_health
 
 
 	field_one_time = entity_get_float(field_one,EV_FL_fuser2)
@@ -1019,6 +1162,41 @@ form_merged_fields(id, field_one, field_two){
 	field_two_size = entity_get_int(field_two,EV_INT_iuser2)
 
 
+	field_one_health = entity_get_float(field_one,EV_FL_health)-FIELD_HEALTH_EXTRA_BUFF
+
+	field_two_health = entity_get_float(field_two,EV_FL_health)-FIELD_HEALTH_EXTRA_BUFF
+
+	field_one_max_health = entity_get_float(field_one,EV_FL_max_health)-FIELD_HEALTH_EXTRA_BUFF
+
+	field_two_max_health = entity_get_float(field_two,EV_FL_max_health)-FIELD_HEALTH_EXTRA_BUFF
+
+
+
+
+
+	static Float:fl_vecminsx_one[3],
+			Float:fl_vecmaxsx_one[3],
+			Float:fl_vecminsx_two[3],
+			Float:fl_vecmaxsx_two[3],
+			Float:fl_vecminsx_final[3],
+			Float:fl_vecmaxsx_final[3]
+
+
+	entity_get_vector(field_one, EV_VEC_mins, fl_vecminsx_one)
+	entity_get_vector(field_one, EV_VEC_maxs, fl_vecmaxsx_one)
+
+	entity_get_vector(field_two, EV_VEC_mins, fl_vecminsx_two)
+	entity_get_vector(field_two, EV_VEC_maxs, fl_vecmaxsx_two)
+
+
+	add_3d_vectors(fl_vecminsx_one,fl_vecminsx_two,fl_vecminsx_final)
+	add_3d_vectors(fl_vecmaxsx_one,fl_vecmaxsx_two,fl_vecmaxsx_final)
+
+
+
+	entity_set_vector(field_two, EV_VEC_mins, fl_vecminsx_final)
+	entity_set_vector(field_two, EV_VEC_maxs, fl_vecmaxsx_final)
+
 	entity_get_vector(field_one, EV_VEC_origin, origin_one)
 	entity_get_vector(field_two, EV_VEC_origin, origin_two)
 
@@ -1028,7 +1206,16 @@ form_merged_fields(id, field_one, field_two){
 	
 	static Float:new_time,
 			Float:new_radius,
-			Float:new_core_radius
+			Float:new_core_radius,
+			Float:new_core_hp,
+			Float:new_core_max_hp
+
+
+
+	new_core_hp = (square_cube_law_inc(field_one_health,field_two_health)*FLORA_FIELD_HEALTH_MERGE_EXTRA_MULT)+FIELD_HEALTH_EXTRA_BUFF
+
+
+	new_core_max_hp = (square_cube_law_inc(field_one_max_health,field_two_max_health)*FLORA_FIELD_HEALTH_MERGE_EXTRA_MULT)+FIELD_HEALTH_EXTRA_BUFF
 
 	new_radius = square_cube_law_inc(field_one_radius,field_two_radius)*FLORA_FIELD_RADIUS_MERGE_EXTRA_MULT
 
@@ -1036,10 +1223,17 @@ form_merged_fields(id, field_one, field_two){
 	
 	new_time = square_cube_law_inc(field_one_time,field_two_time)*FLORA_FIELD_DURATION_MERGE_EXTRA_MULT
 
-	entity_set_float(field_two,EV_FL_fuser2,new_time )
+	entity_set_float(field_two,EV_FL_health, new_core_hp)
+	entity_set_float(field_two, EV_FL_max_health, new_core_max_hp)
+	
+	entity_set_float(field_two,EV_FL_fuser2, new_time)
 
 	entity_set_float(field_two, EV_FL_fuser3, new_radius)
 	entity_set_float(field_two, EV_FL_fuser4, new_core_radius)
+
+	entity_set_int(field_two, EV_INT_sequence, 0)
+
+
 
 	sh_chat_message(id,gHeroID,"Hey, Flora. Note it down. This field will last %0.2f seconds. Can your remember that for mommie, sweetie?",
 
@@ -1053,7 +1247,7 @@ form_merged_fields(id, field_one, field_two){
 	entity_set_int(field_two,EV_INT_iuser2,field_two_size+field_one_size)
 	
 	entity_set_float(field_two,EV_FL_fuser1,cvar_val(float,pcvar_flora_charge_time))
-	entity_set_origin(field_two, ground_midpoint)
+	
 	
 	if(DEBUG){
 
@@ -1127,6 +1321,7 @@ form_merged_fields(id, field_one, field_two){
 			}
 		}
 	}
+	entity_set_origin(field_two, ground_midpoint)
 
 	sh_chat_message(id,gHeroID,"This spore is close to another one of yours! A bigger one will be formed between them.")
 	sh_chat_message(id,gHeroID,"Did you hear what he said, Flora? You need to remember this. Promise?")
@@ -1144,10 +1339,12 @@ public field_deploy_task(id,field_id){
 	
 	}
 	
+	static Float:origin[3]
 
 	entity_set_int(field_id,EV_INT_solid, SOLID_BBOX)
 	entity_set_vector(field_id,EV_VEC_velocity,null_vector)
 	entity_set_int(field_id,EV_INT_movetype, MOVETYPE_TOSS)
+	entity_set_float( field_id, EV_FL_takedamage, DAMAGE_YES)
 	
 	static curr_num;
 	
@@ -1168,6 +1365,12 @@ public field_deploy_task(id,field_id){
 	//field not maxxed out yet
 	entity_set_int(field_id,EV_INT_iuser3,0)
 
+	entity_set_int(field_id, EV_INT_sequence, 0)
+	
+
+	entity_get_vector(field_id,EV_VEC_origin,origin)
+	origin[2]+=10.0
+	entity_set_origin(field_id, origin)
 	
 
 
@@ -1175,6 +1378,11 @@ public field_deploy_task(id,field_id){
 	static Float:new_time,
 			Float:new_radius,
 			Float:new_core_radius
+
+	static material[128]
+	
+	num_to_str(_:MAT_FLESH,material,charsmax(material))
+	DispatchKeyValue( field_id, "material", material );
 
 	new_radius = cvar_val(float, pcvar_field_radius)
 
@@ -1186,6 +1394,7 @@ public field_deploy_task(id,field_id){
 
 	entity_set_float(field_id, EV_FL_fuser3, new_radius)
 	entity_set_float(field_id, EV_FL_fuser4, new_core_radius)
+
 	
 	sh_chat_message(id,gHeroID,"Hey, Flora. Note it down. This field will last %0.2f seconds. Can your remember that for mommie, sweetie?",
 
@@ -1322,7 +1531,8 @@ public field_think(ent)
 
 		return
 	}
-	if (entity_get_float(ent,EV_FL_fuser2)<FIELD_ACTIVE_TIME_BUFFER) {
+	
+	if ((entity_get_float(ent,EV_FL_fuser2)<FIELD_ACTIVE_TIME_BUFFER)||(entity_get_float(ent,EV_FL_health)<=FIELD_HEALTH_EXTRA_BUFF)) {
 		if(pev_valid(ent)==2){
 			sh_chat_message(owner,gHeroID,"Field died!")
 			

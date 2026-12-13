@@ -137,9 +137,8 @@ public _spawn_jetplane_law(iPlugins,iParams){
 	new jetplane_id=jet_get_user_jet(id)
 	
 	
-	new material[128]
-	new health[128]	
-	new Float:jetplane_orig[3]
+	static material[128]
+	static Float:jetplane_orig[3]
 	pev(jetplane_id,pev_origin,jetplane_orig)
 	new law_id = create_entity( "func_breakable" );
 	if(!is_valid_ent(law_id)||(law_id == 0)) {
@@ -153,10 +152,10 @@ public _spawn_jetplane_law(iPlugins,iParams){
 	set_pev(law_id, pev_solid, SOLID_TRIGGER)
 	set_pev(law_id , pev_classname, JETPLANE_LAW_CLASSNAME)
 	engfunc(EngFunc_SetModel, law_id , P_ROCKET_LAUNCHER_MODEL)
-	float_to_str(1050.0,health,127)
-	num_to_str(2,material,127)
+	set_pev(law_id,pev_health,1050.0)
+
+	num_to_str(MAT_METAL,material,charsmax(material))
 	DispatchKeyValue(  law_id , "material", material );
-	DispatchKeyValue(  law_id , "health", health );
 	set_pev(law_id,pev_rendermode,kRenderTransAlpha)
 	set_pev(law_id,pev_renderfx,kRenderFxGlowShell)
 	new alpha=190;
@@ -380,7 +379,6 @@ public plugin_precache()
 {
 
 	engfunc(EngFunc_PrecacheModel, ROCKET_MODEL);
-	
 	engfunc(EngFunc_PrecacheSound,"ambience/particle_suck2.wav")
 	engfunc(EngFunc_PrecacheSound,ROCKET_EXPLODE_SOUND)
 	engfunc(EngFunc_PrecacheModel,P_ROCKET_LAUNCHER_MODEL)

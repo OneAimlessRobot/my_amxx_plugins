@@ -1,12 +1,15 @@
 #define I_WANT_CONSTANTS
+#define I_WANT_CUSTOM_COLORS
 #define I_WANT_BASIC_MACROS
 #include "../my_include/superheromod.inc"
 #include "flora_inc/flora_field.inc"
 #include "flora_inc/flora_global.inc"
+#include "wet_fx_inc/wet_fx.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "./superheromod_help_files_includes/superheromod_help_files.inc"
 #include "../my_include/my_author_header.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt12.inc"
 
 #define FLORA_PLAYER_MODEL "models/player/Flora/Flora.mdl"
 #define FLORA_PLAYER_MODEL_T "models/player/Flora/FloraT.mdl"
@@ -41,13 +44,30 @@ public plugin_init()
 							"Flora",
 							"",
 							"")
+							
 	superheromod_help_link_hero(gHeroID, "Flora: Help file","flora_folder/","flora_help_file.html")
 
 	sh_assign_hero_bit(gHeroID,SH_NEURODIVERGENT_HERO,true)
+
+	sh_assign_hero_bit(gHeroID,SH_PLANT_HERO,true)
+	
 	
 }
 
+public sh_on_wet_start_fwd(id,attacker,Float:the_time){
 
+	
+	if ( !sh_is_active() || !is_user_alive(id)){
+	
+		return
+	}
+
+	if ( sh_get_user_has_hero(id,gHeroID) ) {
+	
+		generic_heal(id,60.0,_,_,1,_,50,1,1)
+	}
+
+}
 public plugin_natives(){
 
 	register_native("flora_get_hero_id","_flora_get_hero_id");
@@ -184,13 +204,13 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 	}
 	
 	
-	if ( !sh_is_active() || !is_user_alive(victim) || !is_user_alive(attacker)){
+	if ( !sh_is_active() || !is_user_alive(victim)){
 	
 		return DMG_FWD_PASS
 	}
 	new dmg_fwd_ret_id:result= DMG_FWD_PASS
 	if((new_dmg_type==SH_NEW_DMG_FIRE)){
-		if(sh_get_user_has_hero(victim,gHeroID) ){
+		if(sh_get_user_has_hero(victim,gHeroID)&&!sh_get_id_bit(victim,SH_IS_WET) ){
 			
 			static Float:floated_damage = 1.0;
 

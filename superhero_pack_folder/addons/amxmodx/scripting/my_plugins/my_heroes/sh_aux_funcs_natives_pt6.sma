@@ -18,6 +18,7 @@
 #include "sh_aux_stuff/sh_aux_fx_natives_const_pt15.inc"
 #include "sh_aux_stuff/sh_aux_fx_natives_const_pt18.inc"
 #include "sh_aux_stuff/sh_pokemon_dmg_framework_consts.inc"
+#include "superheromod_configs_aux/superheromod_configs_header_const.inc"
 
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt6.inc"
 
@@ -25,8 +26,17 @@
 #define general_help_cmd "general_help"
 stock help_files_directory[STRLEN_FOR_FILES+1]
 
-#define HELP_FILE_URL_BASE "http://lenasattic.ddns.net:11020/webcrookedstuff/cstrike_folder/addons/amxmodx/configs/shero_extra_help/"
-#define NUM_OF_EXTRA_HELP_FILES 3
+#define HELP_FILE_URL_SUBFOLDER "addons/amxmodx/configs/shero_extra_help/"
+
+
+static configs_directory[128],
+	full_shero_extra_help_directory[128],
+	downloadurl_buff_base[128],
+	downloadurl_buff[128]
+
+new pcvar_download_url
+
+#define NUM_OF_EXTRA_HELP_FILES 4
 
 
 
@@ -48,17 +58,21 @@ new help_file_structs_array[NUM_OF_EXTRA_HELP_FILES][help_file_disk_list_node] =
 
 	{"sh_extra_help_motd.html", "", "createHelpMotdFile", -1, false},
 	{"sh_extra_help_motd_2.html", "", "createHelpMotdFilePt2", -1, false},
-	{"sh_extra_help_motd_3.html", "", "createHelpMotdFilePt3", -1, false}
+	{"sh_extra_help_motd_3.html", "", "createHelpMotdFilePt3", -1, false},
+	{"sh_extra_help_motd_4.html", "", "createHelpMotdFilePt4", -1, false}
 
 
 
 }
+new const DEBUG = 1
 
 public plugin_init(){
 	
 	
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 	
+	pcvar_download_url = get_cvar_pointer("sv_downloadurl")
+
 	register_clcmd("say", "cl_say")
     
 	
@@ -160,6 +174,23 @@ public createHelpMotdFilePt3(extraHelpFile){
 	
 }
 //----------------------------------------------------------------------------------------------
+public createHelpMotdFilePt4(extraHelpFile){
+	
+	fputs(extraHelpFile, "Part 4 of extra help file!^n^n^n")
+
+	fputs(extraHelpFile, "(console) ")
+	fputs(extraHelpFile, loadout_print_cmd)
+	fputs(extraHelpFile, " - Print a player's current loadout! Requires part of player name. Takes optional hero property id for filtering^n^n^n")
+	fputs(extraHelpFile, "(console) ")
+	fputs(extraHelpFile, config_print_cmd)
+	fputs(extraHelpFile, " - Print a config of a player! Requires player name and config index^n^n^n")
+	fputs(extraHelpFile, "(console) ")
+	fputs(extraHelpFile, config_store_cmd)
+	fputs(extraHelpFile, " -  Stores current config of a player in one of their slots. Requires player name and config index^n^n^n")
+
+	
+}
+//----------------------------------------------------------------------------------------------
 showExtraHelp(id)
 {	
 	if(help_file_structs_array[0][validated]){
@@ -176,69 +207,75 @@ setupHelpMotds()
 
 	for(new i = 0; i< NUM_OF_EXTRA_HELP_FILES; i++){
 
-		formatex(help_file_structs_array[i][file_path], 127, "%s/%s",help_files_directory, help_file_structs_array[i][file_name])
+		formatex(help_file_structs_array[i][file_path], 127, "%s%s",help_files_directory, help_file_structs_array[i][file_name])
 		extraHelpFile = 0
 
-		if ( !file_exists(help_file_structs_array[i][file_path]) ) {
-			// Write as binary so if created on windows server the motd won't display double spaced
-			extraHelpFile = fopen(help_file_structs_array[i][file_path], "wb")
-			if ( !extraHelpFile ) {
-				log_amx("Failed to create %s, please verify file/folder permissions",help_file_structs_array[i][file_path])
-				
+		if ( file_exists(help_file_structs_array[i][file_path]) ) {
+
+			if(DEBUG>0){
+			
+				server_print("Deleting existing help file with path: %s^n",
+						help_file_structs_array[i][file_path])
+			
 			}
-			else
-			{
-				help_file_structs_array[i][callback_id] = get_func_id(help_file_structs_array[i][callback_name_for_filling])
-				if(help_file_structs_array[i][callback_id]<0){
+			delete_file(help_file_structs_array[i][file_path])
+		}
+		// Write as binary so if created on windows server the motd won't display double spaced
+		extraHelpFile = fopen(help_file_structs_array[i][file_path], "wb")
+		if ( !extraHelpFile ) {
+			log_amx("Failed to create %s, please verify file/folder permissions",help_file_structs_array[i][file_path])
+			
+		}
+		else
+		{
+			help_file_structs_array[i][callback_id] = get_func_id(help_file_structs_array[i][callback_name_for_filling])
+			if(help_file_structs_array[i][callback_id]<0){
 
-					
-					fclose(extraHelpFile)
-					continue
-				}
 				
-				fputs(extraHelpFile, "<!DOCTYPE html><html><head>")
-				fputs(extraHelpFile, "<base href=^"")
-				fputs(extraHelpFile, HELP_FILE_URL_BASE)
-				fputs(extraHelpFile, "^"><style type=^"text/css^">pre{color:#FFB000;}body{background:#000000;margin-left:8px;margin-top:0px;}</style></head><body><pre>")
-
-
-				callfunc_begin_i(help_file_structs_array[i][callback_id])
-				callfunc_push_int(extraHelpFile)
-				callfunc_end()
-
-
-
-				new iprev = (i-1),
-					inext = (i+1)
-
-				if(iprev >= 0){
-
-					fputs(extraHelpFile, "<a href=^"./")
-					fputs(extraHelpFile, help_file_structs_array[iprev][file_name])
-					fputs(extraHelpFile, "^">Previous extra help file entry</a>^n")
-				}
-				if(inext < NUM_OF_EXTRA_HELP_FILES){
-
-					fputs(extraHelpFile, "<a href=^"./")
-					fputs(extraHelpFile, help_file_structs_array[inext][file_name])
-					fputs(extraHelpFile, "^">Next extra help file entry</a>^n")
-				}
-
-				fputs(extraHelpFile, "</pre></body></html>")
-
 				fclose(extraHelpFile)
-
-				help_file_structs_array[i][validated] = true
+				continue
 			}
 			
-		
-		}
-		else{
+			fputs(extraHelpFile, "<!DOCTYPE html><html><head>")
+			fputs(extraHelpFile, "<base href=^"")
+			fputs(extraHelpFile, downloadurl_buff)
+			fputs(extraHelpFile, "^"><style type=^"text/css^">pre{color:#FFB000;}body{background:#000000;margin-left:8px;margin-top:0px;}</style></head><body><pre>")
+
+
+			callfunc_begin_i(help_file_structs_array[i][callback_id])
+			callfunc_push_int(extraHelpFile)
+			callfunc_end()
+
+
+
+			new iprev = (i-1),
+				inext = (i+1)
+
+			if(iprev >= 0){
+
+				fputs(extraHelpFile, "<a href=^"./")
+				fputs(extraHelpFile, help_file_structs_array[iprev][file_name])
+				fputs(extraHelpFile, "^">Previous extra help file entry</a>^n")
+			}
+			if(inext < NUM_OF_EXTRA_HELP_FILES){
+
+				fputs(extraHelpFile, "<a href=^"./")
+				fputs(extraHelpFile, help_file_structs_array[inext][file_name])
+				fputs(extraHelpFile, "^">Next extra help file entry</a>^n")
+			}
+
+			fputs(extraHelpFile, "</pre></body></html>")
+
+			fclose(extraHelpFile)
 
 			help_file_structs_array[i][validated] = true
 		}
+		
+		help_file_structs_array[i][validated] = true
 
+	
 	}
+
 }
 public plugin_cfg(){
 
@@ -293,6 +330,27 @@ public plugin_natives(){
 
 public _prepare_shero_aux_lib_pt6(iPlugins, iParams){
 	
+	
+	get_configsdir(configs_directory, charsmax(configs_directory))
+
+	get_pcvar_string(pcvar_download_url, downloadurl_buff_base, charsmax(downloadurl_buff_base))
+	formatex(full_shero_extra_help_directory, charsmax(full_shero_extra_help_directory),"%s%s", configs_directory,help_file_dir_name)
+
+	formatex(downloadurl_buff, charsmax(downloadurl_buff), "%s%s", downloadurl_buff_base,full_shero_extra_help_directory)
+	
+	if(DEBUG>0){
+	
+		server_print("[SH Extra Help]: The obtained sv_downloadurl is: %s^n",
+									downloadurl_buff_base)
+
+		server_print("And the url_base for extra help files is: %s^n",
+									downloadurl_buff)
+
+		server_print("[SH Extra Help]: The base directory for these files is: %s^n",
+									full_shero_extra_help_directory)
+	
+	}
+
 	setupHelpMotds()
 	server_print("%s innited!^n",PLUGIN)
 }

@@ -187,7 +187,7 @@ public swat_damage(id, idinflictor, attacker, Float:damage, damagebits)
 			sh_extra_damage(id, attacker, floatround(extraDamage),
 											the_hitpoint,
 											_,_,_,_,_,
-											SH_NEW_DMG_BLEED,
+											SH_NEW_DMG_SUPER_MELEE,
 											tactical_knife_weapon_id)
 		}
 	}

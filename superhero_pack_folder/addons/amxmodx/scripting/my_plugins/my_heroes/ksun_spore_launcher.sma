@@ -244,9 +244,9 @@ if(!is_user_alive(id)||!sh_get_user_has_hero(id,gHeroID)){
 	
 	return
 }
-new material[128]
-new health[128]	
-new launcher = create_entity( "func_breakable" );
+static material[128]
+static launcher;
+launcher = create_entity( "func_breakable" );
 
 if (!is_valid_ent(launcher)) {
 	
@@ -258,21 +258,21 @@ if (!is_valid_ent(launcher)) {
 
 g_player_launcher[id]=launcher
 
-new Float:b_orig[3]
+static Float:b_orig[3]
 
-new originplayer[3], originlook[3], aimvec[3]
+static originplayer[3], originlook[3], aimvec[3]
 
 get_user_origin(id, originplayer)
 get_user_origin(id, originlook, 2)
 
 
-new distance[2]
+static distance[2]
 
 distance[0] = originlook[0]-originplayer[0]
 distance[1] = originlook[1]-originplayer[1]
 
 
-new unitsinfront = 80
+static unitsinfront = 80
 
 aimvec[0]=originplayer[0]+(unitsinfront*distance[0])/sqroot(distance[0]*distance[0]+distance[1]*distance[1])
 aimvec[1]=originplayer[1]+(unitsinfront*distance[1])/sqroot(distance[0]*distance[0]+distance[1]*distance[1])
@@ -287,10 +287,8 @@ entity_set_string(launcher, EV_SZ_classname, LAUNCHER_CLASSNAME)
 
 entity_set_model(launcher, KSUN_SPORE_MDL)
 
-float_to_str(LAUNCHER_DEAD_HP+ cvar_val(float, pcvar_ksun_launcher_base_health),health,127)
-num_to_str(2,material,127)
+num_to_str(_:MAT_FLESH,material,charsmax(material))
 DispatchKeyValue( launcher, "material", material );
-DispatchKeyValue( launcher, "health", health );
 
 
 set_pev(launcher, pev_health, LAUNCHER_DEAD_HP + cvar_val(float, pcvar_ksun_launcher_base_health))

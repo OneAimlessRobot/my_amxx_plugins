@@ -304,7 +304,7 @@ public Komak_hits_increase_rpm(id, idinflictor, attacker, Float:damage, damagebi
 			
 			new increment= ((this_is_a_special_weapon_damage)?2:1)
 
-			g_komak_hits[attacker]=min(g_komak_hits[attacker]+increment, max_rpm);
+			g_komak_hits[attacker]=min(g_komak_hits[attacker]+increment, max_rpm-_:(BLOW_ENGINE>0));
 		}
 		else{
 

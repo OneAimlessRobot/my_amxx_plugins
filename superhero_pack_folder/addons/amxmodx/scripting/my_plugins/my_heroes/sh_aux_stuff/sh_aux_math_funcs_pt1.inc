@@ -151,6 +151,15 @@ stock cellwise_product( Float:input_a[], Float:input_b[], Float:output[], vec_si
 	}
 	
 }
+stock cellwise_scalar_power( Float:input[], Float:exponent, Float:output[], vec_size = 3) {
+	
+	for (new i = 0; i < vec_size; i++) {
+		
+		output[i] = floatpower(input[i],expoent);
+		
+	}
+	
+}
 /*
 
 	it will multiply input_a[] by a scalar

@@ -251,7 +251,7 @@ if(weapon==KSUN_WEAPON_ID){
 	if (floatround(dmgAdded) > 0){
 		sh_extra_damage(id,attacker,floatround(dmgAdded),
 			the_hitpoint,
-			_,_,_,_,_,_,
+			_,_,_,_,_,
 			SH_NEW_DMG_DARK_ARTS,
 			custom_dmg_id_r5)
 	}

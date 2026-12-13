@@ -52,7 +52,9 @@ enum hero_property_flags_id {
 	SH_LIGHTNING_ROD_HERO,
 	SH_IS_ELDER,
 	SH_NEURODIVERGENT_HERO,
-	SH_DISGUTING_FREAK
+	SH_DISGUTING_FREAK,
+	SH_PLANT_HERO,
+	SH_SHIELD_RESTRICT_HERO
 };
 
 
@@ -235,7 +237,7 @@ enum hero_property_flags_id {
 };
 
  */
-native sh_get_hero_bit(heroID, hero_property_flags_id:the_flag_id)
+native bool:sh_get_hero_bit(heroID, hero_property_flags_id:the_flag_id)
 
 
 //superhero damages

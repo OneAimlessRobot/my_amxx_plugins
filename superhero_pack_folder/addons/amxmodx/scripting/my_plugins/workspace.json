@@ -1,0 +1,61 @@
+{
+	"folders": [
+		{
+			"path": "/home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/amxmodx/scripting"
+		},
+		{
+			"path": "/home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/amxmodx/configs"
+		},
+		{
+			"path": "../../../../all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/amxmodx/data"
+		},
+		{
+			"path": "../../../../all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/yapb"
+		}
+	],
+	"settings": {
+		"amxxpawn.language.reparseInterval": 15,
+		"amxxpawn.compiler.outputType": "path",
+		"amxxpawn.compiler.outputPath": "${workspaceRoot}/../plugins",
+		"amxxpawn.compiler.options": [
+
+		
+		],
+		"amxxpawn.compiler.executablePath": "${workspaceRoot}/my_plugins/my_heroes/amxxpc",
+		"amxxpawn.compiler.includePaths": [
+
+		
+
+
+
+
+			"${workspaceRoot}/my_plugins/my_heroes/sh_aux_stuff/",
+			"${workspaceRoot}/include/",
+			"${workspaceRoot}/my_plugins/my_includes/"
+		],
+		"amxxpawn.language.webApiLinks": false,
+		"amxxpawn.compiler.showInfoMessages": true,
+		"workbench.settings.applyToAllProfiles": [
+			"amxxpawn.compiler.outputPath",
+			"amxxpawn.compiler.executablePath",
+			"amxxpawn.compiler.includePaths",
+			"amxxpawn.compiler.outputType",
+			"amxxpawn.compiler.showInfoMessages",
+			"amxxpawn.compiler.options"
+		],
+		"editor.unicodeHighlight.nonBasicASCII": false,
+		"security.workspace.trust.untrustedFiles": "open",
+		"window.confirmSaveUntitledWorkspace": false,
+		"editor.acceptSuggestionOnEnter": "off",
+		"editor.inlineSuggest.edits.renderSideBySide": "never",
+		"workbench.startupEditor": "none",
+		"grunt.autoDetect": "on",
+		"jake.autoDetect": "on",
+		"amxxpawn.compiler.globalIncludePaths": [
+
+		
+
+
+		]
+	}
+}

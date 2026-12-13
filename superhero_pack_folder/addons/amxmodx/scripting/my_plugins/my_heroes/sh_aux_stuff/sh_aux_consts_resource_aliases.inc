@@ -27,7 +27,7 @@
 #define GENERIC_HEALTH_PICKUP_SOUND "shmod/generic_shero_sfx/health_pickup.wav"
 #define GENERIC_FIRE_EXTINGUISH_SOUND "shmod/generic_shero_sfx/fire_extinguish.wav"
 #define GENERIC_WEAPON_MODE_CHANGE "shmod/generic_shero_sfx/weapon_mode_change.wav"
-
+#define GENERIC_PAIN_SOUND "player/pl_pain2.wav"
 
 
 #define SPHERE_MODEL "models/shmod/jaqueo/shield/shield.mdl"
@@ -53,7 +53,167 @@ stock const g_burnDecalBig[3] = {43, 44, 45}
 stock const g_czero_burnDecal[5] = {53, 54, 55, 56, 57}
 stock const g_gunshot_decals_bulletholes[5] = {38,39,40,41,42}
 
+enum material_enum{
 
+	MAT_GLASS = 0,
+	MAT_WOOD,
+	MAT_METAL,
+	MAT_FLESH,
+	MAT_CINDER_BLOCK,
+	MAT_CEILING_TILE,
+	MAT_COMPUTER,
+	MAT_UNBREAKABLE_GLASS,
+	MAT_ROCKS,
+	MAT_NONE
+
+
+
+}
+#define IS_VALID_MATERIAL(%1) ((((%1) >=enum_zero)&&((%1)<material_enum)))
+
+stock material_sound_counts[material_enum]
+
+stock const material_names[material_enum][] = {
+
+
+  "mat_glass",
+  "mat_wood",
+  "mat_metal",
+  "mat_flesh",
+  "mat_cinder_block",
+  "mat_ceiling_plate",
+  "mat_computer",
+  "mat_unbreakable_glass",
+  "mat_rocks",
+  "mat_none"
+
+}
+stock const material_sounds[material_enum][][] = {
+
+	{
+
+    "debris/glass1.wav",
+    "debris/glass3.wav",
+    "debris/glass2.wav",
+    "debris/glass4.wav",
+    "debris/bustglass3.wav",
+    "debris/bustglass2.wav",
+    "debris/bustglass1.wav",
+	  ""
+	},
+	{
+
+    "debris/wood1.wav",
+    "debris/wood2.wav",
+    "debris/wood3.wav",
+    "debris/wood4.wav",
+    "debris/bustcrate1.wav",
+    "debris/bustcrate2.wav",
+    "debris/bustcrate3.wav",
+	  ""
+	},
+	{
+
+    "debris/metal1.wav",
+    "debris/metal2.wav",
+    "debris/metal3.wav",
+    "debris/metal4.wav",
+    "debris/metal5.wav",
+    "debris/metal6.wav",
+    "debris/bustmetal1.wav",
+    ""
+	},
+	{
+
+    "debris/concrete1.wav",
+    "debris/concrete2.wav",
+    "debris/concrete3.wav",
+    "debris/bustconcrete1.wav",
+    "debris/bustconcrete2.wav",
+	  ""
+	},
+	{
+
+
+    "debris/bustceiling.wav",
+	  ""
+	},
+	{
+
+
+
+	""
+	},
+	{
+
+
+
+	""
+	},
+	{
+
+
+
+	""
+	},
+	{
+
+
+
+	""
+	}
+
+
+
+
+}
+stock precache_material(material_enum:the_mat, bool:debug_value=false){
+
+    static bool:is_valid_material_here;
+
+    is_valid_material_here = IS_VALID_MATERIAL(the_mat)
+
+
+    if(debug_value){
+
+      is_valid_material_here
+                  ?
+        
+        server_print("We are precaching the material: %s^n",material_names[the_mat])
+                  :
+
+        server_print("Invalid material (%d) at material precaching function! Wont precache...",_:the_mat)
+          
+
+    }
+
+    if(!is_valid_material_here){
+
+      return
+    }
+
+
+    static material_buff[128]
+
+
+    static dummy;
+
+    num_to_str(_:the_mat,material_buff,charsmax(material_buff))
+
+    dummy = create_entity("func_breakable")
+
+    if (pev_valid(dummy))
+    {
+        set_kvd(0, KV_ClassName, "func_breakable");
+        set_kvd(0, KV_KeyName, "material");
+        set_kvd(0, KV_Value, material_buff);
+        set_kvd(0, KV_fHandled, 0);
+        dllfunc(DLLFunc_KeyValue, dummy, 0);
+        
+        dllfunc(DLLFunc_Spawn, dummy);
+        engfunc(EngFunc_RemoveEntity, dummy);
+    }
+}
 enum team_model_index_ct{
 
   SAS = 0,

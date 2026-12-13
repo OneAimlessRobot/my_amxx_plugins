@@ -39,13 +39,13 @@ session_name_half_life_testing_array=("half_life_testing"
 								"0.5"
 								"3.5"
 								"1"
-								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life ; bash launch*game*sh"
+								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life ; bash launch*game*testing.sh"
 								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life"
 								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life"
 								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life"
 								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life"
-								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life ; bash launch*disp*sh"
-								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life ; bash launch*prox*sh")
+								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life ; bash launch*disp*testing.sh"
+								"pushd /home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life ; bash launch*prox*testing.sh")
 
 array_of_all_tmux_sessions=(
 					session_name_half_life_testing_array)

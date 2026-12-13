@@ -62,20 +62,20 @@ public _sh_log_custom_damage_source(iPlugin,iParams){
 
     get_string(2,short_name_arr,charsmax(short_name_arr))
     get_string(3,log_name_arr,charsmax(log_name_arr))
-    new bool:is_a_melee= bool:get_param(4)
+    new bool:is_a_melee_here= bool:get_param(4)
     new is_generic_hero=0;
-    if((hero_id<-1 )|| (hero_id >=SH_MAXHEROS+1)){
+    if((hero_id<-1 )|| (hero_id >=SH_MAXHEROS)){
         is_generic_hero=1;
         /*
         server_print("Invalid hero id %d at _sh_log_custom_damage_source!^nHero id must be between exactly %d and %d!^nGeneric damage source will be logged^n",hero_id,-1,SH_MAXHEROS-1)
         */
     }
-    new wpn_id=custom_weapon_add(is_generic_hero?generic_dmg_source_name:short_name_arr, is_generic_hero?generic_dmg_source_is_melee:is_a_melee, is_generic_hero?generic_dmg_source_log_name:log_name_arr)
+    new wpn_id=custom_weapon_add(is_generic_hero?(generic_dmg_source_name):short_name_arr, _:(is_generic_hero?(generic_dmg_source_is_melee):is_a_melee_here), is_generic_hero?(generic_dmg_source_log_name):log_name_arr)
     if(wpn_id>0){
         sh_damage_source_arrays[wpn_id][the_hero_id] = is_generic_hero?-1:hero_id;
-        sh_damage_source_arrays[wpn_id][is_damage_source_a_melee]=is_generic_hero?generic_dmg_source_is_melee:is_a_melee;
-        copy(sh_damage_source_arrays[wpn_id][dmg_source_short_name],SAFE_BUFFER_SIZE,is_generic_hero?generic_dmg_source_name:short_name_arr)
-        copy(sh_damage_source_arrays[wpn_id][dmg_source_log_name],SAFE_BUFFER_SIZE,is_generic_hero?generic_dmg_source_log_name:log_name_arr)
+        sh_damage_source_arrays[wpn_id][is_damage_source_a_melee]=is_generic_hero?(generic_dmg_source_is_melee):is_a_melee_here;
+        copy(sh_damage_source_arrays[wpn_id][dmg_source_short_name],SAFE_BUFFER_SIZE,is_generic_hero?(generic_dmg_source_name):short_name_arr)
+        copy(sh_damage_source_arrays[wpn_id][dmg_source_log_name],SAFE_BUFFER_SIZE,is_generic_hero?(generic_dmg_source_log_name):log_name_arr)
         
     }
     else{

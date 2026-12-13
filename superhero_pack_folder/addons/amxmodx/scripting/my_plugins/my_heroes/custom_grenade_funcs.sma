@@ -49,6 +49,7 @@
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
+#include "flora_inc/flora_field.inc"
 #include "../my_include/stripweapons.inc"
 
 #define PLUGIN "Superhero custom grenades module"
@@ -1296,6 +1297,7 @@ public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gre
 		}
 
 	}
+	explosion_custom_entity(field_ent,sh_grenade_structs_arr[the_gren_type][blast_radius],30.0,FLORA_FIELD_CLASSNAME,_,explosion_sfx_show_nothing)
 
 }
 
@@ -1353,6 +1355,56 @@ public remove_fire_grenade_field_callback(field_ent,owner_ent,sh_grenade_type:th
 	if(num_deleted>0){
 
 		emit_sound(field_ent,CHAN_BODY, GENERIC_FIRE_EXTINGUISH_SOUND,
+									VOL_NORM,
+									ATTN_NORM,
+									0,
+									PITCH_NORM)
+	}
+
+
+	static entlist_2[33];
+	new numfound_2 = find_sphere_class(field_ent,FLORA_FIELD_CLASSNAME,
+					sh_grenade_structs_arr[the_gren_type][blast_radius],
+					entlist_2,
+					charsmax(entlist_2));
+	
+	static num_healed;
+
+	num_healed = 0
+
+	for( new j= 0;(j< numfound_2);j++){
+
+		new eid_2 = entlist_2[j];
+
+
+		if( !is_valid_ent(eid_2) ) continue
+		
+		//oh my days...
+		if(pev_valid(field_ent)!=2){
+
+			return
+
+		}
+		if(!ExecuteHam( Ham_FVisible,field_ent,eid_2)){
+			
+			continue
+
+		}
+		if(!(pev(eid_2,pev_flags)&FL_INGROUND2)){
+
+			
+			continue
+
+		}
+		
+		ExecuteHamB(Ham_TakeHealth, eid_2, 30.0, 0);
+		num_healed++
+	}
+
+
+	if(num_healed>0){
+
+		emit_sound(field_ent,CHAN_BODY, GENERIC_HEALTH_PICKUP_SOUND,
 									VOL_NORM,
 									ATTN_NORM,
 									0,
@@ -2640,6 +2692,8 @@ engfunc(EngFunc_PrecacheModel, LANCIRANO_P_MODEL)
 engfunc(EngFunc_PrecacheModel, LANCIRANO_PILL_MODEL)
 
 engfunc(EngFunc_PrecacheSound, GENERIC_FIRE_EXTINGUISH_SOUND)
+
+engfunc(EngFunc_PrecacheSound, GENERIC_HEALTH_PICKUP_SOUND)
 
 for(new sh_grenade_type:i=sh_grenade_type:1;i<sh_grenade_type;i++){
 	

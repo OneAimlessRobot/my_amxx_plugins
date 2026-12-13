@@ -66,6 +66,7 @@ chucky_knifespeed 720    //User speed when knife is out
 #define HeroName "Chucky"
 new bool:HasStabbedWithKnife[SH_MAXSLOTS+1]
 new bool:ChuckyPowerUsed[SH_MAXSLOTS+1]
+new bool:ChuckyHasRespawned[SH_MAXSLOTS+1]
 new CsTeams:UserTeam[SH_MAXSLOTS+1]
 new bool:BombPlanted
 new CvarCooldown, CvarKnifeMult
@@ -163,7 +164,7 @@ switch_model(id)
 		return
 	}
 
-	new clip, ammo, wpnid = get_user_weapon(id, clip, ammo)
+	new wpnid = get_user_weapon(id)
 
 	// Weapon Model change thanks to [CCC]Taz-Devil
 	if ( wpnid == CSW_KNIFE) {
@@ -255,9 +256,9 @@ public chucky_respawn(parm[])
 	if ( UserTeam[id] != cs_get_user_team(id) ) return
 
 	// Prevent respawn if Pod-Bot kills all bots when no players are alive and bomb has not been planted
-	if ( get_cvar_num("pb_autokill") && !BombPlanted )
+	if ( get_cvar_num("yb_autokill") && !BombPlanted )
 	{
-		new players[SH_MAXSLOTS], pnum
+		static players[SH_MAXSLOTS], pnum
 
 		// Check for any alive non-bots 
 		get_players(players, pnum, "ac")
@@ -273,7 +274,7 @@ public chucky_respawn(parm[])
 
 	HasStabbedWithKnife[id]=false
 	ExecuteHamB(Ham_CS_RoundRespawn, id)
-
+	ChuckyHasRespawned[id] = true
 	// Respawned by Chucky, it's ok to set cooldown now.
 	new Float:chuckyCooldown = get_pcvar_float(CvarCooldown)
 	if ( chuckyCooldown > 0.0 )

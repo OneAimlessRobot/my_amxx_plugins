@@ -493,7 +493,7 @@ public zenitsu_ele_cuerte_de_la_spada(pToucher, pTouched) {
 				MY_HIT_HEAD,
 				_,_,_,_,_,
 				SH_NEW_DMG_ENERGY_BLADE,
-				generic_super_emo,1)
+				generic_super_emo)
 
 	
 	sh_assign_id_bit(pToucher, SH_ZENITSU_HAS_STRUCK, true)

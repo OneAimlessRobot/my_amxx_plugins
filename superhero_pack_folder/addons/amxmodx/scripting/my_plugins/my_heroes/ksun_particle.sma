@@ -264,8 +264,7 @@ public spawn_spore(id){
 	
 		return 0
 	}
-	new material[128]
-	new health[128]	
+	static material[128]
 	new spore = create_entity( "func_breakable" );
 
 	if (!is_valid_ent(spore)) {
@@ -273,15 +272,15 @@ public spawn_spore(id){
 		return 0
 	}
 
-	new Float:b_orig[3]
+	static Float:b_orig[3]
 
-	new originplayer[3], originlook[3], aimvec[3]
+	static originplayer[3], originlook[3], aimvec[3]
 
 	get_user_origin(id, originplayer)
 	get_user_origin(id, originlook, 2)
 
 
-	new distance[2]
+	static distance[2]
 
 	distance[0] = originlook[0]-originplayer[0]
 	distance[1] = originlook[1]-originplayer[1]
@@ -302,10 +301,8 @@ public spawn_spore(id){
 
 	entity_set_model(spore, KSUN_SPORE_MDL)
 
-	float_to_str(SPORE_DEAD_HP+cvar_val(float, pcvar_ksun_spore_base_health),health,127)
-	num_to_str(2,material,127)
+	num_to_str(_:MAT_FLESH,material,charsmax(material))
 	DispatchKeyValue( spore, "material", material );
-	DispatchKeyValue( spore, "health", health );
 
 
 	set_pev(spore, pev_health, SPORE_DEAD_HP+cvar_val(float, pcvar_ksun_spore_base_health))
@@ -613,7 +610,7 @@ bump_spore(pToucher)
 
 //----------------------------------------------------------------------------------------------
 public plugin_precache()
-{
+{	
 	engfunc(EngFunc_PrecacheModel,KSUN_SPORE_MDL)
 	engfunc(EngFunc_PrecacheSound, SPORE_SEND_SFX)
 	engfunc(EngFunc_PrecacheSound, SPORE_TRAVEL_SFX)

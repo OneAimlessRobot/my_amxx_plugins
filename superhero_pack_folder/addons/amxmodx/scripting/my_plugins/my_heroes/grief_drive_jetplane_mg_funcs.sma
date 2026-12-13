@@ -140,9 +140,8 @@ public _spawn_jetplane_mg(iPlugins,iParams){
 	new jetplane_id=jet_get_user_jet(id)
 	
 	
-	new material[128]
-	new health[128]	
-	new Float:jetplane_orig[3]
+	static material[128]
+	static Float:jetplane_orig[3]
 	pev(jetplane_id,pev_origin,jetplane_orig)
 	new mg_id = create_entity( "func_breakable" );
 	if(!is_valid_ent(mg_id)||(mg_id <= 0)) {
@@ -156,10 +155,9 @@ public _spawn_jetplane_mg(iPlugins,iParams){
 	set_pev(mg_id, pev_solid, SOLID_TRIGGER)
 	set_pev(mg_id , pev_classname, JETPLANE_MG_CLASSNAME)
 	engfunc(EngFunc_SetModel, mg_id , P_MACHINEGUN_MODEL)
-	float_to_str(1250.0,health,127)
+	set_pev(mg_id,pev_health,1250.0)
 	num_to_str(2,material,127)
 	DispatchKeyValue(  mg_id , "material", material );
-	DispatchKeyValue(  mg_id , "health", health );
 	set_pev(mg_id,pev_rendermode,kRenderTransAlpha)
 	set_pev(mg_id,pev_renderfx,kRenderFxGlowShell)
 	new alpha=255;

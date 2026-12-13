@@ -42,7 +42,7 @@ stock bleed_task_parameters[fx_bleed_type][bleed_task_parameter_id]={
 					{0.25,5.0,0.05,0,-1,"mini bleeding",{50,16}, RED},
 					{0.25,5.0,0.1,0,-1,"bleeding",{75,16}, DEEP_RED},
 					{0.25,5.0,0.25,0,-1,"ultrableeding",{180,16}, SEVERE_RED},
-					{0.25,2.5,0.01,0,-1,"brief cut",{180,16}, PINK}
+					{0.25,2.5,0.01,0,-1,"brief cut",{30,16}, PINK}
 
 }
 

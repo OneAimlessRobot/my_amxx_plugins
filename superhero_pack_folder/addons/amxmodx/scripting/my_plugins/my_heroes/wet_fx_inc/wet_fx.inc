@@ -6,6 +6,11 @@
 #define WET_TIME 4.0
 
 
+
+
+forward sh_on_wet_start_fwd(id, attacker, Float:the_time)
+forward sh_on_wet_end_fwd(id)
+
 native sh_wet_user(id,attacker, Float:the_time = WET_TIME)
 native sh_unwet_user(id)
 

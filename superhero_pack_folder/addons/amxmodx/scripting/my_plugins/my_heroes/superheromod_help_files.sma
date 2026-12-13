@@ -4,13 +4,33 @@
 #include "sh_aux_stuff/sh_aux_consts.inc"
 #include "./superheromod_help_files_includes/superheromod_help_files.inc"
 
+#define MAX_SIZE_HTML 1900
+#define LINE_FETCH_LEN 1024
+
+static downloadurl_buff_base[128],
+	downloadurl_buff[128],
+	my_webserver_hostname[128],
+	my_webserver_subdir[128],
+	my_webserver_port;
+
+
+new pcvar_download_url,
+	pcvar_websserver_hostname,
+	pcvar_websserver_port,
+	pcvar_websserver_subdir
+
 
 #define PLUGIN "Superhero help file funcs"
 #define VERSION "1.0.0"
 #include "../my_include/my_author_header.inc"
 
-stock help_files_directory[STRLEN_FOR_FILES+1]
+
 #define help_cmd "help_of"
+
+stock help_files_directory[STRLEN_FOR_FILES+1]
+stock help_files_full_url_path[STRLEN_FOR_FILES+1]
+stock help_files_full_url[STRLEN_FOR_FILES+1]
+
 stock const config_directory_name[128]="/shero_help_files/"
 stock const default_directory_name[128]="shero_def_dir/"
 stock const default_index_name[128]="shero_no_help_found.html"
@@ -23,24 +43,49 @@ enum superhero_help_struct{
 	TITLE[STRLEN_FOR_FILES+1],
 	INDEX_NAME[STRLEN_FOR_FILES+1],
 	DIR_NAME[STRLEN_FOR_FILES+1],
-	HERO_NAME[MAX_HERO_NAME_LENGTH]
+	STYLESHEET_PATH[STRLEN_FOR_FILES+1],
+	HERO_NAME[MAX_HERO_NAME_LENGTH],
 
 };
+
+new const DEBUG = 1
 stock superhero_help_files[SH_MAXHEROS][superhero_help_struct];
 
 public plugin_init()
 {
 	// Plugin Info
 	register_plugin(PLUGIN, VERSION, AUTHOR)
+
+	pcvar_download_url = get_cvar_pointer("sv_downloadurl")
+
+
+	pcvar_websserver_hostname = create_cvar("sh_help_webserver_hostname", "lenasattic.ddns.net")
+
+
+	pcvar_websserver_port = create_cvar("sh_help_webserver_port", "11020")
+
+
+	pcvar_websserver_subdir = create_cvar("sh_help_webserver_subdir", "webcrookedstuff/cstrike_folder")
+
+
+
 	setup_configs()
 	register_clcmd("print_help_files", "print_current_help_files")
 	register_clcmd("say", "cl_say")
 
 
 }
+
 //sh_get_hero_id(string);
 
 setup_configs(){
+
+	get_pcvar_string(pcvar_websserver_hostname, my_webserver_hostname, charsmax(my_webserver_hostname))
+
+	get_pcvar_string(pcvar_websserver_subdir, my_webserver_subdir, charsmax(my_webserver_subdir))
+
+	my_webserver_port = get_pcvar_num(pcvar_websserver_port)
+
 
 	get_configsdir(help_files_directory,  charsmax(help_files_directory))
 	add(help_files_directory, charsmax(help_files_directory), config_directory_name, charsmax(config_directory_name))
@@ -50,6 +95,35 @@ setup_configs(){
 	add(default_file, charsmax(default_file), default_index_name, charsmax(default_index_name))
 	add(default_directory, charsmax(default_directory), help_files_directory, charsmax(help_files_directory))
 	add(default_directory, charsmax(default_directory), default_directory_name, charsmax(default_directory_name))
+	
+	formatex(help_files_full_url_path, charsmax(help_files_full_url_path), "%s%s",my_webserver_subdir,help_files_directory)
+
+	formatex(help_files_full_url, charsmax(help_files_full_url), "http://%s:%d%s",
+										my_webserver_hostname,
+										my_webserver_port,
+										help_files_full_url_path)
+	
+	get_pcvar_string(pcvar_download_url, downloadurl_buff_base, charsmax(downloadurl_buff_base))
+
+
+	formatex(downloadurl_buff, charsmax(downloadurl_buff), "%s%s", downloadurl_buff_base,help_files_directory)
+	
+	if(DEBUG>0){
+	
+		server_print("[SH Heroes Help]: The obtained sv_downloadurl is: %s^nAnd the url_base for our help files is: %s^n",
+									downloadurl_buff_base,
+									downloadurl_buff)
+
+		server_print("[SH Heroes Help]: The full url is: %s^n",
+									help_files_full_url)
+		server_print("[SH Heroes Help]: The full path is: %s^n",
+									help_files_full_url_path)
+
+		server_print("[SH Heroes Help]: The base directory for these files is: %s^n",
+									help_files_directory)
+	
+	}
+
 	
 	for(new i=0;i<SH_MAXHEROS;i++){
 		
@@ -151,7 +225,8 @@ public show_hero_help(id, const said[])
 	if (heroIndex<0 || heroIndex >=SH_MAXHEROS){
 		return
 	}
-	superheromod_help_show_hero_help(id, heroIndex)
+	
+	show_superhero_help_file_aux(id, heroIndex)
 }
 //----------------------------------------------------------------------------------------------
 public plugin_natives(){
@@ -163,8 +238,16 @@ public plugin_natives(){
 }
 
 public _superheromod_help_show_hero_help(iPlugins,iParams){
+	
+
 	new id=get_param(1);
 	new hero_id=get_param(2);
+
+	show_superhero_help_file_aux(id,hero_id)
+
+}
+show_superhero_help_file_aux(id,hero_id){
+
 	if(!is_user_connected(id)){
 		return
 	}
@@ -172,16 +255,60 @@ public _superheromod_help_show_hero_help(iPlugins,iParams){
 		show_motd(id, default_file, default_title)
 		return
 	}
-	show_motd(id, superhero_help_files[hero_id][INDEX_NAME],superhero_help_files[hero_id][TITLE])
 
+/*
+
+	static full_buff_for_html[MAX_SIZE_HTML],
+			tmp_line_buff[MAX_SIZE_HTML],
+			curr_written,
+			curr_read
+
+
+	full_buff_for_html[0] = 0
+	tmp_line_buff[0] = 0
+	curr_written = 0
+	curr_read = 0
+
+
+	curr_written += formatex(full_buff_for_html[curr_written],
+									charsmax(full_buff_for_html),
+									"<!DOCTYPE html>^n<html>^n<head>^n^n^n")
+
+	curr_written += formatex(full_buff_for_html[curr_written],
+									charsmax(full_buff_for_html),
+									"<base href=^"%s/%s/^"^n^n^n",
+												help_files_full_url,
+												superhero_help_files[hero_id][DIR_NAME])
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+
+<base href="http://lenasattic.ddns.net:11020/webcrookedstuff/cstrike_folder/addons/amxmodx/configs/shero_help_files/ksun_folder/">
+
+<link type="text/css" rel="stylesheet" href="./help_menu_style.css">
+</head>
+<body>
+
+
+
+*/
+
+	show_motd(id, superhero_help_files[hero_id][INDEX_NAME],superhero_help_files[hero_id][TITLE])
 
 }
 public _superheromod_help_link_hero(iPlugins,iParams){
 	new hero_id=get_param(1);
-	new dir_name[STRLEN_FOR_FILES+1]
-	new index_name[STRLEN_FOR_FILES+1]
-	new title[STRLEN_FOR_FILES+1]
-	if((hero_id<0)||(hero_id>=SH_MAXHEROS)){
+	static dir_name[STRLEN_FOR_FILES+1],
+		index_name[STRLEN_FOR_FILES+1],
+		title[STRLEN_FOR_FILES+1]
+	
+	
+	if(HERO_ID_IS_VALID(hero_id)){
 		return
 	}
 	arrayset(superhero_help_files[hero_id][INDEX_NAME],0,STRLEN_FOR_FILES)
@@ -190,7 +317,7 @@ public _superheromod_help_link_hero(iPlugins,iParams){
 			
 	arrayset(superhero_help_files[hero_id][TITLE],0,STRLEN_FOR_FILES)
 			
-	get_string(2, title, charsmax(title));
+	get_string(2, superhero_help_files[hero_id][TITLE], STRLEN_FOR_FILES-1);
 	get_string(3, dir_name, charsmax(dir_name));
 	get_string(4, index_name, charsmax(index_name));
 	add(superhero_help_files[hero_id][TITLE],STRLEN_FOR_FILES,title, charsmax(title))

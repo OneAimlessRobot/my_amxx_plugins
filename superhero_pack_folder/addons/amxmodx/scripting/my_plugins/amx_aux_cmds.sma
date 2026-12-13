@@ -134,7 +134,7 @@ public plugin_init()
 
         }
         else{
-            command_ide=array_of_commands[i][command_id]=register_concmd(
+            command_ide=array_of_commands[i][command_id]={register_con}cmd(
                             array_of_commands[i][cmd_name],
                             array_of_commands[i][cmd_callback_func],
                             array_of_commands[i][flags],

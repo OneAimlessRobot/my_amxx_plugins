@@ -62,3 +62,26 @@ stock get_entity_head_coordinates(ent_id,Float:the_coords[3]){
 
 
 }
+
+stock bool:entity_is_of_classname(ent_id, const classname_compare[]){
+
+	if(pev_valid(ent_id)!=2){
+
+		return false
+	}
+
+	if(!is_valid_ent(ent_id)){
+
+		return false
+	}
+	static classname_here[128]
+
+
+	entity_get_string(ent_id,EV_SZ_classname,classname_here,charsmax(classname_here))
+
+	return bool:equal(classname_here,classname_compare)
+
+
+
+
+}

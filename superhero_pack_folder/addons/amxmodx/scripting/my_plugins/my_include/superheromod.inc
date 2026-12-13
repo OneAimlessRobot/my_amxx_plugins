@@ -257,7 +257,11 @@ native sh_get_max_hp(id);
  */
 native sh_get_max_ap(id);
 
-native sh_get_hero_name_from_id(heroID,truncated_hero_name_buff[MAX_HERO_NAME_LENGTH])
+native bool:sh_get_hero_name_from_id(heroID,truncated_hero_name_buff[MAX_HERO_NAME_LENGTH])
+
+native bool:sh_hero_id_is_valid(heroID)
+
+native sh_get_num_registered_heroes()
 
 // it retrieves a hero id for a partial match (the first one). Optionally,
 // if succeeded, also sets the passeed to match to the exact hero name

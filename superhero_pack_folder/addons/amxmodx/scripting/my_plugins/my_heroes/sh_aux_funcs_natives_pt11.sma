@@ -18,63 +18,69 @@ enum hero_property_struct{
 
 }
 static const sh_hero_property_structs_array[hero_property_flags_id][hero_property_struct] =  {
-			{"Blood thirsty", "Heroes that manipulate blood!", 25},
+			{"Blood thirsty", "Heroes that manipulate blood!", -1},
 			
 			{"Explosive", "Heroes that create explosions", 4},
 
-			{"Sleep bender", "Heroes that can put players to sleep", 25},
+			{"Sleep bender", "Heroes that can put players to sleep", -1},
 			
-			{"Core hero", "Complex heroes with loads of features", 25},
+			{"Core hero", "Complex heroes with loads of features", -1},
 			
-			{"Invisibility", "Heroes that can become invisible", 25},
+			{"Invisibility", "Heroes that can become invisible", -1},
 			
-			{"Healing", "Heroes that heal players", 25},
+			{"Healing", "Heroes that heal players", -1},
 			
-			{"Small", "Heroes with tiny size", 25},
+			{"Small", "Heroes with tiny size", -1},
 			
-			{"Dream eater", "Heroes that feed on your dreams", 25},
+			{"Dream eater", "Heroes that feed on your dreams", -1},
 			
-			{"Annoying hero", "Heroes that are annoying", 25},
+			{"Annoying hero", "Heroes that are annoying", -1},
 			
-			{"Health cap hero", "Heroes that have a healthcap", 25},
+			{"Health cap hero", "Heroes that have a healthcap", -1},
 			
-			{"No bots hero", "Heroes unable to be picked by bots", 25},
+			{"No bots hero", "Heroes unable to be picked by bots", -1},
 			
-			{"Anti fall damage hero", "Heroes that do not take damage from falling", 25},
+			{"Anti fall damage hero", "Heroes that do not take damage from falling", -1},
 			
-			{"Anti grenades hero", "Heroes that do not take damage from vanilla HE grenades", 25},
+			{"Anti grenades hero", "Heroes that do not take damage from vanilla HE grenades", -1},
 			
-			{"Hitbox manipulating hero", "Heroes that can manipulate their own hitbox", 25},
+			{"Hitbox manipulating hero", "Heroes that can manipulate their own hitbox", -1},
 			
-			{"Respawning hero", "Heroes that respawn after dying", 25},
+			{"Respawning hero", "Heroes that respawn after dying", -1},
 			
 			{"M249 wielding hero", "Heroes that wield the M249", 1},
 			
-			{"TR45H P0W3R5 hero", "Heroes that can recycle weapons", 25},
+			{"TR45H P0W3R5 hero", "Heroes that can recycle weapons", -1},
 			
-			{"Unhealable hero", "Heroes that may not recover health", 25},
+			{"Unhealable hero", "Heroes that may not recover health", -1},
 			
-			{"Parasite hero I hate them", "I hate these heroes", 25},
+			{"Parasite hero I hate them", "I hate these heroes", -1},
 			
-			{"Fire retardant hero", "Heroes with fire resistance", 25},
+			{"Fire retardant hero", "Heroes with fire resistance", -1},
 			
-			{"Radio detector hero", "Heroes that can detect radioactivity", 25},
+			{"Radio detector hero", "Heroes that can detect radioactivity", -1},
 			
-			{"Ethereal hero", "Heroes that cannot be damaged by objects that make contact", 25},
+			{"Ethereal hero", "Heroes that cannot be damaged by objects that make contact", -1},
 			
 			{"Elemental probe hero", "A peculiar but unmixable set of heroes.^nThey all have ^"Ethereal hero^" in common", 1},
 			
-			{"Demonic hero", "They all receive extra health and armor as well as no knockback from hitscan attacks", 25},
+			{"Demonic hero", "They all receive extra health and armor as well as no knockback from hitscan attacks", -1},
 			
 			{"Passive invisibility hero", "Heroes that grant passive, rapidly changing invisibility. Equipping many would get messy", 1},
 			
-			{"Lightning rod hero", "Upon getting shocked, these heroes wont let the current spread to teammates!",25},
+			{"Lightning rod hero", "Upon getting shocked, these heroes wont let the current spread to teammates!",-1},
 
-			{"Elderly hero", "Heroes that are very old", 100},
+			{"Elderly hero", "Heroes that are very old", -1},
 
-			{"Neurodivergent hero", "For heroes that think in a different way", 110},
+			{"Neurodivergent hero", "For heroes that think in a different way", -1},
 
-			{"Disgusting freaks", "Gross...", 110}
+			{"Disgusting freaks", "Gross...", -1},
+
+
+			{"Plant heroes", "Plant logic applies to them", -1},
+
+			{"Shield restrict hero", "Shield restrict hero", -1}
+			
 }
 
 enum property_counter{
@@ -239,7 +245,13 @@ public init_fwd_ret_id:sh_hero_init_pre(id,heroID, sh_init_mode:mode){
 		return INIT_FWD_PASS
 	}
 	for(new hero_property_flags_id:i=enum_zero;i<hero_property_flags_id;i++){
+		
+		//dont take these into account. unlimited heroes allowed!
+		if(sh_hero_property_structs_array[i][number_of_times_max]<0){
+			
+			continue
 
+		}
 		if(sh_get_hero_bit(heroID,i)){
 			if(sh_player_hero_property_tracker[id][i][curr_picked_count]
 					>=
@@ -279,7 +291,7 @@ public sh_hero_init(id,heroID, sh_init_mode:mode){
 		sh_player_hero_property_tracker[id][i][tmp_bias] = 0
 	}
 	for(new hero_property_flags_id:i=enum_zero;i<hero_property_flags_id;i++){
-
+		
 		if(sh_get_hero_bit(heroID,i)){
 			switch(mode){
 

@@ -13,7 +13,7 @@
 #define gMemoryTableSize 64
 
 //Amount of heroes at a time to display in the amx_help style console listing
-#define HEROAMOUNT 25
+#define HEROAMOUNT 30
 
 //Lets includes detect if the core is loading them or a hero
 #define SHCORE
@@ -32,8 +32,8 @@
 
 new const SH_CORE_STR[] =  "SuperHero Core"
 
-#define SH_DETAILED_DESCRIPTION_SIZE 512
-#define SH_SHORT_DESCRIPTION_SIZE 120
+#define SH_DETAILED_DESCRIPTION_SIZE 128
+#define SH_SHORT_DESCRIPTION_SIZE 50
 #define SH_HERO_NAME_SIZE 25
 // Parms Are: Hero, Power Description, Help Info, Needs A Bind?, Level Available At
 enum enumHeros { hero[SH_HERO_NAME_SIZE], superpower[SH_SHORT_DESCRIPTION_SIZE], help[SH_DETAILED_DESCRIPTION_SIZE], requiresKeys, availableLevel }
@@ -53,7 +53,6 @@ new gHeroSpeedWeapons[SH_MAXHEROS][31] // array weapons of weapon's i.e. {4,30} 
 new gHeroMaxHealth[SH_MAXHEROS]
 new gHeroMinGravity[SH_MAXHEROS]
 new gHeroMaxArmor[SH_MAXHEROS]
-new bool:gHeroShieldRest[SH_MAXHEROS]
 new gHeroLevelCVAR[SH_MAXHEROS]
 new gHeroMaxDamageMult[SH_MAXHEROS][31]
 
@@ -457,8 +456,10 @@ public plugin_natives()
 	register_native("sh_set_user_xp", "_sh_set_user_xp")
 	register_native("sh_add_kill_xp", "_sh_add_kill_xp")
 	register_native("sh_get_hero_id", "_sh_get_hero_id")
-	register_native("sh_get_hero_name_from_id", "_sh_get_hero_name_from_id",0)
-	register_native("sh_get_player_save_key_on_db","_sh_get_player_save_key_on_db",0)
+	register_native("sh_get_hero_name_from_id", "_sh_get_hero_name_from_id")
+	register_native("sh_hero_id_is_valid", "_sh_hero_id_is_valid")
+	register_native("sh_get_num_registered_heroes", "_sh_get_num_registered_heroes")
+	register_native("sh_get_player_save_key_on_db","_sh_get_player_save_key_on_db")
 	register_native("sh_chat_message", "_sh_chat_message")
 	register_native("sh_debug_message", "_sh_debug_message")
 	register_native("sh_get_user_sh_maxspeed", "_sh_get_user_sh_maxspeed")
@@ -1020,13 +1021,46 @@ getHeroID(const heroName[])
 	}
 	return -1
 }
-public _sh_get_hero_name_from_id(iPlugin,iParams)
+public bool:_sh_hero_id_is_valid(iPlugin,iParams){
+
+
+	new hero_id=get_param(1)
+	return sh_hero_is_valid_aux_func(hero_id)
+
+}
+bool:sh_hero_is_valid_aux_func(hero_id){
+
+	
+	return bool:((HERO_ID_IS_VALID_CUSTOM_RANGE(hero_id,gSuperHeroCount)))
+
+}
+
+public _sh_get_num_registered_heroes(iPlugins, iParams){
+
+
+	return sh_get_num_registered_heroes_aux()
+	
+}
+public sh_get_num_registered_heroes_aux(){
+
+
+	return gSuperHeroCount
+	
+}
+public bool:_sh_get_hero_name_from_id(iPlugin,iParams)
 {
 	new hero_id=get_param(1)
 	new truncated_hero_name_buff[MAX_HERO_NAME_LENGTH]
+	
+	if(!sh_hero_is_valid_aux_func(hero_id)){
+
+		return false
+	}
 	arrayset(truncated_hero_name_buff,0,MAX_HERO_NAME_LENGTH)
 	copy(truncated_hero_name_buff,sizeof(gSuperHeros[][hero])-1,gSuperHeros[hero_id][hero])
 	set_array(2,truncated_hero_name_buff,sizeof(truncated_hero_name_buff)-1)
+
+	return true
 }
 //----------------------------------------------------------------------------------------------
 //native sh_drop_weapon(id, weaponID, bool:remove = false)
@@ -1256,7 +1290,7 @@ public _sh_set_hero_shield()
 
 	debugMsg(0, 3, "Create Hero-> HeroID: %d - Shield Restricted: %s", heroIndex, pRestricted ? "TRUE" : "FALSE")
 
-	gHeroShieldRest[heroIndex] = pRestricted ? true : false
+	sh_assign_hero_bit(heroIndex,SH_SHIELD_RESTRICT_HERO,bool:pRestricted)
 }
 //----------------------------------------------------------------------------------------------
 initHero(id, heroIndex, sh_init_mode:mode)
@@ -1270,20 +1304,22 @@ initHero(id, heroIndex, sh_init_mode:mode)
 	sh_set_user_has_hero(id,heroIndex,bool:mode)
 
 	// Reset Shield Restriction if needed for this hero
-	if ( gHeroShieldRest[heroIndex] ) {
+	static bool:is_restricted_here
+	is_restricted_here = sh_get_hero_bit(heroIndex,SH_SHIELD_RESTRICT_HERO) 
+	if ( is_restricted_here ) {
 		//If this is called by an added hero they must be restricted
 		if ( mode == SH_HERO_ADD ) {
 			Assign_BitVar(gShieldRestrictMask,id, true_for_macro);
 		}
 		else {
-			new heroIndex, bool:restricted = false
+			new heroIndex_inner, bool:restricted = false
 			new powerCount = getPowerCount(id)
 			for (new x = 1; x <= powerCount; x++ ) {
-				heroIndex = gPlayerPowers[id][x]
+				heroIndex_inner = gPlayerPowers[id][x]
 				// Test crash gaurd
-				if ( heroIndex < 0 || heroIndex >= gSuperHeroCount ) continue
+				if ( heroIndex_inner < 0 || heroIndex_inner >= gSuperHeroCount ) continue
 
-				if ( gHeroShieldRest[heroIndex] ) {
+				if ( sh_get_hero_bit(heroIndex_inner,SH_SHIELD_RESTRICT_HERO) ) {
 					restricted = true
 					break
 				}
@@ -1582,7 +1618,7 @@ getPowerCount(id)
 {
 	// I'll make this a function for now in case I want to change power mapping strategy
 	// i.e. drop a power menu
-	return max(gPlayerPowers[id][0], 0)
+	return max_macro(gPlayerPowers[id][0], 0)
 }
 //----------------------------------------------------------------------------------------------
 getBindNumber(id, heroIndex)

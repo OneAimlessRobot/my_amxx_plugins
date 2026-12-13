@@ -407,18 +407,12 @@ public plant_camera(id)
 {
 	if(!sh_get_user_has_hero(id,gHeroID)) return PLUGIN_HANDLED
 	
-	static material[128]
-	static health[128]	
 	new NewEnt = create_entity( "func_breakable" );
 	
 	if ( !NewEnt ) return PLUGIN_HANDLED
 	
-	set_pev(NewEnt, pev_classname, CAMERA_CLASSNAME)
 	engfunc(EngFunc_SetModel, NewEnt, CAMERA_WORLD_MDL)
-	float_to_str(cvar_val(float, pcvar_camera_hp)+1000.0,health,127)
-	num_to_str(2,material,127)
-	DispatchKeyValue( NewEnt, "material", material );
-	DispatchKeyValue( NewEnt, "health", health );
+	set_pev(NewEnt, pev_classname, CAMERA_CLASSNAME)
 	
 	
 	set_pev(NewEnt, pev_health, cvar_val(float, pcvar_camera_hp)+1000.0)
@@ -426,8 +420,6 @@ public plant_camera(id)
 									Float:{HALF_CAMERA_SIZE, HALF_CAMERA_SIZE, HALF_CAMERA_SIZE})
 	set_pev(NewEnt, pev_movetype, MOVETYPE_FLY) //5 = movetype_fly, No grav, but collides.
 	set_pev(NewEnt, pev_solid, SOLID_NOT)
-	set_pev(NewEnt, pev_body, 3)
-	set_pev(NewEnt, pev_sequence, 7)	// 7 = TRIPMINE_WORLD
 	set_pev(NewEnt, pev_takedamage, DAMAGE_NO)
 	set_pev(NewEnt, pev_iuser1, 0)		//0 Will be for inactive.
 	
@@ -586,6 +578,11 @@ public camera_think(ent)
 	gametime = get_gametime()
 	switch(phase){
 		case 0:{
+
+			static material[128]
+			num_to_str(_:MAT_COMPUTER,material,charsmax(material))
+			DispatchKeyValue( ent, "material", material );
+			
 			set_pev(ent, pev_iuser1, 1)
 			set_pev(ent, pev_takedamage, DAMAGE_YES)
 			set_pev(ent, pev_solid, SOLID_BBOX)
@@ -914,15 +911,10 @@ public _clear_cameras(iPlugin,iParams){
 		remove_camera(owner,true)
 		grenada = find_ent_by_class(grenada, CAMERA_CLASSNAME)
 	}
-
-	if(ham_is_on){
-		DisableHamForward(the_damage_ham_hook)
-		ham_is_on=0;
-	}
 }
 public plugin_precache()
 {
-	
+
 	engfunc(EngFunc_PrecacheModel,CAMERA_WORLD_MDL );
 	engfunc(EngFunc_PrecacheSound, CAMERA_BOOTING_SFX) 
 	engfunc(EngFunc_PrecacheSound, CAMERA_CLICK_SFX) 

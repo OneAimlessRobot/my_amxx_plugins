@@ -324,5 +324,96 @@ About the crashes every few days, idk if arkshine is right or not... but here is
 Well, as it says, you have a RAM consumption limit set on your server, and your server did go over that limit.\
 Which is not surprising, having 60hr uptime considering how shitty is GoldSrc (memory leaked, etc) is pretty suicidal. You should always fully restart your server at least each 24h, especially when you have a lot of players and big mods.
 
+Entity Material Integers
+
+
+Integer	Enum Constant	Material Type
+0	matGlass	Glass
+1	matWood	Wood
+2	matMetal	Metal
+3	matFlesh	Flesh
+4	matCinderBlock	Cinder Block
+5	matCeilingTile	Ceiling Tile
+6	matComputer	Computer
+7	matUnbreakableGlass	Unbreakable Glass
+8	matRocks	Rocks
+9	matNone	None
+
+"debris/pushbox1.wav"
+"debris/pushbox2.wav"
+"debris/pushbox3.wav"
+
+
+
+"debris/glass1.wav"
+"debris/glass3.wav"
+"debris/glass2.wav"
+"debris/glass4.wav"
+"debris/bustglass3.wav"
+"debris/bustglass2.wav"
+"debris/bustglass1.wav"
+
+
+"debris/concrete1.wav"
+"debris/concrete2.wav"
+"debris/concrete3.wav"
+"debris/bustconcrete1.wav"
+"debris/bustconcrete2.wav"
+
+
+"debris/metal1.wav"
+"debris/metal2.wav"
+"debris/metal3.wav"
+"debris/metal4.wav"
+"debris/metal5.wav"
+"debris/metal6.wav"
+"debris/bustmetal1.wav"
+
+"debris/flesh1.wav"
+"debris/flesh2.wav"
+"debris/flesh3.wav"
+"debris/flesh5.wav"
+"debris/flesh6.wav"
+"debris/flesh7.wav"
+"debris/bustflesh1.wav"
+"debris/bustflesh2.wav"
+
+
+
+"debris/wood1.wav"
+"debris/wood2.wav"
+"debris/wood3.wav"
+"debris/wood4.wav"
+"debris/bustcrate1.wav"
+"debris/bustcrate2.wav"
+"debris/bustcrate3.wav"
+
+
+"debris/bustceiling.wav"
+
+
+"debris/beamstart8.wav"
+"debris/beamstart7.wav"
+"debris/zap1.wav"
+"debris/beamstart14.wav"
+"debris/zap4.wav"
+"debris/beamstart2.wav"
+"debris/beamstart15.wav"
+"debris/zap6.wav"
+"debris/beamstart5.wav"
+"debris/beamstart11.wav"
+"debris/zap7.wav"
+"debris/bustmetal2.wav"
+"debris/zap3.wav"
+"debris/zap5.wav"
+"debris/beamstart4.wav"
+"debris/beamstart10.wav"
+"debris/zap8.wav"
+"debris/zap2.wav"
+"debris/beamstart3.wav"
+"debris/beamstart1.wav"
+"debris/beamstart6.wav"
+"debris/beamstart9.wav"
+
 
 */

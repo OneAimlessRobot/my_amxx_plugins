@@ -1,0 +1,49 @@
+/*
+
+dom 13 dez 2026 18:15:32 WET
+
+
+
+coisas para fazer:
+
+- explorar nvault
+(gestor de configs?)
+
+- cenas de superhero mod help sem navegar em arvore usando urls.
+	A navegação vai ser dentro de um programa.
+	depender de paths relativas para particionar hero help files é cumbersome.
+	Vamos usar menus e uma função que recebe o numero de sub help files de um heroi quando se regista.
+	
+	- vai existir uma diretoria raiz para todos os help files.
+	- cada heroi vai ter uma diretoria com o seu hero name lá.
+	- se a diretoria existir (ou se for criada com sucesso à primeira inicialização),
+		vão ser criados (para os indices pedidos em que não existir)
+	ficheiros com nome:
+	[hero_name]_[numero_de_parte].html
+	- style pode ser fornecido (?) ou vai ser o mesmo para todos (mais provável)
+
+	- navegar vai ser à base de menu. É criado um meno com todos os heróis que o utilizador tem equipados
+
+- Criar uma função no hero array module que devolva um array com todos os heróis que o utilizador tem
+(por ordem de index inicialmente). O numero de herois que o user tem também vai ser inicializado por referência
+
+
+
+dom 13 dez 2026 19:37:41 WET
+
+- config manager vai começar com uma memory table na ram temporária para se testar
+
+- tenho de tomar conta do extra help. Mas esse já está bom se calhar...
+	pois consigo iniciar a cadeia de "prevs" e "nexts" com relativa facilidade
+
+
+dom 13 dez 2026 21:05:13 WET
+
+
+- config manager cancelado mais uma vez.
+
+(Continuamos a ter o problema de fazer com que as configs funcionem mesmo quando a ordem de carregamento dos plugins muda)
+
+
+
+*/

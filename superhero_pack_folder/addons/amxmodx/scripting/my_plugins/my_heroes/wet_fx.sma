@@ -26,11 +26,19 @@
 
 new UNWET_TASKID = -1
 new generic_dmg_source_cleanse = -1
+
+new on_wet_start_fwd,
+	on_wet_end_fwd
 public plugin_init(){
 	
 	
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 	UNWET_TASKID=allocate_typed_task_id(player_task)
+
+
+	on_wet_start_fwd = CreateMultiForward("sh_on_wet_start_fwd",ET_CONTINUE ,FP_CELL,FP_CELL, FP_FLOAT)
+	on_wet_end_fwd = CreateMultiForward("sh_on_wet_end_fwd",ET_CONTINUE ,FP_CELL)
+
 
 }
 public plugin_cfg(){
@@ -85,6 +93,16 @@ public unwet_task(id){
 wet_user(id,attacker, Float:the_time){
 	if(!sh_is_active()||!is_user_alive(id)||!is_user_connected(attacker)||sh_get_id_bit(id, SH_IS_WET)) return
 
+
+	if (!ExecuteForward(on_wet_start_fwd, _,
+								id,
+								attacker,
+								the_time)){
+
+		server_print("Sh on sleep start forward execute error.");
+	}
+
+
 	
 	
 	if(sh_get_player_has_hero_prop(id,SH_PARASITE_HERO_I_HATE_THEM)){
@@ -102,10 +120,14 @@ wet_user(id,attacker, Float:the_time){
 		}
 
 	}
-	else if(sh_get_id_bit(id,SH_IS_BURNING)){
+	else{
+		
 
-		sh_unmolly_user(id,true)
+
+		if(sh_get_id_bit(id,SH_IS_BURNING)){
+			sh_unmolly_user(id,true)
 	
+		}
 	}
 
 
@@ -140,6 +162,13 @@ unwet_user(id){
 		remove_glow_user(id,PRIO_RENDER_EFFECT_ACTIVE,_,kRenderNormal)
 		sh_assign_id_bit(id, SH_IS_WET, false)
 	}
+
+	if (!ExecuteForward(on_wet_end_fwd, _,
+								id)){
+
+		server_print("Sh on sleep start forward execute error.");
+	}
+
 	
 }
 
