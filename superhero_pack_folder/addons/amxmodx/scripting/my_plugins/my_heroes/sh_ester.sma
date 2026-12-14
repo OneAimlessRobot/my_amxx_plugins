@@ -166,7 +166,7 @@ public plugin_init()
 
 	sh_assign_hero_bit(gHeroID,SH_SMALL_HERO, true)
 
-	superheromod_help_link_hero(gHeroID, "Ester: Help file","ester_folder/","ester_help_file.html")
+	superheromod_help_link_hero(gHeroID, 2)
 	
 	RegisterHam(Ham_TakeDamage, "player", "fw_HamTakeDamage",1,true)
 	RegisterHam(Ham_TraceAttack, "player", "fw_HamTraceAttack",_,true)

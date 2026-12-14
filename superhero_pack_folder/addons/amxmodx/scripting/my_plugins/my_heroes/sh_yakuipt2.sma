@@ -39,8 +39,8 @@ public plugin_init()
 	
 	gHeroID=shCreateHero(gHeroName, "Yakui the Maid Mk2", "NARCOTIC ARTILLERY", true, "yakui_level" )
 	
-	superheromod_help_link_hero(gHeroID, "Yakui the maid: Help file","yakui_folder/","yakui_help_file.html")
-	
+	superheromod_help_link_hero(gHeroID, 4)
+
 	sh_assign_hero_bit(gHeroID, SH_BOT_RESTRICTED, true)
 	
 	sh_assign_hero_bit(gHeroID, SH_M249_HERO, true)

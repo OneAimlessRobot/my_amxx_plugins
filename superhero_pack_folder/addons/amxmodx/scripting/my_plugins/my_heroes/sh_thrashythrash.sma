@@ -20,6 +20,7 @@
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
+#include "./superheromod_help_files_includes/superheromod_help_files.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt14.inc"
 #include "thrashy_thrash_inc/thrashy_thrash_inc.inc"
@@ -75,7 +76,7 @@ public plugin_init()
 	
 	sh_register_admin_only_hero(gHeroID,ADMIN_IMMUNITY,1,
 				"STOOOOPPPP!!!! YOURE NOT AEDMIN1111111!!!!!")
-	
+
 	sh_register_superheromod_model(gHeroID,
 								MODEL_PLAYER_CT,
 								MODEL_PLAYER_T,

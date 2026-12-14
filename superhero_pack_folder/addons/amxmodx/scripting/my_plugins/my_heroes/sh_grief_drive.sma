@@ -197,7 +197,7 @@ public plugin_init()
 				"No access was granted")
 
 
-	superheromod_help_link_hero(gHeroID, "Grief Drive: Help file","grief_drive_folder/","grief_drive_help_file.html")
+	superheromod_help_link_hero(gHeroID, 4)
 	
 	sh_register_superheromod_model(gHeroID,
 								"models/player/yanderu/yanderu.mdl",

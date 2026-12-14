@@ -95,7 +95,7 @@ salome_weapons(id)
 	if ( sh_is_active() && is_user_alive(id) && sh_get_user_has_hero(id,gHeroID) ) {
 		
 		l96_set_user_l96(id,true, salome_max_bullets)
-		give_custom_grenades(id,GREN_MARKER,6)
+		give_custom_grenades(id,GREN_MARKER,2)
 	}
 }
 

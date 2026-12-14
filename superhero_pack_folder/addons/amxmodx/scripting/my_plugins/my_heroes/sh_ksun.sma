@@ -111,7 +111,7 @@ public plugin_init()
 	sh_assign_hero_damage_bit(gHeroID,SH_NEW_DMG_DRAIN,true)
 	sh_assign_hero_damage_heal_mult(gHeroID,SH_NEW_DMG_DRAIN,0.4)
 
-	superheromod_help_link_hero(gHeroID, "ksun: Help file","ksun_folder/","ksun_help_file.html")
+	superheromod_help_link_hero(gHeroID, 3)
 	
 	custom_dmg_id_ksun_debt=
 		sh_log_custom_damage_source(gHeroID,dmg_source_name_short_ksun_debt,

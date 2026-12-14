@@ -1,11 +1,16 @@
 #include <amxmisc>
+#include <newmenus>
 #define I_WANT_BASIC_MACROS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_consts.inc"
 #include "./superheromod_help_files_includes/superheromod_help_files.inc"
 
+#define KEYS (MENU_KEY_0|MENU_KEY_2|MENU_KEY_3|MENU_KEY_4|MENU_KEY_5|MENU_KEY_6|MENU_KEY_7|MENU_KEY_8|MENU_KEY_9|MENU_BACK|MENU_EXIT)
+
 #define MAX_SIZE_HTML 1900
 #define LINE_FETCH_LEN 1024
+
+static num_registered_heroes;
 
 static downloadurl_buff_base[128],
 	downloadurl_buff[128],
@@ -28,27 +33,26 @@ new pcvar_download_url,
 #define help_cmd "help_of"
 
 stock help_files_directory[STRLEN_FOR_FILES+1]
+stock help_files_titles_directory[STRLEN_FOR_FILES+1]
+stock help_files_styles_directory[STRLEN_FOR_FILES+1]
 stock help_files_full_url_path[STRLEN_FOR_FILES+1]
 stock help_files_full_url[STRLEN_FOR_FILES+1]
 
 stock const config_directory_name[128]="/shero_help_files/"
-stock const default_directory_name[128]="shero_def_dir/"
-stock const default_index_name[128]="shero_no_help_found.html"
-stock const default_title[128]="No Help Found for the specified hero."
+stock const titles_directory_name[128]="titles/"
+stock const styles_directory_name[128]="styles/"
 
-stock default_directory[STRLEN_FOR_FILES+1]
-stock default_file[STRLEN_FOR_FILES+1]
 enum superhero_help_struct{
 
-	TITLE[STRLEN_FOR_FILES+1],
-	INDEX_NAME[STRLEN_FOR_FILES+1],
 	DIR_NAME[STRLEN_FOR_FILES+1],
 	STYLESHEET_PATH[STRLEN_FOR_FILES+1],
+	TITLES_PATH[STRLEN_FOR_FILES+1],
 	HERO_NAME[MAX_HERO_NAME_LENGTH],
+	num_of_entries
 
 };
 
-new const DEBUG = 1
+new const DEBUG = 0
 stock superhero_help_files[SH_MAXHEROS][superhero_help_struct];
 
 public plugin_init()
@@ -75,7 +79,12 @@ public plugin_init()
 
 
 }
+public plugin_cfg(){
 
+
+	num_registered_heroes = sh_get_num_registered_heroes()
+
+}
 //sh_get_hero_id(string);
 
 setup_configs(){
@@ -90,11 +99,10 @@ setup_configs(){
 	get_configsdir(help_files_directory,  charsmax(help_files_directory))
 	add(help_files_directory, charsmax(help_files_directory), config_directory_name, charsmax(config_directory_name))
 
-	add(default_file, charsmax(default_file), help_files_directory, charsmax(help_files_directory))
-	add(default_file, charsmax(default_file), default_directory_name, charsmax(default_directory_name))
-	add(default_file, charsmax(default_file), default_index_name, charsmax(default_index_name))
-	add(default_directory, charsmax(default_directory), help_files_directory, charsmax(help_files_directory))
-	add(default_directory, charsmax(default_directory), default_directory_name, charsmax(default_directory_name))
+	add(help_files_titles_directory, charsmax(help_files_titles_directory), help_files_directory, charsmax(help_files_directory))
+	add(help_files_titles_directory, charsmax(help_files_titles_directory), titles_directory_name, charsmax(titles_directory_name))
+	add(help_files_styles_directory, charsmax(help_files_styles_directory), help_files_directory, charsmax(help_files_directory))
+	add(help_files_styles_directory, charsmax(help_files_styles_directory), styles_directory_name, charsmax(styles_directory_name))
 	
 	formatex(help_files_full_url_path, charsmax(help_files_full_url_path), "%s%s",my_webserver_subdir,help_files_directory)
 
@@ -123,12 +131,6 @@ setup_configs(){
 									help_files_directory)
 	
 	}
-
-	
-	for(new i=0;i<SH_MAXHEROS;i++){
-		
-		set_hero_id_entry_to_default(i)
-	}
 	// Attempt to create directory if it does not exist
 	if ( !dir_exists(help_files_directory) ) {
 		mkdir(help_files_directory)
@@ -138,31 +140,22 @@ setup_configs(){
 			return
 		}
 	}
-	if ( !dir_exists(default_directory) ) {
-		mkdir(default_directory)
-		if ( !dir_exists(default_directory) ) {
+	if ( !dir_exists(help_files_titles_directory) ) {
+		mkdir(help_files_titles_directory)
+		if ( !dir_exists(help_files_titles_directory) ) {
 			log_error(AMX_ERR_NOTFOUND,"Directory of path %s could not be created^nEven when it doesnt exist!!!^n",
-											default_directory)
+											help_files_titles_directory)
 			return;
 		}
 	}
-	fclose(fopen(default_file, "a+"));
-	if(!file_exists(default_file)){
-		log_error(AMX_ERR_NOTFOUND,"File of path %s (THE DEFAULT OAAANNEEEEEEE!!!!!11111!!!!!1!&!&!/&!) could not be created^nEven when it doesnt exist!!!^n",
-										default_file)
-		return
+	if ( !dir_exists(help_files_styles_directory) ) {
+		mkdir(help_files_styles_directory)
+		if ( !dir_exists(help_files_styles_directory) ) {
+			log_error(AMX_ERR_NOTFOUND,"Directory of path %s could not be created^nEven when it doesnt exist!!!^n",
+											help_files_styles_directory)
+			return;
+		}
 	}
-}
-set_hero_id_entry_to_default(hero_id){
-	if((hero_id<0)||(hero_id>=SH_MAXHEROS)){
-		return;
-	}
-	arrayset(superhero_help_files[hero_id][INDEX_NAME],0,STRLEN_FOR_FILES)
-	arrayset(superhero_help_files[hero_id][DIR_NAME],0,STRLEN_FOR_FILES)
-	arrayset(superhero_help_files[hero_id][TITLE],0,STRLEN_FOR_FILES)
-	add(superhero_help_files[hero_id][INDEX_NAME],STRLEN_FOR_FILES,default_file, charsmax(default_file))
-	add(superhero_help_files[hero_id][DIR_NAME],STRLEN_FOR_FILES,default_directory, charsmax(default_directory))
-	add(superhero_help_files[hero_id][TITLE],STRLEN_FOR_FILES,default_title, charsmax(default_title))
 }
 
 public sh_on_create_hero_post(const heroID,const heroName[]){
@@ -203,6 +196,7 @@ public cl_say(id)
 
 	return PLUGIN_CONTINUE
 }
+
 //----------------------------------------------------------------------------------------------
 public show_hero_help(id, const said[])
 {
@@ -222,7 +216,7 @@ public show_hero_help(id, const said[])
 
 	heroIndex = sh_match_string_with_hero_name(id,heroName)
 
-	if (heroIndex<0 || heroIndex >=SH_MAXHEROS){
+	if (heroIndex<0 || heroIndex >=num_registered_heroes){
 		return
 	}
 	
@@ -246,40 +240,200 @@ public _superheromod_help_show_hero_help(iPlugins,iParams){
 	show_superhero_help_file_aux(id,hero_id)
 
 }
-show_superhero_help_file_aux(id,hero_id){
 
-	if(!is_user_connected(id)){
-		return
-	}
-	if((hero_id<0)||(hero_id>=SH_MAXHEROS)){
-		show_motd(id, default_file, default_title)
-		return
-	}
-
-/*
-
-	static full_buff_for_html[MAX_SIZE_HTML],
-			tmp_line_buff[MAX_SIZE_HTML],
-			curr_written,
-			curr_read
+write_into_html_buff(hero_id,full_buff_for_html[MAX_SIZE_HTML]){
+	static curr_written
 
 
 	full_buff_for_html[0] = 0
-	tmp_line_buff[0] = 0
 	curr_written = 0
-	curr_read = 0
 
 
 	curr_written += formatex(full_buff_for_html[curr_written],
-									charsmax(full_buff_for_html),
+									charsmax(full_buff_for_html)-curr_written,
 									"<!DOCTYPE html>^n<html>^n<head>^n^n^n")
 
 	curr_written += formatex(full_buff_for_html[curr_written],
-									charsmax(full_buff_for_html),
-									"<base href=^"%s/%s/^"^n^n^n",
+									charsmax(full_buff_for_html)-curr_written,
+									"<base href=^"%s%s^">^n^n^n",
 												help_files_full_url,
-												superhero_help_files[hero_id][DIR_NAME])
+												superhero_help_files[hero_id][HERO_NAME])
 
+	curr_written += formatex(full_buff_for_html[curr_written],
+									charsmax(full_buff_for_html)-curr_written,
+									"<link type=^"text/css^" rel=^"stylesheet^" href=^"./%s%s_style.css^">^n^n^n",
+											styles_directory_name,
+											superhero_help_files[hero_id][HERO_NAME])
+
+
+
+									
+	curr_written += formatex(full_buff_for_html[curr_written],
+									charsmax(full_buff_for_html)-curr_written,
+									"</head>^n^n<body>^n^n<pre>^nhello from pre^n</pre>^n^n</body>^n^n</html>")
+
+	return curr_written
+}
+write_default_style_for_hero(full_buff_for_css[MAX_SIZE_HTML]){
+	static curr_written
+
+/*
+
+
+
+
+ body {
+  background-image: url('./undermyroom.png');
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-size: 100% 100%;
+}
+
+
+*/
+	full_buff_for_css[0] = 0
+	curr_written = 0
+
+
+	curr_written += formatex(full_buff_for_css[curr_written],
+									charsmax(full_buff_for_css)-curr_written,
+					"body {^n	background-repeat: no-repeat;^n	background-image: url('../undermyroom.png');^n	background-attachment: fixed;^n	background-size: 100% 100%;^n^n}^n")
+
+	return curr_written
+}
+bool:show_superhero_help_file_aux(id,hero_id){
+
+	if(!is_user_connected(id)){
+		return false
+	}
+	if((hero_id<0)||(hero_id>=num_registered_heroes)){
+		
+		client_print(id,print_chat, "No such hero was found!")
+		
+		return false
+	}
+
+	if(superhero_help_files[hero_id][num_of_entries]<=0){
+
+		client_print(id,print_chat, "The hero named ^"%s^" has no help file entries!",superhero_help_files[hero_id][HERO_NAME])
+		return false
+
+	}
+	static title_for_menu[STRLEN_FOR_FILES]
+
+
+
+
+	formatex(title_for_menu,STRLEN_FOR_FILES, "Help of %s", superhero_help_files[hero_id][HERO_NAME])
+
+
+
+	new menuID = menu_create(title_for_menu, "sh_hero_help_submenu_handler")
+
+	static menu_item_title_string[128],
+			full_menu_item_title_string[128],
+			item_string[128]
+		
+	static bool:should_show_menu;
+	should_show_menu = false
+
+	static bool:titles_file_present;
+	
+
+	titles_file_present = (superhero_help_files[hero_id][TITLES_PATH][0]!=0) //if it was initialized, it has to exist!
+	
+	static titles_file_handle;
+
+	titles_file_handle = 0
+	if(titles_file_present){
+	
+
+		titles_file_handle = fopen(superhero_help_files[hero_id][TITLES_PATH], "r+")
+
+		if(!titles_file_handle){
+			
+			//Or maybe not...
+
+			titles_file_present=false
+
+		}
+	}
+	static curr_file_line_of_titles[128]
+
+	static curr_chars_read_for_titles;
+
+	curr_chars_read_for_titles = 0
+
+	for (new i = 0; i < superhero_help_files[hero_id][num_of_entries]; i++) {
+		
+		formatex(menu_item_title_string,STRLEN_FOR_FILES, "%s: Pt.%d", title_for_menu, i+1)
+
+
+		if(titles_file_present){
+
+			curr_chars_read_for_titles = 
+					fgets(titles_file_handle,curr_file_line_of_titles,charsmax(curr_file_line_of_titles))
+
+		}
+		formatex(menu_item_title_string,STRLEN_FOR_FILES, "%s: Pt.%d", title_for_menu, i+1)
+
+		if(titles_file_present && (curr_chars_read_for_titles>1)){
+
+			//At this stage, if we are here and we are at last line of actual titles,
+			//this should be true
+			//if we are indiscriminate, we will lose one character on the last title line.
+			static bool:we_are_last_line_and_there_is_a_title;
+
+			we_are_last_line_and_there_is_a_title = (i==(superhero_help_files[hero_id][num_of_entries]-1))
+			static decrement_to_apply;
+
+			decrement_to_apply = (we_are_last_line_and_there_is_a_title)?0:1
+			curr_file_line_of_titles[curr_chars_read_for_titles-decrement_to_apply] = 0
+
+			formatex(full_menu_item_title_string,STRLEN_FOR_FILES, "%s - %s",
+																	menu_item_title_string,
+																	curr_file_line_of_titles)
+
+
+
+		}
+		else{
+
+			formatex(full_menu_item_title_string,STRLEN_FOR_FILES, "%s",
+																menu_item_title_string)
+		}
+		
+		if(feof(titles_file_handle)){
+
+			fclose(titles_file_handle)
+			titles_file_handle = 0
+			titles_file_present = false	
+		}
+
+		bzero(item_string)
+
+		formatex(item_string,STRLEN_FOR_FILES,"%s/%s_%d.html",
+					superhero_help_files[hero_id][DIR_NAME],
+					superhero_help_files[hero_id][HERO_NAME],i)
+		
+		if(!should_show_menu){
+
+			should_show_menu = true
+
+		}
+
+		menu_additem(menuID,full_menu_item_title_string,item_string)
+
+	}
+	if(titles_file_present){
+
+		fclose(titles_file_handle)
+	}
+
+	should_show_menu?menu_display(id,menuID):menu_destroy(menuID)
+	
+/*
+									
 
 
 
@@ -298,68 +452,263 @@ show_superhero_help_file_aux(id,hero_id){
 
 */
 
-	show_motd(id, superhero_help_files[hero_id][INDEX_NAME],superhero_help_files[hero_id][TITLE])
+	//show_motd(id, superhero_help_files[hero_id][INDEX_NAME],superhero_help_files[hero_id][TITLE])
+
+	return true
+}
+public sh_hero_help_submenu_handler(id, menu, item){
+
+
+	if(item <0){
+
+		return PLUGIN_HANDLED
+	}
+
+	static item_string[128],
+			item_title[128]
+
+	menu_item_getinfo(menu, item, _,item_string,sizeof(item_string),item_title,sizeof(item_title))
+
+
+	show_motd(id, item_string, item_title)
+
+	return PLUGIN_CONTINUE
 
 }
-public _superheromod_help_link_hero(iPlugins,iParams){
-	new hero_id=get_param(1);
-	static dir_name[STRLEN_FOR_FILES+1],
-		index_name[STRLEN_FOR_FILES+1],
-		title[STRLEN_FOR_FILES+1]
-	
-	
-	if(HERO_ID_IS_VALID(hero_id)){
-		return
+public bool:_superheromod_help_link_hero(iPlugins,iParams){
+	new hero_id=get_param(1),
+		num_entries = get_param(2)
+
+
+	if(num_entries<=0){
+		if(DEBUG>0){
+			server_print("Number of entries %d seems to be invalid. canceling hero help registration^n", num_entries)
+			
+		}
+
+		return false
 	}
-	arrayset(superhero_help_files[hero_id][INDEX_NAME],0,STRLEN_FOR_FILES)
+	static index_name[STRLEN_FOR_FILES+1]
+
 	
-	arrayset(superhero_help_files[hero_id][DIR_NAME],0,STRLEN_FOR_FILES)
-			
-	arrayset(superhero_help_files[hero_id][TITLE],0,STRLEN_FOR_FILES)
-			
-	get_string(2, superhero_help_files[hero_id][TITLE], STRLEN_FOR_FILES-1);
-	get_string(3, dir_name, charsmax(dir_name));
-	get_string(4, index_name, charsmax(index_name));
-	add(superhero_help_files[hero_id][TITLE],STRLEN_FOR_FILES,title, charsmax(title))
-	add(superhero_help_files[hero_id][DIR_NAME],STRLEN_FOR_FILES,help_files_directory, charsmax(help_files_directory))
-	add(superhero_help_files[hero_id][DIR_NAME],STRLEN_FOR_FILES,dir_name, charsmax(dir_name))
-	add(superhero_help_files[hero_id][INDEX_NAME],STRLEN_FOR_FILES,help_files_directory, charsmax(help_files_directory))
-	add(superhero_help_files[hero_id][INDEX_NAME],STRLEN_FOR_FILES,dir_name, charsmax(dir_name))
-	add(superhero_help_files[hero_id][INDEX_NAME],STRLEN_FOR_FILES,index_name, charsmax(index_name))
+
 	
+	
+	if(!HERO_ID_IS_VALID(hero_id)){
+		if(DEBUG>0){
+			server_print("hero index %d seems to be invalid. canceling hero help registration^n", hero_id)
+			
+		}
+		return false
+	}
+
+
+
+	static merged;
+	merged = add(superhero_help_files[hero_id][DIR_NAME],STRLEN_FOR_FILES,help_files_directory, charsmax(help_files_directory))
+	
+	formatex(superhero_help_files[hero_id][DIR_NAME][merged],STRLEN_FOR_FILES-merged,"%s",superhero_help_files[hero_id][HERO_NAME])
+
+	formatex(superhero_help_files[hero_id][TITLES_PATH],STRLEN_FOR_FILES,"%s%s_titles.txt",
+					help_files_titles_directory,
+					superhero_help_files[hero_id][HERO_NAME])
+
+	formatex(superhero_help_files[hero_id][STYLESHEET_PATH],STRLEN_FOR_FILES,"%s%s_style.css",
+					help_files_styles_directory,
+					superhero_help_files[hero_id][HERO_NAME])
+
+	if(DEBUG>0){
+
+		server_print("We are about to create a directory with path:^n")
+
+		server_print("%s^n",superhero_help_files[hero_id][DIR_NAME])
+	}
 	if ( !dir_exists(superhero_help_files[hero_id][DIR_NAME]) ) {
 		mkdir(superhero_help_files[hero_id][DIR_NAME])
 		if ( !dir_exists(superhero_help_files[hero_id][DIR_NAME]) ) {
 			log_error(AMX_ERR_NOTFOUND,"Directory of path %s could not be created^nEven when it doesnt exist!!!^n",
 											superhero_help_files[hero_id][DIR_NAME])
-			set_hero_id_entry_to_default(hero_id)
-			return;
+			superhero_help_files[hero_id][num_of_entries] = -1
+			return false
 		}
 	}
-	if(!file_exists(superhero_help_files[hero_id][INDEX_NAME])){
+
+	static file_handle;
+
+	file_handle = 0;
+
+	if(!file_exists(superhero_help_files[hero_id][TITLES_PATH])){
+
+		file_handle = fopen(superhero_help_files[hero_id][TITLES_PATH], "w+")
+		fclose(file_handle);
+		if(!file_exists(superhero_help_files[hero_id][TITLES_PATH])){
+			log_error(AMX_ERR_NOTFOUND,"Title file of path %s could not be created^nEven when it doesnt exist!!!^n",
+											superhero_help_files[hero_id][TITLES_PATH])
+
+			superhero_help_files[hero_id][TITLES_PATH][0] = 0
+
+		}//if not existed but was created
+		else if(DEBUG){
+
+			server_print("We created a titles file for hero named %s!^n",superhero_help_files[hero_id][HERO_NAME])
+
+			server_print("The title file path is: %s^n",superhero_help_files[hero_id][TITLES_PATH])
+		}
+
+	}//if already existed
+	else if(DEBUG){
+
+		server_print("We found a titles file for hero named %s!^n",superhero_help_files[hero_id][HERO_NAME])
+
+		server_print("The title file path is: %s^n",superhero_help_files[hero_id][TITLES_PATH])
+	}
+
+	if(!file_exists(superhero_help_files[hero_id][STYLESHEET_PATH])){
+
+		file_handle = fopen(superhero_help_files[hero_id][STYLESHEET_PATH], "w+")
+		if(!file_exists(superhero_help_files[hero_id][STYLESHEET_PATH])){
+			log_error(AMX_ERR_NOTFOUND,"Style file of path %s could not be created^nEven when it doesnt exist!!!^n",
+											superhero_help_files[hero_id][STYLESHEET_PATH])
+
+			superhero_help_files[hero_id][STYLESHEET_PATH][0] = 0
+
+		}//if not existed but was created
+		else {
+			
+			static curr_read,
+				total_read
+			curr_read = 0
+			total_read = 0
+			static any:full_buff_for_css[MAX_SIZE_HTML]
+			static num_to_proceess;
+
+			num_to_proceess = write_default_style_for_hero(full_buff_for_css)
+
+
+			while((curr_read=fwrite_blocks(file_handle,full_buff_for_css[total_read],min(1024,num_to_proceess),BLOCK_CHAR))>0){
+
+				if(DEBUG){
+
+					server_print("We wrote stuff! into the css file!^n")
+				}
+
+				total_read += curr_read
+
+				if(total_read>=num_to_proceess){
+
+					break
+				}
+
+
+
+			}
+			if(DEBUG){
+
+				server_print("We created a style file for hero named %s!^n",superhero_help_files[hero_id][HERO_NAME])
+
+				server_print("The style file path is: %s^n",superhero_help_files[hero_id][STYLESHEET_PATH])
+			}
+		}
+		if(file_handle){
+
+			fclose(file_handle);
+		}
+
+	}//if already existed
+	else if(DEBUG){
+
+		server_print("We found a styles file for hero named %s!^n",superhero_help_files[hero_id][HERO_NAME])
+
+		server_print("The style file path is: %s^n",superhero_help_files[hero_id][STYLESHEET_PATH])
+	}
 	
-		fclose(fopen(superhero_help_files[hero_id][INDEX_NAME], "a+"));
-		if(!file_exists(superhero_help_files[hero_id][INDEX_NAME])){
-			log_error(AMX_ERR_NOTFOUND,"File of path %s could not be created^nEven when it doesnt exist!!!^n",
-											superhero_help_files[hero_id][INDEX_NAME]) 
-			set_hero_id_entry_to_default(hero_id)
-			return
+	for(new i=0;i<num_entries;i++){
+
+		file_handle = 0;
+		bzero(index_name)
+
+		merged = add(index_name,STRLEN_FOR_FILES,superhero_help_files[hero_id][DIR_NAME], STRLEN_FOR_FILES-1)
+		
+		formatex(index_name[merged],STRLEN_FOR_FILES-merged,"/%s_%d.html",superhero_help_files[hero_id][HERO_NAME],i)
+
+		if(DEBUG>3){
+
+			server_print("We are about to create a file with path:^n")
+
+			server_print("%s^n",index_name)
 		}
+		
+
+		if(file_exists(index_name)){
+
+			superhero_help_files[hero_id][num_of_entries]++
+
+			if(DEBUG){
+
+				server_print("%d entries found so far!^n",superhero_help_files[hero_id][num_of_entries])
+			}
+			continue
+		}
+			
+		file_handle = fopen(index_name, "w+")
+		if(!file_exists(index_name)){
+			log_error(AMX_ERR_NOTFOUND,"File of path %s could not be created^nEven when it doesnt exist!!!^n",
+											index_name)
+			
+			fclose(file_handle);
+			file_handle = 0
+			continue
+		}
+		static any:full_buff_for_html[MAX_SIZE_HTML]
+		static curr_read,
+			total_read;
+		curr_read = 0
+		total_read = 0
+		full_buff_for_html[0] = any:0
+
+		static num_to_proceess;
+		num_to_proceess = write_into_html_buff(hero_id,full_buff_for_html)
+
+
+		while((curr_read=fwrite_blocks(file_handle,full_buff_for_html[total_read],min(1024,num_to_proceess),BLOCK_CHAR))>0){
+			if(DEBUG){
+
+				server_print("We wrote stuff! into help file number %d!^n",i)
+			}
+
+			total_read += curr_read
+
+			if(total_read>=num_to_proceess){
+
+				break
+			}
+
+
+		
+		}
+
+		
+		superhero_help_files[hero_id][num_of_entries]++
+		if(DEBUG){
+
+			server_print("%d entries found so far!^n",superhero_help_files[hero_id][num_of_entries])
+		}
+
+		fclose(file_handle);
+
 	}
+	
 	/*server_print("Registered help file of hero named %s sucessfully!!!!!^n",hero_name)*/
 	/*server_print_help_file(hero_id)*/
 	
+	return true
 }
 //----------------------------------------------------------------------------------------------
 stock print_help_file(id,hero_index){
 
 		if(is_user_connected(id)){
-			console_print(id,"[SH] (Hero help files): Hero help title: %s",
-						superhero_help_files[hero_index][TITLE])
 			console_print(id,"[SH] (Hero help files): Hero help directory name: %s",
 						superhero_help_files[hero_index][DIR_NAME])
-			console_print(id,"[SH] (Hero help files): Hero help index name: %s",
-						superhero_help_files[hero_index][INDEX_NAME])
 			console_print(id,"[SH] (Hero help files): Hero name: %s",
 						superhero_help_files[hero_index][HERO_NAME])
 		}
@@ -368,12 +717,8 @@ stock print_help_file(id,hero_index){
 //----------------------------------------------------------------------------------------------
 stock server_print_help_file(hero_index){
 
-		server_print("[SH] (Hero help files): Hero help title: %s",
-					superhero_help_files[hero_index][TITLE])
 		server_print("[SH] (Hero help files): Hero help directory name: %s",
 						superhero_help_files[hero_index][DIR_NAME])
-		server_print("[SH] (Hero help files): Hero help index name: %s",
-						superhero_help_files[hero_index][INDEX_NAME])
 		server_print("[SH] (Hero help files): Hero name: %s",
 					superhero_help_files[hero_index][HERO_NAME])
 

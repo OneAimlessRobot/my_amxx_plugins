@@ -121,6 +121,7 @@ enum sh_grenade_struct{
 	my_weapon_ids:sh_grenade_weapon_classid,
 	sh_custom_color:grenade_color_num,
 	Float:blast_radius,
+	Float:field_effect_radius,
     Float:sh_grenade_throw_speed,
 	Float:min_charge_time,
 	Float:max_charge_time,
@@ -178,6 +179,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.0,
 					0.0,
 					0.0,
+					0.0,
 					9999999.0,
 					12211.0,
 					0.0,
@@ -208,6 +210,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_HEGRENADE,
 					PINK,
+					500.0,
 					500.0,
 					1200.0,
 					1.0,
@@ -240,6 +243,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					WHITE,
+					500.0,
 					500.0,
 					1200.0,
 					1.0,
@@ -274,6 +278,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					MY_CSW_SMOKEGRENADE,
 					BLUE,
 					500.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -306,6 +311,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					LTGREEN,
+					500.0,
 					500.0,
 					1200.0,
 					1.0,
@@ -340,6 +346,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					MY_CSW_FLASHBANG,
 					LTBLUE,
 					500.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -372,6 +379,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					FROZEN_BLUE,
+					500.0,
 					500.0,
 					1200.0,
 					1.0,
@@ -406,6 +414,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					MY_CSW_FLASHBANG,
 					YELLOW,
 					500.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -438,6 +447,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_HEGRENADE,
 					RED,
+					500.0,
 					500.0,
 					1200.0,
 					1.0,
@@ -472,6 +482,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					MY_CSW_HEGRENADE,
 					ORANGE,
 					500.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -504,6 +515,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_HEGRENADE,
 					BLACK,
+					500.0,
 					500.0,
 					1200.0,
 					1.0,
@@ -538,6 +550,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					MY_CSW_FLASHBANG,
 					BABY_BLUE,
 					500.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -571,6 +584,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					MY_CSW_SMOKEGRENADE,
 					CUSTOM,
 					500.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -603,6 +617,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					FX_COLOR_OFFSET(_:STUN),
+					500.0,
 					500.0,
 					1200.0,
 					1.0,
@@ -638,6 +653,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
 					500.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -671,6 +687,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
+					500.0,
 					500.0,
 					1200.0,
 					1.0,
@@ -706,6 +723,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
 					500.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -739,6 +757,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
+					500.0,
 					500.0,
 					1200.0,
 					1.0,
@@ -774,6 +793,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
 					500.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -808,6 +828,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					MY_CSW_SMOKEGRENADE,
 					BLACK,
 					500.0,
+					500.0,
 					1200.0,
 					1.0,
 					5.0,
@@ -841,6 +862,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					"",
 					MY_CSW_SMOKEGRENADE,
 					LAVENDER,
+					500.0,
 					500.0,
 					1200.0,
 					1.0,
@@ -1183,6 +1205,7 @@ bool:spawn_grenade_entity_field(grenade_id, sh_grenade_type:the_gren_type){
 	
 	entity_set_int(field_ent, EV_INT_movetype, MOVETYPE_TOSS)
 
+	entity_set_float(field_ent, EV_FL_fuser2,  sh_grenade_structs_arr[the_gren_type][field_effect_radius])
 
 	entity_set_size(  field_ent, Float:{ -30.0, -30.0, -30.0 }, Float:{ 30.0, 30.0, 30.0 } );
 
@@ -1222,10 +1245,13 @@ grenade_apply_radius_effect(entity_id,owner_entity,sh_grenade_type:the_gren_type
 
 		return
 	}
+	static Float:the_effect_radius;
+
+	the_effect_radius = entity_get_float(entity_id, EV_FL_fuser2)
 
 	static entlist[33];
 	new numfound = find_sphere_class(entity_id,"player",
-					sh_grenade_structs_arr[the_gren_type][blast_radius],
+					the_effect_radius,
 					entlist,
 					charsmax(entlist));
 
@@ -1253,10 +1279,20 @@ grenade_apply_radius_effect(entity_id,owner_entity,sh_grenade_type:the_gren_type
 }
 public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gren_type){
 
+	if(!is_valid_ent(field_ent)){
+
+		return
+	}
+
+	static Float:the_effect_radius;
+
+	the_effect_radius = entity_get_float(field_ent, EV_FL_fuser2)
+
+
 
 	static entlist[33];
 	new numfound = find_sphere_class(field_ent,EFFECT_FIELD_CLASSNAME,
-					sh_grenade_structs_arr[the_gren_type][blast_radius],
+					the_effect_radius,
 					entlist,
 					charsmax(entlist));
 
@@ -1297,7 +1333,7 @@ public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gre
 		}
 
 	}
-	explosion_custom_entity(field_ent,sh_grenade_structs_arr[the_gren_type][blast_radius],30.0,FLORA_FIELD_CLASSNAME,_,explosion_sfx_show_nothing)
+	explosion_custom_entity(field_ent,the_effect_radius,30.0,FLORA_FIELD_CLASSNAME,_,explosion_sfx_show_nothing)
 
 }
 
@@ -1305,9 +1341,20 @@ public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gre
 public remove_fire_grenade_field_callback(field_ent,owner_ent,sh_grenade_type:the_gren_type){
 
 
+	if(!is_valid_ent(field_ent)){
+
+		return
+	}
+
+	static Float:the_effect_radius;
+
+	the_effect_radius = entity_get_float(field_ent, EV_FL_fuser2)
+
+
+
 	static entlist[33];
 	new numfound = find_sphere_class(field_ent,EFFECT_FIELD_CLASSNAME,
-					sh_grenade_structs_arr[the_gren_type][blast_radius],
+					the_effect_radius,
 					entlist,
 					charsmax(entlist));
 	
@@ -1364,7 +1411,7 @@ public remove_fire_grenade_field_callback(field_ent,owner_ent,sh_grenade_type:th
 
 	static entlist_2[33];
 	new numfound_2 = find_sphere_class(field_ent,FLORA_FIELD_CLASSNAME,
-					sh_grenade_structs_arr[the_gren_type][blast_radius],
+					the_effect_radius,
 					entlist_2,
 					charsmax(entlist_2));
 	
@@ -2329,6 +2376,7 @@ gren_trail_fx(Ent,the_type)
 set_pev(Ent, pev_iuser1,0)
 set_pev(Ent, pev_iuser2,0)
 
+entity_set_float(Ent, EV_FL_fuser2, sh_grenade_structs_arr[the_type][blast_radius])
 curr_grenade_ammo[id][the_type]=max(0,curr_grenade_ammo[id][the_type]-1)
 
 if(was_user_lancirano){
@@ -2771,11 +2819,13 @@ random_fx_gren_effect_func(grenade_ent, Float:the_origin_of_expolosion[3],bool:m
 
 	the_color = FX_COLOR_OFFSET(fx_num)
 
+	static Float:the_effect_radius;
 
+	the_effect_radius = entity_get_float(grenade_ent, EV_FL_fuser2)
 
 	the_origin_of_expolosion[2] = the_origin_of_expolosion[2]+30.0
 	make_shockwave(the_origin_of_expolosion,
-				sh_grenade_structs_arr[GREN_RANDOM_FX][blast_radius]*0.5,
+				the_effect_radius*0.5,
 				LineColors[the_color],1,20,20,1)
 
 	if(make_sound&&strlen(sh_grenade_structs_arr[GREN_RANDOM_FX][sh_grenade_break_sound])>0){
@@ -2796,9 +2846,14 @@ default_neutral_effect_func(grenade_ent,sh_grenade_type:gren_type, Float:the_ori
 		return
 	}
 
+	static Float:the_effect_radius;
+
+	the_effect_radius = entity_get_float(grenade_ent, EV_FL_fuser2)
+
+
 	the_origin_of_expolosion[2] = the_origin_of_expolosion[2]+30.0
 	make_shockwave(the_origin_of_expolosion,
-				sh_grenade_structs_arr[gren_type][blast_radius]*0.5,
+				the_effect_radius*0.5,
 				LineColors[sh_grenade_structs_arr[gren_type][grenade_color_num]],1,20,20,1)
 
 	if(make_sound&&(strlen(sh_grenade_structs_arr[gren_type][sh_grenade_break_sound])>0)){
@@ -2868,13 +2923,18 @@ bool:gren_effect_neutral(grenade_ent, sh_grenade_type:gren_type, Float:the_origi
 
 		}
 		case GREN_CONC:{
+			
+			static Float:the_effect_radius;
+
+			the_effect_radius = entity_get_float(grenade_ent, EV_FL_fuser2)
+
 
 			tank_impact_shot_fx(grenade_ent,the_origin_of_expolosion,
-						floatround(0.04*sh_grenade_structs_arr[gren_type][blast_radius]),
+						floatround(0.04*the_effect_radius),
 						255,
-						0.04*sh_grenade_structs_arr[gren_type][blast_radius])
+						0.04*the_effect_radius)
 
-			explosion(-1,grenade_ent,sh_grenade_structs_arr[gren_type][blast_radius],100.0,5.0,2000.0,0,1,_,explosion_sfx_show_nothing,
+			explosion(-1,grenade_ent,the_effect_radius,100.0,5.0,2000.0,0,1,_,explosion_sfx_show_nothing,
 								_,_,_,_,_,true)
 			return false
 		}

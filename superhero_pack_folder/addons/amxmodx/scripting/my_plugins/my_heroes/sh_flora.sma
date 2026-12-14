@@ -45,7 +45,7 @@ public plugin_init()
 							"",
 							"")
 							
-	superheromod_help_link_hero(gHeroID, "Flora: Help file","flora_folder/","flora_help_file.html")
+	superheromod_help_link_hero(gHeroID, 2)
 
 	sh_assign_hero_bit(gHeroID,SH_NEURODIVERGENT_HERO,true)
 

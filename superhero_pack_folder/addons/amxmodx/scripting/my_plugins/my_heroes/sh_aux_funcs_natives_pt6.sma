@@ -64,7 +64,7 @@ new help_file_structs_array[NUM_OF_EXTRA_HELP_FILES][help_file_disk_list_node] =
 
 
 }
-new const DEBUG = 1
+new const DEBUG = 0
 
 public plugin_init(){
 	

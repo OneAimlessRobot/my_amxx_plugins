@@ -34,7 +34,7 @@ public plugin_init()
 	create_cvar("chikoi_level", "8")
 	gHeroID=shCreateHero(gHeroName, "Small maid!", "Become headshot only! But it really is headshot only! 1Shot 1Kill!", false, "chikoi_level" )
 
-	superheromod_help_link_hero(gHeroID, "Chikoi the maid: Help file","chikoi_the_maid_folder/","chikoi_help_file.html")
+	//superheromod_help_link_hero(gHeroID, "Chikoi the maid: Help file","chikoi_the_maid_folder/","chikoi_help_file.html")
 
 	RegisterHam(Ham_TraceAttack,"player","chikoi_physical_body",_,true)
 	

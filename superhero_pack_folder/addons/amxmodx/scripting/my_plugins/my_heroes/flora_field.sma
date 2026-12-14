@@ -135,7 +135,7 @@ stock health_ham_is_on=0
 stock HamHook:the_health_ham_hook;
 
 new const DEBUG = 0
-new const HEAL_DEBUG = 1
+new const HEAL_DEBUG = 0
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
