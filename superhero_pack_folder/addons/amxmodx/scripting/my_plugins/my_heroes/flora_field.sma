@@ -492,7 +492,7 @@ destroy_field(field_id,make_sound=0,planting=0, bool:start_of_round= false, bool
 	}
 	
 }
-find_next_nearest_flora_field(player_id,field_to_exclude=-1,Float:distance){
+find_next_nearest_flora_field(player_id,field_to_exclude=-1,Float:distance, bool:filter_visibility = false){
 	
 	if ( !is_user_alive(player_id)||!sh_get_user_has_hero(player_id,gHeroID) ){
 		
@@ -536,12 +536,25 @@ find_next_nearest_flora_field(player_id,field_to_exclude=-1,Float:distance){
 			}
 			
 		}
-		
-		static Float:distance_between;
-		
+		static ent_to_see,
+			Float:distance_between,
+			bool:can_see_each_other
+
+		ent_to_see = field_passed_is_valid?field_to_exclude:player_id
+
+		can_see_each_other = true
+
+		if(filter_visibility){
+			if((pev_valid(ent_to_see)!=2)||(pev_valid(field_id)!=2)){
+				
+				return -1
+			}
+			can_see_each_other = bool:(ExecuteHam(Ham_FVisible,ent_to_see,field_id))
+		}
+
 		distance_between = entity_range(field_passed_is_valid?field_to_exclude:player_id,field_id)
 		
-		if((distance_between<distance_to_contain)&&(distance_between<best_distance)){
+		if((distance_between<distance_to_contain)&&(distance_between<best_distance)&&can_see_each_other){
 			
 				best_distance=distance_between
 				best_id=field_id
@@ -1569,7 +1582,7 @@ public field_think(ent)
 		if(!is_valid_ent(ent_to_merge)){
 			
 			static test_edict;
-			test_edict = find_next_nearest_flora_field(owner,ent,0.0)
+			test_edict = find_next_nearest_flora_field(owner,ent,0.0, true)
 
 			if(is_valid_ent(test_edict)){
 				

@@ -63,7 +63,7 @@
 
 #define LANCIRANO_V_MODEL "models/shmod/heil_lancirano/v_lancirano.mdl"
 #define LANCIRANO_P_MODEL "models/shmod/heil_lancirano/p_lancirano.mdl"
-
+#define FIELD_JOIN_SFX "shmod/flora/fields/dbz_fusion_sfx.wav"
 
 #define LANCIRANO_COCK_SOUND "weapons/lancirano/lancirano_cockback.wav"
 #define LANCIRANO_SOUND "weapons/lancirano/lancirano_fire.wav"
@@ -101,7 +101,14 @@ enum cs_grenade_animation_sequences{
 
 #define USER_IS_LANCIRANO_ON_CURRENT_NADE(%1)  (user_lancirano_nades_count[(%1)][curr_user_grenade[(%1)]]>0)
 
+#define GRENADE_FIELD_DURATION_MERGE_EXTRA_MULT 1.15
+#define GRENADE_FIELD_RADIUS_MERGE_EXTRA_MULT 1.15
+#define GRENADE_FIELD_HEALTH_MERGE_EXTRA_MULT 1.15
+#define GRENADE_FIELD_RADIUS_MERGE_EXTRA_MULT 1.15
+#define GRENADE_MAX_FIELD_SIZE 7
 
+#define GRENADE_FIELD_HEALTH_BUFF 10000.0
+#define DEFAULT_FIELD_HP 1000.0
 
 enum insta_detonate_choices{
 
@@ -132,6 +139,7 @@ enum sh_grenade_struct{
 	insta_detonate_choices:should_insta_on_world,
 	bool:bot_allowed,
 	bool:create_effect_field,
+	bool:fields_are_mergeable,
 	Float:effect_field_think_period,
 	Float:effect_field_duration,
 	field_create_callback_name[50],
@@ -164,7 +172,14 @@ enum grenade_flags{
 
 }
 
+
+enum field_flags{
+
+	will_merge_with_entity_id
+
+}
 new grenade_flags_and_fields[NUM_ENTITIES][grenade_flags]
+new field_flags_and_fields[NUM_ENTITIES][field_flags]
 
 new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 
@@ -185,6 +200,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					0.0,
 					dont_insta,
 					dont_insta,
+					false,
 					false,
 					false,
 					-1.0,
@@ -222,6 +238,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					insta_always,
 					true,
 					true,
+					true,
 					0.33,
 					30.0,
 					"produce_grenade_field_create_sound_callback",
@@ -255,6 +272,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					dont_insta,
 					true,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -289,6 +307,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					dont_insta,
 					false,
 					true,
+					true,
 					10.33,
 					100.0,
 					"cause_grenade_effect_callback",
@@ -321,6 +340,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					10.0,
 					dont_insta,
 					dont_insta,
+					true,
 					true,
 					true,
 					1.0,
@@ -357,6 +377,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					insta_if_lancirano,
 					false,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -389,6 +410,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					10.0,
 					insta_if_lancirano,
 					insta_if_lancirano,
+					true,
 					true,
 					true,
 					1.0,
@@ -425,6 +447,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					insta_if_lancirano,
 					false,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -459,6 +482,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					insta_always,
 					true,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -491,6 +515,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					10.0,
 					dont_insta,
 					dont_insta,
+					true,
 					true,
 					true,
 					0.5,
@@ -527,6 +552,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					insta_if_lancirano,
 					true,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -559,6 +585,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					10.0,
 					insta_always,
 					insta_always,
+					true,
 					true,
 					true,
 					1.0,
@@ -595,6 +622,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					insta_if_lancirano,
 					true,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -629,6 +657,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					dont_insta,
 					true,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -664,6 +693,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					dont_insta,
 					false,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -699,6 +729,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					dont_insta,
 					false,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -734,6 +765,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					dont_insta,
 					false,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -769,6 +801,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					dont_insta,
 					false,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -804,6 +837,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					dont_insta,
 					false,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -839,6 +873,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					dont_insta,
 					false,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -874,6 +909,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					insta_if_lancirano,
 					false,
 					false,
+					true,
 					-1.0,
 					-1.0,
 					"",
@@ -1199,16 +1235,26 @@ bool:spawn_grenade_entity_field(grenade_id, sh_grenade_type:the_gren_type){
 
 	entity_set_int(field_ent, EV_INT_effects, LAG_MINIMIZE_MODE?0:EF_BRIGHTLIGHT)
 
+	entity_set_float(field_ent,EV_FL_scale, 1.0)
+
 	glow(field_ent,LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][0],
 				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][1],
 				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][2],255,1)
 	
 	entity_set_int(field_ent, EV_INT_movetype, MOVETYPE_TOSS)
 
+	entity_set_float(field_ent, EV_FL_health, DEFAULT_FIELD_HP)
+	entity_set_float(field_ent, EV_FL_max_health, DEFAULT_FIELD_HP)
+
 	entity_set_float(field_ent, EV_FL_fuser2,  sh_grenade_structs_arr[the_gren_type][field_effect_radius])
 
 	entity_set_size(  field_ent, Float:{ -30.0, -30.0, -30.0 }, Float:{ 30.0, 30.0, 30.0 } );
 
+	//newborn field has size 1!
+	entity_set_int(field_ent,EV_INT_iuser3, 1)
+
+	//newborn field isnt maxxed out
+	entity_set_int(field_ent,EV_INT_iuser4, 0)
 	
 	entity_set_float(field_ent, EV_FL_gravity, 6.0)
 	entity_set_int(field_ent,EV_INT_iuser1,the_gren_type)
@@ -1216,12 +1262,16 @@ bool:spawn_grenade_entity_field(grenade_id, sh_grenade_type:the_gren_type){
 	entity_set_float(field_ent, EV_FL_fuser1, sh_grenade_structs_arr[the_gren_type][effect_field_duration])
 
 	entity_get_vector(grenade_id,EV_VEC_origin,gren_origin)
-
 	gren_origin[2] += 100.0
 	entity_set_origin(field_ent,gren_origin)
 
+
+
 	drop_to_floor(field_ent);
 	
+	
+	field_flags_and_fields[field_ent][will_merge_with_entity_id] = -1
+
 	if(sh_grenade_structs_arr[the_gren_type][create_callback_id]>=0){
 
 		callfunc_begin_i(sh_grenade_structs_arr[the_gren_type][create_callback_id])
@@ -1314,12 +1364,6 @@ public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gre
 			continue
 
 		}
-		if(!(pev(eid,pev_flags)&FL_INGROUND2)){
-
-			
-			continue
-
-		}
 
 
 		static sh_grenade_type:the_gren_type_looped = enum_zero;
@@ -1378,12 +1422,6 @@ public remove_fire_grenade_field_callback(field_ent,owner_ent,sh_grenade_type:th
 			continue
 
 		}
-		if(!(pev(eid,pev_flags)&FL_INGROUND2)){
-
-			
-			continue
-
-		}
 
 
 		static sh_grenade_type:the_gren_type_looped = enum_zero;
@@ -1437,12 +1475,6 @@ public remove_fire_grenade_field_callback(field_ent,owner_ent,sh_grenade_type:th
 			continue
 
 		}
-		if(!(pev(eid_2,pev_flags)&FL_INGROUND2)){
-
-			
-			continue
-
-		}
 		
 		ExecuteHamB(Ham_TakeHealth, eid_2, 30.0, 0);
 		num_healed++
@@ -1458,6 +1490,58 @@ public remove_fire_grenade_field_callback(field_ent,owner_ent,sh_grenade_type:th
 									PITCH_NORM)
 	}
 
+}
+
+look_for_field_to_merge_with(field_ent,sh_grenade_type:the_gren_type){
+
+
+	if(!is_valid_ent(field_ent)){
+
+		return -1
+	}
+
+	static Float:the_effect_radius;
+
+	the_effect_radius = entity_get_float(field_ent, EV_FL_fuser2)
+
+
+
+	static entlist[33];
+	new numfound = find_sphere_class(field_ent,EFFECT_FIELD_CLASSNAME,
+					the_effect_radius,
+					entlist,
+					charsmax(entlist));
+	
+	for( new i= 0;(i< numfound);i++){
+
+		new eid = entlist[i];
+		if( !is_valid_ent(eid) ) continue
+		
+		//oh my days...
+		if(pev_valid(field_ent)!=2){
+
+			return -1
+
+		}
+		if(!ExecuteHam( Ham_FVisible,field_ent,eid)){
+			
+			continue
+
+		}
+
+
+		static sh_grenade_type:the_gren_type_looped = enum_zero;
+		
+		the_gren_type_looped = sh_grenade_type:entity_get_int(eid,EV_INT_iuser1)
+
+		if((eid!=field_ent)&&(the_gren_type_looped == the_gren_type)){
+
+			return eid
+		}
+
+	}
+
+	return -1
 }
 public sh_effect_field_think(field_ent){
 
@@ -1562,9 +1646,53 @@ public sh_effect_field_think(field_ent){
 			callfunc_end()
 
 		}
-	}
-	if(DEBUG){
-		draw_bbox(field_ent,0)
+
+		if(DEBUG){
+			draw_bbox(field_ent,0)
+		}
+		
+		//is field maxxed out yet
+		static bool:is_maxxed_out;
+
+		is_maxxed_out = ((entity_get_int(field_ent,EV_INT_iuser4))>0)
+		
+		if(sh_grenade_structs_arr[the_gren_type][fields_are_mergeable]&&!is_maxxed_out){
+			if(!is_valid_ent(field_flags_and_fields[field_ent][will_merge_with_entity_id])){
+
+				static the_ent_we_could_merge_with;
+				
+				the_ent_we_could_merge_with = look_for_field_to_merge_with(field_ent,the_gren_type)
+				
+				field_flags_and_fields[field_ent][will_merge_with_entity_id] = 
+						is_valid_ent(the_ent_we_could_merge_with)?(the_ent_we_could_merge_with):-1
+
+			
+			}
+			else if(!ent_about_to_die(field_flags_and_fields[field_ent][will_merge_with_entity_id])){
+
+				form_merged_fields(owner_ent,field_flags_and_fields[field_ent][will_merge_with_entity_id],field_ent)
+
+
+				emit_sound(field_ent,CHAN_WEAPON,FIELD_JOIN_SFX, VOL_NORM,ATTN_NORM,0,PITCH_NORM)
+
+				suck_in_fx(field_flags_and_fields[field_ent][will_merge_with_entity_id],0)
+
+				remove_entity_safe(field_flags_and_fields[field_ent][will_merge_with_entity_id])
+
+
+				field_flags_and_fields[field_ent][will_merge_with_entity_id] = -1
+				
+
+				entity_set_float(field_ent, EV_FL_fuser1, max_macro(0.0,remaining_time + (3.0*sh_grenade_structs_arr[the_gren_type][effect_field_think_period])))
+
+
+				entity_set_float(field_ent, EV_FL_nextthink, get_gametime() + (4.0*sh_grenade_structs_arr[the_gren_type][effect_field_think_period]))
+
+				return PLUGIN_CONTINUE
+			}
+		}
+
+		
 	}
 
 	entity_set_float(field_ent, EV_FL_fuser1, max_macro(0.0,remaining_time - sh_grenade_structs_arr[the_gren_type][effect_field_think_period]))
@@ -1788,6 +1916,212 @@ public grenade_cooldown_timer_timerstruct_task(entity_id){
 
 
 }
+
+/*
+
+	we assume field two is already fully initialized!
+
+	field one is the "new guy" and will be destroyed!
+
+*/
+form_merged_fields(id, field_one, field_two){
+
+	static bool:will_print;
+
+	will_print = bool:is_user_connected(id)
+
+	if(pev_valid(field_one)!=2){
+		
+		if(DEBUG&&will_print){
+			sh_chat_message(id,gHeroID,"Donor pdata unsafe! not merging")
+		}
+		return
+	
+	}
+	
+	if(pev_valid(field_two)!=2){
+		
+				
+		if(DEBUG&&will_print){
+			sh_chat_message(id,gHeroID,"Host pdata unsafe! not merging")
+		}
+		return
+	
+	}
+	
+	if(!is_valid_ent(field_one)){
+
+				
+		if(DEBUG&&will_print){
+			sh_chat_message(id,gHeroID,"Donor invalid! not merging")
+		}
+		return
+	}
+
+	if(!is_valid_ent(field_two)){
+
+				
+		if(DEBUG&&will_print){
+			sh_chat_message(id,gHeroID,"Host invalid! not merging")
+		}
+		return
+	}
+
+	if(ent_about_to_die(field_one)){
+
+
+				
+		if(DEBUG&&will_print){
+			sh_chat_message(id,gHeroID,"Donor about to die! not merging")
+		}
+		return
+	}
+	if(ent_about_to_die(field_two)){
+
+
+		if(DEBUG&&will_print){
+			sh_chat_message(id,gHeroID,"Host about to die! not merging")
+		}
+		return
+	}
+
+	static Float:origin_one[3],
+			Float:origin_two[3],
+			Float:ground_midpoint[3],
+			Float:field_one_time,
+			Float:field_one_radius,
+
+			Float:field_two_time,
+			Float:field_two_radius,
+
+			field_one_size,
+			field_two_size,
+
+			Float:field_one_health,
+			Float:field_two_health,
+
+			Float:field_one_max_health,
+			Float:field_two_max_health,
+
+			Float:field_one_scale,
+			Float:field_two_scale
+
+
+	field_one_time = entity_get_float(field_one,EV_FL_fuser1)
+
+	field_one_radius = entity_get_float(field_one, EV_FL_fuser2)
+
+	field_two_time = entity_get_float(field_two,EV_FL_fuser1)
+
+	field_two_radius = entity_get_float(field_two, EV_FL_fuser2)
+
+	field_one_size = entity_get_int(field_one,EV_INT_iuser3)
+
+	field_two_size = entity_get_int(field_two,EV_INT_iuser3)
+
+	field_one_scale = entity_get_float(field_one,EV_FL_scale)
+
+	field_two_scale = entity_get_float(field_two,EV_FL_scale)
+
+	
+
+
+	field_one_health = entity_get_float(field_one,EV_FL_health)-GRENADE_FIELD_HEALTH_BUFF
+
+	field_two_health = entity_get_float(field_two,EV_FL_health)-GRENADE_FIELD_HEALTH_BUFF
+
+	field_one_max_health = entity_get_float(field_one,EV_FL_max_health)-GRENADE_FIELD_HEALTH_BUFF
+
+	field_two_max_health = entity_get_float(field_two,EV_FL_max_health)-GRENADE_FIELD_HEALTH_BUFF
+
+
+
+
+
+	static Float:fl_vecminsx_one[3],
+			Float:fl_vecmaxsx_one[3],
+			Float:fl_vecminsx_two[3],
+			Float:fl_vecmaxsx_two[3],
+			Float:fl_vecminsx_final[3],
+			Float:fl_vecmaxsx_final[3]
+
+
+	entity_get_vector(field_one, EV_VEC_mins, fl_vecminsx_one)
+	entity_get_vector(field_one, EV_VEC_maxs, fl_vecmaxsx_one)
+
+	entity_get_vector(field_two, EV_VEC_mins, fl_vecminsx_two)
+	entity_get_vector(field_two, EV_VEC_maxs, fl_vecmaxsx_two)
+
+
+	add_3d_vectors(fl_vecminsx_one,fl_vecminsx_two,fl_vecminsx_final)
+	add_3d_vectors(fl_vecmaxsx_one,fl_vecmaxsx_two,fl_vecmaxsx_final)
+
+
+
+	entity_set_vector(field_two, EV_VEC_mins, fl_vecminsx_final)
+	entity_set_vector(field_two, EV_VEC_maxs, fl_vecmaxsx_final)
+
+	entity_get_vector(field_one, EV_VEC_origin, origin_one)
+	entity_get_vector(field_two, EV_VEC_origin, origin_two)
+
+	add_3d_vectors(origin_two,origin_one,ground_midpoint)
+
+	multiply_3d_vector_by_scalar(ground_midpoint,0.5,ground_midpoint)
+	
+	static Float:new_time,
+			Float:new_radius,
+			Float:new_core_hp,
+			Float:new_core_max_hp,
+			Float:new_core_scale
+
+
+
+	new_core_hp = (square_cube_law_inc(field_one_health,field_two_health)*GRENADE_FIELD_HEALTH_MERGE_EXTRA_MULT)+GRENADE_FIELD_HEALTH_BUFF
+
+
+	new_core_scale = (square_cube_law_inc(field_one_scale,field_two_scale)*GRENADE_FIELD_HEALTH_MERGE_EXTRA_MULT)+GRENADE_FIELD_HEALTH_BUFF
+
+
+	new_core_max_hp = (square_cube_law_inc(field_one_max_health,field_two_max_health)*GRENADE_FIELD_HEALTH_MERGE_EXTRA_MULT)+GRENADE_FIELD_HEALTH_BUFF
+
+	new_radius = square_cube_law_inc(field_one_radius,field_two_radius)*GRENADE_FIELD_RADIUS_MERGE_EXTRA_MULT
+
+	new_time = square_cube_law_inc(field_one_time,field_two_time)*GRENADE_FIELD_DURATION_MERGE_EXTRA_MULT
+
+	entity_set_float(field_two,EV_FL_health, new_core_hp)
+	entity_set_float(field_two, EV_FL_max_health, new_core_max_hp)
+	
+	entity_set_float(field_two,EV_FL_fuser1, new_time)
+
+	entity_set_float(field_two, EV_FL_fuser2, new_radius)
+
+	entity_set_float(field_two,EV_FL_scale, new_core_scale)
+
+
+	entity_set_int(field_two,EV_INT_iuser3,field_two_size+field_one_size)
+	
+	entity_set_int(field_two,EV_INT_iuser4,(field_two_size+field_one_size)>=GRENADE_MAX_FIELD_SIZE)
+	
+	
+	if(DEBUG&&will_print){
+
+		sh_chat_message(id,gHeroID,"Donor size is: %d", field_one_size)
+		sh_chat_message(id,gHeroID,"Host size is: %d", field_two_size)
+
+	}
+	entity_set_origin(field_two, ground_midpoint)
+	
+	if(will_print){
+	
+		sh_chat_message(id,gHeroID,"This field is close to another one of the same type! A bigger one will be formed between them.")
+	
+	}
+
+
+
+
+}
+
 public grenade_charge_timer_timerstruct_task(entity_id){
 
 	if(!is_valid_ent(entity_id)){
@@ -2720,6 +3054,10 @@ public plugin_precache()
 engfunc(EngFunc_PrecacheSound,"ambience/particle_suck2.wav")
 
 engfunc(EngFunc_PrecacheSound, CUSTOM_GRENADE_BOUNCE_SOUND)
+
+engfunc(EngFunc_PrecacheSound, FIELD_JOIN_SFX)
+
+
 
 engfunc(EngFunc_PrecacheSound, THROWABLE_LAUNCH_SFX)
 
