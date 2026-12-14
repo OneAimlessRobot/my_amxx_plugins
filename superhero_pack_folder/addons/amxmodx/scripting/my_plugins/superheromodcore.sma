@@ -36,7 +36,18 @@ new const SH_CORE_STR[] =  "SuperHero Core"
 #define SH_SHORT_DESCRIPTION_SIZE 50
 #define SH_HERO_NAME_SIZE 25
 // Parms Are: Hero, Power Description, Help Info, Needs A Bind?, Level Available At
-enum enumHeros { hero[SH_HERO_NAME_SIZE], superpower[SH_SHORT_DESCRIPTION_SIZE], help[SH_DETAILED_DESCRIPTION_SIZE], requiresKeys, availableLevel }
+enum enumHeros {
+	
+	hero[SH_HERO_NAME_SIZE],
+
+	superpower[SH_SHORT_DESCRIPTION_SIZE],
+	
+	help[SH_DETAILED_DESCRIPTION_SIZE],
+	
+	requiresKeys,
+	
+	availableLevel
+}
 
 // The Big Array that holds all of the heroes, superpowers, help, and other important info
 new gSuperHeros[SH_MAXHEROS][enumHeros]
@@ -138,6 +149,9 @@ new gSHConfigDir[128], gBanFile[128], gSHConfig[128], gHelpMotd[1024]
 
 //PCVARs
 new sv_superheros, sh_adminaccess, sh_alivedrop, sh_autobalance, sh_objectivexp, sh_gore_enabled, sh_damage_minimum_gore_threshold
+
+new sv_superhero_xp_ini_file_name
+
 new sh_cmdprojector, sh_debug_messages, sh_endroundsave, sh_hsmult, sh_loadimmediate, sh_lvllimit
 new sh_botsearnxp, sh_botsminlevel,sh_botsmaxlevel
 new sh_maxbinds, sh_maxpowers, sh_menumode, sh_mercyxp, sh_mercyxpmode, sh_minlevel
@@ -252,6 +266,10 @@ public plugin_init()
 	sh_objectivexp = create_cvar("sh_objectivexp", "8")
 
 	create_cvar("sh_allow_gross_blood_spurts","0")
+
+	sv_superhero_xp_ini_file_name = create_cvar("sh_superhero_xp_ini_file_name", "superhero.ini")
+
+	
 
 	sh_cmdprojector = create_cvar("sh_cmdprojector", "1")
 	sh_endroundsave = create_cvar("sh_endroundsave", "1")
@@ -5806,15 +5824,27 @@ public plugin_end()
 //----------------------------------------------------------------------------------------------
 readINI()
 {
-	new levelINIFile[128]
-	formatex(levelINIFile, charsmax(levelINIFile), "%s/superhero.ini", gSHConfigDir)
+	static levelINIFile[128],
+			iniActualFileName[128]
+	
+	levelINIFile[0] = 0
+	
+	iniActualFileName[0] = 0
+	
+	get_pcvar_string(sv_superhero_xp_ini_file_name,iniActualFileName,charsmax(iniActualFileName))
 
-	if ( !file_exists(levelINIFile) ) createINIFile(levelINIFile)
+	formatex(levelINIFile, charsmax(levelINIFile), "%s/%s", gSHConfigDir,iniActualFileName)
+
+	if ( !file_exists(levelINIFile) ){
+	
+		createINIFile(levelINIFile)
+	
+	}
 
 	new levelsFile = fopen(levelINIFile, "rt")
 
 	if ( !levelsFile ) {
-		debugMsg(0, 0, "Failed to open superhero.ini, please verify file/folder permissions")
+		debugMsg(0, 0, "Failed to open %s, please verify file/folder permissions",iniActualFileName)
 		return
 	}
 
