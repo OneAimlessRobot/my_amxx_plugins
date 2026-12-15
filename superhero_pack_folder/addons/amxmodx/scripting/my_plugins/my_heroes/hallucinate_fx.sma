@@ -477,13 +477,6 @@ spawn_random_doll(sick_id){
 
 }
 
-public sh_round_end(){
-
-
-	remove_entity_name(DOLL_CLASSNAME)
-
-
-}
 public sh_round_new(){
 
 

@@ -194,7 +194,7 @@ public _tranq_set_user_tranq(iPlugin,iParams){
 
 }
 
-public sh_round_end(){
+public sh_round_new(){
 
 	remove_entity_name(DART_CLASSNAME)
 }

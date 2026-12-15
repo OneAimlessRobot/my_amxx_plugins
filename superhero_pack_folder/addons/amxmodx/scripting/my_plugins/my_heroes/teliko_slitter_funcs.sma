@@ -160,7 +160,7 @@ public sh_client_spawn(id)
 	
 }
 //----------------------------------------------------------------------------------------------
-public sh_round_end()
+public sh_round_new()
 {
 	if(!sh_is_active() ){
 

@@ -6,6 +6,7 @@
 #include "flora_inc/flora_global.inc"
 #include "wet_fx_inc/wet_fx.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
+#include "special_fx_inc/sh_gatling_special_fx.inc"
 #include "./superheromod_help_files_includes/superheromod_help_files.inc"
 #include "../my_include/my_author_header.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
@@ -54,6 +55,31 @@ public plugin_init()
 	
 }
 
+public sh_on_co2_start_fwd(id,attacker,Float:the_time){
+
+	
+	if ( !sh_is_active() || !is_user_alive(id)){
+	
+		return
+	}
+
+	if ( sh_get_user_has_hero(id,gHeroID) ) {
+		static bool:user_is_wet,
+				fx_id:user_curr_fx_id;
+
+		user_curr_fx_id = fx_id:(get_id_fx_num(id))
+
+		user_is_wet = sh_get_id_bit(id, SH_IS_WET)
+
+		generic_heal(id,(sh_get_id_bit(id, SH_IS_WET)?2.0:1.0)*60.0,_,_,1,_,50,1,1)
+		
+		if(!FX_ID_IS_APPLIABLE(user_curr_fx_id)&&user_is_wet&&is_user_connected(attacker)){
+			sh_effect_user_direct(id,attacker,20.0,-1,MORPHINE)
+			sh_unwet_user(id)
+		}
+	}
+
+}
 public sh_on_wet_start_fwd(id,attacker,Float:the_time){
 
 	

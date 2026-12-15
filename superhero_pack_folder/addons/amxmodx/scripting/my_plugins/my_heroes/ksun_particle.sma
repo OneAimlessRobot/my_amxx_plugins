@@ -252,7 +252,7 @@ stock clear_spores_from_player(id){
 		}
 	}
 }
-public sh_round_end(){
+public sh_round_new(){
 	
 	remove_entity_name(SPORE_CLASSNAME)
 	if(!sh_is_active()) return PLUGIN_CONTINUE

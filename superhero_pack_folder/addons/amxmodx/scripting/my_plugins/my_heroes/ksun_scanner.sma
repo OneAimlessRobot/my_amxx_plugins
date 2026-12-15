@@ -92,7 +92,7 @@ public plugin_cfg(){
 
 	gHeroID = spores_ksun_hero_id()
 }
-public sh_round_end(){
+public sh_round_new(){
 	
 	if(!sh_is_active()) return
 

@@ -4,9 +4,6 @@
 #define sh_yakui_get_set
 
 
-#define get_id_fx_num(%1)  fx_id:sh_get_id_custom_weapon_ammo_ammount((%1),SH_YAKUI_PILLGATLING_FX_NUM)
-#define set_id_fx_num(%1,%2)  sh_set_id_custom_weapon_ammo_ammount((%1),SH_YAKUI_PILLGATLING_FX_NUM,(%2))
-
 
 native yakui_get_hero_id()
 

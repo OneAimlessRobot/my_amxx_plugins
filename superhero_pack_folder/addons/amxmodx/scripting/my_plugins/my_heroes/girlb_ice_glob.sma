@@ -564,7 +564,7 @@ public player_touch( Glob, Player ) {
 	return
 }
 
-public sh_round_end(){
+public sh_round_new(){
 
     remove_entity_name(GLOB_CLASSNAME)
 }

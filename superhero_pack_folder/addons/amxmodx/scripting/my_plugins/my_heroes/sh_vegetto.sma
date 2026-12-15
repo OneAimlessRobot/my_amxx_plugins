@@ -920,7 +920,7 @@ public shake_n_stun(id)
 
 			if ( vic == id ) continue
 			// Let them know why they get shaken and stunned, except the person that leveled
-			new vegettoName[32]
+			static vegettoName[32]
 			get_user_name(id, vegettoName, 31)
 			set_hudmessage(196, 0, 0, -1.0, 0.20, 0, 0.25, 3.0, 0.0, 0.0)
 			ShowSyncHudMsg(vic,vegetto_hud_sync, "Vegetto - %s has turned Super Saiyan 4", vegettoName)
@@ -939,7 +939,8 @@ public powerup_effect(parm[])
 
 	if ( !is_user_alive(id) ) return
 
-	new Size = parm[1]
+	static Size;
+	Size = parm[1]
 	
 
 	static  Origin[3]

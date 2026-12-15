@@ -311,7 +311,7 @@ public _spear_set_user_spear(iPlugin,iParams){
 		
 	}
 }
-public sh_round_end(){
+public sh_round_new(){
 
 	remove_entity_name(SPEAR_CLASSNAME)
 

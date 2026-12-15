@@ -5,26 +5,6 @@
 
 
 
-enum fx_id{
-	FX_ID_NONE=0,
-	KILL,
-	GLOW,
-	POISON,
-	STUN,
-	RADIOACTIVE,
-	MORPHINE,
-	WEED,
-	COCAINE,
-	BLIND,
-	METYLPHENIDATE,
-	BATH,
-	LSD
-}
-
-#define FX_ID_IS_APPLIABLE(%1) (((%1)>KILL) && (%1)<fx_id)
-
-#define FX_COLOR_OFFSET(%1) (sh_custom_color-sh_custom_color:fx_id+sh_custom_color:_:%1)
-
 native sh_effect_user(id,attacker, Float:the_time,heroID)
 native fx_id:sh_gen_effect()
 native sh_effect_user_direct(id,attacker,Float:the_time,heroID,fx_id:fx_num)

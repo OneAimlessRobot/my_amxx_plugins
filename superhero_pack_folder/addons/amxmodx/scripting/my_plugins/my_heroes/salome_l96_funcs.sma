@@ -16,8 +16,6 @@
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "track_fx_inc/track_fx.inc"
-#include "special_fx_inc/sh_gatling_special_fx.inc"
-#include "special_fx_inc/sh_yakui_get_set.inc"
 #include "salome_inc/sh_salome_l96_include.inc"
 #include "salome_inc/sh_salome_general_include.inc"
 #include "../my_include/my_author_header.inc"

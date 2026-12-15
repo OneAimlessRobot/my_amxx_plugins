@@ -412,7 +412,7 @@ public fm_Think(ent)
 
 }
 //----------------------------------------------------------------------------------------------
-public sh_round_end(){
+public sh_round_new(){
 
 	new iCurrent
 	while ((iCurrent = find_ent_by_class(-1, "ICBM_missile")) > 0) {

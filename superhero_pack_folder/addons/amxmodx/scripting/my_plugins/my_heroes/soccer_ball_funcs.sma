@@ -124,7 +124,7 @@ public FwdTouchWorld( Ball, World ) {
 }
 //
 
-public sh_round_end(){
+public sh_round_new(){
 	
 	remove_entity_name(BALL_CLASSNAME)
 	

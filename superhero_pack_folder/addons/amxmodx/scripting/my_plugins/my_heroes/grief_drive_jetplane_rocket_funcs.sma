@@ -84,7 +84,7 @@ public plugin_init()
 	
 
 }
-public sh_round_end(){
+public sh_round_new(){
 
 
 	remove_entity_name(JETPLANE_ROCKET_CLASSNAME)

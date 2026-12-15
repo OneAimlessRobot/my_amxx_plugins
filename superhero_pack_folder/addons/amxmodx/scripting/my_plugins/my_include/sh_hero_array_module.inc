@@ -11,13 +11,6 @@
 * This file is provided as is (no warranties).
 */
 
-/*
-
-no return value
-
-*/
-
-
 
 
 
@@ -179,6 +172,34 @@ enum sh_custom_weapon_ids{
 
 
 };
+
+enum fx_id{
+	FX_ID_NONE=0,
+	KILL,
+	GLOW,
+	POISON,
+	STUN,
+	RADIOACTIVE,
+	MORPHINE,
+	WEED,
+	COCAINE,
+	BLIND,
+	METYLPHENIDATE,
+	BATH,
+	LSD
+}
+
+#define FX_ID_IS_APPLIABLE(%1) (((%1)>KILL) && (%1)<fx_id)
+
+#define FX_COLOR_OFFSET(%1) (sh_custom_color-sh_custom_color:fx_id+sh_custom_color:_:%1)
+
+
+
+
+#define get_id_fx_num(%1)  fx_id:sh_get_id_custom_weapon_ammo_ammount((%1),SH_YAKUI_PILLGATLING_FX_NUM)
+#define set_id_fx_num(%1,%2)  sh_set_id_custom_weapon_ammo_ammount((%1),SH_YAKUI_PILLGATLING_FX_NUM,(%2))
+
+
 
 //hero properties
 

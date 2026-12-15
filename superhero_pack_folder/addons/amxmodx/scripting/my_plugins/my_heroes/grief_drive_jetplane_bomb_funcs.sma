@@ -140,7 +140,7 @@ public CmdStart(id, uc_handle)
 	return FMRES_IGNORED;
 }
 
-public sh_round_end(){
+public sh_round_new(){
 
 		
 	remove_entity_name(JETPLANE_BOMB_CLASSNAME)

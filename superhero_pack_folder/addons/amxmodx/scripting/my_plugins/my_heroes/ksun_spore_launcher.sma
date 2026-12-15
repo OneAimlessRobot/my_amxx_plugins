@@ -63,8 +63,6 @@ public plugin_init()
 	pcvar_ksun_hold_time = create_cvar("ksun_hold_time", "5.0")
 	pcvar_ksun_launcher_base_health = create_cvar("ksun_launcher_health", "100.0" )
 	
-	register_event("SendAudio","ev_SendAudio","a","2=%!MRAD_terwin","2=%!MRAD_ctwin","2=%!MRAD_rounddraw");
-	
 	register_think(LAUNCHER_CLASSNAME, "launcher_think")
 }
 
@@ -102,12 +100,11 @@ public _get_player_launcher(iPlugins, iParms){
 	return g_player_launcher[id]
 	
 }
-public ev_SendAudio(){
+public sh_round_new(){
 	
-	if(!sh_is_active()) return PLUGIN_CONTINUE
-	
+	if(!sh_is_active()) return
+
 	remove_entity_name(LAUNCHER_CLASSNAME)
-	return PLUGIN_CONTINUE
 	
 }
 public _spores_reset_user(iPlugins, iParms){

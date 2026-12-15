@@ -1164,11 +1164,6 @@ clean_sequoia_slate(){
     remove_entity_name(SEQUOIA_BEAM_TERMINAL_ENT_CLASS)
 }
 
-public sh_round_end(){
-    
-    clean_sequoia_slate()
-
-}
 public sh_round_new(){
 
 

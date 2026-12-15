@@ -983,7 +983,7 @@ public shake_n_stun(id)
 			ShowSyncHudMsg(id, goku_hud_sync,"Goku - %s has turned Super Saiyan 4", gokuName)
 		}
 	}
-	explosion(gHeroID,id,float(cvar_val(num, pcvar_powerup_explode_radius_ssj4)),100.0,_,_,1,
+	explosion(gHeroID,id,float(cvar_val(num, pcvar_powerup_explode_radius_ssj4)),100.0,_,_,_,1,
 			_,_,_,_,_,SH_NEW_DMG_ENERGY_BLAST,100,false)
 }
 //----------------------------------------------------------------------------------------------

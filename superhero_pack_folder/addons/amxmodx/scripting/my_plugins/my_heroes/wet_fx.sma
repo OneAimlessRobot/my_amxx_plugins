@@ -94,13 +94,6 @@ wet_user(id,attacker, Float:the_time){
 	if(!sh_is_active()||!is_user_alive(id)||!is_user_connected(attacker)||sh_get_id_bit(id, SH_IS_WET)) return
 
 
-	if (!ExecuteForward(on_wet_start_fwd, _,
-								id,
-								attacker,
-								the_time)){
-
-		server_print("Sh on sleep start forward execute error.");
-	}
 
 
 	
@@ -135,6 +128,13 @@ wet_user(id,attacker, Float:the_time){
 	sh_assign_id_bit(id, SH_IS_WET, true)
 	set_damage_icon(id,2,DMG_ICON_BATTERY,LineColors[BABY_BLUE],the_time)
 	
+	if (!ExecuteForward(on_wet_start_fwd, _,
+								id,
+								attacker,
+								the_time)){
+
+		server_print("Sh on wet start forward execute error.");
+	}
 	
 	set_task(the_time,"unwet_task",id+UNWET_TASKID)
 	
@@ -161,12 +161,13 @@ unwet_user(id){
 		
 		remove_glow_user(id,PRIO_RENDER_EFFECT_ACTIVE,_,kRenderNormal)
 		sh_assign_id_bit(id, SH_IS_WET, false)
-	}
+		
+		if (!ExecuteForward(on_wet_end_fwd, _,
+									id)){
 
-	if (!ExecuteForward(on_wet_end_fwd, _,
-								id)){
+			server_print("Sh on wet end forward execute error.");
+		}
 
-		server_print("Sh on sleep start forward execute error.");
 	}
 
 	

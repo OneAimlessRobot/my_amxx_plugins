@@ -991,11 +991,6 @@ clean_zatana_slate(){
     user_floating_mode_on = 0
 }
 
-public sh_round_end(){
-    
-    clean_zatana_slate()
-
-}
 public sh_round_new(){
 
 

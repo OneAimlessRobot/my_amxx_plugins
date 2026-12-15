@@ -102,7 +102,7 @@ public plugin_cfg(){
 				0)
 }
 
-public sh_round_end(){
+public sh_round_new(){
 
 
 	remove_entity_name(JETPLANE_SHELL_CLASSNAME)
