@@ -422,7 +422,7 @@ public _gatling_set_pillgatling(iPlugin,iParams){
 }
 
 
-public sh_round_end(){
+public sh_round_new(){
 
 	remove_entity_name(PILL_CLASSNAME)
 }

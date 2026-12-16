@@ -83,7 +83,7 @@ public _gatling_set_rockets(iPlugin,iParams){
 	Assign_BitVar(gRocketsEngaged_mask,id, value_to_set)	
 }
 
-public sh_round_end(){
+public sh_round_new(){
 	remove_entity_name(ROCKET_CLASSNAME)
 
 }

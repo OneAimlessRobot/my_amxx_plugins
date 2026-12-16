@@ -163,7 +163,7 @@ public plugin_natives(){
 	
 	register_native("l96_set_user_l96","_l96_set_user_l96");
 }
-public sh_round_end(){
+public sh_round_new(){
 
 	remove_entity_name(SALOME_PROJECTILE_CLASSNAME)
 

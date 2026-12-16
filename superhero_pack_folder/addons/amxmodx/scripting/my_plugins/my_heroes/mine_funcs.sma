@@ -196,7 +196,7 @@ public plant_mine(id){
 	
 }
 
-public sh_round_end(){
+public sh_round_new(){
 
 	remove_entity_name(MINE_CLASSNAME)
 

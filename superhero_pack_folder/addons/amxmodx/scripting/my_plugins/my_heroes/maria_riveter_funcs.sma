@@ -173,7 +173,7 @@ public _riveter_set_user_riveter(iPlugin,iParams){
 
 }
 
-public sh_round_end(){
+public sh_round_new(){
 
 	remove_entity_name(MARIA_PROJECTILE_CLASSNAME)
 
