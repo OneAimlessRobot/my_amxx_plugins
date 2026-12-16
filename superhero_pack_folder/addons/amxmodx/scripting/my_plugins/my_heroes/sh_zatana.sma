@@ -859,7 +859,7 @@ public zatana_hurt_task(array[2],task_id){
 
     static Float:the_micro_stun_time; the_micro_stun_time = cvar_val(float, pcvar_pester_strike_on_strike_stun_time)
 
-    set_damage_icon(tg_id,1,
+    set_damage_icon(tg_id,dmg_icon_sfx_show,
     DMG_ICON_DROWN,
     LineColors[FX_STUN],
     the_micro_stun_time)
@@ -1047,7 +1047,7 @@ reset_zatana(id,bool:reset_floating_mode=false, bool:stun_user=false){
         new Float:stun_time = cvar_val(float, pcvar_post_attack_stun_time),
                 Float:stun_movespeed = cvar_val(float, pcvar_post_attack_stun_movespeed)
         
-        set_damage_icon(id,1,
+        set_damage_icon(id,dmg_icon_sfx_show,
             DMG_ICON_DROWN,
             LineColors[FX_STUN],
             stun_time)

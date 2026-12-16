@@ -146,14 +146,14 @@ co2_user(id, attacker, Float:the_time, Float:fire_damage_res){
 	set_render_with_color_const(id,LTGREEN,1,50,50,1,_,
 							the_time*time_to_apply_mult,_,_,kRenderNormal,PRIO_RENDER_EFFECT_ACTIVE)
 	
-	set_damage_icon(id,2,DMG_ICON_GAS,LineColors[LTGREEN],
+	set_damage_icon(id,dmg_icon_sfx_flash,DMG_ICON_GAS,LineColors[LTGREEN],
 							the_time*time_to_apply_mult)
 	
 	
 	if (!ExecuteForward(on_co2_start_fwd, _,
 								id,
 								attacker,
-								the_time)){
+								the_time*time_to_apply_mult)){
 
 		server_print("Sh on co2 start forward execute error.");
 	}
@@ -169,11 +169,9 @@ unco2_user(id){
 	remove_task(id+UNCO2_TASKID)
 	if(sh_get_id_bit(id,SH_IS_CO2)){
 
-		player_CO2_structs[id][the_damage_res] = 0.0
-		player_CO2_structs[id][who_co2ed_user] = -1
 		
 		remove_glow_user(id,PRIO_RENDER_EFFECT_ACTIVE,_,kRenderNormal)
-		set_damage_icon(id,0,DMG_ICON_GAS)
+		set_damage_icon(id,dmg_icon_sfx_hide,DMG_ICON_GAS)
 		sh_assign_id_bit(id,SH_IS_CO2,false)
 
 
@@ -183,6 +181,9 @@ unco2_user(id){
 
 			server_print("Sh on co2 end forward execute error.");
 		}
+
+		player_CO2_structs[id][the_damage_res] = 0.0
+		player_CO2_structs[id][who_co2ed_user] = -1
 	}
 	
 	

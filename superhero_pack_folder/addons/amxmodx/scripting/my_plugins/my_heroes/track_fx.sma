@@ -239,7 +239,7 @@ public track_task(any:array[NUM_INIT_TRACK_PARAMS+SH_MAXSLOTS+1],id){
 	}
 	if((array[TRACK_TASK_CURR_IT]>0)){
 		
-		set_damage_icon(id,2,DMG_ICON_RADIATION,LineColors[color_const],Float:array[TRACK_TASK_PERIOD])
+		set_damage_icon(id,dmg_icon_sfx_flash,DMG_ICON_RADIATION,LineColors[color_const],Float:array[TRACK_TASK_PERIOD])
 		array[TRACK_TASK_CURR_IT]--
 		set_task(Float:array[TRACK_TASK_PERIOD],"track_task",id+RADIOACTIVE_TASK_ID,array, sizeof(array))
 	}

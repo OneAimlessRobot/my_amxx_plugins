@@ -142,7 +142,7 @@ public global_molly_fx_task(task_id){
 
 		emit_sound(id, CHAN_AUTO, MOLLY_FIRE_SFX , VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
 
-		set_damage_icon(id,2,DMG_ICON_HEAT,LineColors[RED],MOLLY_FX_TASK_PERIOD)
+		set_damage_icon(id,dmg_icon_sfx_flash,DMG_ICON_HEAT,LineColors[RED],MOLLY_FX_TASK_PERIOD)
 
 		if ( pev(id, pev_waterlevel) == 3 ) {
 			unburn_user(id)

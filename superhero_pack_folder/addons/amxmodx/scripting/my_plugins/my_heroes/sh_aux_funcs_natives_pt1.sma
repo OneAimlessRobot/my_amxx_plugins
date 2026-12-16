@@ -906,7 +906,7 @@ public _set_damage_icon(iPlugins, iParams){
 
 
 	
-	new hide_show_or_flash=get_param(2)
+	new damage_icon_sfx:hide_show_or_flash= damage_icon_sfx:get_param(2)
 
 	new damage_icon_types:the_icon_type_to_show = damage_icon_types:get_param(3)
 
@@ -924,7 +924,7 @@ public _set_damage_icon(iPlugins, iParams){
 	write_byte(color[2])		// blue
 	message_end()
 	
-	if((the_remove_timer>0.1)&&(hide_show_or_flash>0)){
+	if((the_remove_timer>0.1)&&(hide_show_or_flash>enum_zero)){
 		
 		if(task_exists(id+damage_icon_taskids_arr[the_icon_type_to_show])){
 

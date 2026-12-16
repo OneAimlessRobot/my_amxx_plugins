@@ -375,7 +375,7 @@ flora_damage_code_reduction(id,Float:the_suffocation_health_fraction=1.0, remove
 	
 	*/
 
-	set_damage_icon(id, 1, DMG_ICON_DROWN,LineColors[FX_STUN],4.0)
+	set_damage_icon(id, dmg_icon_sfx_show, DMG_ICON_DROWN,LineColors[FX_STUN],4.0)
 	
 	if(remove_god){
 
@@ -1687,7 +1687,7 @@ public field_think(ent)
 						sh_set_stun(pid,cvar_val(float,pcvar_flora_stun_time),cvar_val(float,pcvar_flora_base_stun_speed))
 						set_render_with_color_const(pid,g_flora_dmg_color[owner],1,255,90,1,_,
 										cvar_val(float,pcvar_flora_stun_time),0,_,_,PRIO_RENDER_INFORMATIVE)
-						set_damage_icon(pid,2,DMG_ICON_BIO,LineColors[g_flora_dmg_color[owner]],1.0)
+						set_damage_icon(pid,dmg_icon_sfx_flash,DMG_ICON_BIO,LineColors[g_flora_dmg_color[owner]],1.0)
 						generic_heal(owner,float(_:result_here),_,g_flora_dmg_color[owner],FLORA_HEAL_GLOWING_ON,FLORA_HEAL_GLOW_TIME,100,1,1,FIELD_HEAL)
 					
 					}

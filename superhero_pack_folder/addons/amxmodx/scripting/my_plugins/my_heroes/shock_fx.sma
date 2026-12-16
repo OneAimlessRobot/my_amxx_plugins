@@ -157,7 +157,7 @@ shock_user(id,attacker, Float:the_time, bool:should_spread, Float:damage_to_do, 
 		}
 	}
 
-	set_damage_icon(id,2,DMG_ICON_SHOCK,LineColors[LTBLUE])
+	set_damage_icon(id,dmg_icon_sfx_flash,DMG_ICON_SHOCK,LineColors[LTBLUE])
 	set_task(the_time,"unshock_task",id+UNSHOCK_TASKID)
 
 	
@@ -170,7 +170,7 @@ unshock_user(id){
 	remove_task(id+UNSHOCK_TASKID)
 	if(sh_get_id_bit(id,SH_IS_SHOCKED)){
 		remove_glow_user(id,PRIO_RENDER_DELETE_INVISIBILITY,_,kRenderNormal)
-		set_damage_icon(id,0,DMG_ICON_SHOCK)
+		set_damage_icon(id,dmg_icon_sfx_hide,DMG_ICON_SHOCK)
 		sh_assign_id_bit(id,SH_IS_SHOCKED,false)
 	}
 	

@@ -154,7 +154,7 @@ disrupt_user(id, Float:the_time){
 	sh_screen_shake(id,10.0,floatmul(DISRUPT_PERIOD,float(DISRUPT_TIMES)),10.0)
 	sh_set_stun(id,floatmul(DISRUPT_PERIOD,float(DISRUPT_TIMES)))
 	sh_assign_id_bit(id,SH_IS_DISRUPT, true)
-	set_damage_icon(id,2,DMG_ICON_SHOCK,LineColors[LTBLUE])
+	set_damage_icon(id,dmg_icon_sfx_flash,DMG_ICON_SHOCK,LineColors[LTBLUE])
 	disrupt_task(array,id+DISRUPT_TASKID)
 	disorient_user(array,id+DISORIENT_TASKID)
 	
@@ -169,7 +169,7 @@ undisrupt_user(id){
 	if(sh_get_id_bit(id,SH_IS_DISRUPT)){
 		remove_glow_user(id,PRIO_RENDER_EFFECT_ACTIVE,_,kRenderNormal)
 		sh_assign_id_bit(id,SH_IS_DISRUPT, false)
-		set_damage_icon(id,0,DMG_ICON_SHOCK)
+		set_damage_icon(id,dmg_icon_sfx_hide,DMG_ICON_SHOCK)
 		entity_set_int( id, EV_INT_fixangle, 0 );
 	}
 	

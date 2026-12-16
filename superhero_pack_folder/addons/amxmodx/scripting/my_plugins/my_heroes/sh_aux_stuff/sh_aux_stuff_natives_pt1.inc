@@ -60,7 +60,15 @@ enum damage_icon_types{
 	DMG_ICON_BATTERY
 }
 
-native set_damage_icon(id,hide_show_or_flash=0,
+enum damage_icon_fx{
+
+  dmg_icon_sfx_hide = 0,
+  dmg_icon_sfx_show,
+  dmg_icon_sfx_flash
+
+}
+native set_damage_icon(id,
+          damage_icon_fx:hide_show_or_flash = enum_zero,
           damage_icon_types:the_type_of_icon=DMG_ICON_POISON,
           const color[3]={0,0,0},
           Float:the_remove_timer=0.0)

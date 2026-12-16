@@ -2013,7 +2013,7 @@ form_merged_fields(id, field_one, field_two){
 	if(pev_valid(field_one)!=2){
 		
 		if(DEBUG&&will_print){
-			sh_chat_message(id,gHeroID,"Donor pdata unsafe! not merging")
+			sh_chat_message(id,_,"Donor pdata unsafe! not merging")
 		}
 		return
 	
@@ -2023,7 +2023,7 @@ form_merged_fields(id, field_one, field_two){
 		
 				
 		if(DEBUG&&will_print){
-			sh_chat_message(id,gHeroID,"Host pdata unsafe! not merging")
+			sh_chat_message(id,_,"Host pdata unsafe! not merging")
 		}
 		return
 	
@@ -2033,7 +2033,7 @@ form_merged_fields(id, field_one, field_two){
 
 				
 		if(DEBUG&&will_print){
-			sh_chat_message(id,gHeroID,"Donor invalid! not merging")
+			sh_chat_message(id,_,"Donor invalid! not merging")
 		}
 		return
 	}
@@ -2042,7 +2042,7 @@ form_merged_fields(id, field_one, field_two){
 
 				
 		if(DEBUG&&will_print){
-			sh_chat_message(id,gHeroID,"Host invalid! not merging")
+			sh_chat_message(id,_,"Host invalid! not merging")
 		}
 		return
 	}
@@ -2052,7 +2052,7 @@ form_merged_fields(id, field_one, field_two){
 
 				
 		if(DEBUG&&will_print){
-			sh_chat_message(id,gHeroID,"Donor about to die! not merging")
+			sh_chat_message(id,_,"Donor about to die! not merging")
 		}
 		return
 	}
@@ -2060,7 +2060,7 @@ form_merged_fields(id, field_one, field_two){
 
 
 		if(DEBUG&&will_print){
-			sh_chat_message(id,gHeroID,"Host about to die! not merging")
+			sh_chat_message(id,_,"Host about to die! not merging")
 		}
 		return
 	}
@@ -2171,15 +2171,15 @@ form_merged_fields(id, field_one, field_two){
 	
 	if(DEBUG&&will_print){
 
-		sh_chat_message(id,gHeroID,"Donor size is: %d", field_one_size)
-		sh_chat_message(id,gHeroID,"Host size is: %d", field_two_size)
+		sh_chat_message(id,_,"Donor size is: %d", field_one_size)
+		sh_chat_message(id,_,"Host size is: %d", field_two_size)
 
 	}
 	entity_set_origin(field_two, ground_midpoint)
 	
 	if(will_print){
 	
-		sh_chat_message(id,gHeroID,"This field is close to another one of the same type! A bigger one will be formed between them.")
+		sh_chat_message(id,_,"This field is close to another one of the same type! A bigger one will be formed between them.")
 	
 	}
 

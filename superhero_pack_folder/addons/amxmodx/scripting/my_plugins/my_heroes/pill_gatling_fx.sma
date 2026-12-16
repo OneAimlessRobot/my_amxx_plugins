@@ -507,7 +507,7 @@ public task_cycle(any:array[3],id){
 		
 		if(((fx_task_parameters[fx_id:array[0]][fx_task_status_icon])>=enum_zero)){
 			
-			set_damage_icon(id,1,fx_task_parameters[fx_id:array[0]][fx_task_status_icon],LineColors[FX_COLOR_OFFSET(fx_id:array[0])],
+			set_damage_icon(id,dmg_icon_sfx_show,fx_task_parameters[fx_id:array[0]][fx_task_status_icon],LineColors[FX_COLOR_OFFSET(fx_id:array[0])],
 					fx_task_parameters[fx_id:array[0]][fx_task_period])
 		}
 		

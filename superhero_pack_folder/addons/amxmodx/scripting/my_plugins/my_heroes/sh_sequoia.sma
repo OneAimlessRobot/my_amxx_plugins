@@ -1224,7 +1224,7 @@ reset_sequoia(id,bool:reset_stamina=false, bool:reset_floating_mode=true, bool:s
         new Float:stun_time = cvar_val(float, pcvar_post_attack_stun_time),
                 Float:stun_movespeed = cvar_val(float, pcvar_post_attack_stun_movespeed)
         
-        set_damage_icon(id,1,
+        set_damage_icon(id,dmg_icon_sfx_show,
             DMG_ICON_DROWN,
             LineColors[FX_STUN],
             stun_time)

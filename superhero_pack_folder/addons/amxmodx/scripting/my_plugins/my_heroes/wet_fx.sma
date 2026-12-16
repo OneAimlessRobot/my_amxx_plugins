@@ -126,7 +126,7 @@ wet_user(id,attacker, Float:the_time){
 
 	set_render_with_color_const(id,BABY_BLUE,1,50,50,1,_,the_time,0,_,kRenderNormal,PRIO_RENDER_EFFECT_ACTIVE)
 	sh_assign_id_bit(id, SH_IS_WET, true)
-	set_damage_icon(id,2,DMG_ICON_BATTERY,LineColors[BABY_BLUE],the_time)
+	set_damage_icon(id,dmg_icon_sfx_flash,DMG_ICON_BATTERY,LineColors[BABY_BLUE],the_time)
 	
 	if (!ExecuteForward(on_wet_start_fwd, _,
 								id,
