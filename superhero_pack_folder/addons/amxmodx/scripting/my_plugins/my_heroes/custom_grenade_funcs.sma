@@ -1242,8 +1242,6 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 
 	entity_set_int(field_ent, EV_INT_effects, LAG_MINIMIZE_MODE?0:EF_BRIGHTLIGHT)
 
-	entity_set_float(field_ent,EV_FL_scale, 1.0)
-
 	glow(field_ent,LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][0],
 				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][1],
 				LineColors[sh_grenade_structs_arr[the_gren_type][grenade_color_num]][2],255,1)
@@ -2083,10 +2081,7 @@ form_merged_fields(id, field_one, field_two){
 			Float:field_two_health,
 
 			Float:field_one_max_health,
-			Float:field_two_max_health,
-
-			Float:field_one_scale,
-			Float:field_two_scale
+			Float:field_two_max_health
 
 
 	field_one_time = entity_get_float(field_one,EV_FL_fuser1)
@@ -2101,20 +2096,16 @@ form_merged_fields(id, field_one, field_two){
 
 	field_two_size = entity_get_int(field_two,EV_INT_iuser3)
 
-	field_one_scale = entity_get_float(field_one,EV_FL_scale)
-
-	field_two_scale = entity_get_float(field_two,EV_FL_scale)
-
 	
 
 
-	field_one_health = entity_get_float(field_one,EV_FL_health)-GRENADE_FIELD_HEALTH_BUFF
+	field_one_health = entity_get_float(field_one,EV_FL_health) - GRENADE_FIELD_HEALTH_BUFF
 
-	field_two_health = entity_get_float(field_two,EV_FL_health)-GRENADE_FIELD_HEALTH_BUFF
+	field_two_health = entity_get_float(field_two,EV_FL_health) - GRENADE_FIELD_HEALTH_BUFF
 
-	field_one_max_health = entity_get_float(field_one,EV_FL_max_health)-GRENADE_FIELD_HEALTH_BUFF
+	field_one_max_health = entity_get_float(field_one,EV_FL_max_health) - GRENADE_FIELD_HEALTH_BUFF
 
-	field_two_max_health = entity_get_float(field_two,EV_FL_max_health)-GRENADE_FIELD_HEALTH_BUFF
+	field_two_max_health = entity_get_float(field_two,EV_FL_max_health) - GRENADE_FIELD_HEALTH_BUFF
 
 
 
@@ -2153,36 +2144,29 @@ form_merged_fields(id, field_one, field_two){
 	static Float:new_time,
 			Float:new_radius,
 			Float:new_core_hp,
-			Float:new_core_max_hp,
-			Float:new_core_scale
+			Float:new_core_max_hp
 
 
+	new_core_hp = (square_cube_law_inc(field_one_health,field_two_health) * GRENADE_FIELD_HEALTH_MERGE_EXTRA_MULT) + GRENADE_FIELD_HEALTH_BUFF
 
-	new_core_hp = (square_cube_law_inc(field_one_health,field_two_health)*GRENADE_FIELD_HEALTH_MERGE_EXTRA_MULT)+GRENADE_FIELD_HEALTH_BUFF
+	new_core_max_hp = (square_cube_law_inc(field_one_max_health,field_two_max_health) * GRENADE_FIELD_HEALTH_MERGE_EXTRA_MULT) + GRENADE_FIELD_HEALTH_BUFF
 
+	new_radius = square_cube_law_inc(field_one_radius,field_two_radius) * GRENADE_FIELD_RADIUS_MERGE_EXTRA_MULT
 
-	new_core_scale = (square_cube_law_inc(field_one_scale,field_two_scale)*GRENADE_FIELD_HEALTH_MERGE_EXTRA_MULT)+GRENADE_FIELD_HEALTH_BUFF
+	new_time = square_cube_law_inc(field_one_time,field_two_time) * GRENADE_FIELD_DURATION_MERGE_EXTRA_MULT
 
-
-	new_core_max_hp = (square_cube_law_inc(field_one_max_health,field_two_max_health)*GRENADE_FIELD_HEALTH_MERGE_EXTRA_MULT)+GRENADE_FIELD_HEALTH_BUFF
-
-	new_radius = square_cube_law_inc(field_one_radius,field_two_radius)*GRENADE_FIELD_RADIUS_MERGE_EXTRA_MULT
-
-	new_time = square_cube_law_inc(field_one_time,field_two_time)*GRENADE_FIELD_DURATION_MERGE_EXTRA_MULT
-
-	entity_set_float(field_two,EV_FL_health, new_core_hp)
+	entity_set_float(field_two, EV_FL_health, new_core_hp)
 	entity_set_float(field_two, EV_FL_max_health, new_core_max_hp)
 	
-	entity_set_float(field_two,EV_FL_fuser1, new_time)
+	entity_set_float(field_two, EV_FL_fuser1, new_time)
 
 	entity_set_float(field_two, EV_FL_fuser2, new_radius)
 
-	entity_set_float(field_two,EV_FL_scale, new_core_scale)
 
 
 	entity_set_int(field_two,EV_INT_iuser3,field_two_size+field_one_size)
 	
-	entity_set_int(field_two,EV_INT_iuser4,(field_two_size+field_one_size)>=GRENADE_MAX_FIELD_SIZE)
+	entity_set_int(field_two,EV_INT_iuser4,(field_two_size+field_one_size) >= GRENADE_MAX_FIELD_SIZE)
 	
 	
 	if(DEBUG&&will_print){
