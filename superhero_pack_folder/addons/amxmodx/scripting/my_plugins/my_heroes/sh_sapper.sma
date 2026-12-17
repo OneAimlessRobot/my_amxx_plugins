@@ -1,17 +1,69 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
 #define I_WANT_BASIC_MACROS
+#define I_WANT_CUSTOM_COLORS
+#define I_WANT_RESOURCE_ALIASES
+#define I_WANT_MISC_FUNCS_3
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
+#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "mines_inc/sh_sapper_get_set.inc"
-#include "mines_inc/sh_mine_funcs.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_include/my_author_header.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt9.inc"
 
 
 
 #define gHeroName "Sapper"
+
+
+#define MINE_CLASSNAME "mine"
+
+
+#define MINE_WORLD_MDL "models/shmod/sapper/mine/mine.mdl"
+
+#define DETECT_RADIUS 500.0
+
+#define EXPLODE_RADIUS 750.0
+
+#define MINE_DAMAGE 200.0
+#define MINE_PLANT_PERIOD 1.0
+
+#define MINE_ARMING_TIME 4.0
+
+
+
+
+#define MINE_WAIT_PERIOD 0.2
+
+#define MINE_CHARGE_PERIOD 0.1
+#define MINE_CHARGE_TIMES floatround(floatdiv(min_charge_time,MINE_CHARGE_PERIOD))
+
+
+#define MINE_DISARM_PERIOD 0.1
+#define MINE_DISARM_TIMES floatround(floatdiv(min_charge_time,MINE_DISARM_PERIOD))
+
+
+
+new mine_armed_mask = 0
+new disarmer_on_mask = 0
+new Float:curr_charge[SH_MAXSLOTS+1]
+new Float:curr_disarm_charge[SH_MAXSLOTS+1]
+
+new Float:min_charge_time
+
+
+
+stock MINE_CHARGE_TASKID,
+		MINE_DISARM_TASKID
+
+
+new pcvar_num_mines
+
+
 
 new pcvar_disarmable
 
@@ -31,8 +83,440 @@ public plugin_init()
 								"sapper",
 								"Sapper ready.",
 								"Mission failed.")
+	sapper_mines_init()
 
 }
+
+
+sapper_mines_init(){
+
+
+	pcvar_num_mines = create_cvar("sapper_mines", "8")
+	create_cvar("sapper_mine_min_charge_time", "1.0")
+	register_think(MINE_CLASSNAME, "mine_think")
+
+	init_progress_bar_msg_var()
+
+	MINE_CHARGE_TASKID=allocate_typed_task_id(player_task)
+	MINE_DISARM_TASKID=allocate_typed_task_id(player_task)
+
+}
+
+//----------------------------------------------------------------------------------------------
+public sh_hero_init(id, heroID, sh_init_mode:mode){
+	if(heroID!=gHeroID) return
+
+	reset_sapper_user(id)
+	
+	if(sh_get_user_has_hero(id, gHeroID)){
+		
+		sapper_weapons(id);
+
+	}
+	else{
+		sh_drop_weapon(id, CSW_P90, true)
+	}
+}
+
+public reset_sapper_user(id){
+	
+	uncharge_user(id)
+	Assign_BitVar(disarmer_on_mask,id,false_for_macro)
+	
+	sh_set_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE, cvar_val(num, pcvar_num_mines))
+	
+	
+}
+
+public sh_client_spawn(id)
+{
+if ( sh_get_user_has_hero(id,gHeroID) ) {
+	reset_sapper_user(id)
+	sapper_weapons(id)
+}
+
+}
+
+public sh_client_death(id){
+
+	if(sh_get_user_has_hero(id,gHeroID) ){
+
+		uncharge_user(id)
+		Assign_BitVar(disarmer_on_mask,id,false_for_macro)
+	}
+}
+
+plant_mine(id){
+	
+	if ( !is_user_alive(id)) return
+	if(!sh_get_user_has_hero(id,gHeroID))  return
+
+	static Float:origin[3];
+	entity_get_vector(id, EV_VEC_origin, origin);
+	
+	new ent = create_entity("info_target");
+	if(!ent){
+		return
+	}
+	entity_set_string(ent ,EV_SZ_classname, MINE_CLASSNAME);
+	entity_set_edict(ent ,EV_ENT_owner, id);
+	entity_set_int(ent, EV_INT_movetype, MOVETYPE_TOSS);
+	entity_set_origin(ent, origin);
+	entity_set_int(ent, EV_INT_solid, SOLID_BBOX);
+	
+	entity_set_model(ent, MINE_WORLD_MDL);
+	entity_set_size(ent,Float:{-16.0,-16.0,0.0},Float:{16.0,16.0,2.0});
+	
+
+	glow(ent,1,1,1,120,1)
+	drop_to_floor(ent);
+	static mines_left;
+	mines_left = sh_dec_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE)
+
+	UnSet_BitVar(disarmer_on_mask,id)
+	sh_chat_message(id,gHeroID,"You have %d mines left",mines_left);
+	entity_set_float(ent,EV_FL_nextthink,get_gametime()+MINE_WAIT_PERIOD)
+	
+}
+
+public sh_round_new(){
+
+	remove_entity_name(MINE_CLASSNAME)
+
+}
+public mine_think(mine_id){
+
+	if ( !is_valid_ent(mine_id) ){
+		
+	
+			return
+	
+	}
+	
+	new attacker=entity_get_edict(mine_id,EV_ENT_owner)
+	static entlist[33];
+	new numfound = find_sphere_class(mine_id,"player", DETECT_RADIUS ,entlist, 32);
+		
+	for (new i=0; i < numfound; i++)
+	{		
+		new pid = entlist[i];
+			
+		
+		if (!is_user_alive(pid) ||!is_user_alive(pid)){
+			continue;
+		}
+		if((get_user_team(attacker) == get_user_team(pid))){
+			continue;
+		}
+
+		//oh my days...
+		if(pev_valid(mine_id)!=2){
+
+			return
+
+		}
+		
+		if(!ExecuteHam( Ham_FVisible,mine_id,pid)){
+			
+			continue
+
+		}
+		if(!(entity_get_int( pid, EV_INT_flags ) & FL_ONGROUND  )){
+
+			continue
+		}
+		blow_mine_up(mine_id,pid);
+		return
+	}
+
+	entity_set_float(mine_id,EV_FL_nextthink,get_gametime()+MINE_WAIT_PERIOD)
+}
+
+public blow_mine_up(ent, id)
+{
+		if(!is_valid_ent(ent)){
+		
+			return;
+		}
+		new attacker = entity_get_edict(ent, EV_ENT_owner);
+		if(!is_user_alive(attacker)||!sh_get_user_has_hero(attacker,gHeroID)){
+		
+			return
+		}
+		new Float:fOrigin[3];
+		entity_get_vector( ent, EV_VEC_origin, fOrigin);
+		
+		explosion(gHeroID,ent,EXPLODE_RADIUS,MINE_DAMAGE,
+		_,_,_,_,_,_,_,_,_,_,100,false)
+		
+		remove_entity_safe(ent)
+}
+
+//----------------------------------------------------------------------------------------------
+public plugin_cfg()
+{
+	loadCVARS();
+	
+}
+//----------------------------------------------------------------------------------------------
+public loadCVARS()
+{
+	
+	
+	gHeroID = sapper_get_hero_id()
+	min_charge_time=get_cvar_float("sapper_mine_min_charge_time")
+}
+
+
+public disarm_task(param[1],id){
+	id-=MINE_DISARM_TASKID
+
+	if(!is_user_alive(id)||!sh_get_user_has_hero(id,gHeroID)){
+		
+		return
+	}
+	
+	curr_disarm_charge[id]=floatadd(curr_disarm_charge[id],MINE_DISARM_PERIOD)
+
+	if(!Get_BitVar(disarmer_on_mask,id)){
+
+		progressBar(id,0)
+		return
+	}
+	new bool:result=sapper_update_disarming(id)
+	if((curr_disarm_charge[id]>=min_charge_time)){
+
+		sh_inc_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE)
+		remove_entity_safe(param[0]);
+		
+		if(!is_user_bot(id)){
+			client_print(id,print_center,"You retrieved and disarmed 1 mine! %d mines left now!",sh_get_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE));
+		}
+	}
+	else if(result){
+		set_task(MINE_DISARM_PERIOD,"disarm_task",id+MINE_DISARM_TASKID,param, 1)
+	
+	}
+	else{
+
+		progressBar(id,0)
+	}
+	
+	
+	
+	
+	
+	
+}
+
+
+mine_undisarm_mine(id){
+
+	Assign_BitVar(disarmer_on_mask,id,false_for_macro)
+
+	progressBar(id, 0)
+	
+	
+}
+mine_disarm_mine(id,mine_id){
+
+
+
+	if(task_exists(id+MINE_DISARM_TASKID)){
+		
+		return
+		
+	}
+	Assign_BitVar(disarmer_on_mask,id, true_for_macro)
+	curr_disarm_charge[id]=0.0
+	new param[1];
+	param[0]=mine_id
+
+
+	progressBar(id, floatround(min_charge_time))
+
+	disarm_task(param,id+MINE_DISARM_TASKID)
+	
+	
+	
+	
+}
+mine_charge_mine(id){
+
+	if(task_exists(id+MINE_CHARGE_TASKID)){
+		
+		return
+		
+	}
+	
+	Assign_BitVar(mine_armed_mask,id, true_for_macro)
+	curr_charge[id]=0.0
+
+	progressBar(id, floatround(min_charge_time))
+
+	charge_task(id+MINE_CHARGE_TASKID)
+	
+	
+	
+}
+
+bool:sapper_update_planting(id){
+new butnprs
+
+butnprs = entity_get_int(id, EV_INT_button)
+
+if (butnprs&IN_ATTACK || butnprs&IN_ATTACK2 || butnprs&IN_RELOAD||butnprs&IN_USE){
+
+	
+	if(!is_user_bot(id)){
+		sh_chat_message(id,gHeroID,"You moved while planting, so your action was canceled");
+	}
+	return false
+}
+if (butnprs&IN_JUMP){
+
+
+	if(!is_user_bot(id)){
+		sh_chat_message(id,gHeroID,"You moved while planting, so your action was canceled");
+	}
+	return false
+
+}
+if (butnprs&IN_FORWARD || butnprs&IN_BACK || butnprs&IN_LEFT || butnprs&IN_RIGHT){
+	if(!is_user_bot(id)){
+		sh_chat_message(id,gHeroID,"You moved while planting, so your action was canceled");
+	}
+	return false
+
+
+}
+if (butnprs&IN_MOVELEFT || butnprs&IN_MOVERIGHT){
+	if(!is_user_bot(id)){
+		sh_chat_message(id,gHeroID,"You moved while planting, so your action was canceled");
+	}
+	return false
+}
+if(!(butnprs&IN_DUCK)){
+	if(!is_user_bot(id)){
+		sh_chat_message(id,gHeroID,"You werent ducked while planting, so your action was canceled");
+	}
+	return false
+}
+return true
+
+
+
+}
+bool:sapper_update_disarming(id){
+new butnprs
+
+butnprs = entity_get_int(id, EV_INT_button)
+
+if (butnprs&IN_ATTACK || butnprs&IN_ATTACK2 || butnprs&IN_RELOAD){
+
+	if(!is_user_bot(id)){
+		sh_chat_message(id,gHeroID,"You moved while disarming, so your action was canceled");
+	}
+	return false
+}
+if (butnprs&IN_JUMP){
+
+
+	if(!is_user_bot(id)){
+		sh_chat_message(id,gHeroID,"You moved while disarming, so your action was canceled");
+	}
+	return false
+
+}
+if (butnprs&IN_FORWARD || butnprs&IN_BACK || butnprs&IN_LEFT || butnprs&IN_RIGHT){
+	if(!is_user_bot(id)){
+		sh_chat_message(id,gHeroID,"You moved while disarming, so your action was canceled");
+	}
+	return false
+
+
+}
+if (butnprs&IN_MOVELEFT || butnprs&IN_MOVERIGHT){
+	if(!is_user_bot(id)){
+		sh_chat_message(id,gHeroID,"You moved while disarming, so your action was canceled");
+	}
+	return false
+}
+if(!(butnprs&IN_DUCK)){
+	if(!is_user_bot(id)){
+		sh_chat_message(id,gHeroID,"You werent ducked while disarming, so your action was canceled");
+	}
+	return false
+}
+return true
+
+
+}
+public charge_task(id){
+
+	if(!sh_is_active()||sh_is_freezetime()){
+
+		return
+	
+	}
+
+	id-=MINE_CHARGE_TASKID
+	if(!is_user_alive(id)||!sh_get_user_has_hero(id,gHeroID)){
+	
+		uncharge_user(id)
+		return
+	
+	}
+	if(!Get_BitVar(mine_armed_mask,id)){
+		uncharge_user(id)
+		return
+	}
+	curr_charge[id]=floatadd(curr_charge[id],MINE_CHARGE_PERIOD)
+
+	new bool:result=sapper_update_planting(id)
+	if(curr_charge[id]>=min_charge_time){
+		plant_mine(id)
+		uncharge_user(id)
+		if(!is_user_bot(id)){
+			client_print(id,print_center,"You have %d mines left",
+			sh_get_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE));
+		}
+	}
+	else if(result){
+		set_task(MINE_CHARGE_PERIOD,"charge_task",id+MINE_CHARGE_TASKID)
+	
+	}
+	else{
+
+		uncharge_user(id)
+	}
+	
+	
+	
+	
+	
+	
+}
+public mine_uncharge_mine(iPlugin,iParams){
+	new id=get_param(1)
+	uncharge_user(id)
+	
+	
+}
+
+uncharge_user(id){
+	Assign_BitVar(mine_armed_mask,id, false_for_macro)
+	
+	progressBar(id, 0)
+	
+}
+public plugin_precache()
+{
+
+engfunc(EngFunc_PrecacheModel,MINE_WORLD_MDL );
+
+}
+
 
 public plugin_natives(){
 
@@ -47,28 +531,7 @@ public _sapper_get_hero_id(iPlugin,iParams){
 }
 
 
-//----------------------------------------------------------------------------------------------
-public sh_hero_init(id, heroID, sh_init_mode:mode){
-	if(heroID!=gHeroID) return
 
-	if(sh_get_user_has_hero(id, gHeroID)){
-		
-		sapper_weapons(id);
-
-	}
-	else{
-		sh_drop_weapon(id, CSW_P90, true)
-	}
-}
-
-
-public sh_client_spawn(id)
-{
-if ( sh_get_user_has_hero(id,gHeroID) ) {
-	sapper_weapons(id)
-}
-
-}
 
 //----------------------------------------------------------------------------------------------
 public sh_hero_key(id, heroID, sh_key_mode:key)
@@ -112,14 +575,14 @@ public sapper_kd(id)
 		
 		}
 		
-		if(!mine_get_mine_armed(id)){
+		if(!Get_BitVar(mine_armed_mask, id)){
 				
 				mine_charge_mine(id)
 					
 		}
 	}
 	else if(cvar_val(bool, pcvar_disarmable)){
-		if(!mine_get_mine_disarmer_on(id)){
+		if(!Get_BitVar(disarmer_on_mask, id)){
 			mine_disarm_mine(id,mine_id)
 		}
 	
@@ -130,10 +593,10 @@ public sapper_kd(id)
 //----------------------------------------------------------------------------------------------
 public sapper_ku(id)
 {
-	if ( !is_user_alive(id) ||!sh_get_user_has_hero(id,gHeroID) ||!(mine_get_mine_disarmer_on(id)||mine_get_mine_armed(id))) {
+	if ( !is_user_alive(id) ||!sh_get_user_has_hero(id,gHeroID) ||!(Get_BitVar(disarmer_on_mask, id)||Get_BitVar(mine_armed_mask, id))) {
 		return PLUGIN_HANDLED
 	}
-	if(mine_get_mine_disarming(id)){
+	if((curr_disarm_charge[id]<min_charge_time)){
 			
 			sh_chat_message(id,gHeroID,"Mine not disarmed. Action interrupted");
 			mine_undisarm_mine(id)
@@ -141,9 +604,9 @@ public sapper_ku(id)
 	
 	
 	}
-	if(mine_get_mine_charging(id)){
+	if((curr_charge[id]<min_charge_time)){
 			sh_chat_message(id,gHeroID,"Mine not charged. Not planting...");
-			mine_uncharge_mine(id)
+			uncharge_user(id)
 			
 	}
 

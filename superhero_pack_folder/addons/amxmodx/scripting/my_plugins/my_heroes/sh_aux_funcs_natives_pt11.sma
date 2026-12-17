@@ -76,7 +76,6 @@ static const sh_hero_property_structs_array[hero_property_flags_id][hero_propert
 
 			{"Disgusting freaks", "Gross...", -1},
 
-
 			{"Plant heroes", "Plant logic applies to them", -1},
 
 			{"Shield restrict hero", "Shield restrict hero", -1}
@@ -157,10 +156,19 @@ stock sh_print_player_hero_flags_aux(id, player_target){
 	console_print(id,"The state of hero prop flags for this player is:^n^n")
 	for(new hero_property_flags_id:i=enum_zero;i<hero_property_flags_id;i++){
 		
-		console_print(id,"%s^nHas been:^n - picked: %d times out of a maximum of %d^n",
+		static num_str[128];
+		
+		num_str="unlimited"
+		
+		if((sh_hero_property_structs_array[i][number_of_times_max]>=0)){
+			
+			num_to_str(sh_hero_property_structs_array[i][number_of_times_max],num_str,charsmax(num_str))
+		
+		}
+		console_print(id,"%s^nHas been:^n - picked: %d times out of a maximum of %s^n",
 						sh_hero_property_structs_array[i][name],
 						sh_player_hero_property_tracker[player_target][i][curr_picked_count],
-						sh_hero_property_structs_array[i][number_of_times_max])
+						num_str)
 
 
 		console_print(id,"is player this property? %s^n",
@@ -208,10 +216,20 @@ stock sh_print_hero_property_flags_aux(id, hero_name_partial[MAX_HERO_NAME_LENGT
 
 		}
 
-		console_print(id,"The property number %d (which is named %s)^nPlayers can only have %d heroes with this property!^n",
+		static num_str[128];
+		
+		num_str="unlimited"
+		
+		if((sh_hero_property_structs_array[i][number_of_times_max]>=0)){
+			
+			num_to_str(sh_hero_property_structs_array[i][number_of_times_max],num_str,charsmax(num_str))
+		
+		}
+
+		console_print(id,"The property number %d (which is named %s)^nPlayers can have %s heroes with this property!^n",
 																	i,
 																	sh_hero_property_structs_array[i][name],
-																	sh_hero_property_structs_array[i][number_of_times_max])
+																	num_str)
 
 
 	}
@@ -297,9 +315,13 @@ public sh_hero_init(id,heroID, sh_init_mode:mode){
 
 				case SH_HERO_ADD:{
 
-					if(sh_player_hero_property_tracker[id][i][curr_picked_count]
+					if((sh_player_hero_property_tracker[id][i][curr_picked_count]
 							<
-						sh_hero_property_structs_array[i][number_of_times_max]){
+						sh_hero_property_structs_array[i][number_of_times_max])
+						
+						||
+						
+						(sh_hero_property_structs_array[i][number_of_times_max]<0)){
 						
 						sh_player_hero_property_tracker[id][i][tmp_bias]++
 					

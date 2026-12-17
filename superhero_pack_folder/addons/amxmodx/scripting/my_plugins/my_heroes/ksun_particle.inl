@@ -1,33 +1,4 @@
-#define I_WANT_QUICK_CHECKS
-#define I_WANT_CONSTANTS
-#define I_WANT_MISC_FUNCS
-#define I_WANT_MATH_FUNCS
-#define I_WANT_ENTITY_VECTORS
-#define I_WANT_CUSTOM_COLORS
-#define I_WANT_BASIC_MACROS
-#define I_WANT_RESOURCE_ALIASES
-#define I_WANT_MISC_FUNCS_3
-#include "../my_include/superheromod.inc"
-#include "sh_aux_stuff/sh_aux_inc.inc"
-#include "bleed_knife_inc/sh_bknife_fx.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt12.inc"
-#include "ksun_inc/ksun_global.inc"
-#include "ksun_inc/ksun_particle.inc"
-#include "ksun_inc/ksun_spore_launcher.inc"
-#include "ksun_inc/ksun_scanner.inc"
-#include "ksun_inc/ksun_ultimate.inc"
-#include "../my_include/my_author_header.inc"
 
-
-new pcvar_ksun_spore_damage, 
-	pcvar_ksun_spore_speed,
-	pcvar_ksun_heal_coeff,
-	pcvar_particle_follow_time,
-	pcvar_ksun_spore_track_detect_distance,
-	pcvar_ksun_spore_base_health;
 
 new g_times_player_spiked_player[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
 new g_times_player_spiked_by_player[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
@@ -40,38 +11,10 @@ new dmg_source_name_short_slay[SAFE_BUFFER_SIZE+1]="dream_eater"
 new dmg_source_name_log_slay[SAFE_BUFFER_SIZE+1]="dream_eater"
 new slay_wpn_id
 
-#define SPORE_TRAVEL_SFX "roach/rch_smash.wav"
 
-
-
-
-#define SPORE_THINK_PERIOD 0.2
-
-#define KSUN_HEAL_GLOW_TIME 0.2
-
-#define PHASE_IDLE 0
-#define PHASE_DEPLOY 1
-#define PHASE_HOLD 2
-#define PHASE_SEND 3
-#define PHASE_DONE 4
-
-#define SPORE_CLASSNAME "ksun_spore"
-
-#define SPORE_SIZE 10.0
-#define SPORE_RADIUS (5.0)
-
-#define WALL_BUMP_LENGTH ((CENTER_CUBE_VEX_DISTANCE(SPORE_RADIUS)))
-
-#define SPORE_SEND_SFX "shmod/ksun/launcher/eject_send.wav"
-
-#define UNITS_ABOVE 80
-
-#define SPORE_DEAD_HP 1000.0
-
-public plugin_init()
+particle_init()
 {
-	// Plugin Info
-	register_plugin("SUPERHERO ksun spores","1.1",AUTHOR)
+
 	pcvar_ksun_spore_damage = create_cvar("ksun_spore_damage", "100.0" )
 	pcvar_ksun_spore_speed = create_cvar("ksun_spore_speed", "900.0" )
 	pcvar_particle_follow_time = create_cvar("ksun_follow_time", "5.0")
@@ -86,33 +29,7 @@ public plugin_init()
 
 }
 
-public plugin_natives(){
-	
-	
-	
-	register_native("spore_launch","_spore_launch")
-	register_native("get_times_player_spiked_player","_get_times_player_spiked_player")
-	register_native("inc_times_player_spiked_player","_inc_times_player_spiked_player")
-	register_native("dec_times_player_spiked_player","_dec_times_player_spiked_player")
-	
-	register_native("get_times_player_spiked_by_player","_get_times_player_spiked_by_player")
-	register_native("inc_times_player_spiked_by_player","_inc_times_player_spiked_by_player")
-	register_native("dec_times_player_spiked_by_player","_dec_times_player_spiked_by_player")
-	register_native("ksun_heal","_ksun_heal")
-	
-	register_native("ksun_glisten","_ksun_glisten")
-	
-	register_native("clean_ksun_spores_from_players","_clean_ksun_spores_from_players")
-	register_native("check_by_whom_player_spored","_check_by_whom_player_spored")
-	register_native("check_who_player_is_sporing","_check_who_player_is_sporing")
-	
-	
-	
-}
-public plugin_cfg(){
-
-
-	gHeroID = spores_ksun_hero_id()
+particle_cfg(){
 
 
 	spore_wpn_id=sh_log_custom_damage_source(
@@ -137,16 +54,18 @@ untrack_spore(spore){
 		entity_get_vector(spore,EV_VEC_origin,origin)
 		make_sparks(origin)
 		remove_entity_safe(spore)
-		dec_player_num_victims(spore_owner)
-		ksun_dec_num_available_spores(spore_owner)
+		
+		g_player_num_victims[spore_owner]= (g_player_num_victims[spore_owner]>0)? (g_player_num_victims[spore_owner]-1):0
+		
+		gMaxSporesUsable[spore_owner]-= (gMaxSporesUsable[spore_owner]>0)? 1:0
 	}
 	return 0
 
 }
-public bool:_ksun_heal(iPlugins, iParms){
-	new id= get_param(1)
-	new Float:damage=get_param_f(2)
 
+bool:ksun_heal(id, Float:damage, &actual_drain_result = 0){
+
+	
 	new Float: mate_health;
 	pev(id,pev_health,mate_health)
 	
@@ -154,15 +73,16 @@ public bool:_ksun_heal(iPlugins, iParms){
 
 	if(floatround(mate_health)>=(max_hp_to_check)){
 		
-		set_param_byref(3,0)
+		actual_drain_result= 0
+	
 		return false
 	}
 	damage*=cvar_val(float, pcvar_ksun_heal_coeff)
 	new new_damage= min(floatround(damage), max(0,max_hp_to_check-floatround(mate_health)))
 
-	set_param_byref(3,new_damage)
+	actual_drain_result= new_damage
 	
-	ksun_glisten(id)
+	set_render_with_color_const(id,PURPLE,1,25,100,1,0,KSUN_HEAL_GLOW_TIME,_,_, kRenderNormal,PRIO_RENDER_INFORMATIVE)
 	ksun_inc_player_supply_points(id,new_damage)
 	
 	new Float: new_health=floatadd(mate_health,float(new_damage))
@@ -171,24 +91,10 @@ public bool:_ksun_heal(iPlugins, iParms){
 
 }
 
-public _ksun_glisten(iPlugins,iParms){
+clean_ksun_spores_from_players(dying_or_new_round,everyone,player){
 	
-	new id= get_param(1)
-	
-	set_render_with_color_const(id,PURPLE,1,25,100,1,0,KSUN_HEAL_GLOW_TIME,_,_, kRenderNormal,PRIO_RENDER_INFORMATIVE)
-	static arr[3]
-	arr[0]=LineColors[PURPLE][0]
-	arr[1]=LineColors[PURPLE][1]
-	arr[2]=LineColors[PURPLE][2]
-	aura(id,arr)
-	
-}
-public _clean_ksun_spores_from_players(iPlugins,iParam){
-	new dying_or_new_round=get_param(1);
-	new everyone=get_param(2);
-	new player=get_param(3);
 	new player_to_reset=everyone?-1:player
-	if(ksun_get_when_reset_spores()&(dying_or_new_round?reset_on_death:reset_on_new_round)){
+	if(any:cvar_val(num, pcvar_ksun_when_reset_spores)&(dying_or_new_round?reset_on_death:reset_on_new_round)){
 		if(player<0){
 			for(new i=0;i<sh_maxplayers()+1;i++){
 				clear_spores_from_player(i)
@@ -200,8 +106,8 @@ public _clean_ksun_spores_from_players(iPlugins,iParam){
 	}
 	
 }
-public _check_who_player_is_sporing(iPlugins,iParam){
-	new id=get_param(1);
+stock check_who_player_is_sporing(id){
+
 	if(is_user_connected(id)){
 		if(sh_get_user_has_hero(id,gHeroID)){
 			
@@ -222,8 +128,8 @@ public _check_who_player_is_sporing(iPlugins,iParam){
 		}
 	}
 }
-public _check_by_whom_player_spored(iPlugins,iParam){
-	new id=get_param(1);
+stock check_by_whom_player_spored(id){
+	
 	if(is_user_connected(id)){
 		static username[128];
 		get_user_name(id,username,127);
@@ -254,6 +160,8 @@ stock clear_spores_from_player(id){
 }
 public sh_round_new(){
 	
+	remove_entity_name(LAUNCHER_CLASSNAME)
+	remove_entity_name(SCANNER_CLASSNAME)
 	remove_entity_name(SPORE_CLASSNAME)
 	if(!sh_is_active()) return PLUGIN_CONTINUE
 	clean_ksun_spores_from_players(false,1,0);
@@ -317,72 +225,19 @@ public spawn_spore(id){
 
 	//Sets who the owner of the entity is
 	entity_set_edict(spore, EV_ENT_euser1,id)
-	entity_set_edict(spore, EV_ENT_owner,get_player_launcher(id))
+	entity_set_edict(spore, EV_ENT_owner,g_player_launcher[id])
 
 	return spore
 }
 //----------------------------------------------------------------------------------------------
-public _get_times_player_spiked_player(iPlugin,iParms){
-	
-		new killer= get_param(1)
-		new victim= get_param(2)
-		
-		return g_times_player_spiked_player[killer][victim]
-	
-	
-}
-public _inc_times_player_spiked_player(iPlugin,iParms){
-
-		new killer= get_param(1)
-		new victim= get_param(2)
-
-		g_times_player_spiked_player[killer][victim]++
-}
-public _dec_times_player_spiked_player(iPlugin,iParms){
-
-		new killer= get_param(1)
-		new victim= get_param(2)
-
-		g_times_player_spiked_player[killer][victim]= (g_times_player_spiked_player[killer][victim]>0)? (g_times_player_spiked_player[killer][victim]-1):0
-		
-}
-//----------------------------------------------------------------------------------------------
-public _get_times_player_spiked_by_player(iPlugin,iParms){
-	
-		
-		new victim= get_param(1)
-		new killer= get_param(2)
-		
-		return g_times_player_spiked_by_player[victim][killer]
-	
-	
-}
-public _inc_times_player_spiked_by_player(iPlugin,iParms){
-
-		new victim= get_param(1)
-		new killer= get_param(2)
-
-		g_times_player_spiked_by_player[victim][killer]++
-}
-
-public _dec_times_player_spiked_by_player(iPlugin,iParms){
-
-		new victim= get_param(1)
-		new killer= get_param(2)
-
-		g_times_player_spiked_by_player[victim][killer]= (g_times_player_spiked_by_player[victim][killer]>0)? (g_times_player_spiked_by_player[victim][killer]-1):0
-		
-}
-//----------------------------------------------------------------------------------------------
-public _spore_launch(iPlugins,iParms)
+spore_launch(id)
 {
-new id= get_param(1)
 if(!sh_get_user_has_hero(id,gHeroID)||!is_user_alive(id)){
 	
 	return
 }
 new spore
-switch(get_player_launcher_phase(id)){
+switch(g_launcher_phase[id]){
 	case PHASE_DEPLOY:{
 		spore= spawn_spore(id)
 		if(!spore){
@@ -391,14 +246,16 @@ switch(get_player_launcher_phase(id)){
 		}
 
 		emit_sound(spore, CHAN_STATIC, SPORE_SEND_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-		set_spore_at_player_spores(id,get_player_num_deployed_spores(id),spore)
+		
+		g_player_spores[id][num_deployed_spores[id]] = spore
+		
 		entity_set_edict(spore,EV_ENT_euser1,id)
 		}
 	case PHASE_SEND:{
 		
-		spore=get_spore_from_player_spores(id,get_player_num_launched_spores(id))
+		spore=g_player_spores[id][num_launched_spores[id]] 
 		entity_set_edict(spore,EV_ENT_euser2,
-						get_target_from_player_targets(id,get_player_num_launched_spores(id)))
+						 g_player_targets[id][num_launched_spores[id]])
 		//bumped status. lets set it to off upon launch
 		entity_set_int(spore,EV_INT_iuser1,0)
 		trail(spore,PURPLE,20,3)
@@ -441,7 +298,7 @@ public spore_think(spore){
 
 		if(trackresult<0){
 			untrack_spore(spore)
-			set_scanner_player_tracks_player(spore_owner,spore_target,0)
+			g_player_tracks_player[spore_owner][spore_target]=0
 			return
 		}
 		else{
@@ -588,7 +445,9 @@ if ( (get_user_team(victim) != get_user_team(killer)) || ffOn )
 	sh_bleed_user(victim,killer,BLEED_NORMAL,gHeroID)
 	ksun_inc_player_supply_points(killer,damage_to_do)
 	emit_sound(victim, CHAN_STATIC, PIERCE_WOUND_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-	set_scanner_player_tracks_player(killer,victim,0)
+
+	g_player_tracks_player[killer][victim]=0
+
 	g_times_player_spiked_player[killer][victim]++
 	g_times_player_spiked_by_player[victim][killer]++
 	untrack_spore(pToucher)
@@ -609,7 +468,7 @@ bump_spore(pToucher)
 }
 
 //----------------------------------------------------------------------------------------------
-public plugin_precache()
+particle_precache()
 {	
 	engfunc(EngFunc_PrecacheModel,KSUN_SPORE_MDL)
 	engfunc(EngFunc_PrecacheSound, SPORE_SEND_SFX)

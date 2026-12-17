@@ -2,12 +2,22 @@
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_BASIC_MACROS
+#define I_WANT_CONSTANTS
+#define I_WANT_MISC_FUNCS
+#define I_WANT_CUSTOM_COLORS
+#define I_WANT_RESOURCE_ALIASES
+#define I_WANT_PDATA_ALIASES
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
+#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
+#include "q_barrel_inc/sh_graciete_get_set.inc"
+#include "q_barrel_inc/sh_q_barrel.inc"
+
 #include "colt_inc/sh_shard_cannon.inc"
 #include "bleed_knife_inc/sh_bknife_fx.inc"
-#include "q_barrel_inc/sh_graciete_get_set.inc"
-#include "q_barrel_inc/sh_graciete_rocket.inc"
 #include "../my_include/my_author_header.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt17.inc"
@@ -15,11 +25,47 @@
 
 #define gHeroName "Graciete"
 
+#define GRACIETE_CHARGE_PERIOD 0.1
+
+
+#define GRACIETE_CHARGE_RATE 100.0
+
+#define jp_jump "shmod/graciete/jp/rocketfire1.wav"
+#define jp_fly "shmod/graciete/jp/rocket1.wav"
+
+
+#define PLUGIN "Superhero graciete jetty funcs"
+#define VERSION "1.0.0"
+#include "../my_include/my_author_header.inc"
+
+
+new g_graciete_jetpack_loaded_mask = 0;
+new g_graciete_jetpack_on_mask = 0;
+new g_graciete_power_landing_mask = 0;
+new g_graciete_leaped_mask = 0;
+
+new pcvar_jet_max_cooldown, pcvar_jet_min_cooldown
+new pcvar_land_explosion_radius
+new pcvar_jet_max_velocity
+new pcvar_jet_velocity_pct_inc
+new pcvar_jet_max_power
+new pcvar_jet_stomp_grav_mult
+new pcvar_min_jet_start_launch_speed
+new pcvar_min_launch_height
+
+new Float:g_graciete_base_gravity[SH_MAXSLOTS+1];
+new Float:g_graciete_land_power[SH_MAXSLOTS+1];
+
+
+stock GRACIETE_LOAD_TASKID,
+		GRACIETE_CHARGE_TASKID
+
+
 new dmg_source_name_short_shard_cannon[SAFE_BUFFER_SIZE+1]="shard_cannon"
 new dmg_source_name_log_shard_cannon[SAFE_BUFFER_SIZE+1]="shard_cannon"
 new custom_dmg_id_shard_cannon
 
-
+#include "graciete_jet.inl"
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -58,11 +104,17 @@ public plugin_init()
 				dmg_source_name_log_shard_cannon,
 				0)
 	
+	graciete_init()
 }
 public plugin_natives(){
 	register_native("graciete_get_hero_id","_graciete_get_hero_id");
 	
 
+}
+public plugin_precache(){
+
+	graciete_jet_precache()
+	
 }
 public _graciete_get_hero_id(iPlugin,iParams){
 
@@ -129,18 +181,4 @@ public graciete_damage(id, idinflictor, attacker, Float:damage, damagebits)
 		}
 	return HAM_IGNORED;
 }
-public client_disconnected(id){
-	
-	reset_graciete_user(id)
-	shard_cannon_unset_shard_cannon(id)
-	
-	return PLUGIN_HANDLED
-	
-}
-public sh_client_death(id)
-{
-	if(sh_get_user_has_hero(id,gHeroID) ){
-		
-		reset_graciete_user(id)
-	}
-}
+

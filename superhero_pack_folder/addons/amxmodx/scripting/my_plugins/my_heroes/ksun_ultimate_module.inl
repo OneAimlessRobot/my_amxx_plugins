@@ -1,72 +1,6 @@
-#define I_WANT_CONSTANTS
-#define I_WANT_MISC_FUNCS
-#define I_WANT_CUSTOM_WEAPONS
-#define I_WANT_PDATA_ALIASES
-#define I_WANT_CUSTOM_COLORS
-#define I_WANT_ENTITY_VECTORS
-#define I_WANT_RESOURCE_ALIASES
-#define I_WANT_BASIC_MACROS
-#define I_WANT_PRECACHE_UTILITIES
 
-#include "../my_include/superheromod.inc"
-#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
-#include "sh_aux_stuff/sh_aux_inc.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt14.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
-#include "ksun_inc/ksun_global.inc"
-#include "ksun_inc/ksun_particle.inc"
-#include "ksun_inc/ksun_ultimate.inc"
-#include "ksun_inc/ksun_spore_launcher.inc"
-#include "../my_include/my_author_header.inc"
-
-
-#define KSUN_ULTIMATE_LOOP_PERIOD 0.4
-#define KSUN_ULTIMATE_LOOP_DEC 30
-
-
-
-new num_sounds = 0
-
-
-new ksun_ultimate_sounds[][]={
-
-	"shmod/ksun/ultimate/cynthoni_-_ANNIHILATION.wav",
-	"shmod/ksun/ultimate/cynthoni_-_lvstlove.wav",
-	""
-
-}
-
-stock curr_ultimate_sound[SH_MAXSLOTS+1]
-
-new pcvar_ksun_supply_capacity;
-new pcvar_ksun_health_to_supply_ratio
-new pcvar_ksun_dmg_absorption_index
-
-new pcvar_ksun_ultimate_fire_rate_mult
-new pcvar_ksun_ultimate_reload_rate_mult
-new pcvar_ksun_dmg_mult_super_weapon
-
-
-new g_played_sound_mask = 0
-//sh_get_id_bit(id, SH_KSUN_IN_ULTIMATE)
-//sh_assign_id_bit(id, SH_KSUN_IN_ULTIMATE, true)
-
-new dmg_source_name_short_r5[SAFE_BUFFER_SIZE+1]="r5_rifle"
-new dmg_source_name_log_r5[SAFE_BUFFER_SIZE+1]="r5_rifle"
-new custom_dmg_id_r5
-
-
-new g_player_supply_amount[SH_MAXSLOTS+1]
-
-
-stock KSUN_ULTIMATE_TASKID
-
-new const DEBUG = 0
-
-public plugin_init()
+ultimate_init()
 {
-	// Plugin Info
-	register_plugin("SUPERHERO ksun supply","1.1",AUTHOR)
 	pcvar_ksun_ultimate_fire_rate_mult = create_cvar("ksun_ultimate_fire_rate_mult", "3.0" )
 	pcvar_ksun_ultimate_reload_rate_mult = create_cvar("ksun_ultimate_reload_rate_mult", "3.0" )
 	pcvar_ksun_dmg_absorption_index = create_cvar("ksun_dmg_absorption_index", "1.0" )
@@ -93,7 +27,7 @@ public plugin_init()
 	set_task(KSUN_ULTIMATE_LOOP_PERIOD,"ksun_ultimate_task",KSUN_ULTIMATE_TASKID,_,_,"b")
 }
 
-public plugin_precache()
+ultimate_precache()
 {
 
 	num_sounds = count_null_terminated_string_array(ksun_ultimate_sounds,
@@ -120,7 +54,7 @@ public ksun_ultimate_task(task_id){
 
 		static hud_msg[128];
 		g_player_supply_amount[id]= max_macro(0,g_player_supply_amount[id]-KSUN_ULTIMATE_LOOP_DEC)
-		ksun_glisten(id)
+		set_render_with_color_const(id,PURPLE,1,25,100,1,0,KSUN_HEAL_GLOW_TIME,_,_, kRenderNormal,PRIO_RENDER_INFORMATIVE)
 		
 		if(!is_user_bot(id)){
 			formatex(hud_msg,127,"[SH](ksun): Curr charge: %0.2f^n",
@@ -142,29 +76,8 @@ public ksun_ultimate_task(task_id){
 
 
 }
-public plugin_natives(){
-	
-	
-	
-	
-	register_native("ksun_set_player_supply_points","_ksun_set_player_supply_points")
-	register_native("ksun_get_player_supply_points","_ksun_get_player_supply_points")
-	
-	register_native("ksun_dec_player_supply_points","_ksun_dec_player_supply_points")
-	register_native("ksun_inc_player_supply_points","_ksun_inc_player_supply_points")
-	
-	
-	register_native("ksun_player_is_ultimate_ready","_ksun_player_is_ultimate_ready")
-	
-	
-	register_native("ksun_player_engage_ultimate","_ksun_player_engage_ultimate")
-	
-	register_native("ksun_unultimate_user","_ksun_unultimate_user")
-	
-}
-public plugin_cfg(){
+ultimate_cfg(){
 
-	gHeroID = spores_ksun_hero_id()
 	custom_dmg_id_r5=sh_log_custom_damage_source(gHeroID,dmg_source_name_short_r5,dmg_source_name_log_r5,0)
 	
 }
@@ -285,25 +198,14 @@ calculate_untaxed_health_to_filtered_supply(supply_parcel){
 	return max(0,floatround(floatmul(float(supply_parcel),cvar_val(float, pcvar_ksun_health_to_supply_ratio))))
 	
 }
-public _ksun_set_player_supply_points(iPlugins, iParams){
-	
-	new id= get_param(1)
-	new value=get_param(2)
-	g_player_supply_amount[id]= max(0,min(cvar_val(num, pcvar_ksun_supply_capacity),
-											value))
-	sound_fiscalization(id)
-}
-public _ksun_dec_player_supply_points(iPlugins, iParams){
-	
-	new id= get_param(1)
-	new value=get_param(2)
+
+ksun_dec_player_supply_points(id, value){
+
 	g_player_supply_amount[id]= max(0,g_player_supply_amount[id]-value)
 	sound_fiscalization(id)
 }
-public _ksun_inc_player_supply_points(iPlugins, iParams){
-	
-	new id= get_param(1)
-	new value=get_param(2)
+ksun_inc_player_supply_points(id, value){
+
 	
 	g_player_supply_amount[id]= max(0,
 									min(cvar_val(num, pcvar_ksun_supply_capacity),
@@ -317,17 +219,8 @@ public _ksun_inc_player_supply_points(iPlugins, iParams){
 }
 
 
-public _ksun_get_player_supply_points(iPlugins, iParams){
+ksun_player_engage_ultimate(id){
 	
-	new id= get_param(1)
-	
-	return g_player_supply_amount[id]
-	
-}
-
-public _ksun_player_engage_ultimate(iPlugins, iParams){
-	
-	new id= get_param(1)
 	
 	if(!is_user_alive(id)) return
 	if(!sh_get_user_has_hero(id,gHeroID)) return
@@ -337,11 +230,10 @@ public _ksun_player_engage_ultimate(iPlugins, iParams){
 
 	emit_sound(id, CHAN_AUTO, ksun_ultimate_sounds[curr_ultimate_sound[id]], VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 }
-public _ksun_unultimate_user(iPlugin,iParams){
-	new id=get_param(1)
-	new dying_or_new_round=get_param(2)
-	new force_take=get_param(3)
-	new should_i_remove_points=(force_take||(ksun_get_when_reset_spores()&(dying_or_new_round?reset_on_death:reset_on_new_round)))
+
+ksun_unultimate_user(id,dying_or_new_round=1,force_take=1){
+
+	new should_i_remove_points=(force_take||( any:cvar_val(num, pcvar_ksun_when_reset_spores)&(dying_or_new_round?reset_on_death:reset_on_new_round)))
 	unultimate_user(id,should_i_remove_points)
 	
 	
@@ -355,14 +247,6 @@ unultimate_user(id,take_away_supply=1){
 	g_player_supply_amount[id]=take_away_supply?0:g_player_supply_amount[id]
 	
 	
-	
-}
-public _ksun_player_is_ultimate_ready(iPlugins, iParams){
-	
-	new id=get_param(1)
-	
-	
-	return g_player_supply_amount[id]>=cvar_val(num, pcvar_ksun_supply_capacity)
 	
 }
 
@@ -396,38 +280,4 @@ public ksun_rifle_fast_shot(entity)
 	return do_fast_shot(entity,my_weapon_ids:KSUN_WEAPON_ID,cvar_val(float, pcvar_ksun_ultimate_fire_rate_mult),false,
 			sh_get_player_has_hero_projectile_weapon(id,my_weapon_ids:KSUN_WEAPON_ID))
 
-}
-
-public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
-							&attacker,
-							&damage,
-							&my_hitpoint_enum:bodypart,
-							&sh_damage_mode:dmgMode,
-							&sh_extra_damage_flags:sh_extra_dmg_flags,
-							const Float:dmgOrigin[3],
-							&Float:punch_angle_multiplier,
-							&dmg_type,
-							const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id,
-							&bool:values_should_change){
-	if(damage <= 0){
-            
-		return DMG_FWD_PASS
-	}
-
-	if ( !sh_is_active() ||  !is_user_alive(victim)){
-	
-		return DMG_FWD_PASS
-	}
-
-	if(sh_get_user_has_hero(victim,gHeroID)&&sh_get_id_bit(victim, SH_KSUN_IN_ULTIMATE)&&CUSTOM_DMG_TYPE_IS_SPECIAL(new_dmg_type)){
-
-		new dmgSnatched= floatround( float(damage)* cvar_val(float, pcvar_ksun_dmg_absorption_index))
-		
-		damage -= dmgSnatched
-		
-		values_should_change = true
-
-	}
-	
-	return DMG_FWD_PASS
 }

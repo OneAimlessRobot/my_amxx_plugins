@@ -6,4 +6,3 @@
 
 
 native flora_get_hero_id()
-native flora_get_hero_lvl()

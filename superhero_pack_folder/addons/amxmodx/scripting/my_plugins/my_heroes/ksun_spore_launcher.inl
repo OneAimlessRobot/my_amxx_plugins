@@ -1,135 +1,22 @@
-#define I_WANT_CONSTANTS
-#define I_WANT_RESOURCE_ALIASES
-#define I_WANT_CUSTOM_COLORS
-#define I_WANT_ENTITY_VECTORS
-#define I_WANT_MISC_FUNCS_3
-#include "../my_include/superheromod.inc"
-#include "sh_aux_stuff/sh_aux_inc.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
-#include "ksun_inc/ksun_global.inc"
-#include "ksun_inc/ksun_particle.inc"
-#include "ksun_inc/ksun_spore_launcher.inc"
-#include "ksun_inc/ksun_scanner.inc"
-#include "ksun_inc/ksun_ultimate.inc"
-#include "../my_include/my_author_header.inc"
-
-
-
-#define LAUNCHER_CLASSNAME "ksun_launcher"
-
-
-#define LAUNCHER_DEAD_HP 1000.0
-
-#define LAUNCHER_SIZE 15.0
-
-#define LAUNCHER_THINK_PERIOD 0.25
-
-
-#define PHASE_IDLE 0
-#define PHASE_DEPLOY 1
-#define PHASE_HOLD 2
-#define PHASE_SEND 3
-#define PHASE_DONE 4
-
-#define SPORE_READY_SFX "shmod/ksun/launcher/spore_notification.wav"
-
-#define SHOOT_LOOP_PERIOD 0.2
-
-#define DEPLOY_LOOP_PERIOD 0.2
-
-
-#define UNITS_ABOVE 80
-
-
-new pcvar_ksun_hold_time,
-	pcvar_ksun_launcher_base_health;
-
-
-
-new g_launcher_phase[SH_MAXSLOTS+1]
-new g_player_launcher[SH_MAXSLOTS+1]
-new Float:g_launcher_timer[SH_MAXSLOTS+1]
-
-
-
 
 
 //----------------------------------------------------------------------------------------------
-public plugin_init()
+launcher_init()
 {
-	// Plugin Info
-	register_plugin("SUPERHERO ksun spore launcher","1.1",AUTHOR)
-	
+
 	pcvar_ksun_hold_time = create_cvar("ksun_hold_time", "5.0")
 	pcvar_ksun_launcher_base_health = create_cvar("ksun_launcher_health", "100.0" )
 	
 	register_think(LAUNCHER_CLASSNAME, "launcher_think")
 }
 
-
-
-public plugin_natives(){
-	
-	
-	
-	register_native("spores_launch","_spores_launch")
-	register_native("launcher_deploy","_launcher_deploy")
-	register_native("spores_reset_user","_spores_reset_user")
-	register_native("spores_busy","_spores_busy")
-	register_native("get_player_launcher_phase","_get_player_launcher_phase")
-	register_native("get_player_launcher","_get_player_launcher")
-	
-	
-	
-	
-}
-public plugin_cfg(){
-
-	gHeroID = spores_ksun_hero_id()
-
-}
-public _get_player_launcher_phase(iPlugins, iParms){ 
-	
-	new id= get_param(1)
-	return g_launcher_phase[id]
-	
-}
-public _get_player_launcher(iPlugins, iParms){ 
-	
-	new id= get_param(1)
-	return g_player_launcher[id]
-	
-}
-public sh_round_new(){
-	
-	if(!sh_is_active()) return
-
-	remove_entity_name(LAUNCHER_CLASSNAME)
-	
-}
-public _spores_reset_user(iPlugins, iParms){
-	
-	new id= get_param(1)
-
-	new bool:reset_spores=bool:get_param(2)
-
-	spores_reset_user_primitive(id,reset_spores)
-	return PLUGIN_HANDLED
-	
-}
 spores_reset_user_primitive(id, bool:reset_spores=true){
 
 	if(reset_spores){
-		set_player_num_victims(id,0)
+		g_player_num_victims[id] = 0
 	}
 	destroy_player_launcher(id)
 	destroy_player_scanner(id)
-}
-public bool:_spores_busy(iPlugins, iParms){
-	
-	new id= get_param(1)
-	return (get_player_num_victims(id)>0)
-	
 }
 public launcher_think(ent){
 	
@@ -158,9 +45,6 @@ public launcher_think(ent){
 			if(g_launcher_timer[launcher_owner]>cvar_val(float, pcvar_ksun_hold_time)){
 				
 				g_launcher_phase[launcher_owner]=PHASE_SEND
-				set_pev(ent, pev_takedamage, DAMAGE_YES)
-				set_pev(ent, pev_solid, SOLID_BBOX)
-				set_pev(ent, pev_movetype, MOVETYPE_FLY)
 				
 			}
 		
@@ -170,15 +54,14 @@ public launcher_think(ent){
 		}
 		case PHASE_DEPLOY:{
 		
-			if(get_player_num_deployed_spores(launcher_owner)<=0){
+			if(num_deployed_spores[launcher_owner]<=0){
 				
 				g_launcher_phase[launcher_owner]=PHASE_HOLD
 				
 			}
 			else{
 				spore_launch(launcher_owner)
-
-				dec_player_num_deployed_spores(launcher_owner)
+				num_deployed_spores[launcher_owner]= (num_deployed_spores[launcher_owner]>0)? (num_deployed_spores[launcher_owner]-1):0
 			}
 			think_time=DEPLOY_LOOP_PERIOD
 		}
@@ -195,14 +78,15 @@ public launcher_think(ent){
 		}
 		case PHASE_SEND:{
 		
-			if(get_player_num_launched_spores(launcher_owner)<=0){
+			if(num_launched_spores[launcher_owner]<=0){
 			
 				g_launcher_phase[launcher_owner]=PHASE_DONE
 			
 			}
 			else{
 				spore_launch(launcher_owner)
-				dec_player_num_launched_spores(launcher_owner)
+				num_launched_spores[launcher_owner]= (num_launched_spores[launcher_owner]>0)? (num_launched_spores[launcher_owner]-1):0
+
 			}
 			think_time=SHOOT_LOOP_PERIOD
 		}
@@ -218,9 +102,9 @@ public launcher_think(ent){
 	entity_set_float( ent, EV_FL_nextthink, floatadd(get_gametime( ) ,think_time));
 
 }
-public _spores_launch(iPlugin,iParms){
-	
-	new id= get_param(1)
+spores_launch(id){
+
+
 	if(!is_user_alive(id)||!sh_get_user_has_hero(id,gHeroID)){
 		
 		return
@@ -233,10 +117,9 @@ public _spores_launch(iPlugin,iParms){
 
 
 //----------------------------------------------------------------------------------------------
-public _launcher_deploy(iPlugin,iParams)
+launcher_deploy(id)
 {
 
-new id= get_param(1)
 if(!is_user_alive(id)||!sh_get_user_has_hero(id,gHeroID)){
 	
 	return
@@ -284,6 +167,10 @@ entity_set_string(launcher, EV_SZ_classname, LAUNCHER_CLASSNAME)
 
 entity_set_model(launcher, KSUN_SPORE_MDL)
 
+entity_set_float(launcher, EV_FL_takedamage, DAMAGE_YES)
+entity_set_int(launcher, EV_INT_solid, SOLID_BBOX)
+entity_set_int(launcher, EV_INT_movetype, MOVETYPE_FLY)
+
 num_to_str(_:MAT_FLESH,material,charsmax(material))
 DispatchKeyValue( launcher, "material", material );
 
@@ -291,10 +178,6 @@ DispatchKeyValue( launcher, "material", material );
 set_pev(launcher, pev_health, LAUNCHER_DEAD_HP + cvar_val(float, pcvar_ksun_launcher_base_health))
 engfunc(EngFunc_SetSize, launcher, Float:{-LAUNCHER_SIZE, -LAUNCHER_SIZE,-LAUNCHER_SIZE}, Float:{LAUNCHER_SIZE, LAUNCHER_SIZE, LAUNCHER_SIZE})
 
-
-set_pev(launcher, pev_takedamage, DAMAGE_YES)
-set_pev(launcher, pev_solid, SOLID_BBOX)
-set_pev(launcher, pev_movetype, MOVETYPE_FLY) //5 = movetype_fly, No grav, but collides
 entity_set_origin(launcher, b_orig)
 
 //Sets who the owner of the entity is
@@ -311,14 +194,14 @@ entity_set_float( launcher, EV_FL_nextthink, floatadd(get_gametime( ) ,LAUNCHER_
 }
 
 
-public destroy_player_launcher(id){
+destroy_player_launcher(id){
 	
 	if(!is_user_connected(id)||! sh_is_active() ) return PLUGIN_HANDLED
 	
 	if(sh_get_user_has_hero(id,gHeroID)){
 		reset_player_targets(id)
-		set_player_num_deployed_spores(id,0);
-		set_player_num_launched_spores(id,0);
+		num_deployed_spores[id] = 0
+		num_launched_spores[id] = 0
 		g_launcher_phase[id]=0;
 		g_launcher_timer[id]=0.0;
 		
@@ -337,7 +220,7 @@ public destroy_player_launcher(id){
 }
 
 //----------------------------------------------------------------------------------------------
-public plugin_precache()
+launcher_precache()
 {
 	engfunc(EngFunc_PrecacheModel,KSUN_SPORE_MDL)
 	engfunc(EngFunc_PrecacheSound, SPORE_READY_SFX)

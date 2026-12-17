@@ -4,9 +4,6 @@
 #define sh_camman_get_set
 
 
-native camman_set_has_camera(id,value_to_set)
-native camman_get_has_camera(id)
-
 native camman_get_hero_id()
 
 
