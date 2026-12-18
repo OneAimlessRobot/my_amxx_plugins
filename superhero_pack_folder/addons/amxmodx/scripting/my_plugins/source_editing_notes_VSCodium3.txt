@@ -366,3 +366,15 @@ Im sorry.
 
 
 */
+
+
+/*
+
+.inl files are "inlines files".
+
+I include them in main modules
+Where I think creating many dynamic natives
+Would make the code too spaghetti
+
+
+*/

@@ -71,8 +71,6 @@ enum material_enum{
 }
 #define IS_VALID_MATERIAL(%1) ((((%1) >=enum_zero)&&((%1)<material_enum)))
 
-stock material_sound_counts[material_enum]
-
 stock const material_names[material_enum][] = {
 
 
@@ -86,85 +84,6 @@ stock const material_names[material_enum][] = {
   "mat_unbreakable_glass",
   "mat_rocks",
   "mat_none"
-
-}
-stock const material_sounds[material_enum][][] = {
-
-	{
-
-    "debris/glass1.wav",
-    "debris/glass3.wav",
-    "debris/glass2.wav",
-    "debris/glass4.wav",
-    "debris/bustglass3.wav",
-    "debris/bustglass2.wav",
-    "debris/bustglass1.wav",
-	  ""
-	},
-	{
-
-    "debris/wood1.wav",
-    "debris/wood2.wav",
-    "debris/wood3.wav",
-    "debris/wood4.wav",
-    "debris/bustcrate1.wav",
-    "debris/bustcrate2.wav",
-    "debris/bustcrate3.wav",
-	  ""
-	},
-	{
-
-    "debris/metal1.wav",
-    "debris/metal2.wav",
-    "debris/metal3.wav",
-    "debris/metal4.wav",
-    "debris/metal5.wav",
-    "debris/metal6.wav",
-    "debris/bustmetal1.wav",
-    ""
-	},
-	{
-
-    "debris/concrete1.wav",
-    "debris/concrete2.wav",
-    "debris/concrete3.wav",
-    "debris/bustconcrete1.wav",
-    "debris/bustconcrete2.wav",
-	  ""
-	},
-	{
-
-
-    "debris/bustceiling.wav",
-	  ""
-	},
-	{
-
-
-
-	""
-	},
-	{
-
-
-
-	""
-	},
-	{
-
-
-
-	""
-	},
-	{
-
-
-
-	""
-	}
-
-
-
 
 }
 stock precache_material(material_enum:the_mat, bool:debug_value=false){
@@ -202,16 +121,16 @@ stock precache_material(material_enum:the_mat, bool:debug_value=false){
 
     dummy = create_entity("func_breakable")
 
-    if (pev_valid(dummy))
-    {
-        set_kvd(0, KV_ClassName, "func_breakable");
-        set_kvd(0, KV_KeyName, "material");
-        set_kvd(0, KV_Value, material_buff);
-        set_kvd(0, KV_fHandled, 0);
-        dllfunc(DLLFunc_KeyValue, dummy, 0);
+    if (is_valid_ent(dummy))
+    { 
+
+        DispatchKeyValue(dummy, "material", material_buff)
+
         
-        dllfunc(DLLFunc_Spawn, dummy);
-        engfunc(EngFunc_RemoveEntity, dummy);
+        DispatchSpawn(dummy)
+        
+        remove_entity(dummy)
+
     }
 }
 enum team_model_index_ct{
