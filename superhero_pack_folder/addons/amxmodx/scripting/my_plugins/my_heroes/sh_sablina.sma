@@ -659,9 +659,6 @@ sablina_strike(id){
 	entity_set_string(ent_id, EV_SZ_classname, SABLINA_SPIKER_CLASSNAME)
 	entity_set_edict(ent_id,EV_ENT_owner,id)
 
-	entity_set_vector(ent_id, EV_VEC_mins, spike_min_dims)
-	entity_set_vector(ent_id, EV_VEC_maxs, spike_max_dims)
-
 
 	entity_set_int(ent_id,EV_INT_rendermode, kRenderTransAlpha)
 	entity_set_float(ent_id,EV_FL_renderamt,0.0)
@@ -673,6 +670,9 @@ sablina_strike(id){
 
 	entity_set_int(ent_id, EV_INT_solid, SOLID_BBOX)
 	
+
+
+	entity_set_size(ent_id, spike_min_dims,spike_max_dims)
 
 	
 	put_object_on_wall_from_aimer(id,ent_id,spike_min_dims, spike_max_dims)

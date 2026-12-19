@@ -839,7 +839,7 @@ public zatana_hurt_task(array[2],task_id){
 
     static bool:alien;
 
-    alien = sh_get_player_has_hero_prop(tg_id,SH_DISGUTING_FREAK)
+    alien = sh_get_player_has_hero_prop(tg_id,SH_DISGUSTING_FREAK)
 
 
     if((g_zatana_damage_times_left[id] == 1)){

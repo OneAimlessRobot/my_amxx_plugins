@@ -250,14 +250,9 @@ public fw_WeaponPrimaryAttackPre(entity)
 	if(g_plAction[pPlayer]!=act_run){
 		return HAM_SUPERCEDE
 	}
-	static iClip, iPlaybackEvent
+	static iClip
 	iClip = get_pdata_int(entity, m_iClip, XO_WEAPON)
-	if(iClip)
-	{
-		iPlaybackEvent = register_forward(FM_PlaybackEvent, "fm_PlaybackEventPre")
-		
-		
-	}
+	
 	ExecuteHam(Ham_Weapon_PrimaryAttack, entity)
 	if(!iClip){
 		return HAM_SUPERCEDE
@@ -280,7 +275,7 @@ public fw_WeaponPrimaryAttackPre(entity)
 
 
 	entity_get_vector(pPlayer, EV_VEC_punchangle, g_recoil_pillgatling[pPlayer])
-	unregister_forward(FM_PlaybackEvent, iPlaybackEvent)
+	
 	return HAM_SUPERCEDE
 }
 
@@ -656,8 +651,6 @@ launch_pill(id)
 	entity_set_string(Ent, EV_SZ_classname, PILL_CLASSNAME)
 	entity_set_model(Ent, "models/shell.mdl")
 
-	entity_set_vector(Ent, EV_VEC_mins, Float:{-1.0, -1.0, -1.0})
-	entity_set_vector(Ent, EV_VEC_maxs, Float:{1.0, 1.0, 1.0})
 
 	entity_set_origin(Ent, Origin)
 	entity_set_vector(Ent, EV_VEC_angles, vAngle)
@@ -667,6 +660,8 @@ launch_pill(id)
 
 	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
 	entity_set_float(Ent,EV_FL_gravity, PILL_GRAVITY_MULT)
+
+	entity_set_size(Ent, Float:{-1.0, -1.0, -1.0},Float:{1.0, 1.0, 1.0})
 
 	entity_set_edict(Ent, EV_ENT_owner, id)
 
@@ -854,27 +849,4 @@ public plugin_precache()
 	engfunc(EngFunc_PrecacheSound,m_SOUND[2])
 	engfunc(EngFunc_PrecacheSound,m_SOUND[3])
 
-}
-
-public fm_PlaybackEventPre(flags, 
-							invoker, 
-							eventid, 
-							Float:delay, 
-							Float:origin[3], 
-							Float:angles[3], 
-							Float:fparam1, 
-							Float:fparam2, 
-							iParam1, 
-							iParam2, 
-							bParam1, 
-							bParam2)
-{
-	if (!is_user_alive(invoker))
-		return FMRES_IGNORED	
-	
-	if(!client_is_weapon_user(invoker, SH_PILLGATLING)){
-		return FMRES_IGNORED
-	}
-	
-	return FMRES_SUPERCEDE
 }

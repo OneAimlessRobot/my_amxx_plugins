@@ -378,3 +378,39 @@ Would make the code too spaghetti
 
 
 */
+
+
+/*
+
+// FM_EmitSound (7 parameters)
+public fw_EmitSound(entity, channel, const sample[], Float:volume, Float:attenuation, flags, pitch)
+{
+    return FMRES_IGNORED;
+}
+
+// FM_PlaybackEvent (12 parameters)
+public fw_PlaybackEvent(flags, invoker, eventid, Float:delay, Float:origin[3], Float:angles[3], Float:fparam1, Float:fparam2, iparam1, iparam2, bparam1, bparam2)
+{
+    return FMRES_IGNORED;
+}
+
+
+	static Float:spore_hp;
+	
+	pev(spore,pev_health,spore_hp)
+
+	static spore_owner,
+			spore_target
+	
+	spore_owner = entity_get_edict(spore,EV_ENT_euser1),
+	spore_target = entity_get_edict(spore,EV_ENT_euser2)
+
+
+	if ( (spore_hp<SPORE_DEAD_HP)|| !is_user_alive(spore_owner) ||
+						!is_user_alive(spore_target)){
+		
+		untrack_spore(spore)
+		return;
+		
+	}
+*/

@@ -211,3 +211,16 @@ stock precache_player_models(bool:debug_value = false){
 
 
 }
+
+
+
+stock player_death_sounds[][] = {
+
+	"player/death6.wav",
+	"player/die1.wav",
+	"player/die2.wav",
+	"player/die3.wav",
+	"player/pl_die1.wav",
+	""
+
+}

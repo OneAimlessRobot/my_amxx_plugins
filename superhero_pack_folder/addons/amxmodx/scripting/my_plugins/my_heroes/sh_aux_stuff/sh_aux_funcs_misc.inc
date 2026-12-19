@@ -196,7 +196,7 @@ stock get_entity_directed_view_vector(ent, Float:the_result_vector[3], debug_val
 }
 
 stock my_set_user_origin(index, const Float:origin[3]){
-	new Float:mins[3], Float:maxs[3];
+	static Float:mins[3], Float:maxs[3];
 	pev(index, pev_mins, mins);
 	pev(index, pev_maxs, maxs);
 	engfunc(EngFunc_SetSize, index, mins, maxs)
@@ -408,7 +408,7 @@ stock bool: can_see_fm( iEntity1, iEntity2 ) {
 }
 
 
-stock my_get_aim_origin(index, Float:origin[3], &aiming_ent = -1, &body_hit = 0) {
+stock my_get_head_pos(index, Float:origin[3]) {
 	
 	static Float:start[3], Float:view_ofs[3];
 	
@@ -416,7 +416,18 @@ stock my_get_aim_origin(index, Float:origin[3], &aiming_ent = -1, &body_hit = 0)
 	
 	pev(index, pev_view_ofs, view_ofs);
 	
-	xs_vec_add(start, view_ofs, start);
+	xs_vec_add(start, view_ofs, origin);
+
+
+
+	return 1;
+}
+
+stock my_get_aim_origin(index, Float:origin[3], &aiming_ent = -1, &body_hit = 0) {
+	
+	static Float:start[3]
+	
+	my_get_head_pos(index,start)
 
 	static Float:dest[3];
 	

@@ -398,15 +398,16 @@ public create_power(id)
 	entity_set_string(newEnt, EV_SZ_classname, VEGETTO_POWER_CLASSNAME)
 	entity_set_model(newEnt, entModel)
 
-	entity_set_vector(newEnt, EV_VEC_mins, VecMins)
-	entity_set_vector(newEnt, EV_VEC_maxs, VecMaxs)
 
 	entity_set_origin(newEnt, vOrigin)
 	entity_set_vector(newEnt, EV_VEC_angles, vAngles)
 	entity_set_vector(newEnt, EV_VEC_v_angle, vAngle)
 
-	entity_set_int(newEnt, EV_INT_solid, 2)
-	entity_set_int(newEnt, EV_INT_movetype, 5)
+	entity_set_int(newEnt, EV_INT_solid, SOLID_BBOX)
+	entity_set_int(newEnt, EV_INT_movetype, MOVETYPE_FLY)
+
+	entity_set_size(newEnt, VecMins,VecMaxs)
+	
 	entity_set_int(newEnt, EV_INT_rendermode, 5)
 	entity_set_float(newEnt, EV_FL_renderamt, 255.0)
 	entity_set_float(newEnt, EV_FL_scale, entScale)

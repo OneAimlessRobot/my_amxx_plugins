@@ -347,8 +347,6 @@ public plant_camera(id)
 	
 	
 	set_pev(NewEnt, pev_health, cvar_val(float, pcvar_camera_hp)+1000.0)
-	engfunc(EngFunc_SetSize, NewEnt, Float:{-HALF_CAMERA_SIZE, -HALF_CAMERA_SIZE, -HALF_CAMERA_SIZE},
-									Float:{HALF_CAMERA_SIZE, HALF_CAMERA_SIZE, HALF_CAMERA_SIZE})
 	set_pev(NewEnt, pev_movetype, MOVETYPE_FLY) //5 = movetype_fly, No grav, but collides.
 	set_pev(NewEnt, pev_solid, SOLID_NOT)
 	set_pev(NewEnt, pev_takedamage, DAMAGE_NO)
@@ -517,6 +515,10 @@ public camera_think(ent)
 			set_pev(ent, pev_iuser1, 1)
 			set_pev(ent, pev_takedamage, DAMAGE_YES)
 			set_pev(ent, pev_solid, SOLID_BBOX)
+
+			engfunc(EngFunc_SetSize, ent, Float:{-HALF_CAMERA_SIZE, -HALF_CAMERA_SIZE, -HALF_CAMERA_SIZE},
+											Float:{HALF_CAMERA_SIZE, HALF_CAMERA_SIZE, HALF_CAMERA_SIZE})
+											
 			emit_sound(ent, CHAN_VOICE, CAMERA_CLICK_SFX, 1.0, 0.0, 0, PITCH_NORM)
 			emit_sound(ent,CHAN_VOICE, CAMERA_BOOTED_SFX, 1.0, 0.0, 0, PITCH_NORM)
 			set_pev(ent,pev_rendermode,kRenderTransAlpha)
@@ -893,7 +895,7 @@ public sh_client_spawn(id)
 //----------------------------------------------------------------------------------------------
 public sh_hero_key(id, heroID, sh_key_mode:key)
 {
-if ( gHeroID != heroID ||!sh_get_user_has_hero(id,gHeroID) ) return
+if ( gHeroID != heroID ||!sh_get_user_has_hero(id,gHeroID) ||sh_is_freezetime() ||!sh_is_active() ) return
 
 switch(key)
 {

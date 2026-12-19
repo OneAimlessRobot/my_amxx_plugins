@@ -734,28 +734,29 @@ public _explosion_custom_entity(iPlugins,iParams){
 		}
 	}
 
+	
+	static entlist[33];
+	new numfound = find_sphere_class(ent_id,ent_classname, explosion_radius ,entlist, 32);
 	if(DEBUG){
 	
 		server_print("The classname we are looking for in this explosion is: %s^n", ent_classname)
-	
-	}
-	static entlist[33];
-	new numfound = find_sphere_class(ent_id,ent_classname, explosion_radius ,entlist, 32);
-	for (new i=0; i < numfound; i++)
-	{	
-		new eid = entlist[i];
-		
-		if(!is_valid_ent(eid)){
-			continue
-		
-		}
-		if(DEBUG){
+		for (new i=0; i < numfound; i++)
+		{	
+			new eid = entlist[i];
 			
-			static Float:eorigin[3]
-			entity_get_vector(eid,EV_VEC_origin,eorigin)
-			laser_line(ent_id,fOrigin,eorigin,false,sh_custom_color:{RED,RED,RED},false,true,false)
-		
+			if(!is_valid_ent(eid)){
+				continue
+			
+			}
+			if(DEBUG){
+				
+				static Float:eorigin[3]
+				entity_get_vector(eid,EV_VEC_origin,eorigin)
+				laser_line(ent_id,fOrigin,eorigin,false,sh_custom_color:{RED,RED,RED},false,true,false)
+			
+			}
 		}
+	
 	}
 	new owner_id=entity_get_edict(ent_id,field_for_owner)
 	static Float:entity_hp_left = 0.0

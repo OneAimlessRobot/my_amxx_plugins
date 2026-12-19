@@ -162,8 +162,7 @@ public _spawn_jetplane_mg(iPlugins,iParams){
 	set_pev(mg_id,pev_renderfx,kRenderFxGlowShell)
 	new alpha=255;
 	set_pev(mg_id,pev_renderamt,float(alpha))
-	entity_set_vector(mg_id, EV_VEC_mins,jetplane_mg_min_dims)
-	entity_set_vector(mg_id, EV_VEC_maxs,jetplane_mg_max_dims)
+	entity_set_size(mg_id, jetplane_mg_min_dims,jetplane_mg_max_dims)
 	jetplane_orig[0]+=jetplane_origin_mg_offsets[0]
 	jetplane_orig[1]+=jetplane_origin_mg_offsets[1]
 	jetplane_orig[2]+=jetplane_origin_mg_offsets[2]
@@ -327,17 +326,19 @@ launch_shell(id)
 	
 	static Float:MinBox[3] = {-1.0, -1.0, -1.0},
 		Float:MaxBox[3] = {1.0, 1.0, 1.0}
-	entity_set_vector(Ent, EV_VEC_mins, MinBox)
-	entity_set_vector(Ent, EV_VEC_maxs, MaxBox)
+
 	
 	
 	entity_set_origin(Ent, Origin)
 	entity_set_vector(Ent, EV_VEC_angles, vAngle)
 	
 	entity_set_int(Ent, EV_INT_solid, SOLID_BBOX)
-	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_BOUNCEMISSILE)
+	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
 	entity_set_edict(Ent, EV_ENT_owner, id)
 	
+
+	entity_set_size(Ent, MinBox,MaxBox)
+
 	static Float:bullet_place_dir_vec[3],
 			Float:Velocity[3],
 			Float:dest_origin[3]

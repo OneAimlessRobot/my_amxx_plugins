@@ -415,7 +415,7 @@ public CmdStart(attacker, uc_handle)
 					vector_norm2d( vecForward2D, vecForward2D );
 					static att_name[128],vic_name[128];
 
-					if( (( vec2LOS, vecForward2D,2 ) > 0.5) )
+					if( (dot_product( vec2LOS, vecForward2D,2 ) > 0.5) )
 					{	
 						if(sh_get_id_custom_weapon_ammo_ammount(attacker, SH_TELIKO_SLITTER_HOOKS)<=0){
 

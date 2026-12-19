@@ -1,7 +1,11 @@
 
 
+new pcvar_ksun_track_max_radius,
+	pcvar_ksun_track_min_radius,
+	pcvar_ksun_track_traverse_time;
 
 
+new g_player_scanner[SH_MAXSLOTS+1]
 
 
 scanner_init()
@@ -48,13 +52,12 @@ spawn_scanner(id){
 		
 		return
 	}
-	new originplayer[3]
-	new Float:b_orig[3]
-	get_user_origin(id, originplayer)
 	
-	b_orig[0] = float(originplayer[0]);
-	b_orig[1] = float(originplayer[1]);
-	b_orig[2] = float(originplayer[2]+UNITS_ABOVE);
+	static Float:b_orig[3]
+
+
+	my_get_head_pos(id, b_orig)
+
 	new scanner = create_entity( "info_target" );
 	if ( !is_valid_ent(scanner )) {
 		
@@ -67,6 +70,7 @@ spawn_scanner(id){
 	entity_set_float(scanner, EV_FL_fuser1, 0.0);
 	entity_set_float(scanner, EV_FL_fuser2, cvar_val(float, pcvar_ksun_track_min_radius));
 	entity_set_edict(scanner, EV_ENT_owner, id)
+	b_orig[2]+=UNITS_ABOVE
 	entity_set_origin(scanner, b_orig)
 	g_player_scanner[id]=scanner
 	entity_set_float(scanner, EV_FL_nextthink, get_gametime()+SCAN_LOOP_PERIOD);
@@ -108,7 +112,12 @@ public scanner_think(scanner){
 
 	new  numfound = find_sphere_class(id,"player", entity_get_float(scanner, EV_FL_fuser2) ,entlist, 32);
 	for( new i= 0;(g_player_num_victims[id]<obj_num_of_victims)&&(i< numfound);i++){
-		
+
+			if(pev_valid(id)!=2){
+
+				break;
+			}
+
 			new pid = entlist[i];
 			if(!is_user_alive(pid)) continue
 
@@ -116,6 +125,12 @@ public scanner_think(scanner){
 			
 			if(sh_clients_are_same_team(pid,id)){
 				continue
+			}
+
+			if(!ExecuteHam( Ham_FVisible,id,pid)){
+				
+				continue
+
 			}
 			if(!g_player_tracks_player[id][pid]){
 

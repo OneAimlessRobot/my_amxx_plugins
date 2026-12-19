@@ -137,6 +137,9 @@ bool:gren_effect_neutral(grenade_ent, sh_grenade_type:gren_type, Float:the_origi
 
 			explosion(-1,grenade_ent,the_effect_radius,100.0,5.0,2000.0,0,1,_,explosion_sfx_show_nothing,
 								_,_,_,_,_,true)
+
+			explosion_custom_entity(grenade_ent,the_effect_radius,100.0,"func_breakable",_,explosion_sfx_show_nothing)
+
 			return false
 		}
 		default:{

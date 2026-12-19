@@ -1,6 +1,7 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_QUICK_CHECKS
+#define I_WANT_RESOURCE_ALIASES
 #define I_WANT_MISC_FUNCS
 #define I_WANT_BASIC_MACROS
 #include "../my_include/superheromod.inc"
@@ -8,15 +9,12 @@
 #include "./superheromod_help_files_includes/superheromod_help_files.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt9.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt12.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "chikoi_inc/chikoi_inc.inc"
 #include "../my_include/my_author_header.inc"
 
 #define CHIKOI_THE_MAID_PHYSICAL_PROPERTY "Smallness"
 
-#define CHIKOI_NUM_DEATH_SOUNDS 1 
-stock chikoi_death_sounds[CHIKOI_NUM_DEATH_SOUNDS][]={
-	"shmod/chikoi_death_sound.wav"
-}
 
 // GLOBAL VARIABLES
 
@@ -160,29 +158,18 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 	}
 	return DMG_FWD_PASS
 }
-	
-public plugin_precache()
-{
-	
-	for(new i=0;i<CHIKOI_NUM_DEATH_SOUNDS;i++){
-		
-		engfunc(EngFunc_PrecacheSound, chikoi_death_sounds[i])
-		
-	}
-	
-}
+
 public sh_client_death(id,killer,my_hitpoint_enum:hitpoint,custom_wpn_id)
 {
 	if ( !is_user_connected(id)){
 		return
 	}
 	if(sh_get_user_has_hero(id,gHeroID) ){
-		if(custom_wpn_id==custom_dmg_id){
-			emit_sound(id, CHAN_VOICE, chikoi_death_sounds[generate_int(0,(sizeof chikoi_death_sounds) -1)], 1.0, 0.0,0,PITCH_NORM)
-		}
+		
 		if(is_user_connected(killer)&&(killer!=id)){
 			dmg_message(id,killer)
 		}
 	}
 
 }
+

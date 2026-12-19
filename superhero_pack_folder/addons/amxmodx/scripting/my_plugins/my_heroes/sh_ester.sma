@@ -34,14 +34,6 @@
 #define PAN_P_MODEL "models/shmod/ester/pan/p_knife.mdl"
 #define PAN_V_MODEL  "models/shmod/ester/pan/v_knife.mdl"
 
-new num_death_sounds = 0 
-stock ester_death_sounds[][]={
-	
-	"headcrab/hc_pain2.wav",
-	""
-}
-
-
 #define ESTER_GIVE_PER_HIT 50
 #define ESTER_SAVED_THE_DAY_STRING "you have just given %s an extra %d xp from your annoying ass, smothering moralizing!"
 #define ESTER_JUST_SHUT_UP_STRING "[SH] %s: Moralizing has earned you %d more xp!"
@@ -162,7 +154,7 @@ public plugin_init()
 
 	sh_assign_hero_bit(gHeroID, SH_BOT_RESTRICTED, true)
 	
-	sh_assign_hero_bit(gHeroID, SH_DISGUTING_FREAK, true)
+	sh_assign_hero_bit(gHeroID, SH_DISGUSTING_FREAK, true)
 
 	sh_assign_hero_bit(gHeroID,SH_SMALL_HERO, true)
 
@@ -179,7 +171,6 @@ public plugin_init()
 						1,
 						true)
 
-	RegisterHam(Ham_BloodColor,"player","Hook_BloodColor",_, true)
 
 
 
@@ -210,19 +201,6 @@ ester_collapse(id){
 	user_kill(id,1)
 	g_ester_attack_phase[id] = FINISHED
 }
-public Hook_BloodColor(id)
-{
-	if ( sh_is_active()){
-		if(is_user_alive(id)){
-			if(sh_get_user_has_hero(id,gHeroID) ){
-				SetHamReturnInteger(BLOOD_COLOR_YELLOW)
-				return HAM_SUPERCEDE;
-			}
-		}
-	}
-	return HAM_IGNORED
-}
-
 public plugin_natives(){
 	
 	register_native("ester_get_hero_id","_ester_get_hero_id")
@@ -719,23 +697,6 @@ public client_disconnected(id){
 public plugin_precache()
 {
 
-	static i;
-	while(ester_death_sounds[num_death_sounds][0]!=0){
-		
-		engfunc(EngFunc_PrecacheSound,ester_death_sounds[num_death_sounds] );
-		num_death_sounds++
-	}
-	if(DEBUG){
-
-		server_print("%d Death sounds were counted! Their filenames are:^n^n",num_death_sounds)
-		i=0
-		while(ester_death_sounds[i][0]!=0){
-			
-			server_print("Sound number %d (index %d): %s^n",i+1,i,ester_death_sounds[i])
-			i++
-		}
-	}
-
 	engfunc(EngFunc_PrecacheSound,NEUROBLAST_CHARGE)
 	
 }
@@ -749,8 +710,6 @@ public sh_client_death(id)
 		
 		ester_set_reborn_mode(id,0)
 		reset_status(id)
-		emit_sound(id, CHAN_VOICE, ester_death_sounds[generate_int(0,num_death_sounds -1)], 1.0, 0.0,0,generate_int(95,120))
-		
 		static value_now;
 		value_now = sh_dec_id_custom_weapon_ammo_ammount(id,SH_ESTER_NEUROBLAST_CHARGES,(g_ester_attack_phase[id] == PEDAL_FLOORED)?1:0)
 		if(DEBUG){
@@ -761,7 +720,8 @@ public sh_client_death(id)
 		g_ester_enemies_masks[id]=0
 		g_ester_num_enemies[id]=0
 	}
-	new dead_client_name[128]
+	static dead_client_name[128],
+			ester_wielder_name[128]
 	get_user_name(id,dead_client_name,127)
 	for(new i=1;i< sh_maxplayers()+1;i++){
 		if(!is_user_alive(i)){
@@ -779,7 +739,6 @@ public sh_client_death(id)
 		if(!Get_BitVar(g_ester_enemies_masks[i],id)){
 			continue
 		}
-		new ester_wielder_name[128]
 		get_user_name(i,ester_wielder_name,127)
 		
 		if(!is_user_bot(i)){

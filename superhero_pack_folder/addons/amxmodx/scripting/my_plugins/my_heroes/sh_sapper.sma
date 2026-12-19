@@ -536,7 +536,7 @@ public _sapper_get_hero_id(iPlugin,iParams){
 //----------------------------------------------------------------------------------------------
 public sh_hero_key(id, heroID, sh_key_mode:key)
 {
-if ( gHeroID != heroID ||!sh_get_user_has_hero(id,gHeroID) ) return
+if ( gHeroID != heroID ||!sh_get_user_has_hero(id,gHeroID)||sh_is_freezetime() ||!sh_is_active() ) return
 
 switch(key)
 {

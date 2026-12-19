@@ -24,6 +24,7 @@ arcticPredator_explode_maxdamage 250
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
 #include "../my_include/my_author_header.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
@@ -699,16 +700,15 @@ entity_set_origin(g_discID[id], b_orig)
 //entity_set_float(g_discID[id],EV_FL_health,500.0)
 //entity_set_float(g_discID[id], EV_FL_takedamage, 1.0)
 
-new Float:MinBox[3]
-new Float:MaxBox[3]
+static Float:MinBox[3],
+	Float:MaxBox[3]
 MinBox[0] = -10.0
 MinBox[1] = -10.0
 MinBox[2] = -10.0
 MaxBox[0] = 10.0
 MaxBox[1] = 10.0
 MaxBox[2] = 10.0
-entity_set_vector(g_discID[id],EV_VEC_mins, MinBox)
-entity_set_vector(g_discID[id],EV_VEC_maxs, MaxBox)
+
 
 
 //Sets who the owner of the entity is
@@ -717,8 +717,11 @@ entity_set_edict(g_discID[id], EV_ENT_owner, id)
 entity_set_int(g_discID[id], EV_INT_solid, SOLID_TRIGGER)
 entity_set_int(g_discID[id],EV_INT_movetype, MOVETYPE_NOCLIP)
 
-new velocity[3]
-new Float:fVelocity[3]
+
+entity_set_size(g_discID[id], MinBox,MaxBox)
+
+static velocity[3],
+	Float:fVelocity[3]
 //This will set the velocity of the entity
 velocity_by_aim(id, get_cvar_num("arcticpredator_discspeed"), fVelocity)
 FVecIVec(fVelocity, velocity) //converts a floating vector to an integer vector
@@ -859,20 +862,27 @@ public fw_traceline(Float:v1[3],Float:v2[3],noMonsters,id)
 //----------------------------------------------------------------------------------------------
 public here_blood_spray(vic, vicOrigin[3])
 {
-	new x, y
+	static bool:alien;
+
+	alien = sh_get_player_has_hero_prop(vic,SH_DISGUSTING_FREAK)
+
+	static x,y
+
+	x=0
+	y=0
 	for(new i = 0; i < 2; i++) {
 		x = generate_int(-10, 10)
 		y = generate_int(-10, 10)
 		for(new j = 0; j < 2; j++) {
 			// Blood spray
 			message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
-			write_byte(115)				// TE_BLOODSPRITE
+			write_byte(TE_BLOODSPRITE)				// TE_BLOODSPRITE
 			write_coord(vicOrigin[0]+(x*j))	// position
 			write_coord(vicOrigin[1]+(y*j))
 			write_coord(vicOrigin[2]+21)
 			write_short(g_spriteBldSpray)	// sprite1 index
 			write_short(g_spriteBlood)	// sprite2 index
-			write_byte(248) 			// color RED = 248 YELLOW = 196
+			write_byte(alien?BLOOD_COLOR_YELLOW:BLOOD_COLOR_RED) // color RED = 248 YELLOW = 196
 			write_byte(10) 			// scale
 			message_end()
 		}

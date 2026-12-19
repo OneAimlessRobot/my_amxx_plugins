@@ -1,4 +1,40 @@
 
+new num_sounds = 0
+new ksun_ultimate_sounds[][]={
+
+	"shmod/ksun/ultimate/cynthoni_-_ANNIHILATION.wav",
+	"shmod/ksun/ultimate/cynthoni_-_lvstlove.wav",
+	"shmod/ksun/ultimate/audiotech_passion_of_mind.wav",
+	""
+
+}
+
+new g_played_sound_mask = 0
+
+new dmg_source_name_short_r5[SAFE_BUFFER_SIZE+1]="r5_rifle"
+new dmg_source_name_log_r5[SAFE_BUFFER_SIZE+1]="r5_rifle"
+new custom_dmg_id_r5
+
+
+stock curr_ultimate_sound[SH_MAXSLOTS+1]
+
+new pcvar_ksun_supply_capacity;
+new pcvar_ksun_health_to_supply_ratio
+new pcvar_ksun_dmg_absorption_index
+
+new pcvar_ksun_ultimate_fire_rate_mult
+new pcvar_ksun_ultimate_reload_rate_mult
+new pcvar_ksun_dmg_mult_super_weapon
+
+
+
+
+new g_player_supply_amount[SH_MAXSLOTS+1]
+
+
+stock KSUN_ULTIMATE_TASKID
+
+
 ultimate_init()
 {
 	pcvar_ksun_ultimate_fire_rate_mult = create_cvar("ksun_ultimate_fire_rate_mult", "3.0" )

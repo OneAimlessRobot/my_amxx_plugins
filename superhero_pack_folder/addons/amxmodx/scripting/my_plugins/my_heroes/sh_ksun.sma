@@ -1,171 +1,13 @@
-#define I_WANT_QUICK_CHECKS
-#define I_WANT_CONSTANTS
-#define I_WANT_MISC_FUNCS
-#define I_WANT_MATH_FUNCS
-#define I_WANT_ENTITY_VECTORS
-#define I_WANT_CUSTOM_WEAPONS
-#define I_WANT_PDATA_ALIASES
-#define I_WANT_MISC_FUNCS_3
-#define I_WANT_BASIC_MACROS
-#define I_WANT_PRECACHE_UTILITIES
-#define I_WANT_RESOURCE_ALIASES
-#define I_WANT_CUSTOM_COLORS
-#include "../my_include/superheromod.inc"
-#include "sh_aux_stuff/sh_aux_inc.inc"
-#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
-#include "./superheromod_help_files_includes/superheromod_help_files.inc"
-#include "chikoi_inc/chikoi_inc.inc"
-#include "ksun_inc/ksun_global.inc"
-#include "bleed_knife_inc/sh_bknife_fx.inc"
-#include "custom_grenades/custom_grenades.inc"
-#include "tranq_gun_inc/sh_tranq_fx.inc"
-#include "../my_include/my_author_header.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt14.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt12.inc"
+#include "ksun_preprocessor.inl"
+#include "ksun_global.inl"
+#include "ksun_spore_launcher.inl"
+#include "ksun_scanner.inl"
+#include "ksun_particle.inl"
+#include "ksun_ultimate_module.inl"
 
 
 // GLOBAL VARIABLES
 #define gHeroName "ksun"
-
-#define KSUN_WEAPON_ID CSW_GALIL
-#define SCANNER_CLASSNAME "ksun_launcher_scanner"
-#define LAUNCHER_SCAN_SFX "shmod/ksun/launcher/scanner_wash.wav"
-
-#define SCAN_LOOP_PERIOD 0.2
-#define SCAN_DIST_INC floatmul(floatsub(cvar_val(float, pcvar_ksun_track_max_radius),cvar_val(float, pcvar_ksun_track_min_radius)),floatdiv(SCAN_LOOP_PERIOD,cvar_val(float, pcvar_ksun_track_traverse_time)))
-
-
-
-#define KSUN_SPORE_MDL "models/shmod/predgun/preddisc.mdl"
-
-enum ksun_reset_occasions{
-	never_reset=0,
-	reset_on_death=1,
-	reset_on_new_round=2,
-	always_reset=3
-	
-	
-}
-
-#define MIN_KSUN_PAYCUT 0.01
-#define MAX_KSUN_PAYCUT 0.6
-
-#define KSUN_WPN_MODEL_V "models/shmod/ksun/ksun_rifle/v_r5rifle.mdl"
-#define KSUN_WPN_MODEL_P "models/shmod/ksun/ksun_rifle/p_r5rifle.mdl"
-
-#define KSUN_PLAYER_MODEL "models/player/ksun/ksun.mdl"
-
-
-
-
-
-#define SEARCH_MSG "loading targets!"
-
-
-#define BUSY_MSG "Some launched spores still busy!"
-
-
-
-#define LAUNCHER_CLASSNAME "ksun_launcher"
-
-
-#define LAUNCHER_DEAD_HP 1000.0
-
-#define LAUNCHER_SIZE 15.0
-
-#define LAUNCHER_THINK_PERIOD 0.25
-
-
-#define PHASE_IDLE 0
-#define PHASE_DEPLOY 1
-#define PHASE_HOLD 2
-#define PHASE_SEND 3
-#define PHASE_DONE 4
-
-#define SPORE_READY_SFX "shmod/ksun/launcher/spore_notification.wav"
-
-#define SHOOT_LOOP_PERIOD 0.2
-
-#define DEPLOY_LOOP_PERIOD 0.2
-
-
-#define UNITS_ABOVE 80
-
-
-#define SPORE_PREPARE_SFX "shmod/ksun/launcher/eject_prepare.wav"
-
-#define SPORE_TRAVEL_SFX "roach/rch_smash.wav"
-
-
-
-
-#define SPORE_THINK_PERIOD 0.2
-
-#define KSUN_HEAL_GLOW_TIME 0.2
-
-#define SPORE_CLASSNAME "ksun_spore"
-
-#define SPORE_SIZE 10.0
-#define SPORE_RADIUS (5.0)
-
-#define WALL_BUMP_LENGTH ((CENTER_CUBE_VEX_DISTANCE(SPORE_RADIUS)))
-
-#define SPORE_SEND_SFX "shmod/ksun/launcher/eject_send.wav"
-
-#define SPORE_DEAD_HP 1000.0
-
-
-
-
-new pcvar_ksun_spore_damage,
-		pcvar_ksun_spore_speed,
-		pcvar_ksun_heal_coeff,
-		pcvar_particle_follow_time,
-		pcvar_ksun_spore_track_detect_distance,
-		pcvar_ksun_spore_base_health;
-
-new pcvar_cooldown
-new pcvar_ksun_kill_type_broadness_level
-new pcvar_ksun_spores_per_kill
-new pcvar_ksun_spore_m4_mult
-new pcvar_ksun_dmg_paycut
-new pcvar_num_sleep_nades
-new pcvar_ksun_max_victims
-new pcvar_ksun_when_reset_spores;
-
-new gMaxSporesUsable[SH_MAXSLOTS+1]
-new gWeaponPlayerKilledPlayerWith[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
-
-new pcvar_ksun_track_max_radius,
-	pcvar_ksun_track_min_radius,
-	pcvar_ksun_track_traverse_time;
-
-new num_launched_spores[SH_MAXSLOTS+1]
-new num_deployed_spores[SH_MAXSLOTS+1]
-new g_player_num_victims[SH_MAXSLOTS+1]
-
-new g_player_spores[SH_MAXSLOTS+1][SH_MAXSLOTS+2]
-new g_player_targets[SH_MAXSLOTS+1][SH_MAXSLOTS+2]
-
-new g_player_tracks_player[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
-
-new g_player_scanner[SH_MAXSLOTS+1]
-
-
-new pcvar_ksun_hold_time,
-	pcvar_ksun_launcher_base_health;
-
-
-
-new g_launcher_phase[SH_MAXSLOTS+1]
-new g_player_launcher[SH_MAXSLOTS+1]
-new Float:g_launcher_timer[SH_MAXSLOTS+1]
-
 
 
 
@@ -180,56 +22,16 @@ new dmg_source_name_short_ksun_debt[SAFE_BUFFER_SIZE+1]="ksun_debt"
 new dmg_source_name_log_ksun_debt[SAFE_BUFFER_SIZE+1]="ksun_debt"
 new custom_dmg_id_ksun_debt
 
-#define KSUN_ULTIMATE_LOOP_PERIOD 0.4
-#define KSUN_ULTIMATE_LOOP_DEC 30
+new gWeaponPlayerKilledPlayerWith[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
 
+new pcvar_cooldown
+new pcvar_ksun_kill_type_broadness_level
+new pcvar_ksun_spores_per_kill
+new pcvar_ksun_spore_m4_mult
+new pcvar_ksun_dmg_paycut
+new pcvar_num_sleep_nades
+new pcvar_ksun_max_victims
 
-#define KSUN_HEAL_GLOW_TIME 0.2
-
-
-new num_sounds = 0
-
-
-new ksun_ultimate_sounds[][]={
-
-	"shmod/ksun/ultimate/cynthoni_-_ANNIHILATION.wav",
-	"shmod/ksun/ultimate/cynthoni_-_lvstlove.wav",
-	""
-
-}
-
-stock curr_ultimate_sound[SH_MAXSLOTS+1]
-
-new pcvar_ksun_supply_capacity;
-new pcvar_ksun_health_to_supply_ratio
-new pcvar_ksun_dmg_absorption_index
-
-new pcvar_ksun_ultimate_fire_rate_mult
-new pcvar_ksun_ultimate_reload_rate_mult
-new pcvar_ksun_dmg_mult_super_weapon
-
-
-new g_played_sound_mask = 0
-//sh_get_id_bit(id, SH_KSUN_IN_ULTIMATE)
-//sh_assign_id_bit(id, SH_KSUN_IN_ULTIMATE, true)
-
-new dmg_source_name_short_r5[SAFE_BUFFER_SIZE+1]="r5_rifle"
-new dmg_source_name_log_r5[SAFE_BUFFER_SIZE+1]="r5_rifle"
-new custom_dmg_id_r5
-
-
-new g_player_supply_amount[SH_MAXSLOTS+1]
-
-
-stock KSUN_ULTIMATE_TASKID
-
-new const DEBUG = 0
-
-
-#include "ksun_spore_launcher.inl"
-#include "ksun_scanner.inl"
-#include "ksun_particle.inl"
-#include "ksun_ultimate_module.inl"
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -268,16 +70,17 @@ public plugin_init()
 
 	sh_assign_hero_bit(gHeroID, SH_DREAM_EATER_HERO, true)
 	
-	
 	sh_assign_hero_bit(gHeroID, SH_SMALL_HERO,true);
-
 
 	sh_assign_hero_bit(gHeroID, SH_HITBOX_MANIP_HERO, true)
 
 	sh_assign_hero_bit(gHeroID, SH_PARASITE_HERO_I_HATE_THEM, true)
+
+	sh_assign_hero_bit(gHeroID, SH_DISGUSTING_FREAK, true)
 	
 
 	sh_assign_hero_damage_bit(gHeroID,SH_NEW_DMG_DRAIN,true)
+
 	sh_assign_hero_damage_heal_mult(gHeroID,SH_NEW_DMG_DRAIN,0.4)
 
 	superheromod_help_link_hero(gHeroID, 3)
@@ -804,6 +607,14 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 public plugin_precache(){
 
 	engfunc(EngFunc_PrecacheSound, SPORE_HEAL_SFX)
+
+	num_particle_sounds = count_null_terminated_string_array(ksun_particle_sounds,
+															"Particle hurt sounds",
+															"Filename",
+															DEBUG)
+
+	precache_null_terminated_resource_list(ksun_particle_sounds,PRECACHE_SOUNDS, DEBUG)
+
 
 	scanner_precache()
 	particle_precache()

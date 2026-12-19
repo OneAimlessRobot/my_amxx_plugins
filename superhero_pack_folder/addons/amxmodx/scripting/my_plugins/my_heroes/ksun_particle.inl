@@ -1,4 +1,4 @@
-
+new const PARTICLE_DEBUG = 0
 
 new g_times_player_spiked_player[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
 new g_times_player_spiked_by_player[SH_MAXSLOTS+1][SH_MAXSLOTS+1]
@@ -10,6 +10,19 @@ new spore_wpn_id
 new dmg_source_name_short_slay[SAFE_BUFFER_SIZE+1]="dream_eater"
 new dmg_source_name_log_slay[SAFE_BUFFER_SIZE+1]="dream_eater"
 new slay_wpn_id
+
+
+new pcvar_ksun_spore_damage,
+		pcvar_ksun_spore_speed,
+		pcvar_ksun_heal_coeff,
+		pcvar_particle_follow_time,
+		pcvar_ksun_spore_track_detect_distance,
+		pcvar_ksun_spore_base_health;
+
+
+stock ham_is_here_spore=0
+stock ham_is_on_spore=0
+stock HamHook:the_damage_ham_hook_spore;
 
 
 particle_init()
@@ -29,6 +42,64 @@ particle_init()
 
 }
 
+public spore_got_hurt_sfx(this, idinflictor, idattacker, Float:damage, damagebits){
+	
+	if(!sh_is_active()){
+		return HAM_IGNORED
+	}
+	if(pev_valid(this)<=0){
+		return HAM_IGNORED
+	
+	}
+	
+	if(pev_valid(idattacker)<=0){
+		return HAM_IGNORED
+	
+	}
+	if(!is_user_connected(idattacker)){
+		return HAM_IGNORED
+	
+	}
+	if(pev_valid(idinflictor)<=0){
+		return HAM_IGNORED
+	
+	}
+	if(!entity_is_of_classname(this, SPORE_CLASSNAME)){
+
+		return HAM_IGNORED
+	}
+
+	emit_sound(this, CHAN_WEAPON,
+					ksun_particle_sounds[generate_int(0, num_particle_sounds -1)],
+					VOL_NORM, ATTN_NORM,
+					0,
+					generate_int(PITCH_LOW,PITCH_HIGH,40))
+	
+	static Float:origin[3]
+
+	entity_get_vector(this, EV_VEC_origin,origin)
+	
+	blood_spray(origin,1,true)
+	
+	static Float:spore_hp;
+	
+	pev(this,pev_health,spore_hp)
+
+	static spore_owner,
+			spore_target
+	
+	spore_owner = entity_get_edict(this,EV_ENT_euser1),
+	spore_target = entity_get_edict(this,EV_ENT_euser2)
+
+
+	if ( (spore_hp<SPORE_DEAD_HP)|| !is_user_alive(spore_owner) ||
+						!is_user_alive(spore_target)){
+		
+		untrack_spore(this)
+		
+	}
+	return HAM_IGNORED;
+}
 particle_cfg(){
 
 
@@ -50,9 +121,6 @@ untrack_spore(spore){
 	if(pev_valid(spore)){
 		new spore_owner= entity_get_edict(spore,EV_ENT_euser1)
 		entity_set_float( spore, EV_FL_fuser1, 0.0);
-		static Float:origin[3]
-		entity_get_vector(spore,EV_VEC_origin,origin)
-		make_sparks(origin)
 		remove_entity_safe(spore)
 		
 		g_player_num_victims[spore_owner]= (g_player_num_victims[spore_owner]>0)? (g_player_num_victims[spore_owner]-1):0
@@ -168,8 +236,14 @@ public sh_round_new(){
 	return PLUGIN_CONTINUE
 }
 public spawn_spore(id){
+
+
 	if(!sh_get_user_has_hero(id,gHeroID)||!is_user_alive(id)){
 	
+		return 0
+	}
+	if(!is_valid_ent(g_player_launcher[id])){
+
 		return 0
 	}
 	static material[128]
@@ -180,29 +254,77 @@ public spawn_spore(id){
 		return 0
 	}
 
-	static Float:b_orig[3]
-
-	static originplayer[3], originlook[3], aimvec[3]
-
-	get_user_origin(id, originplayer)
-	get_user_origin(id, originlook, 2)
+	static Float:b_orig[3],
+			Float:advance_vec[2],
+			bool:vector_is_initialised
 
 
-	static distance[2]
+	vector_is_initialised = bool:entity_get_int(g_player_launcher[id],EV_INT_iuser1)
 
-	distance[0] = originlook[0]-originplayer[0]
-	distance[1] = originlook[1]-originplayer[1]
+	b_orig[2] += 20.0
+
+	entity_get_vector(g_player_launcher[id], EV_VEC_origin, b_orig)
+
+	if(!vector_is_initialised){
+
+		make_random_unit_vec(advance_vec,2)
+
+		multiply_3d_vector_by_scalar(advance_vec,3.0*LAUNCHER_SIZE,advance_vec,2)
+
+		add_3d_vectors(b_orig,advance_vec,b_orig,2)
 
 
-	new unitsinfront = 80
+		vector_is_initialised = true
 
-	aimvec[0]=originplayer[0]+(unitsinfront*distance[0])/sqroot(distance[0]*distance[0]+distance[1]*distance[1])
-	aimvec[1]=originplayer[1]+(unitsinfront*distance[1])/sqroot(distance[0]*distance[0]+distance[1]*distance[1])
-	aimvec[2]=originplayer[2]+UNITS_ABOVE
+	
+		entity_set_int(g_player_launcher[id],EV_INT_iuser1,_:vector_is_initialised)
 
-	b_orig[0] = float(aimvec[0]);
-	b_orig[1] = float(aimvec[1]);
-	b_orig[2] = float(aimvec[2]);
+	
+		static Float:vector_dest[3]
+
+		vector_dest[0] = advance_vec[0]
+		vector_dest[1] = advance_vec[1]
+		vector_dest[2] = 0.0
+
+		entity_set_vector(g_player_launcher[id], EV_VEC_vuser1, vector_dest)
+
+	}
+
+	else{
+
+
+		static Float:vector_dest[3],
+				Float:vector_result[3],
+			Float:how_many_victims
+
+		how_many_victims = float(entity_get_int(g_player_launcher[id],EV_INT_iuser2))
+
+		entity_get_vector(g_player_launcher[id], EV_VEC_vuser1, vector_dest)
+
+		rotate_vector3(vector_result, vector_dest, (2.0*M_PI)/how_many_victims)
+		if(PARTICLE_DEBUG){
+
+			server_print("How many victims? %0.7f^n", how_many_victims)
+
+			server_print("Calculated angle to add: %0.7f^n", (2.0*M_PI)/how_many_victims)
+
+			server_print("Initial vector:^n")
+
+			print_vector(vector_dest,0)
+
+			server_print("Final vector:^n")
+
+			print_vector(vector_result,0)
+
+		}
+		add_3d_vectors(b_orig,vector_result,b_orig,2)
+
+		entity_set_vector(g_player_launcher[id], EV_VEC_vuser1, vector_result)
+
+
+	}
+
+
 
 	entity_set_string(spore, EV_SZ_classname, SPORE_CLASSNAME)
 
@@ -212,16 +334,27 @@ public spawn_spore(id){
 	num_to_str(_:MAT_FLESH,material,charsmax(material))
 	DispatchKeyValue( spore, "material", material );
 
+	if(!ham_is_here_spore){
+		the_damage_ham_hook_spore=RegisterHam(Ham_TakeDamage,"func_breakable","spore_got_hurt_sfx",_,true)
+		ham_is_here_spore=1;
+	}
+	if(!ham_is_on_spore){
+		EnableHamForward(the_damage_ham_hook_spore)
+		ham_is_on_spore=1;
+	}
 
 	set_pev(spore, pev_health, SPORE_DEAD_HP+cvar_val(float, pcvar_ksun_spore_base_health))
-	engfunc(EngFunc_SetSize, spore, Float:{-SPORE_RADIUS, -SPORE_RADIUS,-SPORE_RADIUS}, Float:{SPORE_RADIUS, SPORE_RADIUS, SPORE_RADIUS})
-
+	
 	entity_set_float( spore, EV_FL_fuser1, 0.0);
+	entity_set_float( spore, EV_FL_framerate, 1.0);
 
 	set_pev(spore, pev_takedamage, DAMAGE_YES)
 	set_pev(spore, pev_solid, SOLID_BBOX)
 	entity_set_int(spore,EV_INT_movetype, MOVETYPE_FLY)
 	entity_set_origin(spore, b_orig)
+
+	engfunc(EngFunc_SetSize, spore, Float:{-SPORE_RADIUS, -SPORE_RADIUS,-SPORE_RADIUS}, Float:{SPORE_RADIUS, SPORE_RADIUS, SPORE_RADIUS})
+
 
 	//Sets who the owner of the entity is
 	entity_set_edict(spore, EV_ENT_euser1,id)
@@ -236,11 +369,11 @@ if(!sh_get_user_has_hero(id,gHeroID)||!is_user_alive(id)){
 	
 	return
 }
-new spore
+static spore
 switch(g_launcher_phase[id]){
 	case PHASE_DEPLOY:{
 		spore= spawn_spore(id)
-		if(!spore){
+		if(!is_valid_ent(spore)){
 			
 			return
 		}
@@ -249,11 +382,16 @@ switch(g_launcher_phase[id]){
 		
 		g_player_spores[id][num_deployed_spores[id]] = spore
 		
-		entity_set_edict(spore,EV_ENT_euser1,id)
-		}
+	}
 	case PHASE_SEND:{
 		
-		spore=g_player_spores[id][num_launched_spores[id]] 
+		spore=g_player_spores[id][num_launched_spores[id]]
+
+		if(!is_valid_ent(spore)){
+			
+			return
+		}
+
 		entity_set_edict(spore,EV_ENT_euser2,
 						 g_player_targets[id][num_launched_spores[id]])
 		//bumped status. lets set it to off upon launch
@@ -270,23 +408,28 @@ public spore_think(spore){
 	if ( !is_valid_ent(spore) ) return
 
 
-	new Float:spore_hp;
+	static Float:spore_hp;
 	
 	pev(spore,pev_health,spore_hp)
 
-	new	spore_owner=entity_get_edict(spore,EV_ENT_euser1),
-		spore_target=entity_get_edict(spore,EV_ENT_euser2)
+	static spore_owner,
+			spore_target
+	
+	spore_owner = entity_get_edict(spore,EV_ENT_euser1),
+	spore_target = entity_get_edict(spore,EV_ENT_euser2)
 
-	new Float:current_track_time=entity_get_float(spore, EV_FL_fuser1)
+
+	static Float:current_track_time;
+
+	current_track_time = entity_get_float(spore, EV_FL_fuser1)
 
 	if ( (spore_hp<SPORE_DEAD_HP)|| !is_user_alive(spore_owner) ||
 						!is_user_alive(spore_target)){
 		
 		untrack_spore(spore)
-		return
+		return;
 		
 	}
-
 	else if(current_track_time>cvar_val(float, pcvar_particle_follow_time)){
 		untrack_spore(spore)
 		return

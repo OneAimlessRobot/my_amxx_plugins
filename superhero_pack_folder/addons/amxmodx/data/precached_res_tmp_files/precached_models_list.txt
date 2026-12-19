@@ -39,7 +39,8 @@ models/player/arctic/arctic.mdl
 models/player/leet/leet.mdl
 models/player/guerilla/guerilla.mdl
 models/player/terror/terror.mdl
-models/shmod/predgun/preddisc.mdl
+models/shmod/ksun/launcher/spores/spore_particle.mdl
+models/shmod/ksun/launcher/launcher/launcher.mdl
 sprites/shmod/kaiokenbonini.spr
 sprites/mushroom.spr
 sprites/shmod/tracker_target.spr
@@ -54,6 +55,7 @@ models/shmod/v_scythe.mdl
 models/shmod/roberto_carlos/kickball/ball.mdl
 sprites/zbeam4.spr
 models/shmod/sapper/mine/mine.mdl
+models/shmod/predgun/preddisc.mdl
 sprites/shmod/esf_ki_blast.spr
 sprites/shmod/esf_kamehameha_blue.spr
 sprites/shmod/esf_kamehameha_red.spr
@@ -283,6 +285,10 @@ sprites/rifle_smoke3.spr
 models/hgibs.mdl
 models/agibs.mdl
 models/scientist.mdl
+sprites/flare1.spr
+models/winebottle.mdl
+models/chick.mdl
+models/feather.mdl
 models/w_squeak.mdl
 models/shmod/ksun/ksun_rifle/v_r5rifle.mdl
 models/shmod/ksun/ksun_rifle/p_r5rifle.mdl

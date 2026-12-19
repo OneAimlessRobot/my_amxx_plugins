@@ -1,4 +1,6 @@
 #define I_WANT_CONSTANTS
+#define I_WANT_PRECACHE_UTILITIES
+#define I_WANT_RESOURCE_ALIASES
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 
@@ -9,11 +11,32 @@
 #include "sh_aux_stuff/sh_aux_fx_natives_const_pt8.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt8.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "../my_include/auxiliar_stuff.inc"
 
 new gMessageId_curweapon,
 	gMessageId_Armor
 
+
+new num_death_sounds = 0 
+stock death_sounds[][]={
+	"headcrab/hc_die1.wav",
+	"headcrab/hc_die2.wav",
+	"headcrab/hc_pain1.wav",
+	"headcrab/hc_pain2.wav",
+	"headcrab/hc_pain3.wav",
+	"headcrab/hc_pain2.wav",
+	""
+}
+
+new num_death_sounds_smol = 0 
+stock smol_death_sounds[][]={
+	
+	"shmod/chikoi_death_sound.wav",
+	""
+}
+
+new const DEBUG = 0
 
 public plugin_init(){
 
@@ -25,6 +48,13 @@ public plugin_init(){
 	gMessageId_curweapon = get_user_msgid("CurWeapon")
 	gMessageId_Armor = get_user_msgid("Battery")
 	
+	//Making sure they really sound like themselves 
+	register_forward(FM_EmitSound, "fw_EmitSound");
+
+	//Making sure they really look like themselves 
+	RegisterHam(Ham_BloodColor,"player","Hook_BloodColor",_, true)
+
+
 	//fix negative ammo stuff
 	register_message(gMessageId_curweapon, "on_CurWeapon_msg")
 	// fix armor display for absurd values
@@ -36,6 +66,19 @@ public plugin_init(){
 public plugin_cfg(){
 
 	server_print("%s innited!^n",PLUGIN)
+}
+
+public Hook_BloodColor(id)
+{
+	if ( sh_is_active()){
+		if(is_user_alive(id)){
+			if(sh_get_player_has_hero_prop(id, SH_DISGUSTING_FREAK)){
+				SetHamReturnInteger(BLOOD_COLOR_YELLOW)
+				return HAM_SUPERCEDE;
+			}
+		}
+	}
+	return HAM_IGNORED
 }
 
 public fm_UpdateClientDataPost(player, sendWeapons, cd)
@@ -148,6 +191,88 @@ public sh_client_spawn(id){
 		sh_assign_id_bit(id,SH_CONTROLLING_VEHICLE, false)
 	}
 }
+
+//----------------------------------------------------------------------------------------------
+public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags, pitch)
+{
+	if ( !is_user_connected(id) || !sh_is_active() || (!sh_get_player_has_hero_prop(id, SH_DISGUSTING_FREAK)&&!sh_get_player_has_hero_prop(id, SH_SMALL_HERO)) ){
+		return FMRES_IGNORED;
+	}
+	static bool:death_sound_attempted;
+
+	death_sound_attempted = false
+	for(new i=0; player_death_sounds[i][0];i++){
+
+		if(equali(player_death_sounds[i],sample)){
+			
+
+			death_sound_attempted = true
+
+			break;
+		}
+
+
+	}
+	if(!death_sound_attempted){
+
+		return FMRES_IGNORED;
+
+	}
+	if(sh_get_player_has_hero_prop(id, SH_DISGUSTING_FREAK)){
+
+		engfunc(EngFunc_EmitSound,
+					id,
+					CHAN_VOICE,
+					death_sounds[generate_int(0,num_death_sounds -1)],
+					1.0, 
+					0.0,
+					0,
+					generate_int(PITCH_LOW,PITCH_HIGH,40))
+		
+		return FMRES_SUPERCEDE;
+
+
+
+	}
+	if(sh_get_player_has_hero_prop(id, SH_SMALL_HERO)){
+
+		engfunc(EngFunc_EmitSound,
+					id,
+					CHAN_VOICE,
+					smol_death_sounds[generate_int(0, num_death_sounds_smol -1)],
+					1.0, 
+					0.0,
+					0,
+					generate_int(PITCH_LOW,PITCH_HIGH,40))
+		
+		return FMRES_SUPERCEDE;
+
+
+
+	}
+	
+	return FMRES_IGNORED;
+
+
+}
+
+public plugin_precache(){
+
+	num_death_sounds = count_null_terminated_string_array(death_sounds,
+															"parasite death sounds",
+															"Filename",
+															DEBUG)
+
+	precache_null_terminated_resource_list(death_sounds,PRECACHE_SOUNDS, DEBUG)
+
+	num_death_sounds_smol = count_null_terminated_string_array(smol_death_sounds,
+															"Smol death sounds",
+															"Filename",
+															DEBUG)
+
+	precache_null_terminated_resource_list(smol_death_sounds,PRECACHE_SOUNDS, DEBUG)
+
+}
 public sh_client_death(id){
 
 	if(client_is_within_range(id)){
@@ -155,5 +280,6 @@ public sh_client_death(id){
 		sh_assign_id_bit(id,SH_USER_IS_FLYING, false)
 		sh_assign_id_bit(id,SH_USING_HOOK_ATTACK, false)
 		sh_assign_id_bit(id,SH_CONTROLLING_VEHICLE, false)
+
 	}
 }

@@ -284,17 +284,15 @@ public _grief_drive_jet_charge_user(iPlugin, iParams){
 	UnSet_BitVar(g_jetplane_loaded_mask, id);
 	UnSet_BitVar(g_jetplane_armed_mask, id);
 	g_jetplane[id] = create_entity( "func_breakable" );
-	new NewEnt=g_jetplane[id]
-	if(!is_valid_ent(g_jetplane[id])||(g_jetplane[id] <= 0)) {
+	static NewEnt;
+	NewEnt = g_jetplane[id]
+	if(!is_valid_ent(NewEnt)||(NewEnt <= 0)) {
 		
 		return
 	}
 	set_pev(NewEnt, pev_classname, JETPLANE_FUSELAGE_CLASSNAME)
 	engfunc(EngFunc_SetModel, NewEnt, JETPLANE_MODEL)
-	
-	entity_set_vector(g_jetplane[id], EV_VEC_mins,jetplane_min_dims)
-	entity_set_vector(g_jetplane[id], EV_VEC_maxs,jetplane_max_dims)
-	
+
 	set_pev(NewEnt, pev_health, 0.0)
 	set_pev(NewEnt, pev_movetype, MOVETYPE_FLY) //5 = movetype_fly, No grav, but collides.
 	set_pev(NewEnt, pev_solid, SOLID_NOT)
@@ -303,8 +301,8 @@ public _grief_drive_jet_charge_user(iPlugin, iParams){
 	set_pev(NewEnt,pev_renderfx,kRenderFxGlowShell)
 	new alpha=100
 	set_pev(NewEnt,pev_renderamt,float(alpha))
-	set_pev(g_jetplane[id],pev_owner,id)
-	entity_set_origin(g_jetplane[id], Origin)
+	set_pev(NewEnt,pev_owner,id)
+	entity_set_origin(NewEnt, Origin)
 	charge_task(id+JET_CHARGE_TASKID)
 	
 }
@@ -408,6 +406,10 @@ public jet_deploy(id, jetplane_id){
 	set_pev(jetplane_id, pev_takedamage, DAMAGE_YES)
 	set_pev(jetplane_id, pev_movetype, cvar_val(bool, pcvar_jetplane_enable_gravity)?MOVETYPE_BOUNCE:MOVETYPE_BOUNCEMISSILE) 
 	set_pev(jetplane_id, pev_solid, SOLID_BBOX)
+
+	
+	entity_set_size(jetplane_id, jetplane_min_dims,jetplane_max_dims)
+
 	if(get_user_gravity(id)>0.0){
 		set_user_gravity(id,0.0)
 	

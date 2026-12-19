@@ -1,5 +1,12 @@
 
 
+stock ham_is_here_launcher=0
+stock ham_is_on_launcher=0
+stock HamHook:the_damage_ham_hook_launcher;
+
+#define BASE_FRAMERATE 1.8
+
+new const DEBUG_LAUNCHER = 1
 //----------------------------------------------------------------------------------------------
 launcher_init()
 {
@@ -10,6 +17,61 @@ launcher_init()
 	register_think(LAUNCHER_CLASSNAME, "launcher_think")
 }
 
+public launcher_got_hurt_sfx(this, idinflictor, idattacker, Float:damage, damagebits){
+	
+	if(!sh_is_active()){
+		return HAM_IGNORED
+	}
+	if(pev_valid(this)<=0){
+		return HAM_IGNORED
+	
+	}
+	
+	if(pev_valid(idattacker)<=0){
+		return HAM_IGNORED
+	
+	}
+	if(!is_user_connected(idattacker)){
+		return HAM_IGNORED
+	
+	}
+	if(pev_valid(idinflictor)<=0){
+		return HAM_IGNORED
+	
+	}
+	if(!entity_is_of_classname(this, LAUNCHER_CLASSNAME)){
+
+		return HAM_IGNORED
+	}
+
+	emit_sound(this, CHAN_WEAPON,
+					ksun_particle_sounds[generate_int(0, num_particle_sounds -1)],
+					VOL_NORM, ATTN_NORM,
+					0,
+					generate_int(PITCH_LOW,PITCH_HIGH,40))
+	
+	static Float:origin[3]
+
+	entity_get_vector(this, EV_VEC_origin,origin)
+	
+	blood_spray(origin,3,true)
+	
+	static Float:launcher_hp
+
+	pev(this,pev_health,launcher_hp)
+
+	
+	static launcher_owner;
+	launcher_owner = entity_get_edict(this,EV_ENT_euser1)
+	
+	
+	if ( (launcher_hp<LAUNCHER_DEAD_HP) || !is_valid_ent(launcher_owner) ){
+	
+		destroy_player_launcher(launcher_owner)
+		
+	}
+	return HAM_IGNORED;
+}
 spores_reset_user_primitive(id, bool:reset_spores=true){
 
 	if(reset_spores){
@@ -22,13 +84,17 @@ public launcher_think(ent){
 	
 	if ( pev_valid(ent)!=2) return
 	
-	
-	new Float:launcher_hp
+	if(DEBUG_LAUNCHER){
+
+		draw_bbox(ent,0)
+	}
+	static Float:launcher_hp
 
 	pev(ent,pev_health,launcher_hp)
 
 	
-	new launcher_owner= entity_get_edict(ent,EV_ENT_euser1)
+	static launcher_owner;
+	launcher_owner = entity_get_edict(ent,EV_ENT_euser1)
 	
 	
 	if ( (launcher_hp<LAUNCHER_DEAD_HP) || !is_valid_ent(launcher_owner) ){
@@ -140,32 +206,14 @@ g_player_launcher[id]=launcher
 
 static Float:b_orig[3]
 
-static originplayer[3], originlook[3], aimvec[3]
 
-get_user_origin(id, originplayer)
-get_user_origin(id, originlook, 2)
+my_get_head_pos(id, b_orig)
 
-
-static distance[2]
-
-distance[0] = originlook[0]-originplayer[0]
-distance[1] = originlook[1]-originplayer[1]
-
-
-static unitsinfront = 80
-
-aimvec[0]=originplayer[0]+(unitsinfront*distance[0])/sqroot(distance[0]*distance[0]+distance[1]*distance[1])
-aimvec[1]=originplayer[1]+(unitsinfront*distance[1])/sqroot(distance[0]*distance[0]+distance[1]*distance[1])
-aimvec[2]=originplayer[2]+UNITS_ABOVE
-
-b_orig[0] = float(aimvec[0]);
-b_orig[1] = float(aimvec[1]);
-b_orig[2] = float(aimvec[2]);
 
 entity_set_string(launcher, EV_SZ_classname, LAUNCHER_CLASSNAME)
 
 
-entity_set_model(launcher, KSUN_SPORE_MDL)
+entity_set_model(launcher, KSUN_LAUNCHER_MDL)
 
 entity_set_float(launcher, EV_FL_takedamage, DAMAGE_YES)
 entity_set_int(launcher, EV_INT_solid, SOLID_BBOX)
@@ -175,14 +223,35 @@ num_to_str(_:MAT_FLESH,material,charsmax(material))
 DispatchKeyValue( launcher, "material", material );
 
 
+if(!ham_is_here_launcher){
+	the_damage_ham_hook_launcher=RegisterHam(Ham_TakeDamage,"func_breakable","launcher_got_hurt_sfx",_,true)
+	ham_is_here_launcher=1;
+}
+if(!ham_is_on_launcher){
+	EnableHamForward(the_damage_ham_hook_launcher)
+	ham_is_on_launcher=1;
+}
+
 set_pev(launcher, pev_health, LAUNCHER_DEAD_HP + cvar_val(float, pcvar_ksun_launcher_base_health))
 engfunc(EngFunc_SetSize, launcher, Float:{-LAUNCHER_SIZE, -LAUNCHER_SIZE,-LAUNCHER_SIZE}, Float:{LAUNCHER_SIZE, LAUNCHER_SIZE, LAUNCHER_SIZE})
+b_orig[2]+=UNITS_ABOVE
 
 entity_set_origin(launcher, b_orig)
 
 //Sets who the owner of the entity is
 entity_set_edict(launcher, EV_ENT_euser1,id)
-entity_set_edict(launcher, EV_ENT_owner,id)
+
+entity_set_float(launcher, EV_FL_framerate, BASE_FRAMERATE)
+
+//Particle spreading vector is initialized? No
+
+entity_set_int(launcher, EV_INT_iuser1, 0)
+
+//How many victims?
+
+entity_set_int(launcher, EV_INT_iuser2, g_player_num_victims[id])
+
+entity_set_vector(launcher, EV_VEC_vuser1, Float:{0.0,0.0,0.0})
 
 
 if(!is_user_bot(id)){
@@ -222,7 +291,7 @@ destroy_player_launcher(id){
 //----------------------------------------------------------------------------------------------
 launcher_precache()
 {
-	engfunc(EngFunc_PrecacheModel,KSUN_SPORE_MDL)
+	engfunc(EngFunc_PrecacheModel,KSUN_LAUNCHER_MDL)
 	engfunc(EngFunc_PrecacheSound, SPORE_READY_SFX)
 	
 }

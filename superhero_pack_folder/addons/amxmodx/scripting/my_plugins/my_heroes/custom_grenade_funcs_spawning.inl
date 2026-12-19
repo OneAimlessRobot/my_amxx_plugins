@@ -132,9 +132,7 @@ form_merged_fields(id, field_one, field_two){
 	add_3d_vectors(fl_vecmaxsx_one,fl_vecmaxsx_two,fl_vecmaxsx_final)
 
 
-
-	entity_set_vector(field_two, EV_VEC_mins, fl_vecminsx_final)
-	entity_set_vector(field_two, EV_VEC_maxs, fl_vecmaxsx_final)
+	entity_set_size(field_two, fl_vecminsx_final,fl_vecmaxsx_final)
 
 	entity_get_vector(field_one, EV_VEC_origin, origin_one)
 	entity_get_vector(field_two, EV_VEC_origin, origin_two)
@@ -250,7 +248,7 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 
 	entity_set_float(field_ent, EV_FL_fuser2,  sh_grenade_structs_arr[the_gren_type][field_effect_radius])
 
-	entity_set_size(  field_ent, Float:{ -30.0, -30.0, -30.0 }, Float:{ 30.0, 30.0, 30.0 } );
+	entity_set_size(  field_ent, Float:{ -30.0, -30.0, 0.0 }, Float:{ 30.0, 30.0, 60.0 } );
 
 	//newborn field has size 1!
 	entity_set_int(field_ent,EV_INT_iuser3, 1)
@@ -263,7 +261,6 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 
 	entity_set_float(field_ent, EV_FL_fuser1, sh_grenade_structs_arr[the_gren_type][effect_field_duration])
 
-	gren_origin[2] += 100.0
 	entity_set_origin(field_ent,gren_origin)
 
 

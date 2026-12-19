@@ -523,8 +523,6 @@ launch_dart(id)
 	static Float:MinBox[3] = {-1.0, -1.0, -1.0},
 		Float:MaxBox[3] = {1.0, 1.0, 1.0}
 	
-	entity_set_vector(Ent, EV_VEC_mins, MinBox)
-	entity_set_vector(Ent, EV_VEC_maxs, MaxBox)
 
 	entity_set_origin(Ent, Origin)
 	entity_set_vector(Ent, EV_VEC_angles, vAngle)
@@ -532,6 +530,7 @@ launch_dart(id)
 	entity_set_int(Ent, EV_INT_effects, EF_MUZZLEFLASH)
 	entity_set_int(Ent, EV_INT_solid, SOLID_BBOX)
 	entity_set_int(Ent, EV_INT_movetype, (MOVETYPE_TOSS))
+	entity_set_size(Ent, MinBox,MaxBox)
 
 	entity_set_float(Ent,EV_FL_gravity, Get_BitVar(silencer_mode_mask,id)?(DART_GRAVITY_MULT):(DART_GRAVITY_MULT_UNSIL))
 

@@ -160,8 +160,8 @@ public _spawn_jetplane_law(iPlugins,iParams){
 	set_pev(law_id,pev_renderfx,kRenderFxGlowShell)
 	new alpha=190;
 	set_pev(law_id,pev_renderamt,float(alpha))
-	entity_set_vector(law_id, EV_VEC_mins,jetplane_law_min_dims)
-	entity_set_vector(law_id, EV_VEC_maxs,jetplane_law_max_dims)
+	
+	entity_set_size(law_id, jetplane_law_min_dims,jetplane_law_max_dims)
 	jetplane_orig[0]+=jetplane_origin_law_offsets[0]
 	jetplane_orig[1]+=jetplane_origin_law_offsets[1]
 	jetplane_orig[2]+=jetplane_origin_law_offsets[2]
@@ -238,11 +238,11 @@ return PLUGIN_HANDLED
 entity_set_string(NewEnt, EV_SZ_classname, JETPLANE_ROCKET_CLASSNAME)
 entity_set_model(NewEnt,ROCKET_MODEL)
 
-new Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0}
-new Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
+static Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0},
+	Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
 
-entity_set_vector(NewEnt, EV_VEC_mins,fl_vecminsx)
-entity_set_vector(NewEnt, EV_VEC_maxs,fl_vecmaxsx)
+entity_set_size(NewEnt, fl_vecminsx,fl_vecmaxsx)
+
 
 entity_set_vector(NewEnt, EV_VEC_angles, vAngles)
 entity_set_int(NewEnt, EV_INT_effects, 64)

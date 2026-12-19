@@ -166,29 +166,29 @@ return PLUGIN_HANDLED
 entity_set_string(NewEnt, EV_SZ_classname, JETPLANE_BOMB_CLASSNAME)
 entity_set_model(NewEnt, BOMB_MODEL)
 
-new Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0}
-new Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
+entity_set_int(NewEnt, EV_INT_effects, 2)
+entity_set_int(NewEnt, EV_INT_solid, SOLID_BBOX)
 
-entity_set_vector(NewEnt, EV_VEC_mins,fl_vecminsx)
-entity_set_vector(NewEnt, EV_VEC_maxs,fl_vecmaxsx)
+entity_set_int(NewEnt, EV_INT_movetype, MOVETYPE_TOSS)
+
+static Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0},
+		Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
+
 
 entity_set_origin(NewEnt, vOrigin)
-entity_set_int(NewEnt, EV_INT_effects, 2)
-entity_set_int(NewEnt, EV_INT_solid, SOLID_TRIGGER)
-
-entity_set_int(NewEnt, EV_INT_movetype, 10)
-
 
 entity_set_edict(NewEnt, EV_ENT_owner, id)
 
-new Float:jet_velocity[3]
+entity_set_size(NewEnt, fl_vecminsx,fl_vecmaxsx)
+
+static Float:jet_velocity[3]
 new user_jet=jet_get_user_jet(id)
 pev(user_jet,pev_velocity,jet_velocity);
 new Float:jet_velocity_num=vector_length(jet_velocity);
 
-new Float:fl_iNewVelocity[3]
-velocity_by_aim(user_jet, floatround(jet_velocity_num), fl_iNewVelocity)
-entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)
+static Float:fl_NewVelocity[3]
+velocity_by_aim(user_jet, floatround(jet_velocity_num), fl_NewVelocity)
+entity_set_vector(NewEnt, EV_VEC_velocity, fl_NewVelocity)
 
 has_bomb[id] = 0
 

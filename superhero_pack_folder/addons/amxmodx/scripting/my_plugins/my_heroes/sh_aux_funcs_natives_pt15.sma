@@ -466,8 +466,7 @@ public _launch_projectile_native(iPlugins, iParams){
 	entity_set_int(Ent, EV_INT_movetype, move_type)
 	entity_set_float(Ent, EV_FL_gravity, gravity)
 
-	entity_set_vector(Ent, EV_VEC_mins, box_mins)
-	entity_set_vector(Ent, EV_VEC_maxs, box_maxs)
+	entity_set_size(Ent, box_mins,box_maxs)
 
 
 	entity_set_edict(Ent,EV_ENT_owner,id)
@@ -587,7 +586,7 @@ public _bleed_fx_for_projectile_funcs(iPlugins, iParams){
 
 	static bool:alien;
 
-	alien = sh_get_player_has_hero_prop(affected_id,SH_DISGUTING_FREAK)
+	alien = sh_get_player_has_hero_prop(affected_id,SH_DISGUSTING_FREAK)
 
 
 	static CsArmorType:armor_type,

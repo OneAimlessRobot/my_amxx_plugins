@@ -468,8 +468,8 @@ entity_set_model(Ent, "models/grenade.mdl")
 
 static Float:MinBox[3] = {-1.0, -1.0, -1.0},
 	Float:MaxBox[3] = {1.0, 1.0, 1.0}
-entity_set_vector(Ent, EV_VEC_mins, MinBox)
-entity_set_vector(Ent, EV_VEC_maxs, MaxBox)
+
+entity_set_size(Ent, MinBox,MaxBox)
 
 entity_set_origin(Ent, Origin)
 entity_set_vector(Ent, EV_VEC_angles, vAngle)

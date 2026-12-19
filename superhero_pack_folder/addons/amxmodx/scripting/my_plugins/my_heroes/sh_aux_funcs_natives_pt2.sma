@@ -337,11 +337,12 @@ public _fx_extra_blood(iPlugins, iParams){
 }
 
 public _fx_headshot(iPlugins, iParams){
-	new origin[3]
+	static origin[3]
 
 	get_array(1,origin,3)
 
-	new Sprays = 8
+	static Sprays;
+	Sprays = 8
 
 	message_begin(MSG_BROADCAST,SVC_TEMPENTITY)
 	write_byte(TE_BLOODSPRITE)
@@ -443,8 +444,8 @@ public _blood_spray(iPlugins, iParams){
 	alien = bool:get_param(3)
 
 
-	new Float:x
-	new Float:y
+	static Float:x,
+		Float:y
 	for(new i = 0; i < 2; i++) {
 		x = float(generate_int(-10, 10,10))
 		y = float(generate_int(-10, 10,10))

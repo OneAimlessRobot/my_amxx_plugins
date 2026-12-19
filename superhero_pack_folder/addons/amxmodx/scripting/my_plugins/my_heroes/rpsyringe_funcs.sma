@@ -225,16 +225,16 @@ entity_set_model(NewEnt, "models/rpgrocket.mdl")
 
 static Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0},Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
 
-entity_set_vector(NewEnt, EV_VEC_mins,fl_vecminsx)
-entity_set_vector(NewEnt, EV_VEC_maxs,fl_vecmaxsx)
 
 entity_set_origin(NewEnt, vOrigin)
 entity_set_vector(NewEnt, EV_VEC_angles, vAngles)
 entity_set_int(NewEnt, EV_INT_effects, 64)
-entity_set_int(NewEnt, EV_INT_solid, 2)
+entity_set_int(NewEnt, EV_INT_solid, SOLID_BBOX)
 
-entity_set_int(NewEnt, EV_INT_movetype, 10)
+entity_set_int(NewEnt, EV_INT_movetype, MOVETYPE_TOSS)
 
+
+entity_set_size(NewEnt, fl_vecminsx,fl_vecmaxsx)
 
 entity_set_edict(NewEnt, EV_ENT_owner, id)
 

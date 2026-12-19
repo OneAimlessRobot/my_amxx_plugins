@@ -272,7 +272,7 @@ kick_the_ball(id)
 	entity_set_model(  Ent , g_szBallModel );
 	entity_set_size(  Ent, Float:{ -15.0, -15.0, 0.0 }, Float:{ 15.0, 15.0, 12.0 } );
 	
-	entity_set_float(  Ent, EV_FL_framerate, 0.0 );
+	entity_set_float(  Ent, EV_FL_framerate, 1.0 );
 	entity_set_int(  Ent , EV_INT_sequence, 0 );
 	
 	

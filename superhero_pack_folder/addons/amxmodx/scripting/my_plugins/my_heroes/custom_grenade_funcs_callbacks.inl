@@ -84,6 +84,8 @@ public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gre
 
 	explosion_custom_entity(field_ent,the_effect_radius,floated_size*30.0,FLORA_FIELD_CLASSNAME,_,explosion_sfx_show_nothing)
 
+	explosion_custom_entity(field_ent,the_effect_radius,floated_size*30.0,"func_breakable",_,explosion_sfx_show_nothing)
+
 }
 
 

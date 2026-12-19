@@ -89,9 +89,9 @@ stock put_object_on_wall_from_aimer(aimer_id,ent_id, const Float:imput_mins[3], 
 	engfunc(EngFunc_SetOrigin, ent_id, in_and_out_vec)
 	entity_set_vector(ent_id,EV_VEC_vuser2,in_and_out_vec)
 }
-stock multiply_3d_vector_by_scalar(Float:in_vec[3],Float:scalar,Float:out_vec[3]){
+stock multiply_3d_vector_by_scalar(Float:in_vec[],Float:scalar,Float:out_vec[],vec_size=3){
 	
-	for(new i=0;i<3;i++){
+	for(new i=0;i<vec_size;i++){
 		out_vec[i]=in_vec[i]*scalar
 			
 	}
@@ -105,9 +105,9 @@ stock multiply_2d_vector_by_scalar(Float:in_vec[2],Float:scalar,Float:out_vec[2]
 	}
 
 }
-stock add_3d_vectors(Float:a_vec[3],Float:b_vec[3],Float:out_vec[3]){
+stock add_3d_vectors(Float:a_vec[],Float:b_vec[],Float:out_vec[],vec_size=3){
 	
-	for(new i=0;i<3;i++){
+	for(new i=0;i<vec_size;i++){
 		out_vec[i]=a_vec[i]+b_vec[i]
 			
 	}
@@ -140,6 +140,15 @@ stock Float:dot_product( Float:input_a[], Float:input_b[], vec_size = 3) {
 		
 	}
 	return result;
+	
+}
+stock cellwise_scalar_add( Float:input_a[], Float:scalar, Float:output[], vec_size = 3) {
+	
+	for (new i = 0; i < vec_size; i++) {
+		
+		output[i] = input_a[i] + scalar;
+		
+	}
 	
 }
 stock cellwise_product( Float:input_a[], Float:input_b[], Float:output[], vec_size = 3) {
@@ -293,11 +302,11 @@ stock yaw_pitch_roll_vector_to_dir(Float:input_vector[3], Float:output_vector[3]
 	multiply_3d_vector_by_scalar(output_vector,desired_speed,output_vector);
 }
 
-stock vector_norm(Float:vec_result[3], Float:vec_in[3]) {
+stock vector_norm(Float:vec_result[], Float:vec_in[],vec_size = 3) {
 	
-	new Float:len = vector_length(vec_in);
+	new Float:len = vector_length_var(vec_in,vec_size);
 	new Float:inv_len = 1.0 / len;
-	multiply_3d_vector_by_scalar(vec_result, inv_len, vec_in);
+	multiply_3d_vector_by_scalar(vec_result, inv_len, vec_in,vec_size);
 	
 }
 stock Float:vector_length_var(Float:vec_in[], vector_size=3) {
@@ -480,4 +489,19 @@ stock my_velocity_by_aim(iIndex, Float:fDistance, Float:fVelocity[3], Float:fVie
 	fVelocity[1] = floatsin(fViewAngle[1], degrees) * fDistance
 	fVelocity[2] = floatcos(fViewAngle[0]+90.0, degrees) * fDistance
 	return 1
+}
+
+stock make_random_unit_vec(Float:out_vec[],vec_size = 3){
+
+	static int_ballast = 100;
+
+	for(new i=0;i< vec_size;i++){
+	
+		out_vec[i] = float(generate_int(-int_ballast,int_ballast,100))
+	
+	}
+
+	vector_norm(out_vec,out_vec,vec_size)
+
+
 }

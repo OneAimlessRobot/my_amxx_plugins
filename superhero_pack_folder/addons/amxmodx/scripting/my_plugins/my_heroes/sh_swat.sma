@@ -304,15 +304,11 @@ public make_beam(id)
 	entity_set_string(NewEnt, EV_SZ_classname, "ICBM_missile")
 	entity_set_model(NewEnt, "models/rpgrocket.mdl")
 
-	new Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0}
-	new Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
 
-	entity_set_vector(NewEnt, EV_VEC_mins,fl_vecminsx)
-	entity_set_vector(NewEnt, EV_VEC_maxs,fl_vecmaxsx)
 
 	entity_set_origin(NewEnt, vOrigin)
 	entity_set_vector(NewEnt, EV_VEC_angles, vAngles)	
-	entity_set_int(NewEnt, EV_INT_solid, 2)
+	entity_set_int(NewEnt, EV_INT_solid, SOLID_BBOX)
 	entity_set_int(NewEnt, EV_INT_effects, 64)
 
 	new effects = get_cvar_num("Swat_effects")	
@@ -345,8 +341,11 @@ public make_beam(id)
 	entity_set_float(NewEnt, EV_FL_takedamage, 100.0)
 	entity_set_float(NewEnt, EV_FL_dmg_take, 100.0)
 
+	entity_set_size(NewEnt, Float:{-1.0, -1.0, -1.0},Float:{1.0, 1.0, 1.0})
+
+
 	new MissileVel = get_cvar_num("Swat_velocity")
-	new Float:fl_iNewVelocity[3]
+	static Float:fl_iNewVelocity[3]
 	//new iNewVelocity[3]
 	velocity_by_aim(id, MissileVel, fl_iNewVelocity)
 	entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)

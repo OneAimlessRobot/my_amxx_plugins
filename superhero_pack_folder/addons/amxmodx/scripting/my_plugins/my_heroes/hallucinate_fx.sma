@@ -438,8 +438,9 @@ spawn_random_doll(sick_id){
 	multiply_3d_vector_by_scalar(here_maxs, 1.0, here_maxs)
 
 
-	entity_set_vector(ent_id,EV_VEC_mins,here_mins)
-	entity_set_vector(ent_id,EV_VEC_maxs,here_maxs)
+
+	entity_set_size(ent_id, here_mins,here_maxs)
+
 
 	static Float:view_angles_degrees[3],
 		Float:carthesian_vector_to_use[3]
@@ -463,6 +464,8 @@ spawn_random_doll(sick_id){
 
 	entity_set_int(ent_id, EV_INT_sequence,
 				global_hallucination_structs_arr[sick_id][user_curr_sequence])
+
+	entity_set_float(ent_id, EV_FL_framerate, 1.0)
 
 	put_object_on_wall_from_aimer(sick_id,ent_id,here_mins, here_maxs,_,true,carthesian_vector_to_use,
 	

@@ -162,7 +162,6 @@ new bot_difficulty_names[bot_difficulty_tag][128] = {
 
 }
 
-static num_heroes_registered = -1
 
 new pcvar_sh_alive_drop = -1,
     pcvar_bot_autokill_delay = -1,
