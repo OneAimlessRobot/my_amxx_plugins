@@ -464,15 +464,6 @@ weapons/ric5.wav
 weapons/ric_metal-1.wav
 weapons/ric_metal-2.wav
 weapons/ric_conc-2.wav
-hostage/hos1.wav
-hostage/hos2.wav
-hostage/hos3.wav
-hostage/hos4.wav
-hostage/hos5.wav
-ambience/Guit1.WAV
-ambience/Opera.wav
-misc/killChicken.wav
-misc/sheep.wav
 squeek/sqk_blast1.wav
 squeek/sqk_hunt2.wav
 squeek/sqk_hunt3.wav

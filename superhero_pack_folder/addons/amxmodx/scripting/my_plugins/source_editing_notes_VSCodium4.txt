@@ -1,0 +1,121 @@
+
+
+/*
+
+I m accelerated so this may be hard to understand
+
+
+
+i have a confession to make. I used AI to make something.
+Im gonna try to be brief: I was making this goldsrc (Counter Strike 1.6) mod
+and these models were too small.
+I wanted to scale them up.
+I decompiled them using crowbar
+
+and then planned to recompile with a larger scale
+i had done this multiple times before with no issue.
+
+but it couldnt do it because of "unknown" studiomdl (half life model compiler.
+it compiles what you obtain from the decompiler)
+command.
+I checked Ai to see what that meant
+but i had no clue what it was talking about.
+I did the same with a model I knew worked
+and noticed that in the smd files, the bones all had names. but in the broken ones,
+the bones had no names except the root of the skeleton. So i found myself editing qc (model source files basically) files without the actual program meant to manipulate models
+and it felt really cryptic. But i pasted the files into google ai
+and from what it told me, I realized that the decompiler got rid of the bone labels on all bodygroups and animation smd files
+and the simple solution was to simply give all bones a name
+and make it so that the skeleton section was always the same.
+
+so i ended up understanding what was wrong.
+
+however,
+despite being able to scale up the models in the end,
+(scale down for one of them (reduce the size))
+
+I basically had to resort to AI to even know what was happening.
+
+its gonna be something I pay attention to in the future
+but its soo annoying!
+because people are gonna say im an AI slop maker
+but the alternative was to spend days
+or even weeks
+or maybe spend a month and then give up
+looking for the specific reason this happens
+i also tried disabling AI in google chrome multiple times
+
+so...
+im sorry.
+
+WHY DOES THE MODEL WORK
+but then when I decompile it,
+the obtained file cannot be compiled?!
+
+its the same model!
+
+its like zipping a file
+unzipping it
+and then the unzipped file is corrupted
+
+
+but I dont feel like I need to change.
+
+I feel like the model was alright-ish without being resized
+
+but I decided i wanted to scale it up.
+but when i decompile
+
+and THEN try to compile
+
+it doesnt work
+
+and i only found out why it doesnt work
+
+because of AI:
+The skeleton stuff gets all mangled
+
+
+like instead of looking like:
+
+0 "root" -1
+1 "bone1" 0
+2 "bone2" 1
+...
+
+it looked like
+
+
+0 "root" -1
+1 "" 0
+2 "" 1
+...
+
+and basically it didnt see any bone names in the animations
+
+so it complained
+
+
+i had scaled up models so many times!
+but just because I used AI to fetch the knowledge to solve this annoying thing
+now everyone will say that I made slop!
+
+which I didnt
+but they will say it
+and I feel really guilty
+
+
+
+it basically implies that im just editing smd directly without using blender
+which is dumb
+and I could have just settled for another model if I had no access to AI
+
+BUT WHY the FUCK did it NOT decompile into somethint USABLE?!!!
+
+
+that shoulder shrug emoji nerved me up just a little bit, though
+(:
+
+
+
+*/
