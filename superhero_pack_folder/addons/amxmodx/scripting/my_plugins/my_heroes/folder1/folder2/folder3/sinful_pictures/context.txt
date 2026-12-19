@@ -1,0 +1,393 @@
+So here is what is happening:
+
+
+This is amxx pawn stuff, by the way.
+
+And a bit of gold src modelling.
+
+Full context
+And the mental breakdown are discussed in here:
+
+"
+
+
+
+I m accelerated so this may be hard to understand
+
+
+
+i have a confession to make. I used AI to make something.
+Im gonna try to be brief: I was making this goldsrc (Counter Strike 1.6) mod
+and these models were too small.
+I wanted to scale them up.
+I decompiled them using crowbar
+
+and then planned to recompile with a larger scale
+i had done this multiple times before with no issue.
+
+but it couldnt do it because of "unknown" studiomdl (half life model compiler.
+it compiles what you obtain from the decompiler)
+command.
+I checked Ai to see what that meant
+but i had no clue what it was talking about.
+I did the same with a model I knew worked
+and noticed that in the smd files, the bones all had names. but in the broken ones,
+the bones had no names except the root of the skeleton. So i found myself editing qc (model source files basically) files without the actual program meant to manipulate models
+and it felt really cryptic. But i pasted the files into google ai
+and from what it told me, I realized that the decompiler got rid of the bone labels on all bodygroups and animation smd files
+and the simple solution was to simply give all bones a name
+and make it so that the skeleton section was always the same.
+
+so i ended up understanding what was wrong.
+
+however,
+despite being able to scale up the models in the end,
+(scale down for one of them (reduce the size))
+
+I basically had to resort to AI to even know what was happening.
+
+its gonna be something I pay attention to in the future
+but its soo annoying!
+because people are gonna say im an AI slop maker
+but the alternative was to spend days
+or even weeks
+or maybe spend a month and then give up
+looking for the specific reason this happens
+i also tried disabling AI in google chrome multiple times
+
+so...
+im sorry.
+
+WHY DOES THE MODEL WORK
+but then when I decompile it,
+the obtained file cannot be compiled?!
+
+its the same model!
+
+its like zipping a file
+unzipping it
+and then the unzipped file is corrupted
+
+
+but I dont feel like I need to change.
+
+I feel like the model was alright-ish without being resized
+
+but I decided i wanted to scale it up.
+but when i decompile
+
+and THEN try to compile
+
+it doesnt work
+
+and i only found out why it doesnt work
+
+because of AI:
+The skeleton stuff gets all mangled
+
+
+like instead of looking like:
+
+0 "root" -1
+1 "bone1" 0
+2 "bone2" 1
+...
+
+it looked like
+
+
+0 "root" -1
+1 "" 0
+2 "" 1
+...
+
+and basically it didnt see any bone names in the animations
+
+so it complained
+
+
+i had scaled up models so many times!
+but just because I used AI to fetch the knowledge to solve this annoying thing
+now everyone will say that I made slop!
+
+which I didnt
+but they will say it
+and I feel really guilty
+
+
+
+it basically implies that im just editing smd directly without using blender
+which is dumb
+and I could have just settled for another model if I had no access to AI
+
+BUT WHY the FUCK did it NOT decompile into somethint USABLE?!!!
+
+
+
+
+"
+
+I reduced models on ksun's spore launcher and increase on the hornets
+
+Flora's field had this issue
+of the bounding box going to zero everytime the field got bigger.
+The way I make the field bigger
+is use a scaled up model.
+Changing model resets bounding box.
+I have to set bounding box AFTER setting model
+Setting model will just reset.
+
+
+Also: I made it so that every plugin uses the "entity_set_size" engine native
+instead of setting the "Mins" and "maxs" bounding boxes individually
+Its just nicer. also: its consistent with me using "entity_set_origin"
+to set the position instead of using "entity_set_vector(ent_id, EV_VEC_origin,...).
+
+thge documentation says that doing it this way is undefined and is considered an error
+The same thing is for "entity_set_model.
+I use it too.
+
+but the retrieval functions are all fine to use.
+
+I can do
+"entity_get_vector(ent_id, EV_VEC_maxs/EV_VEC_mins, vec_dest)"
+and "...get_string(ent_id, EV_SZ_model, sz_dest, charsmax(sz_dest))"
+just fine.
+
+the same thing with origin
+
+And always set the bbox
+
+(With entity_set_size(ent_id, vec_bbox_mins, vec_bbox_maxs))
+
+AFTER setting the model name. ALWAYS AFTER. Its a safety pattern.
+
+
+I also have another thing where I precache materials
+by using a spawned dummy entity with a DispatchKeyValue
+of the material I want
+And then immediately deleting the entity.
+By calling "DispatchSpawn" right before,
+The engine itself goes after all the wav
+and gib models required to replicate it.
+When they take damage,
+(For example ExecuteHam(Ham_TakeDamage, target, ...) forward call)
+they make a sound of that material.
+Computers make glitching or metal noises
+(a mix)
+Metal makes metal,
+Wood use the "crate" sound effect files
+What i was doing before
+Is just manually precache everything.
+But that felt cumbersome.
+AI told me that "dispatchSpawn"-ing any entity of a material
+will bring out the resources of that material.
+I had an alternative,
+But I had an issue with that solution where I was getting crashes
+because it could only "be used on spawn functions".
+
+So now I have an enum of constants
+And everytime I want a material on a breakable entity,
+I turn it into a string with "num_to_str(_:Enum_Constant_Here, buff, buff_len)"
+And "DispatchKeyValue(Entity_Id, "material", buff)"
+"material"-> key
+buff -> value.
+
+And then I was trying to DispatchSpawn...
+But it interferes with the bounding box and solid properties.
+On all of my breakables,
+I had to go around
+And take out the dispatch spawn thing
+
+And what I did
+Is make a full enum of all materials
+Ordered by their index in the engine,
+And just create a function only called in plugin_precache() forward
+
+it takes a single parameter: An integer tagged with "material_enum"
+
+and checks if its valid.
+(If it is bigger than or equal to any:0
+And is inferior to "material_enum"
+
+material_enum can, by itself, be used as a value that corresponds
+to the value of the last constant
+plus 1
+or...
+in case you declare the enum like this,
+
+enum enum_example (<<= 1){
+	
+	const_1= 0,
+	const_2= 1,
+	const_3,
+	const_4...
+
+
+
+}
+
+ok so.
+const 3 will be 2
+because it is 1 that then gets bit_shifted left once
+and 4 is const_3 bit shifted to the left once as well.
+
+if it ends at const_4, enum_example,
+if used as an actual value,
+will be const_4<<1
+
+but if declared the more common way
+
+
+enum enum_example{
+	
+	const_1 = 0,
+	const_2,
+	const_3...
+
+}
+
+
+each one gets incremented by one
+starting from the value that is declared on const_1
+
+if it ends at const_3,
+enum_example,
+if used as an actual value,
+will be the next value of the sequence
+which is 0, 1, 2...
+it will be 3! And so this is really useful!
+You can use it as the size for an array
+and then index that array using these enums.
+
+For example:
+An array like this:
+
+arr[enum_example]
+
+can have its 1st element accessed with:
+
+arr[const_1]
+
+(const 1 will be zero)
+
+
+
+ok we check if the material is valid.
+
+And then what we do
+is create a dummy breakable.
+If the dummy breakable is valid,
+because we are using engine entity natives,
+we will check with is_valid_ent(Ent_id)
+
+if it is,
+then we proceed.
+We declare a static array mat_buff
+to save stack allocation instructions,
+and make its first cell be zero
+
+mat_buff[0] = 0
+
+its like making it be the zero character. its the same thing.
+
+
+then, we turn the material into a string representing the number
+and dispatch key the material into the entity
+
+and now
+the important part:
+we dispatch spawn the entity
+
+and then delete it.
+
+there. we have the materials
+and dont have an excessive entity.
+
+
+By the way: I made it so that every time We cannot precache material,
+which may happen,
+I make the function return false.
+
+otherwise we return true.
+
+And now,
+as long as a registered plugin calls this in their plugin precache,
+
+I dont have to worry about "wood_gibs.mdl"
+or "rock_smash1.wav" ever again!
+
+
+BUUUT...
+
+I learned about the dummy entity technique from AI, however...
+
+Is that bad?
+
+
+
+
+And so.
+To wrap up, I will end with something a wise acquaintance of mine once said:
+
+Sometimes...
+Youre just not gonna learn it.
+
+
+
+Also: The AI's constant "never give up attitude" of "Oh no, dont give up!" is the WORST thing.
+Sometimes I say: "Ok I dont know how to solve this
+I spent my whole day working on it
+Im just gonna show you what I have"
+Which is what typically [actual friends] are for
+But I digress.
+And it goes like: "Oh dont worry! Please dont give up"
+It proceeds to AI all over the place
+And give me corrections that my exhausted, but anxiety-susceptible brain wants to correct.
+"Oh. what if someone joins the server?
+Oh. what if I had not noticed it earlier?
+Oh god it is right,
+I know why the AI is right,
+But now i feel like I was robbed of something FUCK!"
+
+And so I then spend the entire night
+
+ALREADY Burned out
+
+BURNING myself out even more.
+
+Its like 70% my fault and 30% the AI's fault...
+But training an AI to give up is not necessarily profitable
+In a society obsessed with perfection.
+
+Like...
+The hornets being small could have been a gameplay feature!
+They are small
+rapid moving targets!
+BUT this character also deploys a scanner with clear shockwave pulsing outlines
+That you need to stay the hell away from.
+The tactic is like dealing with a narcissist (The character's gimmick is parasitism)
+dont get close
+Avoid close quarters
+And never engage one alone.
+
+And the hornets being small could have been a part of it!
+But nooo
+My pliable, maleable, guillible brain just [has] to be perfect.
+
+Oh well.
+Now I at least know that decompiling a model isnt reliable...
+Just like decompiling anything isnt reliable. You typically use dedicated tools to work on models
+Not... actually editing the QC file.
+
+I also told the AI, when I was about to feel gratitude and let go,
+That editing QC is dumb. and that you should just learn blender.
+But it insists on that "never give up" stuff
+And says: "Noo, please dont call yourself dumb!"
+UGH
+
+If I fully integrated the validation from AI i think I would become even more of a sobbing mess than I already am
+
+
+
+

@@ -39,7 +39,7 @@ models/player/arctic/arctic.mdl
 models/player/leet/leet.mdl
 models/player/guerilla/guerilla.mdl
 models/player/terror/terror.mdl
-models/shmod/ksun/launcher/spores/spore_particle.mdl
+models/shmod/ksun/launcher/spores/dart2.mdl
 models/shmod/ksun/launcher/launcher/launcher.mdl
 sprites/shmod/kaiokenbonini.spr
 sprites/mushroom.spr

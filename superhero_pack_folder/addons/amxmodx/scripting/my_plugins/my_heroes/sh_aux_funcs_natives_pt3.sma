@@ -37,13 +37,13 @@ new precached_explosion_sprite1,precached_explosion_sprite2
 new const DEBUG = 0
 public plugin_init(){
 	
-	
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 	sh_default_explode_knock_force_magnitude_cvar = create_cvar("sh_default_explode_knock_force_magnitude","3.0")
 	sh_default_explode_owner_ignore_frac_cvar = create_cvar("sh_default_explode_owner_ignore_frac","0.5")
 	prepare_shero_aux_lib_pt3()
 
     
+	server_print("Value of this is: %d^n",explosion_sfx_flags)
 	
 }
 

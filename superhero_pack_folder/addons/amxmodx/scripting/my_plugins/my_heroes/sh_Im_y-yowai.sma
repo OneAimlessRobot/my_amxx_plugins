@@ -149,6 +149,7 @@ public Inc_hits(id){
 }
 
 stock dmg_message(id,Float:damage){
+	Inc_hits(id)
 	if(is_user_alive(id)){
 		if(sh_get_user_has_hero(id,gHeroID) &&Get_BitVar(g_yowai_mode_mask,id)){
 				if(!is_user_bot(id)){
@@ -157,7 +158,6 @@ stock dmg_message(id,Float:damage){
 				status_hud(id);
 			}
 		}
-		Inc_hits(id)
 	}
 
 }

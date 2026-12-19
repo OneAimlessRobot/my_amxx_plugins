@@ -41,7 +41,6 @@
 
 
 #define KSUN_SPORE_MDL "models/shmod/ksun/launcher/spores/spore_particle.mdl"
-
 #define MIN_KSUN_PAYCUT 0.01
 #define MAX_KSUN_PAYCUT 0.6
 
@@ -64,6 +63,7 @@
 #define LAUNCHER_CLASSNAME "ksun_launcher"
 
 #define KSUN_LAUNCHER_MDL "models/shmod/ksun/launcher/launcher/launcher.mdl"
+
 
 #define LAUNCHER_DEAD_HP 1000.0
 

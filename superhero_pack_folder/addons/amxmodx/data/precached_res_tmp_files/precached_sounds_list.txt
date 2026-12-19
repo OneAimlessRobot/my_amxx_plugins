@@ -465,6 +465,10 @@ weapons/ric_metal-1.wav
 weapons/ric_metal-2.wav
 weapons/ric_conc-2.wav
 squeek/sqk_blast1.wav
+squeek/sqk_die1.wav
+squeek/sqk_hunt1.wav
 squeek/sqk_hunt2.wav
 squeek/sqk_hunt3.wav
 squeek/sqk_deploy1.wav
+items/suitchargeno1.wav
+shmod/frostnova.wav
