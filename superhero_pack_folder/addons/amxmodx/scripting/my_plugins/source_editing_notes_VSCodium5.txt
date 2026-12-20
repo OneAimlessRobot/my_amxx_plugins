@@ -1,0 +1,340 @@
+
+
+/*
+
+
+Here is how the square cube law works:
+
+
+So. Radius and surface area are proportional to radius, right?
+They are essentially monomials of it.
+Volume is a third degree monomial of radius
+With radius being powered to three
+And surface area is a monomial of radius powered to two.
+
+
+When you have radius g,
+
+Volume is p(f)
+
+p(h, y) is a predicate that says:
+
+
+there exists a real number j
+
+for which
+
+h = j* y
+
+
+where h and y are also real numbers.
+
+
+For any sphere,
+
+p(volume, g³)
+
+p(surface_area, g²)
+
+so volume = j * g³
+
+surface_area = k * g²
+
+volume/surface_are = (j/k)*g
+
+if you combine the volume of two spheres,
+
+you get:
+
+volume_total = volume_1 + volume_2
+
+l* g_final³  = m*  g_1³      +  n*  g_2³
+
+
+the total surface area = o* g_1²     + q* g_2²
+
+g_final³ = (m/l) *  g_1³      + (n/l)  * g_2³
+
+
+g_final   = cubroot((m/l)  * g_1³    +   (n/l) * g_2³)
+
+
+if they are the same sphere (number 1):
+
+
+g_final  = cubroot( 2*  (m/l) * g_1³)
+
+so g_final = cubroot( ( (2 * m) / l ) )  * g_1
+
+and because it is cubroot(2) * 
+
+
+
+both m, n and l   ==  (4/3)*π,  π > 3
+
+so (π/3) > 1
+
+so (4* (π/3)) > 4*1
+
+
+so m, n and l are > 4
+
+
+lets call then all s
+
+g final ==  cubroot((2*s)/s) * g_1
+
+g final ==  cubroot(2) * g_1
+
+
+lets assume cubroot(2) > 1
+
+cubroot(2) > 1
+
+
+which it is
+
+because cubroot(1) == 1
+
+and cubroot(8) == 2
+
+and cubroot(x) > cubroot(y) for any x > y
+
+so cubroot(2) > cubroot(1) because 2 > 1
+
+
+SOOOO...
+
+the radius when two spheres combine
+
+increases!
+
+lets imagine g_1 and g_2 are different again:
+
+
+g_final = cubroot(g_1³    + g_2³)
+
+
+which is bigger than either combined
+
+
+the surface area of sphere 1 is:
+
+
+4* π * g_1²
+
+s == n == m == l ==  ( (4*π) / 3)
+
+
+surface area = s * 3 * g_1²
+
+volume_1/
+surface_area_1    =    (s * g_1³)  / (s* 3 * g_1²)  =  ( ( g_1 ) / 3 )
+
+which means that volume is equal to surface area times the radius divided by three.
+
+a cell has surface_area area of mouth to feed the equivalent of ( radius/3 * surface area) 
+
+
+
+if radius is 1,
+it isnt such a big problem.
+
+
+surface_area will be 3
+
+
+
+
+
+
+surface_area_final  ==  (s*3) * g_final²
+
+
+s*3 * g_final²  == s*3*  g_1²  + s*3  * g_2²
+
+
+g_final² = g_1²   +   g_2²
+
+
+g_final  = sqroot(g_1²  +  g_2²)
+
+lets assume g_2 == g_1
+
+
+g_final = g_1, if g_1 > 0
+
+
+there is no valid g_1 < 0
+
+
+
+volume == (radius/3) * surface area
+
+
+v_1 + v_2    ==     (g_1/3) * 4 * pi * g_1²       +       (g_2/3) * 4 * pi * g_2²  =
+
+
+4 * pi * (x*g_1)²   =   8 * pi * g_1² ==
+
+
+== 4* pi * x²  * g_1² = 8 * pi * g_1² ==
+
+== x² * g_1²  = 2 * g_1² ==
+
+== x =  sqroot(2)
+
+
+
+to double surface area,
+
+multiply radius by sqroot(2)
+
+
+
+if you multiply radius by sqroot(2)
+
+
+lets see what happens to volume of sphere 1:
+
+
+
+
+v_final =  4 * pi * (1/3)  * (sqroot(2)*g_1)³
+
+
+
+v_final = 2^(3/2) * g_1³ * 4 * pi * (1/3)
+
+v_final = 2^(3/2) * s  g_1³
+
+v_1 =  s * g_1³
+
+
+v_final/v_1 = 2^(3/2)
+
+
+the exponent is bigger than one!
+
+
+for the same multiplication of radius,
+
+the volume
+
+
+if the surface area doubles
+
+the volume octuples!
+
+
+
+I give up. the intutiuon is that the surface area is like the "Mouth" of the spherical organism.
+
+the volume is what it needs to survive.
+
+this model claims that growing up
+
+makes the area of mouth
+increasingly insufficient to replenish the needs of then corresponding volume
+at the same rate as before.
+
+
+In the flora program,
+
+
+I made it so that adding up cells
+makes their volume increase by adding up their current radii,
+each being cubed first,
+and taking the cube root of that!
+which is the proportionality rule we arrived here:
+
+s= (4*pi)/3
+
+
+s* radius_3³  ==  s* radius_2³   +  s*  radius_1³
+
+
+radius_3³  ==  radius_2³   + radius_1³
+
+
+radius_3 == cubroot(radius_2³   + radius_1³)
+
+
+
+
+This is why I do it that way.
+
+The realistic way to combine the radii of two merging cells
+in a way that causes the total output volume
+to be the result of adding up the volume of each starting cell
+
+is by taking the cubicroot of (the sum of ((radius one cubed) and ( radius two cubed)) )
+
+
+yeeey...
+my head hurts
+
+
+
+
+
+Im trying to dissect this so that I can use it.
+
+I got it from AI.
+
+I could have asked a teacher
+Its not like any of them dislike me
+or that I was not successful...
+but I did not want to go to them
+and tell them that Im curious about a subject
+that I was supposed to have grasped in 11th grade!
+
+
+But hey. at least I ended up doing it on my own!
+
+
+The veredict is:
+
+
+if you want to,
+using only the starting radius of two cells,
+radius_1 and radius_2,
+
+combine them in a way
+
+where the result,
+
+radius_3, is the radius of the outcome
+of directly adding up their corresponding volumes,
+is by taking the cubed radius of each
+
+summing them up
+
+and performing the cubing root of that.
+
+
+yeeey :)
+
+I....
+Learned something...
+
+(
+I want to [die]
+myself.
+And by that I mean painting my face, of course.
+Im not an english native speaker
+so...
+I may have spelled something wrong on this whole thing. 
+Please feel free to correct me.
+)
+
+
+
+
+
+
+
+
+
+
+*/
