@@ -42,6 +42,8 @@ public plugin_init()
 
 	sh_assign_hero_bit(gHeroID,SH_ANNOYING_HERO, true)
 
+	sh_assign_hero_bit(gHeroID,SH_DWEEB,true)
+
 	
 
 }

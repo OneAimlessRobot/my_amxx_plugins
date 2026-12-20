@@ -17,6 +17,8 @@ enum hero_property_struct{
 	number_of_times_max
 
 }
+
+static number_registered_heroes = -1
 static const sh_hero_property_structs_array[hero_property_flags_id][hero_property_struct] =  {
 			{"Blood thirsty", "Heroes that manipulate blood!", -1},
 			
@@ -78,7 +80,9 @@ static const sh_hero_property_structs_array[hero_property_flags_id][hero_propert
 
 			{"Plant heroes", "Plant logic applies to them", -1},
 
-			{"Shield restrict hero", "Shield restrict hero", -1}
+			{"Shield restrict hero", "Shield restrict hero", -1},
+
+			{"Dweeb", "The poor guy is just a bit nerdy", -1}
 			
 }
 
@@ -106,13 +110,19 @@ public plugin_init(){
 	register_concmd(hero_properties_descriptions_print,hero_properties_descriptions_print,ADMIN_ALL)
 
 
+	register_concmd(which_hero_has_prop_cmd,which_hero_has_prop_cmd,ADMIN_ALL,"Which heroes have property? Param 1 - valid property.")
+
+
 }
 
 
 public plugin_cfg(){
 
 
-	server_print("%s innited!^n",PLUGIN)
+	number_registered_heroes = sh_get_num_registered_heroes()
+
+
+	server_print("%s innited!^n %d registered heroes here!^n",PLUGIN,  number_registered_heroes)
 	
 }
 
@@ -132,9 +142,9 @@ stock sh_hero_properties_descriptions_print_aux(id){
 	console_print(id,"The state of hero prop flags for this player is:^n^n")
 	for(new hero_property_flags_id:i=enum_zero;i<hero_property_flags_id;i++){
 		
-		console_print(id,"%s, which is described as:^n",sh_hero_property_structs_array[i][name])
+		console_print(id,"%d - %s, which is described as:^n",i,sh_hero_property_structs_array[i][name])
 		
-		console_print(id,"^"Marked on ^"^"%s^"^n",sh_hero_property_structs_array[i][description])
+		console_print(id,"^"Marked on ^"%s^"^n",sh_hero_property_structs_array[i][description])
 
 
 	}
@@ -152,6 +162,79 @@ public sh_hero_properties_descriptions_print(id,level,cid){
 
 }
 
+public sh_which_hero_has_prop(id,level,cid){
+
+	if (!cmd_access(id,level,cid,1))
+		return PLUGIN_HANDLED
+
+	static arg[32]
+	arg[0] = 0
+	read_argv(1,arg,31)
+
+	static hero_property_flags_id:prop_id;
+
+	prop_id = hero_property_flags_id:str_to_num(arg)
+
+
+	if((prop_id<enum_zero) || (prop_id>=hero_property_flags_id)){
+
+
+		console_print(id, "Invalid property. Props must be >= %d and < %d",enum_zero,hero_property_flags_id)
+		return PLUGIN_HANDLED
+
+
+	}
+
+	sh_which_hero_has_prop_aux(id, prop_id)
+
+	return PLUGIN_HANDLED
+
+
+}
+stock sh_which_hero_has_prop_aux(player_id, hero_property_flags_id:prop_id){
+
+	static num_str[128];
+	
+	num_str="unlimited"
+	
+	if((sh_hero_property_structs_array[prop_id][number_of_times_max]>=0)){
+		
+		num_to_str(sh_hero_property_structs_array[prop_id][number_of_times_max],num_str,charsmax(num_str))
+	
+	}
+	console_print(player_id,"%s^nHas been:^n - picked: %d times out of a maximum of %s^n",
+					sh_hero_property_structs_array[prop_id][name],
+					sh_player_hero_property_tracker[player_id][prop_id][curr_picked_count],
+					num_str)
+
+
+	console_print(player_id,"are you this property? %s^n",
+					(sh_player_hero_property_tracker[player_id][prop_id][curr_picked_count] > 0)?"Yes!":"No..")
+
+
+	console_print(player_id,"Heroes with property with name %s^n^nAnd index %d:^n^n",sh_hero_property_structs_array[prop_id][name],prop_id)
+
+
+	static hero_name[MAX_HERO_NAME_LENGTH]
+
+	hero_name[0] = 0
+
+	for(new i=0; i< number_registered_heroes;i++){
+
+		if(sh_get_hero_bit(i,prop_id)){
+
+			
+			sh_get_hero_name_from_id(i,hero_name)
+
+			console_print(player_id,"%d - %s^n",i, hero_name)
+
+		}
+
+
+	}
+
+
+}
 stock sh_print_player_hero_flags_aux(id, player_target){
 	console_print(id,"The state of hero prop flags for this player is:^n^n")
 	for(new hero_property_flags_id:i=enum_zero;i<hero_property_flags_id;i++){
@@ -165,7 +248,8 @@ stock sh_print_player_hero_flags_aux(id, player_target){
 			num_to_str(sh_hero_property_structs_array[i][number_of_times_max],num_str,charsmax(num_str))
 		
 		}
-		console_print(id,"%s^nHas been:^n - picked: %d times out of a maximum of %s^n",
+		console_print(id,"%d - %s^nHas been:^n - picked: %d times out of a maximum of %s^n",
+						i,
 						sh_hero_property_structs_array[i][name],
 						sh_player_hero_property_tracker[player_target][i][curr_picked_count],
 						num_str)

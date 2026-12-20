@@ -179,6 +179,9 @@ public createHelpMotdFilePt4(extraHelpFile){
 	fputs(extraHelpFile, "Part 4 of extra help file!^n^n^n")
 
 	fputs(extraHelpFile, "(console) ")
+	fputs(extraHelpFile, which_hero_has_prop_cmd)
+	fputs(extraHelpFile, " -  Check which heroes have a property. Valid Property id required^n^n^n")
+	fputs(extraHelpFile, "(console) ")
 	fputs(extraHelpFile, loadout_print_cmd)
 	fputs(extraHelpFile, " - Print a player's current loadout! Requires part of player name. Takes optional hero property id for filtering^n^n^n")
 	fputs(extraHelpFile, "(console) ")
