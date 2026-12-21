@@ -246,17 +246,15 @@ public fw_WeaponPrimaryAttackPre(entity)
 
 	if(get_entvar(entity, var_impulse) != weapon_secret_code) return HAM_IGNORED
 	if(get_member(entity, m_Weapon_iShotsFired)) return HAM_SUPERCEDE
-	static iClip, iTraceLine, iPlaybackEvent
+	static iClip, iPlaybackEvent
 	iClip = get_member(entity, m_Weapon_iClip)
 	if(iClip)
 	{
-		iTraceLine = register_forward(FM_TraceLine, "fm_TraceLinePost", 1)
 		iPlaybackEvent = register_forward(FM_PlaybackEvent, "fm_PlaybackEventPre")
 		EnableHookChain(TakeDamage)
 	}
 	ExecuteHam(Ham_Weapon_PrimaryAttack, entity)
 	if(!iClip) return HAM_SUPERCEDE
-	unregister_forward(FM_TraceLine, iTraceLine, 1)
 	unregister_forward(FM_PlaybackEvent, iPlaybackEvent)
 	DisableHookChain(TakeDamage)
 	

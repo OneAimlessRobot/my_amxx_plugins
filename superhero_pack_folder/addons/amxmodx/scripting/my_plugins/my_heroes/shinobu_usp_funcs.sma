@@ -1,5 +1,6 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_PDATA_ALIASES
+#define I_WANT_MISC_FUNCS_4
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "shinobu_knife/shinobu_general.inc"
@@ -88,15 +89,18 @@ public fm_UpdateClientDataPost(player, sendWeapons, cd)
 
 		return FMRES_IGNORED
 	}
-	new weapon = get_user_weapon(player);
+	static weapon,
+			pEntity;
+	
+	weapon = experimental_get_user_weapon_id_with_ent(player,pEntity);
 	if(weapon!=SHINOBU_WEAPON_CLASSID){
 		return FMRES_IGNORED
 	}
-	
-	new pEntity = get_pdata_cbase(player, m_pActiveItem, XO_PLAYER)
+
 	if(pev_valid(pEntity)==PDATA_SAFE){
 
-		new is_silenced=cs_get_weapon_silen(pEntity)
+		static is_silenced;
+		is_silenced = cs_get_weapon_silen(pEntity)
 		if(!is_silenced){
 			set_cd(cd, CD_flNextAttack, get_gametime()+1.0)
 			return FMRES_HANDLED

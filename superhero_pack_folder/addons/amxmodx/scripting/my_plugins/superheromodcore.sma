@@ -21,6 +21,7 @@
 #include "my_include/superheromod.inc"
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_BASIC_MACROS
+#define I_WANT_PDATA_ALIASES
 #include "my_heroes/sh_aux_stuff/sh_aux_consts.inc" 
 #include "my_heroes/sh_aux_stuff/sh_aux_math_funcs_pt1.inc"
 #include "my_include/auxiliar_stuff_weapons.inc"
@@ -178,6 +179,9 @@ new fwd_ShXpPost
 new const HUDSYNC_MODE = 1
 
 new const DEBUG = 0
+
+
+stock const HERO_PICK_DEBUG = 0
 
 new const PT2_DEBUG = 0
 
@@ -1808,6 +1812,7 @@ bool:pickPowerWithoutMenu(id, heroID){
 		ShowSyncHudMsg(id, gHeroHudSync, "%s", message)
 
 		
+		set_task(0.6, "setPowers", id)	
 	}
 	return bool:Get_BitVar(gChangedHeroesMask, id);
 }
@@ -2711,8 +2716,12 @@ show_powers_hud_sync_mode(id, const message[256]){
 
 	static the_color_for_fx[4]
 
+	static p_Hide_hud_here = 0;
 
+	p_Hide_hud_here = get_pdata_int(id,m_iHideHUD,XO_PLAYER)
 	
+	set_pdata_int(id,m_iHideHUD,p_Hide_hud_here|HIDEHUD_HEALTH,XO_PLAYER)
+
 	for(new i=0; i< ((sizeof the_color_for_fx)-1); i++){
 
 		the_color_for_fx[i] = LineColors[the_color_const_to_use_fx][i]
@@ -4872,18 +4881,6 @@ showHeroes(id)
 	show_motd(id, buffer, "Your SuperHero Heroes")
 	return PLUGIN_HANDLED
 }
-/*
-print_player_hero_ids(id){
-
-	new playerpowercount = getPowerCount(id)
-	for ( new x = 1; x <= playerpowercount; x++ ) {
-		new heroIndex = gPlayerPowers[id][x]
-		server_print("user of id %d has hero %d!!!!!!^n",id,heroIndex)
-	}
-
-
-}
-*/
 //----------------------------------------------------------------------------------------------
 public showSkillsCon(id, level, cid)
 {

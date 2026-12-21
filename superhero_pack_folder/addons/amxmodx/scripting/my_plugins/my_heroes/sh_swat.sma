@@ -326,7 +326,7 @@ public make_beam(id)
 		entity_set_int(NewEnt, EV_INT_effects, 7)
 	}
 	else {
-		entity_set_int(NewEnt, EV_INT_effects, 64)
+		entity_set_int(NewEnt, EV_INT_effects, EF_LIGHT)
 	}
 
 	if(get_cvar_num("Swat_obeygravity")) {

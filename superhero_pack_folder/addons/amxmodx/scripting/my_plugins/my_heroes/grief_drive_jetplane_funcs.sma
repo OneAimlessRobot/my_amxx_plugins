@@ -709,17 +709,31 @@ public jet_think(ent)
 		static Float:length;
 		
 		length = vector_length(velocity)
+		static Float:vOriginCameraFinal[3]
+
 		if(pev_valid(camera[owner])==2){
 			
-			
-			
-			vOrigin[1]-=velocity[1]*(CAMERA_DIST/length)
-			vOrigin[2]-=velocity[2]*(CAMERA_DIST/length)
-			vOrigin[2]+=40.0
-			vOrigin[0]-=velocity[0]*(CAMERA_DIST/length)
 			entity_set_vector(camera[owner], EV_VEC_angles, v_angle)
-			entity_set_origin(camera[owner],  vOrigin)
 			
+			vOriginCameraFinal[1] = vOrigin[1]-(velocity[1]*(CAMERA_DIST/length))
+			vOriginCameraFinal[2] = vOrigin[2]-(velocity[2]*(CAMERA_DIST/length))
+			vOriginCameraFinal[2] += 40.0
+			vOriginCameraFinal[0] = vOrigin[0]-(velocity[0]*(CAMERA_DIST/length))
+
+
+			static tr;
+			tr = create_tr2()
+			if(tr>0){
+
+				engfunc(EngFunc_TraceLine, vOrigin, vOriginCameraFinal, 0, camera[owner], tr);
+				
+				get_tr2(tr, TR_vecEndPos, vOriginCameraFinal);
+				
+				free_tr2(tr)
+			}
+			
+
+			entity_set_origin(camera[owner],  vOriginCameraFinal)
 			
 		}
 		
@@ -784,7 +798,8 @@ public jet_think(ent)
 		}
 		
 		
-		new Float:raw_speed=vector_length(raw_velocity);
+		static Float:raw_speed;
+		raw_speed = vector_length(raw_velocity);
 		
 		if(cvar_val(bool, pcvar_jetplane_enable_speed_limiter)){
 			static Float:speed_limit_thingie;

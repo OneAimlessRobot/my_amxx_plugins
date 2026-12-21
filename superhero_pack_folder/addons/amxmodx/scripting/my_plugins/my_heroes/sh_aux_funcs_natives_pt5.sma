@@ -53,7 +53,9 @@ enum player_model_array_struct{
 	player_model_morph_string[STRING_SIZE],
 	player_model_morph_message[SH_HUD_MSG_BUFF_SIZE],
 	player_model_unmorph_message[SH_HUD_MSG_BUFF_SIZE],
-	player_model_custom_morph_sound_sample[STRING_SIZE]
+	player_model_custom_morph_sound_sample[STRING_SIZE],
+	strlen_player_model_morph_message,
+	strlen_player_model_unmorph_message
 
 }
 new curr_num_models_logged=0
@@ -67,19 +69,25 @@ enum wpn_model_array_struct{
 	wpn_model_hero_id,
 	wpn_model_v_model_string[STRING_SIZE],
 	wpn_model_p_model_string[STRING_SIZE],
+	strlen_wpn_model_v_model_string,
+	strlen_wpn_model_p_model_string,
 	bool:ignore_v_model_if_empty,
 	bool:ignore_p_model_if_empty
 
 }
+
+static const AUTO_CHOOSE_ON_PLAYERS = 1
 /**
 
 first macro param: wpn_id
 second macro param: in-weapon model id
+	strlen_wpn_model_v_model_string,
+	strlen_wpn_model_p_model_string,
 
 */
-#define strlen_of_v_model(%1,%2) (strlen(sh_array_of_wpn_model_structs[%1][%2][wpn_model_v_model_string]))
+#define strlen_of_v_model(%1,%2) (sh_array_of_wpn_model_structs[%1][%2][strlen_wpn_model_v_model_string])
 
-#define strlen_of_p_model(%1,%2) (strlen(sh_array_of_wpn_model_structs[%1][%2][wpn_model_p_model_string]))
+#define strlen_of_p_model(%1,%2) (sh_array_of_wpn_model_structs[%1][%2][strlen_wpn_model_p_model_string])
 
 new curr_num_models_logged_on_wpn[CSW_LAST_WEAPON+1] = {0, ...}
 new gPlayersCurrHeroWpnModelID[SH_MAXSLOTS+1][CSW_LAST_WEAPON+1]
@@ -89,9 +97,20 @@ new gPlayersCurrHeroWpnModelID[SH_MAXSLOTS+1][CSW_LAST_WEAPON+1]
 new sh_array_of_wpn_model_structs[CSW_LAST_WEAPON+1][SH_MAX_WPN_MODELS_PER_WPN+1][wpn_model_array_struct]
 
 new weapon_event_filenames_for_lookup[CSW_LAST_WEAPON+1][50]
+new weapon_names_for_lookup[CSW_LAST_WEAPON+1][50]
+
+new weapon_p_models_for_lookup[CSW_LAST_WEAPON+1][50]
+
+new weapon_v_models_for_lookup[CSW_LAST_WEAPON+1][50]
+
 
 new weapon_event_ids[CSW_LAST_WEAPON+1]
-new bool:got_it[CSW_LAST_WEAPON+1] = {false, false, ...}
+
+new gGunsEventIdsBitSum
+
+stock const PRECACHE_EVENTS_DEBUG = 0
+
+stock const DEFAULT_WPN_MODELS_DEBUG = 0
 
 
 public plugin_init(){
@@ -131,12 +150,14 @@ public fw_PlaybackEvent(flags, invoker, eventid, Float:delay, Float:origin[3], F
 
 	wpn_id = get_user_weapon(invoker)
 
-	if(gPlayersCurrHeroWpnModelID[invoker][wpn_id]< 0) return FMRES_IGNORED
-	
-	if(eventid != weapon_event_ids[wpn_id])
+	if(gPlayersCurrHeroWpnModelID[invoker][wpn_id]< 0){
 		return FMRES_IGNORED
+	}
+	if(!Get_BitVar(gGunsEventIdsBitSum,eventid)){
+		return FMRES_IGNORED
+	}
 	
-	engfunc(EngFunc_PlaybackEvent, flags | FEV_HOSTONLY, invoker, eventid, delay, origin, angles, fparam1, fparam2, iParam1, iParam2, bParam1, bParam2)
+	engfunc(EngFunc_PlaybackEvent, flags | FEV_SERVER, invoker, eventid, delay, origin, angles, fparam1, fparam2, iParam1, iParam2, bParam1, bParam2)
 		
 
 	
@@ -156,8 +177,30 @@ public fw_PrecacheEvent_Post(type, const name[])
 		if(equal(weapon_event_filenames_for_lookup[i], name)){
 
 			weapon_event_ids[i] = get_orig_retval()
-			got_it[i] = true
-			break;
+
+			gGunsEventIdsBitSum |= (1 << weapon_event_ids[i]);
+
+			if(PRECACHE_EVENTS_DEBUG){
+
+				server_print("Event id for weapon named %s is: %d.^nThe filename is: %s^n",
+								weapon_names_for_lookup[i],
+								weapon_event_ids[i],
+								weapon_event_filenames_for_lookup[i])
+
+			}
+			if(DEFAULT_WPN_MODELS_DEBUG){
+
+
+				server_print("Default p_model for weapon named %s is: %s^n",
+								weapon_names_for_lookup[i],
+								weapon_p_models_for_lookup[i])
+				server_print("Default v_model for weapon named %s is: %s^n",
+								weapon_names_for_lookup[i],
+								weapon_v_models_for_lookup[i])
+
+			}
+
+			return FMRES_HANDLED;
 		}
 
 
@@ -165,6 +208,8 @@ public fw_PrecacheEvent_Post(type, const name[])
 
 	}
 
+
+	return FMRES_IGNORED;
 }
 
 public plugin_precache(){
@@ -182,6 +227,23 @@ public plugin_precache(){
 							weapon_event_filenames_for_lookup[i],
 							charsmax(weapon_event_filenames_for_lookup[]));
 
+		wlt_get_def_p_model_filepath(my_weapon_ids:i,
+							weapon_p_models_for_lookup[i],
+							charsmax(weapon_p_models_for_lookup[]));
+
+		wlt_get_def_v_model_filepath(my_weapon_ids:i,
+							weapon_v_models_for_lookup[i],
+							charsmax(weapon_v_models_for_lookup[]));
+		
+
+		engfunc(EngFunc_PrecacheModel,weapon_p_models_for_lookup[i] )
+		engfunc(EngFunc_PrecacheModel,weapon_v_models_for_lookup[i] )
+
+		if(PRECACHE_EVENTS_DEBUG){
+
+			wlt_get_def_name(my_weapon_ids:i,weapon_names_for_lookup[i],charsmax(weapon_names_for_lookup[]))
+		
+		}
 	}
 
 	register_forward(FM_PrecacheEvent, "fw_PrecacheEvent_Post", 1)
@@ -488,6 +550,10 @@ public show_weapon_model_menu_handler(id, menu, item)
 		wpn_model_id = item_string[1]
 
 		weapon_model_pick_wrapper(id,weapon_id,wpn_model_id)
+
+		apply_weapon_model_on_player_weapon(id,wpn_model_id,weapon_id)
+
+
 	}
 
 	menu_destroy(menu)
@@ -517,8 +583,11 @@ public weaponChange(id)
 
 	new wpnid = read_data(2)
 
-	if(gPlayersCurrHeroWpnModelID[id][wpnid]< 0) return PLUGIN_CONTINUE
-	
+	if(gPlayersCurrHeroWpnModelID[id][wpnid]< 0){
+		
+		return PLUGIN_CONTINUE
+	}
+
 	new wpn_id_of_player=gPlayersCurrHeroWpnModelID[id][wpnid]
 	
 	new the_hero_id=sh_array_of_wpn_model_structs[wpnid][wpn_id_of_player][wpn_model_hero_id]
@@ -564,12 +633,14 @@ public sh_hero_init(id,heroID, sh_init_mode:mode){
 
 				if(sh_array_of_wpn_model_structs[wpnid][wpn_model_id][wpn_model_hero_id]==heroID){
 					gPlayersCurrHeroWpnModelID[id][wpnid]=-1
+
+					apply_weapon_model_on_player_weapon(id,-1,wpnid)
 				}
 				
 			}
 		}
 	}
-	else if(is_user_bot(id) && (mode == SH_HERO_ADD)){
+	else if((is_user_bot(id)||AUTO_CHOOSE_ON_PLAYERS) && (mode == SH_HERO_ADD)){
 
 		if((curr_num_models_logged>0)&&(gPlayersCurrHeroModelID[id]<0)){
 
@@ -594,6 +665,7 @@ public sh_hero_init(id,heroID, sh_init_mode:mode){
 					if(sh_array_of_wpn_model_structs[wpnid][i][wpn_model_hero_id] == heroID){
 
 						weapon_model_pick_wrapper(id, wpnid, i)
+						apply_weapon_model_on_player_weapon(id,i,wpnid)
 						break;
 					}
 
@@ -798,7 +870,8 @@ sh_player_morph_task(id,hero_model_id)
 	cs_set_user_model(id, sh_array_of_player_model_structs[gPlayersCurrHeroModelID[id]][player_model_morph_string])
 	play_morph_sound(id)
 	// Message
-	if(strlen(sh_array_of_player_model_structs[gPlayersCurrHeroModelID[id]][player_model_morph_message])){
+	
+	if(sh_array_of_player_model_structs[gPlayersCurrHeroModelID[id]][strlen_player_model_morph_message]){
 			superhero_protected_hud_message(superhero_hud_msg_sync,id, "%s",
 						sh_array_of_player_model_structs[gPlayersCurrHeroModelID[id]][player_model_morph_message])
 	}
@@ -810,7 +883,8 @@ sh_player_unmorph_task(id,take_away_model=1)
 	if ( !is_user_connected(id) ) return
 	if ( (gPlayersCurrHeroModelID[id]>=0 )) {
 		// Message
-		if(strlen(sh_array_of_player_model_structs[gPlayersCurrHeroModelID[id]][player_model_unmorph_message])){
+		
+		if(sh_array_of_player_model_structs[gPlayersCurrHeroModelID[id]][strlen_player_model_unmorph_message]){
 			superhero_protected_hud_message(superhero_hud_msg_sync,id, "%s",
 						sh_array_of_player_model_structs[gPlayersCurrHeroModelID[id]][player_model_unmorph_message])
 		}
@@ -844,7 +918,13 @@ public _sh_register_superheromod_model(iPlugins, iParams){
 	get_string(3,sh_array_of_player_model_structs[result][player_model_t_file_path],STRING_SIZE-1)
 	get_string(4,sh_array_of_player_model_structs[result][player_model_morph_string],STRING_SIZE-1)
 	get_string(5,sh_array_of_player_model_structs[result][player_model_morph_message],SH_HUD_MSG_BUFF_SIZE-1)
+	sh_array_of_player_model_structs[result][strlen_player_model_morph_message] = strlen(sh_array_of_player_model_structs[result][player_model_morph_message])
+	
 	get_string(6,sh_array_of_player_model_structs[result][player_model_unmorph_message],SH_HUD_MSG_BUFF_SIZE-1)
+
+
+	sh_array_of_player_model_structs[result][strlen_player_model_unmorph_message] = strlen(sh_array_of_player_model_structs[result][player_model_unmorph_message])
+	
 	get_string(7,sh_array_of_player_model_structs[result][player_model_custom_morph_sound_sample],STRING_SIZE-1)
 
 	/*server_print("Index: %d^nCT Player model load attempted: %s",result,
@@ -890,13 +970,18 @@ public _sh_register_superheromod_weapon_model(iPlugins, iParams){
 	}
 
 	new result=curr_num_models_logged_on_wpn[wpn_id]
+	sh_array_of_wpn_model_structs[wpn_id][result][strlen_wpn_model_v_model_string] = 0
 
+	sh_array_of_wpn_model_structs[wpn_id][result][strlen_wpn_model_p_model_string] = 0
+	
 	sh_array_of_wpn_model_structs[wpn_id][result][ignore_v_model_if_empty]=bool:get_param(5)
 	sh_array_of_wpn_model_structs[wpn_id][result][ignore_p_model_if_empty]=bool:get_param(6)
 	
 	sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_hero_id]=hero_id
 	get_string(3,sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_v_model_string],STRING_SIZE-1)
-	
+
+	sh_array_of_wpn_model_structs[wpn_id][result][strlen_wpn_model_v_model_string] = strlen(sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_v_model_string])
+
 	if(strlen_of_v_model(wpn_id,result)<=0){
 
 		/*
@@ -921,6 +1006,10 @@ public _sh_register_superheromod_weapon_model(iPlugins, iParams){
 	}
 	get_string(4,sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_p_model_string],STRING_SIZE-1)
 	
+	
+	sh_array_of_wpn_model_structs[wpn_id][result][strlen_wpn_model_p_model_string] = strlen(sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_p_model_string])
+
+
 
 	if(strlen_of_p_model(wpn_id,result)<=0){
 
@@ -968,6 +1057,7 @@ weapon_model_pick_wrapper(id, wpn_id, wpn_model_id){
 		the_hero_id=sh_array_of_wpn_model_structs[wpn_id][wpn_model_id][wpn_model_hero_id]
 		if(sh_get_user_has_hero(id,the_hero_id)){
 			gPlayersCurrHeroWpnModelID[id][wpn_id]=wpn_model_id
+		
 		}
 	}
 	else{
@@ -977,6 +1067,47 @@ weapon_model_pick_wrapper(id, wpn_id, wpn_model_id){
 
 
 	}
+}
+
+apply_weapon_model_on_player_weapon(id,model_id_on_wpn,weapon_id){
+
+	if(!is_user_alive(id)){
+
+		return
+
+	}
+
+
+	if(!user_has_weapon(id,weapon_id)){
+
+		return
+	}
+	
+	if(get_user_weapon(id)!=weapon_id){
+
+		return
+	}
+
+
+	if((model_id_on_wpn < 0)||(model_id_on_wpn >= SH_MAX_WPN_MODELS_PER_WPN)){
+
+		entity_set_string(id, EV_SZ_viewmodel,weapon_v_models_for_lookup[weapon_id])
+		entity_set_string(id, EV_SZ_weaponmodel,weapon_p_models_for_lookup[weapon_id])
+
+		return
+	}
+	
+	if(!(strlen_of_v_model(weapon_id,model_id_on_wpn)<=0)||!sh_array_of_wpn_model_structs[weapon_id][model_id_on_wpn][ignore_v_model_if_empty]){
+		
+		entity_set_string(id, EV_SZ_viewmodel,
+		sh_array_of_wpn_model_structs[weapon_id][model_id_on_wpn][wpn_model_v_model_string])
+	}
+		
+	if(!(strlen_of_p_model(weapon_id,model_id_on_wpn)<=0)||!sh_array_of_wpn_model_structs[weapon_id][model_id_on_wpn][ignore_p_model_if_empty]){
+		entity_set_string(id, EV_SZ_weaponmodel,
+		sh_array_of_wpn_model_structs[weapon_id][model_id_on_wpn][wpn_model_p_model_string])
+	}
+	
 }
 public sh_client_death(id)
 {

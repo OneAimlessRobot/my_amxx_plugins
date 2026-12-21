@@ -43,6 +43,26 @@ static cell AMX_NATIVE_CALL wlt_get_events_file(AMX *amx,cell *params)
 						(int32_t)min(sizeof(weapon_data_structs_array[params[1]].wpn_struct_events_file),(state_cell_type_t)params[3]) -1 );
 }
 
+static cell AMX_NATIVE_CALL wlt_get_def_v_model_filepath(AMX *amx,cell *params)
+{
+	return MF_SetAmxString( amx , params[2] , weapon_data_structs_array[params[1]].wpn_default_v_model_filepath,
+						(int32_t)min(sizeof(weapon_data_structs_array[params[1]].wpn_default_v_model_filepath),(state_cell_type_t)params[3]) -1 );
+}
+
+static cell AMX_NATIVE_CALL wlt_get_def_p_model_filepath(AMX *amx,cell *params)
+{
+	return MF_SetAmxString( amx , params[2] , weapon_data_structs_array[params[1]].wpn_default_p_model_filepath,
+						(int32_t)min(sizeof(weapon_data_structs_array[params[1]].wpn_default_p_model_filepath),(state_cell_type_t)params[3]) -1 );
+}
+
+
+static cell AMX_NATIVE_CALL wlt_get_def_w_model_filepath(AMX *amx,cell *params)
+{
+	return MF_SetAmxString( amx , params[2] , weapon_data_structs_array[params[1]].wpn_default_w_model_filepath,
+						(int32_t)min(sizeof(weapon_data_structs_array[params[1]].wpn_default_w_model_filepath),(state_cell_type_t)params[3]) -1 );
+}
+
+
 static cell AMX_NATIVE_CALL wlt_get_def_clip(AMX *amx,cell *params)
 {
 	if(!is_valid_cs_weapon(params[1])) 
@@ -145,6 +165,9 @@ AMX_NATIVE_INFO weapon_lookup_table_exports[] =
 	{ "wlt_get_def_pos", wlt_get_def_pos },
 	{ "wlt_get_def_slot", wlt_get_def_slot },
 	{ "wlt_get_def_movespeed", wlt_get_def_movespeed },
+	{ "wlt_get_def_p_model_filepath", wlt_get_def_p_model_filepath },
+	{ "wlt_get_def_v_model_filepath", wlt_get_def_v_model_filepath },
+	{ "wlt_get_def_w_model_filepath", wlt_get_def_w_model_filepath },
 	{ NULL, NULL }
 };
 

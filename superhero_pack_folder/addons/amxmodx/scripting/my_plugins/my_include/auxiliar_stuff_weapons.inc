@@ -149,6 +149,12 @@ native Float:wlt_get_def_scnd_atk_delay(my_weapon_ids:wpn_id);
 
 native Float:wlt_get_def_rld_delay(my_weapon_ids:wpn_id);
 
+native Float:wlt_get_def_p_model_filepath(my_weapon_ids:wpn_id, wpn_name[], len);
+
+native Float:wlt_get_def_v_model_filepath(my_weapon_ids:wpn_id, wpn_name[], len);
+
+native Float:wlt_get_def_w_model_filepath(my_weapon_ids:wpn_id, wpn_name[], len);
+
 /*
 
 	scout is 260.0 for example

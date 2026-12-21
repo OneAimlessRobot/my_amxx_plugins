@@ -29,10 +29,12 @@ new pcvar_ksun_ultimate_reload_rate_mult
 new pcvar_ksun_dmg_mult_super_weapon
 
 
-
+new g_Event_Galil
 
 new g_player_supply_amount[SH_MAXSLOTS+1]
 
+
+stock const SOUND_DEBUG = 0
 
 stock KSUN_ULTIMATE_TASKID
 
@@ -49,6 +51,7 @@ ultimate_init()
 	RegisterHam(Ham_TakeDamage, "player", "ksun_damage_pre",_,true)
 	RegisterHam(Ham_TakeDamage, "player", "ksun_damage_post",1,true)
 	
+	register_forward(FM_PlaybackEvent, "fw_PlaybackEvent")
 	register_ham_hook_multiple(Ham_TraceAttack,
 						full_entity_array_for_trace_attack,
 						length_of_trace_attack_entity_array,
@@ -67,7 +70,7 @@ ultimate_init()
 
 ultimate_precache()
 {
-	wlt_get_events_file(KSUN_WEAPON_ID, wpn_events_file_for_future_lookup, charsmax(wpn_events_file_for_future_lookup));
+	wlt_get_events_file(my_weapon_ids:KSUN_WEAPON_ID, wpn_events_file_for_future_lookup, charsmax(wpn_events_file_for_future_lookup));
 
 	num_sounds = count_null_terminated_string_array(ksun_ultimate_sounds,
 															"ksun ultimate sounds",
@@ -76,6 +79,8 @@ ultimate_precache()
 
 	precache_null_terminated_resource_list(ksun_ultimate_sounds,PRECACHE_SOUNDS, DEBUG)
 
+
+	engfunc(EngFunc_PrecacheSound, NULL_SOUND)
 
 	register_forward(FM_PrecacheEvent, "fw_PrecacheEvent_Post", 1)
 
@@ -88,21 +93,21 @@ public fw_PrecacheEvent_Post(type, const name[])
 	if(equal(wpn_events_file_for_future_lookup, name)) g_Event_Galil = get_orig_retval()		
 }
 
-
 public fw_PlaybackEvent(flags, invoker, eventid, Float:delay, Float:origin[3], Float:angles[3], Float:fparam1, Float:fparam2, iParam1, iParam2, bParam1, bParam2)
 {
-	if (!is_user_connected(invoker))
-		return FMRES_IGNORED	
-	if(get_user_weapon(invoker) != _:CSW_ARIFLE || !sh_get_id_custom_weapon_bit(invoker, SH_ASSAULT_RIFLE))
+	if (!is_user_connected(invoker)){
 		return FMRES_IGNORED
-	if(eventid != g_Event_Arifle)
+	}
+
+	if(get_user_weapon(invoker) != KSUN_WEAPON_ID || !sh_get_id_bit(invoker, SH_KSUN_IN_ULTIMATE)|| !sh_get_user_has_hero(invoker,gHeroID)){
 		return FMRES_IGNORED
+	}
+	if(eventid != g_Event_Galil){
+		return FMRES_IGNORED
+	}
 
 	engfunc(EngFunc_PlaybackEvent, flags | FEV_HOSTONLY, invoker, eventid, delay, origin, angles, fparam1, fparam2, iParam1, iParam2, bParam1, bParam2)
-		
-	emit_sound(invoker, CHAN_WEAPON, Arifle_Sound, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-	
-	
+
 	return FMRES_SUPERCEDE
 }
 public ksun_ultimate_task(task_id){
@@ -293,6 +298,8 @@ ksun_player_engage_ultimate(id){
 	sh_assign_id_bit(id, SH_KSUN_IN_ULTIMATE, true)
 
 	curr_ultimate_sound[id] = generate_int(0, num_sounds-1,40)
+
+	sh_apply_staged_stat_boost(id, id, STAT_ACCURACY_MULT, 2, true )
 
 	emit_sound(id, CHAN_AUTO, ksun_ultimate_sounds[curr_ultimate_sound[id]], VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 }

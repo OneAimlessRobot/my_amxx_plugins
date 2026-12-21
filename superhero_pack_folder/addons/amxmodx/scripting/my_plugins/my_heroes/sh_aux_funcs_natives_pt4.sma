@@ -48,6 +48,8 @@ stock const new_dmg_type_descriptions_arr[sh_thrash_brat_dmg_type][extra_dmg_des
 
 	{"SH_Energy_Blade", "Damage from energy swords, disks... (Melee version of energy blast)", true},
 
+	{"SH_Water_Blast", "It tends to make people wet!", false},
+
 	{"SH_Health_Set", "Damage source used to set the health of people to a value while still rewarding for damage", false}
 	
 

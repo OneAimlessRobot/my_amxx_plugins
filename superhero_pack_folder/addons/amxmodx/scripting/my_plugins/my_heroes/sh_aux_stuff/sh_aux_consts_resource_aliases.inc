@@ -28,6 +28,8 @@
 #define GENERIC_HEALTH_DRAIN_SOUND "shmod/generic_shero_sfx/bleed_sfx.wav"
 #define GENERIC_GRAVITY_BOMB_DROP_SOUND "shmod/generic_shero_sfx/gravity_bomb_drop.wav"
 #define GENERIC_ENERY_BEAM_DRONE_SOUND "shmod/generic_shero_sfx/energy_blast_drone.wav"
+#define GENERIC_ENERY_BEAM_DRONE_SOUND_LOOPER "shmod/generic_shero_sfx/energy_blast_drone-looper.wav"
+#define GENERIC_ENERY_BEAM_DRONE_SOUND_LOOP_2 "shmod/generic_shero_sfx/energy_blast_drone-loop-2.wav"
 #define GENERIC_ENERY_BEAM_UNLEASH_SOUND "shmod/generic_shero_sfx/energy_blast_unleash.wav"
 #define GENERIC_ENERY_BEAM_RAMPUP_SOUND "shmod/generic_shero_sfx/energy_blast_rampup.wav"
 #define GENERIC_FIRE_EXTINGUISH_SOUND "shmod/generic_shero_sfx/fire_extinguish.wav"

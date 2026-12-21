@@ -14,6 +14,7 @@
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
+#include "sh_aux_stuff/sh_pokemon_dmg_framework.inc"
 #include "./superheromod_help_files_includes/superheromod_help_files.inc"
 #include "chikoi_inc/chikoi_inc.inc"
 #include "ksun_inc/ksun_global.inc"

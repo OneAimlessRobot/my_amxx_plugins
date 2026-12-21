@@ -568,7 +568,8 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 
 	if(sh_get_user_has_hero(victim,gHeroID)&&sh_get_id_bit(victim, SH_KSUN_IN_ULTIMATE)&&CUSTOM_DMG_TYPE_IS_SPECIAL(new_dmg_type)){
 
-		new dmgSnatched= floatround( float(damage)* cvar_val(float, pcvar_ksun_dmg_absorption_index))
+		static dmgSnatched;
+		dmgSnatched = floatround( float(damage)* cvar_val(float, pcvar_ksun_dmg_absorption_index))
 		
 		damage -= dmgSnatched
 		
@@ -577,11 +578,16 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 	}
 	
 
-	new bool:spored_someone_covert= false,
-		bool:spored_someone_overt= false
-	new bool:victim_has_hero=sh_get_user_has_hero(victim,gHeroID)
+	static bool:spored_someone_covert= false,
+		bool:spored_someone_overt= false,
+		bool:victim_has_hero;
+	
+	spored_someone_covert = false
+	spored_someone_overt = false
+	victim_has_hero = sh_get_user_has_hero(victim,gHeroID)
 		
-	new dmg_fwd_ret_id:return_result = DMG_FWD_PASS
+	static dmg_fwd_ret_id:return_result;
+	return_result = DMG_FWD_PASS
 	if(victim_has_hero&&COVERT_ABUSE_ENABLED){
 
 	
@@ -590,7 +596,8 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 	}
 
 	if((victim!=attacker)&&OVERT_ABUSE_ENABLED){
-		new Float:flDamage=float(damage)
+		static Float:flDamage;
+		flDamage = float(damage)
 		overt_spike_damage(attacker,flDamage,0,spored_someone_overt)
 		damage=floatround(flDamage)
 		values_should_change = true

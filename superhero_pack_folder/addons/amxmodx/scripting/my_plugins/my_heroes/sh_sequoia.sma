@@ -13,6 +13,7 @@
 #define I_WANT_MATH_VECTORS
 #define I_WANT_MISC_FUNCS_3
 #define I_WANT_INIT_UTILITIES
+#define I_WANT_ENTITY_VECTORS
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "wet_fx_inc/wet_fx.inc"
@@ -30,9 +31,12 @@
 #define PLUGIN_NAME "Superhero Sequoia"
 #define PLUGIN_VERSION "1.0release"
 
+
+#define terminal_model "models/shmod/sequoia/beam_terminal/terminal0-24.mdl"
+
 #define SEQUOIA_START_ANGLE ((45.0))
-#define SEQUOIA_BEAM_THINK_PERIOD 0.15
-#define SEQUOIA_ACTIVE_TASK_TIME_PERIOD 0.3
+#define SEQUOIA_BEAM_THINK_PERIOD 0.025
+#define SEQUOIA_ACTIVE_TASK_TIME_PERIOD 0.08444
 #define SEQUOIA_PASSIVE_TASK_TIME_PERIOD 0.333
 #define SEQUOIA_SWEEP_TIME 6.0
 #define SPAM_TIME 2.0
@@ -95,7 +99,9 @@ new Float:g_sequoia_look_direction[SH_MAXSLOTS+1][3],
         g_sequoia_current_aimed_at_player[SH_MAXSLOTS+1],
         g_sequoia_spamming_left[SH_MAXSLOTS+1]
 
-new attack_phase:g_sequoia_attack_phase[SH_MAXSLOTS+1]
+new attack_phase:g_sequoia_attack_phase[SH_MAXSLOTS+1],
+    attack_phase:g_last_sequoia_attack_phase[SH_MAXSLOTS+1]
+
 new Float:g_sequoia_damage_battery[SH_MAXSLOTS+1]
 new Float:g_sequoia_damage_stamina[SH_MAXSLOTS+1]
 new Float:g_sequoia_last_gravity[SH_MAXSLOTS+1]
@@ -192,6 +198,8 @@ public plugin_init(){
                                 
 
     register_think(SEQUOIA_BEAM_TERMINAL_ENT_CLASS,"sequoia_beam_terminal_think")
+
+    register_custom_touchable(SEQUOIA_BEAM_TERMINAL_ENT_CLASS,"sequoia_beam_terminal_touch",player_vector,1)
 
 
     register_forward(FM_CmdStart,"fw_Sequoia_aim_button")
@@ -472,7 +480,6 @@ public sequoia_active_loop(ent_id)
                     Assign_BitVar(user_is_inattack,id,true_for_macro)
                     if(!sh_get_cooldown_flag(id)){
                         set_sequoia_user_cooldown(id)
-                        sequoia_summon_beam(id)
                     }
                 }
             }
@@ -487,11 +494,7 @@ public sequoia_active_loop(ent_id)
             
             g_sequoia_damage_battery[id] += inc_to_use
             g_sequoia_damage_stamina[id] -= min_macro(g_sequoia_damage_stamina[id],get_user_stamina_dec(id))
-            
-
-            //g_sequoia_damage_battery[id] += 60.0
-            
-            client_print(id,print_center,"[SH] %s: %s charge: %0.2f",gHeroName,dmg_source_name_short_HYDROCVTTR,(g_sequoia_damage_battery[id]/max_charge)*100.0)
+        
             
         }
 
@@ -641,13 +644,19 @@ public sequoia_passive_loop(ent_id)
 
             ShowSyncHudMsg(id,Sequoia_hudsync, "%s", print_buff)
 
+            static Float:max_charge; max_charge=  cvar_val(float, pcvar_max_damage_battery)
+
+            if((g_sequoia_attack_phase[id] ==COAGULATION) || (g_sequoia_attack_phase[id] ==ANNIHILATION)){
+
+
+                client_print(id,print_center,"[SH] %s: %s charge: %0.2f",
+                                gHeroName,
+                                dmg_source_name_short_HYDROCVTTR,
+                                (g_sequoia_damage_battery[id]/max_charge)*100.0)
+
+            }
+
         }
-
-        if(g_sequoia_attack_phase[id]==COAGULATION){
-
-            make_shockwave(g_sequoia_charging_origin[id],250.0,LineColors[CHUCKY_BLUE],60,10,6,255)
-        }
-
 
 
 
@@ -741,8 +750,13 @@ public fw_Sequoia_aim_button(id, uc_handle)
 
 
                     emit_sound(id, CHAN_ITEM,GENERIC_ENERY_BEAM_RAMPUP_SOUND, VOL_NORM, 0.0, 0, PITCH_NORM)
+                    
+                    g_last_sequoia_attack_phase[id]=COAGULATION
 
                     g_sequoia_attack_phase[id]=COAGULATION
+
+
+                    sequoia_summon_beam(id)
 
 
                 }
@@ -853,7 +867,7 @@ sequoia_delete_charging_sound(id){
 
 public plugin_precache(){
 
-    engfunc(EngFunc_PrecacheModel, SPHERE_MODEL)
+    engfunc(EngFunc_PrecacheModel, terminal_model)
 
     engfunc(EngFunc_PrecacheSound, SEQUOIA_SOUND)
 
@@ -865,7 +879,7 @@ public plugin_precache(){
 
     engfunc(EngFunc_PrecacheSound, GENERIC_MENU_DISMISS_SFX)
 
-    engfunc(EngFunc_PrecacheSound, GENERIC_ENERY_BEAM_DRONE_SOUND)
+    engfunc(EngFunc_PrecacheSound, GENERIC_ENERY_BEAM_DRONE_SOUND_LOOP_2)
 
     engfunc(EngFunc_PrecacheSound, GENERIC_ENERY_BEAM_UNLEASH_SOUND)
 
@@ -891,36 +905,57 @@ sequoia_summon_beam(id){
     }
 
     entity_set_string(ent_id, EV_SZ_classname, SEQUOIA_BEAM_TERMINAL_ENT_CLASS)
-    entity_set_edict(ent_id,EV_ENT_owner,id)
-
-    entity_set_int(ent_id,EV_INT_rendermode, kRenderTransAlpha)
-    entity_set_float(ent_id,EV_FL_renderamt,0.0)
 
 
         
-    entity_set_model(ent_id,SPHERE_MODEL)
+    entity_set_model(ent_id,terminal_model)
 
+
+
+    glow(ent_id, 40,40,130,60,1)
 
     entity_set_int(ent_id, EV_INT_solid, SOLID_NOT)
 
-    if(!is_valid_ent(ent_id)){
 
-        return
-    }
-    g_sequoia_look_direction[id][0] = SEQUOIA_START_ANGLE*(get_ratio(g_sequoia_damage_battery[id],cvar_val(float, pcvar_max_damage_battery)));
+
+    entity_set_size(ent_id, Float:{-6.0, -6.0, -6.0},Float:{6.0, 6.0, 6.0})
+
+
+
+    entity_set_edict(ent_id,EV_ENT_owner,id)
+
+    static Float:owner_origin[3],
+        Float:terminal_advance[3]
+
+    entity_get_vector(id, EV_VEC_origin, owner_origin)
+
+
+    my_velocity_by_aim(id,40.0,terminal_advance,dummy_vector)
+
+    add_3d_vectors(owner_origin,terminal_advance,owner_origin)
+
+
+    entity_set_origin(ent_id, owner_origin)
+
+    //make "touched player bitmask" be exhausted at the start!
+    entity_set_int(ent_id,EV_INT_iuser1,exhausted_bitsum)
+
+    //Has it been initialized yet?
+    entity_set_int(ent_id, EV_INT_iuser2, 0)
+
+    entity_set_int(ent_id, EV_INT_effects, EF_LIGHT)
+
+
+    g_sequoia_look_direction[id][0] = SEQUOIA_START_ANGLE;
 
     entity_set_vector( id, EV_VEC_angles, g_sequoia_look_direction[id] )
     entity_set_vector( id, EV_VEC_v_angle, g_sequoia_look_direction[id] )
     entity_set_int( id, EV_INT_fixangle, 1 )
 
-
-    emit_sound(id,CHAN_ITEM,GENERIC_ENERY_BEAM_UNLEASH_SOUND, VOL_NORM,ATTN_NONE,0, PITCH_NORM)
-     
-    set_user_spam(id)
     entity_set_float(ent_id,EV_FL_nextthink,get_gametime()+SEQUOIA_BEAM_THINK_PERIOD)
 
 }
-public  sequoia_beam_terminal_think(ent_id){
+public sequoia_beam_terminal_think(ent_id){
 
 
     if(!is_valid_ent(ent_id)){
@@ -934,7 +969,7 @@ public  sequoia_beam_terminal_think(ent_id){
 
     if(!is_user_alive(owner)){
     
-    
+        suck_in_fx(ent_id,1)
         remove_entity_safe(ent_id);
         reset_sequoia(owner)
         return PLUGIN_CONTINUE
@@ -943,27 +978,81 @@ public  sequoia_beam_terminal_think(ent_id){
     }
     if(!sh_get_user_has_hero(owner,gHeroID) ){
 
+        suck_in_fx(ent_id,1)
         remove_entity_safe(ent_id);
         reset_sequoia(owner)
         return PLUGIN_CONTINUE
 
     }
 
+    if( (g_last_sequoia_attack_phase[owner]<COAGULATION)){
+
+
+
+        suck_in_fx(ent_id,1)
+        remove_entity_safe(ent_id);
+        reset_sequoia(owner)
+        return PLUGIN_CONTINUE
+
+
+    }
     static Float:gametime;
     
     gametime=get_gametime()
 
+    
+    
+    if( (g_last_sequoia_attack_phase[owner]==COAGULATION)){
+        
+        static bool:is_charged;
+
+        is_charged = ((g_sequoia_attack_phase[owner]>COAGULATION))
+        g_last_sequoia_attack_phase[owner] = g_sequoia_attack_phase[owner]
+        if(is_charged){
+
+            entity_set_float(ent_id,EV_FL_renderamt,0.0)
+
+            entity_set_int(ent_id, EV_INT_solid, SOLID_BBOX)
+
+            entity_set_int(ent_id, EV_INT_effects, 0)
+
+
+
+            
+        }
+        else{
+            
+            static Float:origin_here[3]
+
+
+            entity_get_vector(ent_id, EV_VEC_origin, origin_here)
+
+            make_shockwave(origin_here,250.0,LineColors[CHUCKY_BLUE],60,10,6,255)
+
+
+        }
+        suck_in_fx(ent_id,is_charged)
+
+        entity_set_float(ent_id,EV_FL_nextthink, gametime + (is_charged?12.0:1.0)*SEQUOIA_PASSIVE_TASK_TIME_PERIOD)
+        return PLUGIN_CONTINUE
+
+    }
+    else if(!entity_get_int(ent_id, EV_INT_iuser2)){
+        
+        entity_set_int(ent_id, EV_INT_iuser2,1)
+
+        emit_sound(owner,CHAN_ITEM,GENERIC_ENERY_BEAM_DRONE_SOUND_LOOP_2, VOL_NORM,ATTN_NONE,0, PITCH_NORM)
+            
+        set_user_spam(owner)
+        
+    }
+
+
     static Float:aim_dest_coords[3],
-            Float:max_charge,
             Float:curr_charging_inc
 
-    max_charge = cvar_val(float, pcvar_max_damage_battery)
     my_get_aim_origin(owner,aim_dest_coords)
 
-    if(!is_valid_ent(ent_id)){
-
-        return PLUGIN_CONTINUE
-    }
     entity_set_origin(ent_id,aim_dest_coords)
     static bool:is_held; is_held= bool:((Get_BitVar(user_is_keydown_mask,owner))&&(g_sequoia_look_direction[owner][0]>=0.0)&&(floatround(g_sequoia_damage_battery[owner])>0))&&sh_is_inround();
     
@@ -983,13 +1072,13 @@ public  sequoia_beam_terminal_think(ent_id){
     }
 
     if(is_held){
-        explosion(gHeroID,ent_id,the_radius,the_damage,_,10.0,1,1,_,
-                        /*(explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave|explosion_sfx_show_fireball),*/
-                        (explosion_sfx_show_shockwave),
-                        CHUCKY_BLUE,_,HYDROCVTTR_wpn_id,_,_,false)
 
-        explosion_custom_entity(ent_id,the_radius,the_damage,"func_breakable",10.0,enum_zero)
+        //Reset every think to allow multiple touches per player
+        entity_set_int(ent_id,EV_INT_iuser1,0)
+        static iorigin[3]
 
+        FVecIVec(aim_dest_coords,iorigin)
+        explode_fx(iorigin, max_macro(1,floatround(the_radius)),CHUCKY_BLUE, _,(explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave))
     }
     else{
         explosion(gHeroID,ent_id,the_radius,the_damage,_,10.0,1,1,_,
@@ -997,44 +1086,42 @@ public  sequoia_beam_terminal_think(ent_id){
                         (explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_fireball),
                         CHUCKY_BLUE,_,HYDROCVTTR_wpn_id,_,_,false)
         explosion_custom_entity_with_origin(owner,aim_dest_coords,the_radius,the_damage,"func_breakable",10.0,enum_zero)
+
+        if(!is_valid_ent(ent_id)){
+
+            return PLUGIN_CONTINUE
+        }
+        static entlist[33];
+        new numfound = find_sphere_class(ent_id,"player",
+                        the_radius,
+                        entlist,
+                        charsmax(entlist));
+
+        for( new i= 0;(i< numfound);i++){
+
+            new pid = entlist[i];
+            //oh my days...
+            if(pev_valid(ent_id)!=2){
+
+                return PLUGIN_CONTINUE
+
+            }
+
+            if( !is_user_alive(pid) ) continue
+
+            if( pid == owner ) continue
+
+            if(!ExecuteHam( Ham_FVisible,ent_id,pid)){
+
+                continue
+
+            }
+            sh_wet_user(pid,owner)
+        }
     }
 
 
     
-    if(!is_valid_ent(ent_id)){
-
-        return PLUGIN_CONTINUE
-    }
-    static entlist[33];
-    new numfound = find_sphere_class(ent_id,"player",
-                    the_radius,
-                    entlist,
-                    charsmax(entlist));
-
-    for( new i= 0;(i< numfound);i++){
-
-        new pid = entlist[i];
-        //oh my days...
-        if(pev_valid(ent_id)!=2){
-
-            return PLUGIN_CONTINUE
-
-        }
-
-        if( !is_user_alive(pid) ) continue
-
-        if(sh_get_player_has_hero_prop(pid,SH_PARASITE_HERO_I_HATE_THEM)) continue
-        
-
-        if( pid == owner ) continue
-
-        if(!ExecuteHam( Ham_FVisible,ent_id,pid)){
-
-            continue
-
-        }
-        sh_wet_user(pid,owner)
-    }
 //native directed_spark(init_id, end_id,girth=10,veins=10,glowing=255,ramming_pace=8,color_constant=GREEN, life=1, make_sound=1)
     
     if(!is_valid_ent(ent_id)){
@@ -1053,17 +1140,18 @@ public  sequoia_beam_terminal_think(ent_id){
         //lets store the damage we output before the beam ends
         entity_set_float(ent_id,EV_FL_fuser1, dumped_battery + (curr_charging_inc))
 
-        client_print(owner,print_center,"[SH] %s: %s charge: %0.2f",gHeroName,dmg_source_name_short_HYDROCVTTR,(g_sequoia_damage_battery[owner]/max_charge)*100.0)
-
-
-        directed_spark(ent_id, owner,100,1,255,100,CHUCKY_BLUE,1,0)
+        directed_spark(ent_id, owner,160,1,255,30,CHUCKY_BLUE,1,0)
         entity_set_float(ent_id,EV_FL_nextthink, gametime + SEQUOIA_BEAM_THINK_PERIOD)
+        
     }
     else{
 
-        new Float:the_percentage = max_macro(0.1,(dumped_battery/cvar_val(float, pcvar_max_damage_battery)))
+        static Float:the_percentage,
+                the_health_to_take_away;
+        
+        the_percentage = max_macro(0.1,(dumped_battery/cvar_val(float, pcvar_max_damage_battery)))
 
-        new the_health_to_take_away = max_macro(1, floatround(entity_get_float(owner,EV_FL_health) * clamp_macro(the_percentage, 0.2, 0.78)))
+        the_health_to_take_away = max_macro(1, floatround(entity_get_float(owner,EV_FL_health) * clamp_macro(the_percentage, 0.2, 0.78)))
 
         if(DEBUG){
 
@@ -1074,11 +1162,85 @@ public  sequoia_beam_terminal_think(ent_id){
                         SH_NEW_DMG_DRAIN,
                         ANNIHILATION_wpn_id)
 
+        suck_in_fx(ent_id,1)
         remove_entity_safe(ent_id)
         reset_sequoia(owner,true,_,true)
     }
     return PLUGIN_CONTINUE;
 
+}
+
+public sequoia_beam_terminal_touch(Beam, Player ) {
+
+    if(!is_valid_ent(Beam))
+    {
+        return PLUGIN_CONTINUE
+
+    }
+
+    if(!is_user_alive(Player))
+    {
+        return PLUGIN_CONTINUE
+
+    }
+    /*
+
+        owner
+
+    */
+
+    static oid;
+
+    oid = entity_get_edict(Beam, EV_ENT_owner)
+
+    if(!is_user_connected(oid)){
+
+        return PLUGIN_CONTINUE
+
+    }
+
+
+    /*
+
+        get "touched someone" bitmask
+
+    */
+    static touched_someone;
+
+    touched_someone = entity_get_int(Beam,EV_INT_iuser1)
+
+    if(Get_BitVar(touched_someone,Player)){
+
+        return FMRES_IGNORED
+    }
+
+    static Float:the_damage
+
+    the_damage = min_macro(get_user_sweep_damage(oid), g_sequoia_damage_battery[oid] )*(SEQUOIA_BEAM_THINK_PERIOD)
+
+
+    static sh_extra_damage_result:the_extra_damage_result;
+        
+    the_extra_damage_result = sh_extra_damage(Player,oid,
+
+                    max_macro(1,floatround(the_damage)),
+                    _,_,_,_,_,_,
+                    SH_NEW_DMG_WATER_BLAST,
+                    HYDROCVTTR_wpn_id)
+
+    if((the_extra_damage_result>enum_zero)){
+                    
+        sh_set_stun(Player,3.0)
+        sh_wet_user(Player,oid)
+
+    }
+
+    Set_BitVar(touched_someone,Player)
+
+    entity_set_int(Beam,EV_INT_iuser1,touched_someone)
+
+    return PLUGIN_CONTINUE
+    
 }
 set_sequoia_user_cooldown(id){
 

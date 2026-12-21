@@ -82,6 +82,7 @@ shmod/ksun/ultimate/cynthoni_-_ANNIHILATION.wav
 shmod/ksun/ultimate/cynthoni_-_lvstlove.wav
 shmod/ksun/ultimate/audiotech_passion_of_mind.wav
 shmod/ksun/ultimate/Cynthoni_-_Ekstaasi.wav
+common/null.wav
 shmod/ksun/launcher/spore_notification.wav
 shmod/Teliko/counter.wav
 shmod/Teliko/MEGA_counter.wav
@@ -112,7 +113,7 @@ shmod/zatana/ghostly_acknowledgement.wav
 shmod/generic_shero_sfx/energy_blast_rampup.wav
 shmod/generic_shero_sfx/mga_menu_prompt.wav
 shmod/generic_shero_sfx/mga_menu_dismiss.wav
-shmod/generic_shero_sfx/energy_blast_drone.wav
+shmod/generic_shero_sfx/energy_blast_drone-loop-2.wav
 shmod/generic_shero_sfx/energy_blast_unleash.wav
 weapons/gauss2.wav
 ambience/techamb2.wav
@@ -478,13 +479,8 @@ weapons/ric_metal-1.wav
 weapons/ric_metal-2.wav
 weapons/ric_conc-1.wav
 weapons/ric_conc-2.wav
-plats/vehicle6.wav
-plats/vehicle_brake1.wav
-plats/vehicle_start1.wav
-plats/vehicle4.wav
-plats/vehicle7.wav
-doors/doormove6.wav
-doors/doorstop4.wav
+debris/bustcrate1.wav
+debris/bustcrate2.wav
 squeek/sqk_blast1.wav
 squeek/sqk_die1.wav
 squeek/sqk_hunt1.wav
