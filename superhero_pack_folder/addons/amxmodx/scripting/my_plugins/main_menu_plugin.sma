@@ -18,6 +18,7 @@
 #include <newmenus>
 #include "../include/hamsandwich.inc"
 #include "my_include/randomx.inc"
+#include "my_heroes/sh_aux_stuff/sh_aux_fx_natives_const_pt6.inc"
 #include "my_include/auxiliar_stuff.inc"
 #include "my_include/superheromod.inc"
 #include "my_heroes/sh_aux_stuff/sh_aux_inc.inc"
@@ -25,7 +26,7 @@
 #include "task_allocator_inc/task_allocator_aux_stuff.inc"
 
 
-#define PLUGIN "ThrashBrat's first menu plugin"
+#define PLUGIN "ThrashBrat's main menu plugin"
 #define VERSION "1.0.0"
 #include "my_include/my_author_header.inc"
 
@@ -177,7 +178,7 @@ public plugin_init(){
 
 
     register_plugin(PLUGIN, VERSION, AUTHOR);
-    
+
     pcvar_yb_quota = get_cvar_pointer("yb_quota")
     pcvar_sh_alive_drop = get_cvar_pointer("sh_alivedrop")
     pcvar_yb_ignore_objectives = get_cvar_pointer("yb_ignore_objectives")
@@ -197,7 +198,7 @@ public plugin_init(){
 
     register_concmd(whohas_hero_console_command,whohas_hero_console_command,ADMIN_ALL)
 
-    register_clcmd(CMD_NAME, "menu_display_inittializer", ADMIN_IMMUNITY, "My first menu")
+    register_clcmd(CMD_NAME, "menu_display_inittializer", ADMIN_IMMUNITY, "My main menu")
     RegisterHam(Ham_Spawn, "player", "ham_PlayerSpawn_Post", 1, true)
 
 
@@ -207,6 +208,7 @@ public plugin_init(){
         set_task(the_global_tasks_array[i][the_period], the_global_tasks_array[i][the_func_name],the_global_tasks_array[i][the_taskid], _,_,"b")
 
     }
+    register_clcmd("say", "cl_say")
 
 }
 enum things_to_do_to_players{
@@ -239,6 +241,104 @@ new things_to_do_to_player_array[things_to_do_to_players][thing_to_do_to_player_
 
 }
 
+//----------------------------------------------------------------------------------------------
+public cl_say(id)
+{
+    static said[MAX_HERO_NAME_LENGTH]
+    read_args(said, charsmax(said))
+    remove_quotes(said)
+
+    if ( !get_cvar_num("sv_superheros") ) {
+        if ( containi(said, DROP_HERO_CMD) ||  containi(said, PICK_HERO_CMD)) {
+            sh_chat_message(id, _, "SuperHero Mod is currently disabled")
+        }
+        return PLUGIN_CONTINUE
+    }
+
+    // If first character is "/" start command check after that character
+    static pos;
+    pos = 0;
+    if ( said[pos] == '/' ) pos++
+
+    if ( equali(said[pos], PICK_HERO_CMD, 4) ) {
+        pick_hero_on_user_aux_here(id, said)
+        return PLUGIN_HANDLED
+    }
+    if ( equali(said[pos], DROP_HERO_CMD, 4) ) {
+        discard_hero_on_user_aux_here(id, said)
+        return PLUGIN_HANDLED
+    }
+
+    return PLUGIN_CONTINUE
+}
+
+pick_hero_on_user_aux_here(id,said[MAX_HERO_NAME_LENGTH]){
+
+
+    static heroName[MAX_HERO_NAME_LENGTH],
+            spaceIdx; 
+
+    spaceIdx = contain(said, " ")
+    if ( spaceIdx > 0 && strlen(said) > spaceIdx+2 ) {
+        copy(heroName, charsmax(heroName), said[spaceIdx+1] )
+    }
+    else {
+        sh_chat_message(id, _, "Please provide at least two letters from the hero name you wish to check the help file for")
+        return
+    }
+
+    static hero_id;
+
+    hero_id = sh_match_string_with_hero_name(id,heroName)
+    if(hero_id<0){
+
+        return
+
+    }
+
+    if(!sh_pick_hero_without_menu(id,hero_id)){
+
+        sh_chat_message(id,_, "Unable to pick hero %s!",heroName)
+        return
+    }
+
+    sh_chat_message(id,_, "Sucessfully picked hero %s!",heroName)
+
+}
+
+discard_hero_on_user_aux_here(id,said[MAX_HERO_NAME_LENGTH]){
+
+
+    static heroName[MAX_HERO_NAME_LENGTH],
+            spaceIdx; 
+
+    spaceIdx = contain(said, " ")
+    if ( spaceIdx > 0 && strlen(said) > spaceIdx+2 ) {
+        copy(heroName, charsmax(heroName), said[spaceIdx+1] )
+    }
+    else {
+        sh_chat_message(id, _, "Please provide at least two letters from the hero name you wish to check the help file for")
+        return
+    }
+
+    static hero_id;
+
+    hero_id = sh_match_string_with_hero_name(id,heroName)
+    if(hero_id<0){
+
+        return
+
+    }
+
+    if(!sh_remove_user_power_without_menu(id,hero_id)){
+
+        sh_chat_message(id,_, "Unable to drop hero %s!",heroName)
+        return
+    }
+
+    sh_chat_message(id,_, "Sucessfully dropped hero %s!",heroName)
+
+}
 point_player_towards_other_player(handled_player, target_player){
     static Float:the_raw_carthesian_vector_to_store[3],
             Float:the_angle_vector_to_apply[3]

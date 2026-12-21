@@ -60,7 +60,6 @@ new curr_num_models_logged=0
 new gPlayersCurrHeroModelID[SH_MAXSLOTS+1]={-1, ...}
 new sh_array_of_player_model_structs[SH_MAX_PLAYER_MODELS+1][player_model_array_struct]
 
-
 new invert_glow_model_colors_mask = 0
 
 enum wpn_model_array_struct{
@@ -89,6 +88,11 @@ new gPlayersCurrHeroWpnModelID[SH_MAXSLOTS+1][CSW_LAST_WEAPON+1]
 
 new sh_array_of_wpn_model_structs[CSW_LAST_WEAPON+1][SH_MAX_WPN_MODELS_PER_WPN+1][wpn_model_array_struct]
 
+new weapon_event_filenames_for_lookup[CSW_LAST_WEAPON+1][50]
+
+new weapon_event_ids[CSW_LAST_WEAPON+1]
+new bool:got_it[CSW_LAST_WEAPON+1] = {false, false, ...}
+
 
 public plugin_init(){
 	
@@ -105,6 +109,8 @@ public plugin_init(){
 
 	register_event("CurWeapon", "weaponChange", "be", "1=1")
 
+	register_forward(FM_PlaybackEvent, "fw_PlaybackEvent")
+
 
 	prepare_shero_aux_lib_pt5()
 	init_hud_syncs()
@@ -115,7 +121,70 @@ public plugin_init(){
 	
 }
 
+public fw_PlaybackEvent(flags, invoker, eventid, Float:delay, Float:origin[3], Float:angles[3], Float:fparam1, Float:fparam2, iParam1, iParam2, bParam1, bParam2)
+{
+	if (!is_user_connected(invoker))
+		return FMRES_IGNORED
+
+	
+	static wpn_id;
+
+	wpn_id = get_user_weapon(invoker)
+
+	if(gPlayersCurrHeroWpnModelID[invoker][wpn_id]< 0) return FMRES_IGNORED
+	
+	if(eventid != weapon_event_ids[wpn_id])
+		return FMRES_IGNORED
+	
+	engfunc(EngFunc_PlaybackEvent, flags | FEV_HOSTONLY, invoker, eventid, delay, origin, angles, fparam1, fparam2, iParam1, iParam2, bParam1, bParam2)
+		
+
+	
+	return FMRES_SUPERCEDE
+}
+
+public fw_PrecacheEvent_Post(type, const name[])
+{
+
+	for(new i = 1; i<_:my_weapon_ids;i++){
+		
+		if (!is_weaponid_valid(i)){
+
+			continue
+		
+		}
+		if(equal(weapon_event_filenames_for_lookup[i], name)){
+
+			weapon_event_ids[i] = get_orig_retval()
+			got_it[i] = true
+			break;
+		}
+
+
+
+
+	}
+
+}
+
 public plugin_precache(){
+
+
+
+	for(new i = 1; i<_:my_weapon_ids;i++){
+		
+		if (!is_weaponid_valid(i)){
+
+			continue
+		
+		}
+		wlt_get_events_file(my_weapon_ids:i,
+							weapon_event_filenames_for_lookup[i],
+							charsmax(weapon_event_filenames_for_lookup[]));
+
+	}
+
+	register_forward(FM_PrecacheEvent, "fw_PrecacheEvent_Post", 1)
 	
 	engfunc(EngFunc_PrecacheSound, default_morph_state_sound)
 }
@@ -418,10 +487,7 @@ public show_weapon_model_menu_handler(id, menu, item)
 		weapon_id = item_string[0]
 		wpn_model_id = item_string[1]
 
-		if(wpn_model_id<SH_MAX_WPN_MODELS_PER_WPN){
-			
-			weapon_model_pick_wrapper(id,weapon_id,wpn_model_id)
-		}
+		weapon_model_pick_wrapper(id,weapon_id,wpn_model_id)
 	}
 
 	menu_destroy(menu)
@@ -903,6 +969,13 @@ weapon_model_pick_wrapper(id, wpn_id, wpn_model_id){
 		if(sh_get_user_has_hero(id,the_hero_id)){
 			gPlayersCurrHeroWpnModelID[id][wpn_id]=wpn_model_id
 		}
+	}
+	else{
+
+
+			gPlayersCurrHeroWpnModelID[id][wpn_id] = -1
+
+
 	}
 }
 public sh_client_death(id)

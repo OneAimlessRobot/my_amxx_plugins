@@ -375,6 +375,31 @@ stock rotate_vector3(Float:vec_result[3], Float:vec_input[3], Float:angle_to_rot
 	
 	
 }
+/*
+
+	I define a vector as "speed valid"
+
+	if NONE
+	of its coordinates are NAN
+
+
+ */
+stock bool:is_float_vector_speed_valid(const Float:vector_input[], vec_size = 3){
+
+	static bool:result
+
+	result = true;
+
+	for(new i=0;i< vec_size;i++){
+
+		result = ( result && ( !float_is_unusable(vector_input[i]) ) );
+
+	}
+
+	return result;
+
+
+}
 stock build_carthesian_vector_from_angles_vector(Float:angles_vector[3],Float:dst_carthesian_vector[3]){
 
 

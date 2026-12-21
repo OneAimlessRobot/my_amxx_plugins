@@ -509,11 +509,14 @@ bool:damage_player_origin(hero_id,
 	static attacker_name[128];
 	get_user_name(pid,client_name,127);
 	get_user_name(owner_id,attacker_name,127);
-	static Float:vic_origin[3]
+	
+	static Float:force,Float:damage,idamage,
+			Float:vic_origin[3],
+			Float:distance,
+			Float:falloff_coeff;
 	entity_get_vector(pid,EV_VEC_origin,vic_origin);
-	new Float:distance=vector_distance(vic_origin,mine_origin);
-	new Float:falloff_coeff= min_macro(1.0,distance/radius);
-	new Float:force,Float:damage,idamage
+	distance=vector_distance(vic_origin,mine_origin);
+	falloff_coeff= min_macro(1.0,distance/radius);
 	damage=peak_power-(peak_power/2.0)*falloff_coeff
 	idamage=floatround(damage)
 	if(optional_force!=(0.0*float(hero_id))){ 
@@ -595,12 +598,16 @@ bool:damage_player(hero_id,
 	static attacker_name[128];
 	get_user_name(pid,client_name,127);
 	get_user_name(owner_id,attacker_name,127);
-	static Float:vic_origin[3],Float:mine_origin[3];
+	
+	static Float:force,Float:damage,idamage,
+			Float:vic_origin[3],Float:mine_origin[3],
+			Float:distance,
+			Float:falloff_coeff;
+
 	entity_get_vector(pid,EV_VEC_origin,vic_origin);
 	entity_get_vector(ent_id,EV_VEC_origin,mine_origin);
-	new Float:distance=vector_distance(vic_origin,mine_origin);
-	new Float:falloff_coeff= min_macro(1.0,distance/radius);
-	new Float:force,Float:damage,idamage
+	distance=vector_distance(vic_origin,mine_origin);
+	falloff_coeff= min_macro(1.0,distance/radius);
 	damage=peak_power-(peak_power/2.0)*falloff_coeff
 	idamage=floatround(damage)
 	if(optional_force!=(0.0*float(hero_id))){ 

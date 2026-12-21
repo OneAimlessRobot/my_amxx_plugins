@@ -161,6 +161,8 @@ public plugin_init()
 	init_monitor_entity_based_global_struct(buff_for_jetplane_hud_task_struct)
 	init_monitor_entity_based_global_struct(buff_for_jetplane_sound_task_struct)
 
+
+	init_gravity_pcvar()
 }
 public plugin_natives(){
 	
@@ -472,8 +474,8 @@ public jet_deploy(id, jetplane_id){
 		EnableHamForward(the_damage_ham_hook)
 		ham_is_on=1;
 	}
-	arrayset(g_jetplane_telemetry_data[id],0.0,sizeof g_jetplane_telemetry_data[]);
-	arrayset(g_jetplane_turn_data[id],0.0,sizeof g_jetplane_turn_data[]);
+	bzero_float_with_index(g_jetplane_telemetry_data, id);
+	bzero_float_with_index(g_jetplane_turn_data, id);
 	set_jet_engine(id,1);
 	UnSet_BitVar(g_jetplane_trail_engaged_mask, id);
 	
@@ -553,10 +555,12 @@ public jet_think(ent)
 	if ( !is_valid_ent(ent) ) return
 
 	
-	static Float:gametime,Float:Pos[3]
+	static Float:gametime,
+			Float:Pos[3]
 	gametime = get_gametime()
 	pev(ent, pev_origin, Pos)
-	new owner=pev(ent,pev_owner)
+	static owner;
+	owner = pev(ent,pev_owner)
 	
 	if(!is_user_alive(owner)){
 
@@ -567,8 +571,10 @@ public jet_think(ent)
 		return
 	}
 		
-	new Float:jet_health,
-	Float:max_jet_speed=cvar_val(float, pcvar_jetplane_speed)
+	static Float:jet_health,
+			Float:max_jet_speed;
+			
+	max_jet_speed = cvar_val(float, pcvar_jetplane_speed)
 
 	pev(ent,pev_health,jet_health)
 		
@@ -576,7 +582,8 @@ public jet_think(ent)
 		if(g_jetplane[owner]){
 			
 
-			new last_inflictor = pev(g_jetplane[owner],pev_dmg_inflictor)
+			static last_inflictor;
+			last_inflictor = pev(g_jetplane[owner],pev_dmg_inflictor)
 
 			explode_jet_entity(g_jetplane[owner])
 
@@ -605,8 +612,11 @@ public jet_think(ent)
 		
 		set_pev(owner,pev_velocity,NULL_VECTOR)
 		entity_get_vector(ent, EV_VEC_origin, vOrigin)
-		new Float:curr_speed_stab_coeff=clamp_macro((get_entity_velocity(ent)/(max_jet_speed*JETPLANE_MAX_TURN_SPEED_THRESHOLD)),JETPLANE_MIN_TURN_CONST,1.0)
-		new Float:curr_speed_dampening_coeff=clamp_macro(((max_jet_speed*JETPLANE_MAX_TURN_SPEED_THRESHOLD)*get_entity_velocity(ent))/(max_jet_speed*JETPLANE_MAX_TURN_SPEED_THRESHOLD),JETPLANE_MIN_TURN_CONST,1.0)
+		static Float:curr_speed_stab_coeff,
+				Float:curr_speed_dampening_coeff;
+		
+		curr_speed_stab_coeff = clamp_macro((get_entity_velocity(ent)/(max_jet_speed*JETPLANE_MAX_TURN_SPEED_THRESHOLD)),JETPLANE_MIN_TURN_CONST,1.0)
+		curr_speed_dampening_coeff= clamp_macro(((max_jet_speed*JETPLANE_MAX_TURN_SPEED_THRESHOLD)*get_entity_velocity(ent))/(max_jet_speed*JETPLANE_MAX_TURN_SPEED_THRESHOLD),JETPLANE_MIN_TURN_CONST,1.0)
 		sh_set_rendering(owner,0,0,0,0,kRenderFxNone,kRenderTransColor);
 		entity_set_origin(owner, vOrigin)
 		
@@ -696,7 +706,9 @@ public jet_think(ent)
 		entity_set_vector(ent, EV_VEC_angles, angles)
 		
 		velocity_by_aim(ent,floatround(CAMERA_DIST),velocity)
-		new Float:length=vector_length(velocity)
+		static Float:length;
+		
+		length = vector_length(velocity)
 		if(pev_valid(camera[owner])==2){
 			
 			
@@ -731,9 +743,11 @@ public jet_think(ent)
 				Float:drag_tmp_velocity[3],
 				Float:velocity_copy[3]
 
-		arrayset(raw_velocity,0,sizeof raw_velocity);
-		new Float:accel_result=accel_thingie*cvar_val(float, pcvar_accelerate_const)*JET_THINK_PERIOD;
-		new Float:brake_result=brake_thingie*cvar_val(float, pcvar_brake_const)*JET_THINK_PERIOD;
+		static Float:accel_result,
+				Float:brake_result;
+		accel_result=accel_thingie*cvar_val(float, pcvar_accelerate_const)*JET_THINK_PERIOD;
+
+		brake_result=brake_thingie*cvar_val(float, pcvar_brake_const)*JET_THINK_PERIOD;
 		
 		entity_get_vector(ent,EV_VEC_velocity,other_velocity);
 		multiply_3d_vector_by_scalar(other_velocity,1.0,velocity_copy);
@@ -745,24 +759,24 @@ public jet_think(ent)
 		static Float:thrust_vector[3],
 			Float:airbrake_vector[3],
 			Float:drag_vector[3];
-		arrayset(thrust_vector,0,sizeof thrust_vector);
 		if(get_jet_flying(owner)){
 			velocity_by_aim(ent, floatround(accel_result), thrust_vector)
 		}
-		arrayset(airbrake_vector,0,sizeof airbrake_vector);
 		if(get_jet_flying(owner)){
 			vector_norm(airbrake_tmp_velocity,airbrake_tmp_velocity)
 			multiply_3d_vector_by_scalar(airbrake_tmp_velocity,-1.0*brake_result,airbrake_vector);
 		}
 		if(cvar_val(bool, pcvar_jetplane_enable_air_drag)){
-			arrayset(drag_vector,0,sizeof drag_vector);
-			new Float:norm= vector_length(velocity_copy);
-			new Float:gravity_const=get_cvar_float("sv_gravity")*JETPLANE_GRAVITY_MULT
+			static Float:norm,
+					Float:gravity_const;
+			norm= vector_length(velocity_copy);
+			gravity_const=get_pcvar_float(sv_gravity_pcvar)*JETPLANE_GRAVITY_MULT
 			drag_vector[0]=-((JETPLANE_DRAG_CONST*norm*velocity_copy[0])/gravity_const)*JET_THINK_PERIOD;
 			drag_vector[1]=-((JETPLANE_DRAG_CONST*norm*velocity_copy[1])/gravity_const)*JET_THINK_PERIOD;
 			drag_vector[2]=-((JETPLANE_DRAG_CONST*norm*velocity_copy[2])/gravity_const)*JET_THINK_PERIOD;
 		}
-		new Float:norm= vector_length(raw_velocity);
+		static Float:norm;
+		norm= vector_length(raw_velocity);
 		velocity_by_aim(ent,floatround(norm),raw_velocity);
 		raw_velocity[2]=velocity_copy[2]
 		for(new i=0;i<3;i++){
@@ -773,19 +787,29 @@ public jet_think(ent)
 		new Float:raw_speed=vector_length(raw_velocity);
 		
 		if(cvar_val(bool, pcvar_jetplane_enable_speed_limiter)){
-			new Float:speed_limit_thingie=(raw_speed>=max_jet_speed)?(raw_speed-max_jet_speed+((1.0/JETPLANE_MAX_SPEED_BOUNCE_RATIO)*max_jet_speed)):0.0
+			static Float:speed_limit_thingie;
+			speed_limit_thingie = (raw_speed>=max_jet_speed)?(raw_speed-max_jet_speed+((1.0/JETPLANE_MAX_SPEED_BOUNCE_RATIO)*max_jet_speed)):0.0
 			if(speed_limit_thingie>0.0){
 			
 				vector_norm(raw_velocity, raw_velocity)
-				new Float:new_speed=raw_speed-speed_limit_thingie;
+				static Float:new_speed;
+				
+				new_speed = raw_speed-speed_limit_thingie;
+				
 				multiply_3d_vector_by_scalar(raw_velocity,new_speed,raw_velocity)
 			}
 		}
-		new Float:low_speed_capper_thingie=(raw_speed<JET_MINIMUM_SPEED)?(JET_MINIMUM_SPEED-raw_speed+((1.0/JETPLANE_MAX_SPEED_BOUNCE_RATIO)*max_jet_speed )):0.0
+		static Float:low_speed_capper_thingie;
+		low_speed_capper_thingie = (raw_speed<JET_MINIMUM_SPEED)?(JET_MINIMUM_SPEED-raw_speed+((1.0/JETPLANE_MAX_SPEED_BOUNCE_RATIO)*max_jet_speed )):0.0
 		if(low_speed_capper_thingie>0.1){
 			vector_norm(raw_velocity, raw_velocity)
-			new Float:new_speed=raw_speed+low_speed_capper_thingie;
+			
+			static Float:new_speed;
+			
+			new_speed = raw_speed+low_speed_capper_thingie;
+			
 			multiply_3d_vector_by_scalar(raw_velocity,new_speed,raw_velocity)
+		
 		}
 		if(user_has_weapon(owner, CSW_KNIFE)&&(get_user_weapon(owner)!=CSW_KNIFE)){
 			sh_switch_weapon(owner,CSW_KNIFE)

@@ -15,6 +15,7 @@ angel_m4a1mult 1.3	//Damage multiplyer for his m4a1
 #define I_WANT_MISC_FUNCS
 #define I_WANT_BASIC_MACROS
 #define I_WANT_RESOURCE_ALIASES
+#define I_WANT_MATH_FUNCS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_CUSTOM_COLORS
 #include "../my_include/superheromod.inc"
@@ -133,12 +134,9 @@ public darkangel_weapons(id)
 
 
 public do_knockback(id,Float:extraDamage){
-	new origin[3];
-	new Float:forigin[3]
-	get_user_origin(id,origin)
-	forigin[0] = float(origin[0])
-	forigin[1] = float(origin[1])
-	forigin[2] = float(origin[2])
+
+	static Float:forigin[3]
+	entity_get_vector(id, EV_VEC_origin, forigin)	
 	set_velocity_from_origin(id, forigin, MEGA_DARK_KNOCKBACK*(extraDamage+1)) 
 	
 	

@@ -664,7 +664,7 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 
 			if((the_extra_damage_result>enum_zero)&&!dart_is_sil){
 			
-				set_velocity_from_origin(pTouched,origin,DART_PROJECTILE_KNOCKBACK-(35.0*falloff_coeff))
+				set_velocity_from_origin(pTouched,origin,DART_PROJECTILE_KNOCKBACK-(DART_PROJECTILE_KNOCKBACK*(0.35*falloff_coeff)))
 				
 				
 			}
@@ -694,7 +694,7 @@ public chorazy_II_toumpaeeeehm(pToucher, pTouched)
 				if(!stat_applied){
 
 					sh_apply_staged_stat_boost(oid,oid, STAT_ATTACK_MULT,stages_to_apply,true)
-					sh_bleed_user(pTouched,oid, BLEED_BRIEF_CUT,gHeroID)
+					//sh_bleed_user(pTouched,oid, BLEED_BRIEF_CUT,gHeroID)
 
 				}
 			}

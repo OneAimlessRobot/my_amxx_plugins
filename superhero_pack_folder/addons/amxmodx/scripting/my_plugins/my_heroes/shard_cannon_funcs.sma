@@ -63,7 +63,8 @@ enum
 new g_Old_Weapon[33], Float:g_ShootDelay[33], Float:g_Recoil[33]
 new g_Event_MS, g_SmokePuff_Id
 new g_MsgCurWeapon
-new wpn_name_for_future_lookup[50]
+new wpn_name_for_future_lookup[50],
+	wpn_events_file_for_future_lookup[50]
 
 new weapon_secret_code = SHARD_CANNON_SECRETCODE
 
@@ -115,6 +116,10 @@ public plugin_precache()
 	
 	engfunc(EngFunc_PrecacheSound, Shard_Cannon_Sound)
 
+	
+	wlt_get_events_file(my_weapon_ids:CSW_SHARD_CANNON, wpn_events_file_for_future_lookup, charsmax(wpn_events_file_for_future_lookup));
+
+
 	register_forward(FM_PrecacheEvent, "fw_PrecacheEvent_Post", 1)	
 	
 	g_SmokePuff_Id = engfunc(EngFunc_PrecacheModel, "sprites/wall_puff1.spr")	
@@ -122,7 +127,7 @@ public plugin_precache()
 
 public fw_PrecacheEvent_Post(type, const name[])
 {
-	if(equal(OLD_EVENT, name))
+	if(equal(wpn_events_file_for_future_lookup, name))
 		g_Event_MS = get_orig_retval()
 }
 

@@ -5,6 +5,7 @@ new ksun_ultimate_sounds[][]={
 	"shmod/ksun/ultimate/cynthoni_-_ANNIHILATION.wav",
 	"shmod/ksun/ultimate/cynthoni_-_lvstlove.wav",
 	"shmod/ksun/ultimate/audiotech_passion_of_mind.wav",
+	"shmod/ksun/ultimate/Cynthoni_-_Ekstaasi.wav",
 	""
 
 }
@@ -16,7 +17,8 @@ new dmg_source_name_log_r5[SAFE_BUFFER_SIZE+1]="r5_rifle"
 new custom_dmg_id_r5
 
 
-stock curr_ultimate_sound[SH_MAXSLOTS+1]
+stock curr_ultimate_sound[SH_MAXSLOTS+1],
+		wpn_events_file_for_future_lookup[50]
 
 new pcvar_ksun_supply_capacity;
 new pcvar_ksun_health_to_supply_ratio
@@ -65,6 +67,7 @@ ultimate_init()
 
 ultimate_precache()
 {
+	wlt_get_events_file(KSUN_WEAPON_ID, wpn_events_file_for_future_lookup, charsmax(wpn_events_file_for_future_lookup));
 
 	num_sounds = count_null_terminated_string_array(ksun_ultimate_sounds,
 															"ksun ultimate sounds",
@@ -73,7 +76,34 @@ ultimate_precache()
 
 	precache_null_terminated_resource_list(ksun_ultimate_sounds,PRECACHE_SOUNDS, DEBUG)
 
+
+	register_forward(FM_PrecacheEvent, "fw_PrecacheEvent_Post", 1)
+
 	engfunc(EngFunc_PrecacheSound, "shmod/frostnova.wav")
+}
+
+
+public fw_PrecacheEvent_Post(type, const name[])
+{
+	if(equal(wpn_events_file_for_future_lookup, name)) g_Event_Galil = get_orig_retval()		
+}
+
+
+public fw_PlaybackEvent(flags, invoker, eventid, Float:delay, Float:origin[3], Float:angles[3], Float:fparam1, Float:fparam2, iParam1, iParam2, bParam1, bParam2)
+{
+	if (!is_user_connected(invoker))
+		return FMRES_IGNORED	
+	if(get_user_weapon(invoker) != _:CSW_ARIFLE || !sh_get_id_custom_weapon_bit(invoker, SH_ASSAULT_RIFLE))
+		return FMRES_IGNORED
+	if(eventid != g_Event_Arifle)
+		return FMRES_IGNORED
+
+	engfunc(EngFunc_PlaybackEvent, flags | FEV_HOSTONLY, invoker, eventid, delay, origin, angles, fparam1, fparam2, iParam1, iParam2, bParam1, bParam2)
+		
+	emit_sound(invoker, CHAN_WEAPON, Arifle_Sound, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+	
+	
+	return FMRES_SUPERCEDE
 }
 public ksun_ultimate_task(task_id){
 

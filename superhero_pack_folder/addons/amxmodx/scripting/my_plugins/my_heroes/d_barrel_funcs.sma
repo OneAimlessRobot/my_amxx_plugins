@@ -53,7 +53,8 @@ new g_OldWeapon[33]
 new Float:g_punchangles[33][3], g_gatling_event, g_smokepuff_id, m_iBlood[2]
 new g_SpecialShot
 
-new wpn_name_for_future_lookup[50]
+new wpn_name_for_future_lookup[50],
+	wpn_events_file_for_future_lookup[50]
 
 new weapon_secret_code = CSW_GATLING_SECRET_CODE
 
@@ -112,6 +113,7 @@ public plugin_precache()
 	for(i = 0; i < sizeof(WeaponModel); i++)
 		engfunc(EngFunc_PrecacheModel, WeaponModel[i])
 
+	wlt_get_events_file(CSW_GATLING, wpn_events_file_for_future_lookup, charsmax(wpn_events_file_for_future_lookup));
 
 	g_smokepuff_id = engfunc(EngFunc_PrecacheModel, "sprites/wall_puff1.spr")
 	m_iBlood[0] = engfunc(EngFunc_PrecacheModel, "sprites/blood.spr")
@@ -122,7 +124,7 @@ public plugin_precache()
 
 public fw_PrecacheEvent_Post(type, const name[])
 {
-	if(equal(old_event, name))
+	if(equal(wpn_events_file_for_future_lookup, name))
 		g_gatling_event = get_orig_retval()
 }
 public get_gatling(id)

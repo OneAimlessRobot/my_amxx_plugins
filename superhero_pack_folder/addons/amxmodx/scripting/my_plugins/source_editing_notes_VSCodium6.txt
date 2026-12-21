@@ -1,0 +1,26 @@
+
+
+/*
+
+
+
+seg 21 dez 2026 01:34:05 WET
+
+
+to avoid doing the messed up explosions every fraction of second with sequoia
+
+I will make the entity carry a bitmask of all players it went through
+and fill up bits one by one.
+
+If it touches, it causes damage
+Thats it.
+The explosion idea is terrible
+And dumb
+
+I will do it tomorrow.
+
+
+
+
+
+*/

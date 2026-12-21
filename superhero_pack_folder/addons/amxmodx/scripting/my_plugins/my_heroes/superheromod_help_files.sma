@@ -3,6 +3,7 @@
 #define I_WANT_BASIC_MACROS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_consts.inc"
+#include "sh_aux_stuff/sh_aux_fx_natives_const_pt6.inc"
 #include "./superheromod_help_files_includes/superheromod_help_files.inc"
 
 #define KEYS (MENU_KEY_0|MENU_KEY_2|MENU_KEY_3|MENU_KEY_4|MENU_KEY_5|MENU_KEY_6|MENU_KEY_7|MENU_KEY_8|MENU_KEY_9|MENU_BACK|MENU_EXIT)
@@ -29,8 +30,6 @@ new pcvar_download_url,
 #define VERSION "1.0.0"
 #include "../my_include/my_author_header.inc"
 
-
-#define help_cmd "help_of"
 
 stock help_files_directory[STRLEN_FOR_FILES+1]
 stock help_files_titles_directory[STRLEN_FOR_FILES+1]

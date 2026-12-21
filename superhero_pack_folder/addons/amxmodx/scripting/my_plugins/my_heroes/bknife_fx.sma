@@ -30,6 +30,7 @@ enum bleed_task_parameter_id{
 	Float:bleed_task_period,
 	Float:bleed_task_time,
 	Float:bleed_type_damage_pct,
+	bool:play_sound,
 	bleed_task_repeats,
 	bleed_task_apply_id,
 	bleed_type_name[128],
@@ -38,11 +39,11 @@ enum bleed_task_parameter_id{
 }
 
 stock bleed_task_parameters[fx_bleed_type][bleed_task_parameter_id]={	
-					{-1.0,5.0,0.0,0,-1,"no bleeding",{0,0}, FX_NONE},
-					{0.25,5.0,0.05,0,-1,"mini bleeding",{50,16}, RED},
-					{0.25,5.0,0.1,0,-1,"bleeding",{75,16}, DEEP_RED},
-					{0.25,5.0,0.25,0,-1,"ultrableeding",{180,16}, SEVERE_RED},
-					{0.25,2.5,0.01,0,-1,"brief cut",{30,16}, PINK}
+					{-1.0,5.0,0.0,false,0,-1,"no bleeding",{0,0}, FX_NONE},
+					{0.25,5.0,0.05,false,0,-1,"mini bleeding",{50,16}, RED},
+					{0.25,5.0,0.1,true,0,-1,"bleeding",{75,16}, DEEP_RED},
+					{0.25,5.0,0.25,true,0,-1,"ultrableeding",{180,16}, SEVERE_RED},
+					{0.25,2.5,0.01,true,0,-1,"brief cut",{30,16}, PINK}
 
 }
 
@@ -230,6 +231,7 @@ public _sh_bleed_user(iPlugin,iParams){
 }
 public plugin_precache(){
 	
+	engfunc(EngFunc_PrecacheSound, GENERIC_HEALTH_DRAIN_SOUND)
 	engfunc(EngFunc_PrecacheSound, PIERCE_WOUND_SFX)
 	engfunc(EngFunc_PrecacheSound, WOUND_SFX)
 
@@ -301,6 +303,12 @@ public bleed_task(any:array[5],id){
 	if(result > enum_zero){
 
 		make_bleed_fx(id,array[3])
+		if(bleed_task_parameters[fx_bleed_type:array[0]][play_sound]){
+
+
+			emit_sound(id,CHAN_AUTO,GENERIC_HEALTH_DRAIN_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM
+)
+		}
 
 
 	}

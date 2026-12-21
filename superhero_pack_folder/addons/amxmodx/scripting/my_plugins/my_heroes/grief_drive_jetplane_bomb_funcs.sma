@@ -196,6 +196,8 @@ set_user_jet_bombs(id,get_user_jet_bombs(id)-1)
 
 
 set_task(BOMB_DROP_PERIOD,"bomb_reload",id+BOMB_RELOAD_TASKID)
+
+emit_sound(NewEnt,CHAN_WEAPON,GENERIC_GRAVITY_BOMB_DROP_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
 entity_set_float(NewEnt, EV_FL_gravity, 0.25)
 return PLUGIN_HANDLED
 }
@@ -266,7 +268,7 @@ public plugin_precache()
 
 	engfunc(EngFunc_PrecacheModel, BOMB_MODEL );
 		
-	
+	engfunc(EngFunc_PrecacheSound, GENERIC_GRAVITY_BOMB_DROP_SOUND)
 	engfunc(EngFunc_PrecacheSound,"ambience/particle_suck2.wav")
 	engfunc(EngFunc_PrecacheSound,BOMB_EXPLODE_SOUND)
 	

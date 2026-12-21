@@ -65,7 +65,9 @@ enum
 new g_Ethereal_Clip[33], Float:g_Recoil[33][3]
 new g_Event_Ethereal, g_SmokePuff_SprId, g_Beam_SprID
 new g_Muzzleflash_Ent, g_Muzzleflash, g_Msg_WeaponList = -1
-new wpn_name_for_future_lookup[50]
+new wpn_name_for_future_lookup[50],
+	wpn_events_file_for_future_lookup[50]
+
 new weapon_secret_code = ETHEREAL_SECRET_CODE
 
 new cached_ammo_id = -1,
@@ -128,6 +130,8 @@ public plugin_precache()
 	engfunc(EngFunc_PrecacheModel, ETHEREAL_P_MODEL)
 	engfunc(EngFunc_PrecacheModel, ETHEREAL_W_MODEL)
 	
+	wlt_get_events_file(CSW_ETHEREAL, wpn_events_file_for_future_lookup, charsmax(wpn_events_file_for_future_lookup));
+
 	new i
 	for(i = 0; i < sizeof(Ethereal_Sounds); i++){
 		engfunc(EngFunc_PrecacheSound, Ethereal_Sounds[i])
@@ -172,7 +176,7 @@ public _ethereal_unset_ethereal(iPlugins,iParams){
 }
 public fw_PrecacheEvent_Post(type, const name[])
 {
-	if(equal("events/m4a1.sc", name)) g_Event_Ethereal = get_orig_retval()		
+	if(equal(wpn_events_file_for_future_lookup, name)) g_Event_Ethereal = get_orig_retval()		
 }
 
 public Hook_Weapon(id)

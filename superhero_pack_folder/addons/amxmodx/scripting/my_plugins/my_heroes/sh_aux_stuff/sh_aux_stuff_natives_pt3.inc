@@ -17,22 +17,24 @@
 //Thantik's he-conc functions
 stock get_velocity_from_origin( ent, Float:fOrigin[3], Float:fSpeed, Float:fVelocity[3] )
 {
-	new Float:fEntOrigin[3];
+	static Float:fEntOrigin[3],
+			Float:fDistance[3],
+			Float:fTime;
 	entity_get_vector( ent, EV_VEC_origin, fEntOrigin );
 
 	// Velocity = Distance / Time
 
-	new Float:fDistance[3];
 	fDistance[0] = fEntOrigin[0] - fOrigin[0];
 	fDistance[1] = fEntOrigin[1] - fOrigin[1];
 	fDistance[2] = fEntOrigin[2] - fOrigin[2];
 
-	new Float:fTime = ( max_macro(1.0,vector_distance( fEntOrigin,fOrigin )) / fSpeed );
+
+	fTime = ( max_macro(1.0,vector_distance( fEntOrigin,fOrigin )) / max_macro(1.0,fSpeed) );
 	fVelocity[0] = fDistance[0] / fTime;
 	fVelocity[1] = fDistance[1] / fTime;
 	fVelocity[2] = fDistance[2] / fTime;
 
-	return ( fVelocity[0] && fVelocity[1] && fVelocity[2] );
+	return is_float_vector_speed_valid(fVelocity)
 }
 
 
@@ -40,10 +42,14 @@ stock get_velocity_from_origin( ent, Float:fOrigin[3], Float:fSpeed, Float:fVelo
 
 stock set_velocity_from_origin( ent, Float:fOrigin[3], Float:fSpeed )
 {
-	new Float:fVelocity[3];
-	get_velocity_from_origin( ent, fOrigin, fSpeed, fVelocity )
+	static Float:fVelocity[3];
+	if(get_velocity_from_origin( ent, fOrigin, fSpeed, fVelocity )){
 
-	set_pev( ent, pev_velocity, fVelocity );
+		set_pev( ent, pev_velocity, fVelocity );
+
+
+
+	}
 
 	return ( 1 );
 }

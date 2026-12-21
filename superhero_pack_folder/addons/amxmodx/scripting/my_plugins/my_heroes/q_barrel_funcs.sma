@@ -42,7 +42,8 @@
 
 new g_OldWeapon[33], g_SpecialShot, Float:Recoil[33][3]
 new g_MsgCurWeapon, g_MsgAmmoX, g_Event_QB, g_SmokePuff_Id
-new wpn_name_for_future_lookup[50]
+new wpn_name_for_future_lookup[50],
+	wpn_events_file_for_future_lookup[50]
 new weapon_secret_code = QUAD_BARREL_WEAPON_SECRETCODE
 
 new cached_ammo_id = -1
@@ -124,13 +125,15 @@ public plugin_precache()
 	for(new i = 0; i < sizeof(WeaponSounds); i++)
 		engfunc(EngFunc_PrecacheSound,WeaponSounds[i])
 	
+	wlt_get_events_file(CSW_QUADBARREL, wpn_events_file_for_future_lookup, charsmax(wpn_events_file_for_future_lookup));
+
 	register_forward(FM_PrecacheEvent, "fw_PrecacheEvent_Post", 1)	
 	g_SmokePuff_Id = engfunc(EngFunc_PrecacheModel, "sprites/wall_puff1.spr")	
 }
 
 public fw_PrecacheEvent_Post(type, const name[])
 {
-	if(equal(OLD_EVENT_Q_BARREL, name))
+	if(equal(wpn_events_file_for_future_lookup, name))
 		g_Event_QB = get_orig_retval()
 }
 

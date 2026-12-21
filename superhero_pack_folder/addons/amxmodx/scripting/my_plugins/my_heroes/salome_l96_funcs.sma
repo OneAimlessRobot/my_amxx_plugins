@@ -729,7 +729,7 @@ public bullettttte_hit_fucker(pToucher,pTouched){
 
 			sh_set_stun(pTouched,the_time/3.0)
 			unfade_screen_user(pTouched)
-			set_velocity_from_origin(pTouched,origin,SALOME_PROJECTILE_KNOCKBACK-(35.0*falloff_coeff))
+			set_velocity_from_origin(pTouched,origin,SALOME_PROJECTILE_KNOCKBACK-(SALOME_PROJECTILE_KNOCKBACK*(35.0*falloff_coeff)))
 		}
 	}
 	

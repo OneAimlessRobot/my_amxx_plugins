@@ -59,7 +59,8 @@ enum
 }
 
 // Main Vars
-new wpn_name_for_future_lookup[50]
+new wpn_name_for_future_lookup[50],
+	wpn_events_file_for_future_lookup[50]
 new g_Old_Weapon[33]
 new g_Event_MS
 new g_MsgCurWeapon
@@ -114,12 +115,15 @@ public plugin_precache()
 	for(new i = 0; i < sizeof(WeaponSounds); i++)
 		engfunc(EngFunc_PrecacheSound,WeaponSounds[i])
 		
+	wlt_get_events_file(my_weapon_ids:CSW_MOSIN, wpn_events_file_for_future_lookup, charsmax(wpn_events_file_for_future_lookup));
+
+
 	register_forward(FM_PrecacheEvent, "fw_PrecacheEvent_Post", 1)
 }
 
 public fw_PrecacheEvent_Post(type, const name[])
 {
-	if(equal(OLD_EVENT_H_RIFLE, name))
+	if(equal(wpn_events_file_for_future_lookup, name))
 		g_Event_MS = get_orig_retval()
 }
 

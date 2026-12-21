@@ -23,6 +23,7 @@
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt13.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt12.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 
 #include "../my_include/my_author_header.inc"
 
@@ -30,7 +31,7 @@
 #define PLUGIN_VERSION "1.0release"
 
 #define SEQUOIA_START_ANGLE ((45.0))
-#define SEQUOIA_BEAM_THINK_PERIOD 0.05
+#define SEQUOIA_BEAM_THINK_PERIOD 0.15
 #define SEQUOIA_ACTIVE_TASK_TIME_PERIOD 0.3
 #define SEQUOIA_PASSIVE_TASK_TIME_PERIOD 0.333
 #define SEQUOIA_SWEEP_TIME 6.0
@@ -43,12 +44,6 @@
 #define SEQUOIA_ANGLE_LINEAR_INC ((SEQUOIA_START_ANGLE/SEQUOIA_SWEEP_TIME)*SEQUOIA_BEAM_THINK_PERIOD)
 
 #define SEQUOIA_BEAM_TERMINAL_ENT_CLASS "sequoia_terminal"
-
-#define HYDROCVTTR_CHARGING_SOUND "shmod/flora/fields/field_charging.wav"
-
-#define HYDROCVTTR_IMPACT_SOUND  "shmod/sequoia/beam/beam_water_torrent_sound.wav"
-#define HYDROCVTTR_TORRENT_PULSE_SOUND "shmod/sequoia/beam/beam_water_torrent_sound_micro_pulse.wav"
-#define HYDROCVTTR_WINDUP_SOUND "shmod/sequoia/beam/beam_water_torrent_sound_windup.wav"
 
 #define SEQUOIA_HEALTHCAP 30.0
 #define SEQUOIA_HEALTHCAP_INT_VERSION 30
@@ -744,10 +739,8 @@ public fw_Sequoia_aim_button(id, uc_handle)
                 case(aim):{
 
 
-                    emit_sound(id, CHAN_AUTO,HYDROCVTTR_WINDUP_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
-                    emit_sound(id, CHAN_ITEM, HYDROCVTTR_CHARGING_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-
+                    emit_sound(id, CHAN_ITEM,GENERIC_ENERY_BEAM_RAMPUP_SOUND, VOL_NORM, 0.0, 0, PITCH_NORM)
 
                     g_sequoia_attack_phase[id]=COAGULATION
 
@@ -854,7 +847,7 @@ sequoia_delete_charging_sound(id){
 
 	if(is_user_connected(id)){
 		emit_sound(id, CHAN_ITEM, NULL_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-		emit_sound(id, CHAN_ITEM, HYDROCVTTR_WINDUP_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM)
+		emit_sound(id, CHAN_ITEM, GENERIC_ENERY_BEAM_RAMPUP_SOUND, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM)
 	}
 }
 
@@ -864,15 +857,18 @@ public plugin_precache(){
 
     engfunc(EngFunc_PrecacheSound, SEQUOIA_SOUND)
 
-    engfunc(EngFunc_PrecacheSound, HYDROCVTTR_CHARGING_SOUND)
-
-    engfunc(EngFunc_PrecacheSound, HYDROCVTTR_TORRENT_PULSE_SOUND)
-
-    engfunc(EngFunc_PrecacheSound, HYDROCVTTR_WINDUP_SOUND)
+    engfunc(EngFunc_PrecacheSound, GENERIC_ENERY_BEAM_RAMPUP_SOUND)
 
     engfunc(EngFunc_PrecacheSound, GENERIC_MENU_PROMPT_SFX)
 
     engfunc(EngFunc_PrecacheSound, GENERIC_MENU_DISMISS_SFX)
+
+    engfunc(EngFunc_PrecacheSound, GENERIC_MENU_DISMISS_SFX)
+
+    engfunc(EngFunc_PrecacheSound, GENERIC_ENERY_BEAM_DRONE_SOUND)
+
+    engfunc(EngFunc_PrecacheSound, GENERIC_ENERY_BEAM_UNLEASH_SOUND)
+
 
 
 }
@@ -917,12 +913,14 @@ sequoia_summon_beam(id){
     entity_set_vector( id, EV_VEC_v_angle, g_sequoia_look_direction[id] )
     entity_set_int( id, EV_INT_fixangle, 1 )
 
+
+    emit_sound(id,CHAN_ITEM,GENERIC_ENERY_BEAM_UNLEASH_SOUND, VOL_NORM,ATTN_NONE,0, PITCH_NORM)
      
     set_user_spam(id)
     entity_set_float(ent_id,EV_FL_nextthink,get_gametime()+SEQUOIA_BEAM_THINK_PERIOD)
 
 }
-public sequoia_beam_terminal_think(ent_id){
+public  sequoia_beam_terminal_think(ent_id){
 
 
     if(!is_valid_ent(ent_id)){
@@ -987,8 +985,8 @@ public sequoia_beam_terminal_think(ent_id){
     if(is_held){
         explosion(gHeroID,ent_id,the_radius,the_damage,_,10.0,1,1,_,
                         /*(explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave|explosion_sfx_show_fireball),*/
-                        (explosion_sfx_show_shockwave|explosion_sfx_show_custom_sound),
-                        CHUCKY_BLUE,HYDROCVTTR_TORRENT_PULSE_SOUND,HYDROCVTTR_wpn_id,_,_,false)
+                        (explosion_sfx_show_shockwave),
+                        CHUCKY_BLUE,_,HYDROCVTTR_wpn_id,_,_,false)
 
         explosion_custom_entity(ent_id,the_radius,the_damage,"func_breakable",10.0,enum_zero)
 
@@ -1000,7 +998,6 @@ public sequoia_beam_terminal_think(ent_id){
                         CHUCKY_BLUE,_,HYDROCVTTR_wpn_id,_,_,false)
         explosion_custom_entity_with_origin(owner,aim_dest_coords,the_radius,the_damage,"func_breakable",10.0,enum_zero)
     }
-    emit_sound(owner,CHAN_VOICE,HYDROCVTTR_TORRENT_PULSE_SOUND,VOL_NORM,ATTN_STATIC,0,PITCH_HIGH)
 
 
     
@@ -1025,6 +1022,10 @@ public sequoia_beam_terminal_think(ent_id){
         }
 
         if( !is_user_alive(pid) ) continue
+
+        if(sh_get_player_has_hero_prop(pid,SH_PARASITE_HERO_I_HATE_THEM)) continue
+        
+
         if( pid == owner ) continue
 
         if(!ExecuteHam( Ham_FVisible,ent_id,pid)){

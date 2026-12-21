@@ -5,6 +5,7 @@
 #include "../../include/sqlx.inc"
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
+#include "sh_aux_stuff/sh_aux_fx_natives_const_pt6.inc"
 #include "superheromod_configs_aux/superheromod_configs_header_const.inc"
 #include "superheromod_configs_aux/superheromod_configs_header.inc"
 
@@ -21,19 +22,17 @@
 #define MAX_CHARS_STRING 128
 #define MAX_CONFIGS_PER_PLAYER_HARD_CAP 20
 
-
-
-
 stock Handle:MySQL_Handle,
     Handle:MySQL_Tuple
 
 stock shconfigs_cfg_folder[128],shconfigs_cfg_file[128]
 
 
-#define MAX_PLAYER_NUM_CONFIG_SLOTS 10
+static num_registered_heroes = 0
 
 
-static memory_table_player_configs[SH_MAXHEROS][MAX_PLAYER_NUM_CONFIG_SLOTS]
+static memory_table_player_configs[SH_MAXHEROS][MAX_CONFIGS_PER_PLAYER_HARD_CAP] // first value is mask for players 
+                                                                                
 
 
 /*
@@ -72,8 +71,7 @@ enum setting_ids{
     SETTING_MYSQL_USER,
     SETTING_MYSQL_PASS,
     SETTING_MYSQL_ROOT_USER,
-    SETTING_MYSQL_ROOT_PASS,
-    MAX_SETTING_IDS
+    SETTING_MYSQL_ROOT_PASS
 }
 enum setting_init_data_type{
     data_type_num=0,
@@ -101,7 +99,7 @@ enum cvar_struct{
     cvar_name[MAX_CHARS_STRING]
 
 }
-stock const CVAR_INIT[_:MAX_SETTING_IDS][cvar_struct]={
+stock const CVAR_INIT[setting_ids][cvar_struct]={
     
     {_:data_type_num,"10","max_configs_per_player","sh_max_configs_per_player"},
     {_:data_type_str,"","configs_db_host","sh_configs_db_host"},
@@ -112,19 +110,19 @@ stock const CVAR_INIT[_:MAX_SETTING_IDS][cvar_struct]={
     {_:data_type_str,"","configs_db_root_password","sh_configs_db_root__password"}
 }
 
-stock setting_struct_arr[_:MAX_SETTING_IDS][setting_struct]
+stock setting_struct_arr[setting_ids][setting_struct]
 
 
 stock initialize_settings(){
 
-    for(new i=0;i<_:MAX_SETTING_IDS;i++){
+    for(new setting_ids:i=setting_ids:0;i<setting_ids;i++){
         setting_struct_arr[i][cvar_p]=create_cvar(CVAR_INIT[i][cvar_name],CVAR_INIT[i][default_value])
     }
 }
 
 stock assign_setting_values(){
 
-    for(new i=0;i<_:MAX_SETTING_IDS;i++){
+    for(new setting_ids:i=setting_ids:0;i<setting_ids;i++){
        // server_print("Assigning value on setting named %s:^nfrom cvar named %s (with type %s)...^n^n",CVAR_INIT[i][setting_name],CVAR_INIT[i][cvar_name],setting_init_data_type_names[CVAR_INIT[i][setting_data_type]])
         switch(CVAR_INIT[i][setting_data_type]){
             case data_type_num:{
@@ -154,7 +152,162 @@ stock assign_setting_values(){
 
 
 }
+bool:player_tmp_config_is_clear(id, config_id){
 
+    static bool:result;
+    result = true
+    for(new i=0;i<num_registered_heroes;i++){
+        
+        result = (result&&!(bool:Get_BitVar(memory_table_player_configs[i][config_id], id)))
+
+    }
+
+    return result
+}
+bool:show_tmp_cfg_menu(id){
+
+	if(!is_user_connected(id)){
+		return false
+	}
+	static title_for_menu[128]
+
+
+
+
+	formatex(title_for_menu,128, "Tmp Configs Menu:")
+
+	static menu_item_title_string[128],
+			item_string[1]
+
+	static bool:should_show_menu;
+	should_show_menu = false
+
+	new menuID = menu_create(title_for_menu, "sh_tmp_config_menu_handler")
+
+	for (new i = 0; i < MAX_CONFIGS_PER_PLAYER_HARD_CAP; i++) {
+		
+		formatex(menu_item_title_string,128, "Tmp config slot %d %s", i+1, player_tmp_config_is_clear(id,i)?"It is clear!":"It has heroes!")
+
+
+		item_string[0] = i
+
+		if(!should_show_menu){
+
+			should_show_menu = true
+
+		}
+
+		menu_additem(menuID,menu_item_title_string,item_string)
+
+	}
+
+	should_show_menu?menu_display(id,menuID):menu_destroy(menuID)
+	return true
+}
+
+bool:show_menu_of_config_on_player(id, config_id){
+
+    if(!is_user_connected(id)){
+        return false
+    }
+    static title_for_menu[128]
+
+
+
+
+    formatex(title_for_menu,128, "Tmp Configs Menu:")
+
+    static item_string[1]
+
+
+    item_string[0] = config_id
+
+    new menuID = menu_create(title_for_menu, "sh_tmp_configs_submenu_handler")
+
+
+    menu_additem(menuID,"Overwrite tmp config",item_string)
+
+    menu_additem(menuID,"Load tmp config",item_string)
+
+    menu_additem(menuID,"Clear tmp config",item_string)
+
+    menu_display(id,menuID)
+
+
+    return true
+}
+
+public sh_tmp_config_menu_handler(id, menu, item){
+
+
+    if(!is_user_connected(id)){
+
+        return PLUGIN_HANDLED
+    }
+    if(item <0){
+
+        return PLUGIN_HANDLED
+    }
+
+    static item_string[1]
+
+    menu_item_getinfo(menu, item, _,item_string,sizeof(item_string))
+
+
+    show_menu_of_config_on_player(id, item_string[0])
+
+    return PLUGIN_HANDLED
+}
+public sh_tmp_configs_submenu_handler(id, menu, item){
+
+
+if(!is_user_connected(id)){
+
+    return PLUGIN_HANDLED
+}
+if(item <0){
+
+    return PLUGIN_HANDLED
+}
+
+static item_string[1],
+    config_id
+menu_item_getinfo(menu, item, _,item_string,sizeof(item_string))
+
+config_id = item_string[0]
+switch(item){
+
+    case 0:{ //Overwrite tmp config
+
+
+        store_player_config(id,config_id)
+
+
+    }
+
+    case 1:{ //Load tmp config
+
+
+        load_player_config(id,config_id)
+
+
+    }
+
+    case 2:{ //Clear tmp config
+
+
+        clear_user_config(id,config_id)
+
+    }
+    default:{
+
+        return PLUGIN_HANDLED;
+    }
+
+
+}
+return PLUGIN_HANDLED
+}
 /*
 //these work
 
@@ -168,6 +321,38 @@ client_cmd(id,"clearpowers")
 
 
 
+//----------------------------------------------------------------------------------------------
+public cl_say(id)
+{
+	static said[192]
+	read_args(said, charsmax(said))
+	remove_quotes(said)
+
+	if ( !get_cvar_num("sv_superheros") ) {
+		if ( containi(said, tmp_config_menu_cmd) ) {
+			sh_chat_message(id, _, "SuperHero Mod is currently disabled")
+		}
+		return PLUGIN_CONTINUE
+	}
+
+	// If first character is "/" start command check after that character
+	new pos=0;
+	if ( said[pos] == '/' ) pos++
+
+	if ( equali(said[pos], tmp_config_menu_cmd, 4) ) {
+		show_tmp_cfg_menu(id)
+		return PLUGIN_HANDLED
+	}
+
+	return PLUGIN_CONTINUE
+}
+public plugin_cfg(){
+
+
+    num_registered_heroes = sh_get_num_registered_heroes()
+    server_print("There are %d heroes registered here^n", num_registered_heroes)
+
+}
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -186,6 +371,7 @@ public plugin_init()
     loadConfig()
     loadCVARS()
     initialize_config_engine()
+    register_clcmd("say", "cl_say")
 
 
 
@@ -204,13 +390,13 @@ bool:clear_user_config(id, config_id=0){
         return false
     }
 
-    if((config_id<0) ||(config_id >= MAX_PLAYER_NUM_CONFIG_SLOTS)){
+    if((config_id<0) ||(config_id >= MAX_CONFIGS_PER_PLAYER_HARD_CAP)){
 
         return false
 
     }
 
-    for(new i=0;i<SH_MAXHEROS;i++){
+    for(new i=0;i<num_registered_heroes;i++){
 
         Assign_BitVar(memory_table_player_configs[i][config_id], id, false_for_macro)
     }
@@ -225,7 +411,7 @@ bool:store_player_config(id, config_id=0){
         return false
     }
 
-    if((config_id<0) ||(config_id >= MAX_PLAYER_NUM_CONFIG_SLOTS)){
+    if((config_id<0) ||(config_id >= MAX_CONFIGS_PER_PLAYER_HARD_CAP)){
 
         return false
 
@@ -262,6 +448,39 @@ bool:store_player_config(id, config_id=0){
 
 }
 
+bool:load_player_config(id, config_id=0){
+
+    if(!is_user_connected(id)){
+
+        return false
+    }
+
+    if((config_id<0) ||(config_id >= MAX_CONFIGS_PER_PLAYER_HARD_CAP)){
+
+        return false
+
+    }
+
+    engclient_cmd(id, "clearpowers")
+
+
+    for(new i=0; i<num_registered_heroes; i++){
+
+        if(Get_BitVar(memory_table_player_configs[i][config_id], id)){
+
+
+            sh_pick_hero_without_menu(id,i)
+
+
+        }
+
+
+    }
+
+    return true
+
+
+}
 print_player_config(id, tg_player, config_id=0){
 
     if(!client_is_within_range(id)||!client_is_within_range(tg_player)){
@@ -273,7 +492,7 @@ print_player_config(id, tg_player, config_id=0){
 
     curr_hero_name_here[0] = 0
 
-    for(new i=0;i<SH_MAXHEROS;i++){
+    for(new i=0;i<num_registered_heroes;i++){
 
         if(Get_BitVar(memory_table_player_configs[i][config_id],tg_player)){
 
@@ -344,7 +563,7 @@ store_player_heroes(id, hero_array[SH_MAXHEROS], &num_heroes = 0, hero_property_
 
         return
     }
-    for(new i=0;i<SH_MAXHEROS;i++){
+    for(new i=0;i<num_registered_heroes;i++){
 
         if(hero_property_filter>=enum_zero){
             
@@ -397,7 +616,7 @@ public amx_store_config(id,level,cid){
 
     get_user_name(player, client_name, charsmax(client_name))
 
-    if((config_id>=0)&&(config_id<MAX_PLAYER_NUM_CONFIG_SLOTS)){
+    if((config_id>=0)&&(config_id<MAX_CONFIGS_PER_PLAYER_HARD_CAP)){
 
         console_print(id, "Fetching heroes on config %d from player named %s!^n",config_id,
                                         client_name)
@@ -405,7 +624,7 @@ public amx_store_config(id,level,cid){
     }
     else{
 
-        console_print(id, "Invalid config id %d! It must be between %d and %d!^nNot printing^n",config_id,0,MAX_PLAYER_NUM_CONFIG_SLOTS)
+        console_print(id, "Invalid config id %d! It must be between %d and %d!^nNot printing^n",config_id,0,MAX_CONFIGS_PER_PLAYER_HARD_CAP)
 
 
         return PLUGIN_HANDLED
@@ -446,7 +665,7 @@ public amx_print_config(id,level,cid){
 
     get_user_name(player, client_name, charsmax(client_name))
 
-    if((config_id>=0)&&(config_id<MAX_PLAYER_NUM_CONFIG_SLOTS)){
+    if((config_id>=0)&&(config_id<MAX_CONFIGS_PER_PLAYER_HARD_CAP)){
 
         console_print(id, "Fetching heroes on config %d from player named %s!^n",config_id,
                                         client_name)
@@ -454,7 +673,7 @@ public amx_print_config(id,level,cid){
     }
     else{
 
-        console_print(id, "Invalid config id %d! It must be between %d and %d!^nNot printing^n",config_id,0,MAX_PLAYER_NUM_CONFIG_SLOTS-1)
+        console_print(id, "Invalid config id %d! It must be between %d and %d!^nNot printing^n",config_id,0,MAX_CONFIGS_PER_PLAYER_HARD_CAP-1)
 
 
         return PLUGIN_HANDLED

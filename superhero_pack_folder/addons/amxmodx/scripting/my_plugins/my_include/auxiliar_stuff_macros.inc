@@ -37,6 +37,12 @@ stock bool:true_for_macro=true,
 
 #define max_integer_limit (power(2,31)-1);
 
+#define NAN_UNUSABLE_BITMASK (0x7FC00000)
+
+
+#define float_is_unusable(%1) ((((_:(%1))&NAN_UNUSABLE_BITMASK))==(NAN_UNUSABLE_BITMASK))
+
+
 
 #define MUL_TWO(%0,%1)                                                          \
     (                                                                           \
@@ -189,7 +195,11 @@ enum server_slot_idx
 
 #define bzero(%1) (arrayset(%1,any:0,sizeof(%1)))
 
+#define bzero_with_index(%1,%2) (arrayset(%1[%2],0,sizeof(%1[])))
+
 #define bzero_float(%1) (arrayset(%1,0.0,sizeof(%1)))
+
+#define bzero_float_with_index(%1,%2) (arrayset(%1[%2],0.0,sizeof(%1[])))
 
 /**
 

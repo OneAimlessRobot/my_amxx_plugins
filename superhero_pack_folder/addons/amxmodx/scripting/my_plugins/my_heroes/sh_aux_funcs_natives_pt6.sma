@@ -22,8 +22,6 @@
 
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt6.inc"
 
-#define extra_help_cmd "extra_help"
-#define general_help_cmd "general_help"
 stock help_files_directory[STRLEN_FOR_FILES+1]
 
 #define HELP_FILE_URL_SUBFOLDER "addons/amxmodx/configs/shero_extra_help/"
@@ -177,6 +175,31 @@ public createHelpMotdFilePt3(extraHelpFile){
 public createHelpMotdFilePt4(extraHelpFile){
 	
 	fputs(extraHelpFile, "Part 4 of extra help file!^n^n^n")
+/*
+
+#define PICK_HERO_CMD "sh_pick_hero"
+#define DROP_HERO_CMD "sh_discard_hero"
+#define extra_help_cmd "extra_help"
+#define general_help_cmd "general_help"
+#define tmp_config_menu_cmd "sh_tmp_cfg_menu"
+
+*/
+	fputs(extraHelpFile, "(Chat) /")
+	fputs(extraHelpFile, PICK_HERO_CMD)
+	fputs(extraHelpFile, " <part of hero name> -  Pick a hero using a part of the hero name!^n^n^n")
+	fputs(extraHelpFile, "(Chat) /")
+	fputs(extraHelpFile, DROP_HERO_CMD)
+	fputs(extraHelpFile, " <part of hero name> -  Drop a hero using a part of the hero name!^n^n^n")
+	fputs(extraHelpFile, "(Chat) ")
+	fputs(extraHelpFile, extra_help_cmd)
+	fputs(extraHelpFile, " - Obtain these help prints^n^n^n")
+	fputs(extraHelpFile, "(Chat) ")
+	fputs(extraHelpFile, general_help_cmd)
+	fputs(extraHelpFile, " - Main help file of server!^n^n^n")
+	fputs(extraHelpFile, "(console) ")
+	fputs(extraHelpFile, tmp_config_menu_cmd)
+	fputs(extraHelpFile, " -  Tmp config menu (Experimental)^n^n^n")
+
 
 	fputs(extraHelpFile, "(console) ")
 	fputs(extraHelpFile, which_hero_has_prop_cmd)

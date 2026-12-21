@@ -703,11 +703,11 @@ public Float:_calculate_nuanced_projectile_damage(iPlugins, iParams){
 				
 	entity_get_vector(bull_et,EV_VEC_origin,hitter_origin)
 	entity_get_vector(bull_et,EV_VEC_velocity,velocity);
-	speed_coeff=(speed/peak_projectile_speed)
-	speed=vector_length(velocity);
+	speed= max_macro(1.0,vector_length(velocity));
+	speed_coeff= (speed/peak_projectile_speed)
 	distance=vector_distance(hitter_origin,bullet_launch_pos);
 	falloff_coeff= min_macro(1.0,distance/falloff_distance);
-	normal_damage=base_damage-(35.0*falloff_coeff);
+	normal_damage=base_damage- (base_damage*(0.35*falloff_coeff));
 	damage=normal_damage*speed_coeff;
 
 	set_param_byref(6,_:distance)

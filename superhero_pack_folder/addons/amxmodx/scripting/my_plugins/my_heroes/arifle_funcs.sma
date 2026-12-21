@@ -49,7 +49,8 @@ enum
 new g_Arifle_Clip[33], Float:g_Recoil[33][3]
 new g_Event_Arifle, g_SmokePuff_SprId
 new g_Muzzleflash_Ent, g_Muzzleflash
-new wpn_name_for_future_lookup[50];
+new wpn_name_for_future_lookup[50],
+	wpn_events_file_for_future_lookup[50]
 new weapon_secret_code = ARIFLE_SECRET_CODE
 
 static cached_ammo_id = -1
@@ -104,6 +105,9 @@ public plugin_precache()
 
 	engfunc(EngFunc_PrecacheSound, Arifle_Sound)
 	
+	wlt_get_events_file(CSW_ARIFLE, wpn_events_file_for_future_lookup, charsmax(wpn_events_file_for_future_lookup));
+
+
 	g_SmokePuff_SprId = engfunc(EngFunc_PrecacheModel, "sprites/wall_puff1.spr")
 	
 	
@@ -119,9 +123,10 @@ public plugin_precache()
 	set_pev(g_Muzzleflash_Ent, pev_rendermode, kRenderTransTexture)
 	set_pev(g_Muzzleflash_Ent, pev_renderamt, 0.0)
 }
+
 public fw_PrecacheEvent_Post(type, const name[])
 {
-	if(equal("events/m249.sc", name)) g_Event_Arifle = get_orig_retval()		
+	if(equal(wpn_events_file_for_future_lookup, name)) g_Event_Arifle = get_orig_retval()		
 }
 
 
@@ -482,6 +487,8 @@ public fw_PlaybackEvent(flags, invoker, eventid, Float:delay, Float:origin[3], F
 	
 	native_playanim(invoker, anim_shoot1)
 	
+	engfunc(EngFunc_PlaybackEvent, flags | FEV_HOSTONLY, invoker, eventid, delay, origin, angles, fparam1, fparam2, iParam1, iParam2, bParam1, bParam2)
+		
 	emit_sound(invoker, CHAN_WEAPON, Arifle_Sound, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	
 	
