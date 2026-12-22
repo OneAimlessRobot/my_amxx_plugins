@@ -895,7 +895,7 @@ public _sh_unhallucinate_user(iPlugin,iParams){
 
 }
 hallucinate_user(id,attacker, Float:the_time, Float:degen_hp_pct = 0.15, heroID){
-	if ( !sh_is_active() ||!is_user_alive(id)||!is_user_alive(attacker)) return
+	if ( !sh_is_active() ||!is_user_alive(id)||!is_user_connected(attacker)) return
 
 	global_hallucination_structs_arr[id][user_initial_time] = the_time
 

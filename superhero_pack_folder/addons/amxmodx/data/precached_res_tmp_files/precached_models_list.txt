@@ -275,6 +275,7 @@ sprites/wall_puff2.spr
 sprites/wall_puff3.spr
 sprites/black_smoke1.spr
 sprites/black_smoke2.spr
+sprites/black_smoke3.spr
 sprites/black_smoke4.spr
 sprites/gas_puff_01.spr
 sprites/fast_wallpuff1.spr
@@ -285,6 +286,7 @@ sprites/rifle_smoke2.spr
 sprites/rifle_smoke3.spr
 models/hgibs.mdl
 models/agibs.mdl
+sprites/flare1.spr
 models/w_squeak.mdl
 models/shmod/ksun/ksun_rifle/v_r5rifle.mdl
 models/shmod/ksun/ksun_rifle/p_r5rifle.mdl

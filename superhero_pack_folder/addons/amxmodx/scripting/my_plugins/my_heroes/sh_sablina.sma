@@ -502,7 +502,7 @@ public sablina_spike_think(ent_id){
 	if ( !is_valid_ent(ent_id) ) return PLUGIN_CONTINUE
 
 	new owner_id = entity_get_edict(ent_id,EV_ENT_owner)
-	//if(!is_user_alive(owner_id)||(!(entity_get_int(ent_id, EV_INT_flags)& FL_PARTIALGROUND))){
+	
 	if(!is_user_alive(owner_id)){
 
 		remove_entity_safe(ent_id)

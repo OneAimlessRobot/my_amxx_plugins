@@ -107,7 +107,7 @@ get_string(8,blood_sound_sample,127)
 new heal_attacker=get_param(9)
 new my_hitpoint_enum:the_hitpoint= my_hitpoint_enum:get_param(10)
 
-if(!is_user_alive(attacker)||!is_user_alive(id)) return HAM_IGNORED
+if(!is_user_connected(attacker)||!is_user_alive(id)) return HAM_IGNORED
 
 new weapon=get_user_weapon(attacker)
 
@@ -202,7 +202,7 @@ public _sh_bleed_user(iPlugin,iParams){
 	new heroID=get_param(4)
 	new heal_user=get_param(5)
 	new my_hitpoint_enum:hitplace= my_hitpoint_enum:get_param(6)
-	if ( !sh_is_active() || !is_user_alive(user)||!is_user_alive(attacker)||sh_get_id_bit(user,SH_IS_BLEEDING) || my_get_user_godmode(user)){
+	if ( !sh_is_active() || !is_user_alive(user)||!is_user_connected(attacker)||sh_get_id_bit(user,SH_IS_BLEEDING) || my_get_user_godmode(user)){
 		
 		return
 	

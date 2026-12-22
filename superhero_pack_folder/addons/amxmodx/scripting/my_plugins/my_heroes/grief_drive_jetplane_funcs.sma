@@ -230,7 +230,7 @@ public _jet_hurt_user_jet(iPlugin,iParams){
 	if(pev_valid(damage_entity)!=2){
 		return
 	}
-	if(!is_user_alive(id)||!is_user_alive(attacker)){
+	if(!is_user_alive(id)||!is_user_connected(attacker)){
 		return
 	}
 	if(!sh_get_user_has_hero(attacker,gHeroID)){

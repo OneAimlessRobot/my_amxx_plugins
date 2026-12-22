@@ -196,7 +196,7 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 		return DMG_FWD_PASS
 	}
 	
-	if (!sh_is_active() || !is_user_alive(victim) || !is_user_alive(attacker)|| (new_dmg_type!=SH_NEW_DMG_SHOCK)) return DMG_FWD_PASS
+	if (!sh_is_active() || !is_user_alive(victim) || !is_user_connected(attacker)|| (new_dmg_type!=SH_NEW_DMG_SHOCK)) return DMG_FWD_PASS
 
 	if(sh_get_id_bit(victim, SH_IS_WET)){
 		new Float:extraDamage = ((float(damage) * WET_SHOCK_DMG_MULTIPLIER) - float(damage))

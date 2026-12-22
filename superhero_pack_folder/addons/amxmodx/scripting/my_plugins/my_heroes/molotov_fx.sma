@@ -198,7 +198,7 @@ public molotov_damage_vulnerability(id, idinflictor, attacker, Float:damage, dam
 
 		return HAM_IGNORED
 	}
-	if ( !sh_is_active() || !is_user_alive(id) || !is_user_alive(attacker)) return HAM_IGNORED
+	if ( !sh_is_active() || !is_user_alive(id) || !is_user_connected(attacker)) return HAM_IGNORED
 
 
 	new return_result= HAM_IGNORED
@@ -243,7 +243,7 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 		return DMG_FWD_PASS
 	}	
 	
-	if (!sh_is_active() || !is_user_alive(victim) || !is_user_alive(attacker)) return DMG_FWD_PASS
+	if (!sh_is_active() || !is_user_alive(victim) || !is_user_connected(attacker)) return DMG_FWD_PASS
 
 	if(sh_get_id_bit(victim, SH_IS_BURNING) && CUSTOM_DMG_TYPE_IS_PHYSICAL(new_dmg_type)){
 		

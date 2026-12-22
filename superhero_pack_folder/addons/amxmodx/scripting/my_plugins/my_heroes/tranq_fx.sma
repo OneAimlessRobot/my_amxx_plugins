@@ -338,7 +338,7 @@ public _sh_unsleep_user(iPlugin,iParams){
 }
 
 sleep_user(id,attacker, Float:the_time, Float:heal_hp_pct = 0.15, bool:fever_dream = false, heroID){
-	if ( !sh_is_active() ||!is_user_alive(id)||!is_user_alive(attacker)) return
+	if ( !sh_is_active() ||!is_user_alive(id)||!is_user_connected(attacker)) return
 
 
 	entity_get_vector( id, EV_VEC_v_angle, global_sleep_struct_arr[id][keep_angles] )

@@ -1078,12 +1078,12 @@ public sequoia_beam_terminal_think(ent_id){
         static iorigin[3]
 
         FVecIVec(aim_dest_coords,iorigin)
-        explode_fx(iorigin, max_macro(1,floatround(the_radius)),CHUCKY_BLUE, _,(explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave))
+        explode_fx(iorigin, max_macro(1,floatround(the_radius)),CHUCKY_BLUE, _,(explosion_sfx_show_shockwave))
     }
     else{
         explosion(gHeroID,ent_id,the_radius,the_damage,_,10.0,1,1,_,
                         /*(explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave|explosion_sfx_show_fireball),*/
-                        (explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_fireball),
+                        (explosion_sfx_show_shockwave|explosion_sfx_show_fireball),
                         CHUCKY_BLUE,_,HYDROCVTTR_wpn_id,_,_,false)
         explosion_custom_entity_with_origin(owner,aim_dest_coords,the_radius,the_damage,"func_breakable",10.0,enum_zero)
 
@@ -1214,6 +1214,9 @@ public sequoia_beam_terminal_touch(Beam, Player ) {
         return FMRES_IGNORED
     }
 
+    Set_BitVar(touched_someone,Player)
+    entity_set_int(Beam,EV_INT_iuser1,touched_someone)
+
     static Float:the_damage
 
     the_damage = min_macro(get_user_sweep_damage(oid), g_sequoia_damage_battery[oid] )*(SEQUOIA_BEAM_THINK_PERIOD)
@@ -1235,9 +1238,7 @@ public sequoia_beam_terminal_touch(Beam, Player ) {
 
     }
 
-    Set_BitVar(touched_someone,Player)
 
-    entity_set_int(Beam,EV_INT_iuser1,touched_someone)
 
     return PLUGIN_CONTINUE
     

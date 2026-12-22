@@ -454,7 +454,7 @@ public sh_extra_damage_fwd_post(victim,
 		return
 	}
 
-	if ( !sh_is_active() ||  !is_user_connected(victim)||!is_user_alive(attacker)){
+	if ( !sh_is_active() ||  !is_user_alive(victim)||!is_user_alive(attacker)){
 
 		return
 	}

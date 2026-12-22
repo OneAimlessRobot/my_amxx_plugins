@@ -81,7 +81,7 @@ public tracked_damage(id, idinflictor, attacker, Float:damage, damagebits)
 
 	if(attacker == id) return HAM_IGNORED 
 	
-	if ( !sh_is_active() || !is_user_alive(id) || !is_user_alive(attacker)) return HAM_IGNORED
+	if ( !sh_is_active() || !is_user_alive(id) || !is_user_connected(attacker)) return HAM_IGNORED
 
 
 	new return_result= HAM_IGNORED
@@ -128,7 +128,7 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 		return DMG_FWD_PASS
 	}
 	
-	if (!sh_is_active() || !is_user_alive(victim) || !is_user_alive(attacker) || !(CUSTOM_DMG_TYPE_IS_SPECIAL(new_dmg_type))) return DMG_FWD_PASS
+	if (!sh_is_active() || !is_user_alive(victim) || !is_user_connected(attacker) || !(CUSTOM_DMG_TYPE_IS_SPECIAL(new_dmg_type))) return DMG_FWD_PASS
 
 	static fx_id:fx_num_vic;
 	

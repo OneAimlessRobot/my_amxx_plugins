@@ -248,7 +248,7 @@ public tranque_thinque(ent){
 
 	new owner=entity_get_edict(ent, EV_ENT_owner)
 
-	if(!is_user_alive(owner)){
+	if(!is_user_connected(owner)){
 
 		remove_entity_safe(ent)
 		return

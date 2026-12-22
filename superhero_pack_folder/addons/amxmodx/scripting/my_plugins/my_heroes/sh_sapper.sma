@@ -239,7 +239,7 @@ public blow_mine_up(ent, id)
 			return;
 		}
 		new attacker = entity_get_edict(ent, EV_ENT_owner);
-		if(!is_user_alive(attacker)||!sh_get_user_has_hero(attacker,gHeroID)){
+		if(!is_user_connected(attacker)||!sh_get_user_has_hero(attacker,gHeroID)){
 		
 			return
 		}

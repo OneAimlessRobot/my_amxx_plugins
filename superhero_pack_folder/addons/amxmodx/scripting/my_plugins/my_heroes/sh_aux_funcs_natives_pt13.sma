@@ -345,7 +345,7 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
             
 		return DMG_FWD_PASS
 	}
-	if ( !sh_is_active() || !is_user_alive(victim) || !is_user_alive(attacker)){
+	if ( !sh_is_active() || !is_user_alive(victim) || !is_user_connected(attacker)){ // note this down
 
 		return DMG_FWD_PASS
 	}
