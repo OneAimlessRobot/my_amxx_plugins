@@ -292,28 +292,35 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 	if (!sh_is_active() || !is_user_alive(victim) || !is_user_connected(attacker)) return DMG_FWD_PASS
 
 	static fx_id:fx_num_att,
-		fx_id:fx_num_vic
+		fx_id:fx_num_vic,
+				gained_xp,
+				current_xp,
+				new_xp,
+				Float:extraDamage,
+				Float:newDamage;
+				
 	fx_num_att = fx_id:(sh_get_id_custom_weapon_ammo_ammount(attacker, SH_YAKUI_PILLGATLING_FX_NUM));
 	fx_num_vic = fx_id:(sh_get_id_custom_weapon_ammo_ammount(victim, SH_YAKUI_PILLGATLING_FX_NUM));
 
 	switch (fx_num_att){
 		case POISON:{
-			new Float:extraDamage = float(damage) * POISON_DMG_MULT - float(damage)
+			extraDamage = float(damage) * POISON_DMG_MULT
 			if (floatround(extraDamage)>0){
 				damage+=floatround(extraDamage)
 				values_should_change = true
 			}	
 		}
 		case METYLPHENIDATE:{
-			new gained_xp= floatround(FOCUS_XPMULT*damage);
-			new current_xp= sh_get_user_xp(attacker)
-			new new_xp= gained_xp+ current_xp;
+
+			gained_xp = floatround(FOCUS_XPMULT*damage);
+			current_xp = sh_get_user_xp(attacker)
+			new_xp = gained_xp+ current_xp;
 			sh_set_user_xp(attacker,new_xp);
 		}
 	}
 	switch (fx_num_vic){
 		case MORPHINE:{
-			new Float:newDamage = float(damage) - (MORPHINE_DMG_TANK * float(damage))
+			newDamage = float(damage) - (MORPHINE_DMG_TANK * float(damage))
 			
 			damage= max(0, floatround(newDamage))
 

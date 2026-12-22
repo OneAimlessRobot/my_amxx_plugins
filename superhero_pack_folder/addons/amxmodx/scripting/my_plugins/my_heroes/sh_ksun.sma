@@ -293,7 +293,8 @@ public ksun_physical_body(id, attacker, Float:damage, Float:direction[3], traceh
 
 		return HAM_IGNORED
 	}
-	new hitgroup=get_tr2(tracehandle,TR_iHitgroup);
+	static hitgroup;
+	hitgroup = get_tr2(tracehandle,TR_iHitgroup);
 	switch(hitgroup){
 		case HIT_CHEST:{
 			set_tr2(tracehandle,TR_iHitgroup,HIT_HEAD);

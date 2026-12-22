@@ -164,7 +164,8 @@ public graciete_damage(id, idinflictor, attacker, Float:damage, damagebits)
 	
 	pev(id, pev_dmg_take, damage)
 
-	new Float:extraDamage = damage * 2.0- damage
+	static Float:extraDamage;
+	extraDamage = damage * 2.0- damage
 	if (floatround(extraDamage)>0){
 		switch(weapon){
 				

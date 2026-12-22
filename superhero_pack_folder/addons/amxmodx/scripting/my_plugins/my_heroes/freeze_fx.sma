@@ -118,9 +118,10 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 	if(!CUSTOM_DMG_TYPE_IS_PHYSICAL(new_dmg_type)){
 		return DMG_FWD_PASS
 	}
+	static Float:extraDamage;
 	
 	if(sh_get_id_bit(victim, SH_IS_FROZEN)){
-		new Float:extraDamage = (float(damage) * player_frozen_structs[victim][damage_mult]) - float(damage)
+		extraDamage = (float(damage) * player_frozen_structs[victim][damage_mult])
 		if (floatround(extraDamage)>0){
 			
 			damage+=floatround(extraDamage)

@@ -361,10 +361,6 @@ public plant_camera(id)
 	UnSet_BitVar(disarmer_on_mask,id)
 	user_camera[id]=NewEnt
 	
-	new parm[2];
-	parm[0]=id;
-	parm[1]=NewEnt
-	
 	camera_charge[id]=cvar_val(float, pcvar_max_camera_charge)
 	entity_set_float(NewEnt, EV_FL_nextthink, get_gametime() + CAMERA_ARMING_TIME)
 	return PLUGIN_HANDLED
@@ -497,18 +493,26 @@ public camera_think(ent)
 	if ( !is_valid_ent(ent) ) return PLUGIN_CONTINUE
 	
 	//get phase
-	new phase=pev(ent,pev_iuser2)
+	static Float:alpha_f,
+					alpha,
+					Float:vEnd[3], Float:Pos[3],
+					Float:cameraHealth,
+					Float:gametime,
+					phase,
+					owner,
+					material[128]
+	
+	phase = pev(ent,pev_iuser2)
 
 
-	new owner=pev(ent,pev_euser1)
+	owner = pev(ent,pev_euser1)
 
 
-	static Float:gametime
+	
 	gametime = get_gametime()
 	switch(phase){
 		case 0:{
 
-			static material[128]
 			num_to_str(_:MAT_COMPUTER,material,charsmax(material))
 			DispatchKeyValue( ent, "material", material );
 			
@@ -523,7 +527,7 @@ public camera_think(ent)
 			emit_sound(ent,CHAN_VOICE, CAMERA_BOOTED_SFX, 1.0, 0.0, 0, PITCH_NORM)
 			set_pev(ent,pev_rendermode,kRenderTransAlpha)
 			set_pev(ent,pev_renderfx,kRenderFxGlowShell)
-			new alpha=cvar_val(num, pcvar_camman_camera_maxalpha)
+			alpha=cvar_val(num, pcvar_camman_camera_maxalpha)
 			entity_set_float(ent,EV_FL_renderamt,float(alpha))
 			if(!ham_is_here){
 				the_damage_ham_hook=RegisterHam(Ham_TakeDamage,"func_breakable","Camera_Damage",_,true)
@@ -540,9 +544,8 @@ public camera_think(ent)
 		}
 		case 1:{
 			
-			new Float:alpha_f
 			alpha_f = entity_get_float(ent,EV_FL_renderamt)
-			new alpha= floatround(alpha_f)
+			alpha = floatround(alpha_f)
 			alpha=max(alpha-ALPHA_INC,cvar_val(num, pcvar_camman_camera_minalpha))
 			entity_set_float(ent,EV_FL_renderamt,float(alpha))
 			if(alpha<=cvar_val(num, pcvar_camman_camera_minalpha)){
@@ -552,13 +555,9 @@ public camera_think(ent)
 			entity_set_float(ent, EV_FL_nextthink,  gametime + 1.0)
 		}
 		case 2:{
-			static Float:vEnd[3], Float:Pos[3]
 			pev(ent, pev_origin, Pos)
 			pev(ent, pev_vuser1, vEnd)
-			new Float:cameraHealth=entity_get_float(ent,EV_FL_health)
-			new parm[3]
-			parm[1]=ent
-			parm[0]=owner
+			cameraHealth=entity_get_float(ent,EV_FL_health)
 			if ( (cameraHealth<1000.0)) {
 				
 				remove_camera(owner);

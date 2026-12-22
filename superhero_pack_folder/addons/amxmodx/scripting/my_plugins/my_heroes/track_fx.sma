@@ -93,11 +93,14 @@ public tracked_damage(id, idinflictor, attacker, Float:damage, damagebits)
 
 	if ( !is_user_connected(attacker)) return return_result
 	
-	new fx_num_vic=sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM);
+	static fx_num_vic,
+			Float:extraDamage
+	fx_num_vic = sh_get_id_custom_weapon_ammo_ammount(id, SH_YAKUI_PILLGATLING_FX_NUM);
+
 	switch(fx_num_vic){
 
-		case RADIOACTIVE:{
-			new Float:extraDamage = (damage * player_damage_vulns_mults[id]) - damage
+		case RADIOACTIVE:{ 
+			extraDamage = (damage * player_damage_vulns_mults[id]) - damage
 			if (floatround(extraDamage)>0){
 				sh_extra_damage(id, attacker, floatround(extraDamage),
 											the_hitpoint,
@@ -130,14 +133,15 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 	
 	if (!sh_is_active() || !is_user_alive(victim) || !is_user_connected(attacker) || !(CUSTOM_DMG_TYPE_IS_SPECIAL(new_dmg_type))) return DMG_FWD_PASS
 
-	static fx_id:fx_num_vic;
+	static fx_id:fx_num_vic,
+			Float:extraDamage;
 	
 	fx_num_vic=(get_id_fx_num(victim));
 	
 	switch(fx_num_vic){
 
 		case RADIOACTIVE:{
-			new Float:extraDamage = (float(damage) * player_damage_vulns_mults[victim]) - float(damage)
+			extraDamage = (float(damage) * player_damage_vulns_mults[victim])
 			if (floatround(extraDamage)>0){
 				
 				damage+=floatround(extraDamage)

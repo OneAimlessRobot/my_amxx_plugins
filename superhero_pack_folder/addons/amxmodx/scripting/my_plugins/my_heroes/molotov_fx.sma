@@ -247,7 +247,8 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 
 	if(sh_get_id_bit(victim, SH_IS_BURNING) && CUSTOM_DMG_TYPE_IS_PHYSICAL(new_dmg_type)){
 		
-		new Float:extraDamage = float(damage) * BURN_DAMAGE_VULNERABILITY_COEFF - float(damage)
+		static Float:extraDamage;
+		extraDamage = float(damage) * BURN_DAMAGE_VULNERABILITY_COEFF
 		if (floatround(extraDamage)>0){
 			
 			damage+=floatround(extraDamage)
