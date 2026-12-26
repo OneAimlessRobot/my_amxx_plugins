@@ -284,12 +284,10 @@ stock get_player_aim_vector_raw(player_id, Float:raw_aim_dir[3]) {
 	if (!is_user_alive(player_id)) {
 		return;
 	}
-	new Float:user_coords[3];
+	static Float:user_coords[3],
+			Float:f_user_aimend[3];
 	entity_get_vector(player_id, EV_VEC_origin,user_coords)
-	new user_aimend[3];
-	new Float:f_user_aimend[3];
-	get_user_origin(player_id, user_aimend,2)
-	IVecFVec(user_aimend,f_user_aimend)
+	my_get_aim_origin(player_id, f_user_aimend)
 	sub_3d_vectors(f_user_aimend, user_coords, raw_aim_dir);
 	
 }

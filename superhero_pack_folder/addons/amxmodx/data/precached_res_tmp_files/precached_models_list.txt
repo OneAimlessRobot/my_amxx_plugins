@@ -202,12 +202,12 @@ models/shmod/adriano/ethereal/w_ethereal.mdl
 sprites/640hud7_2.spr
 sprites/640hud74_2.spr
 models/shmod/teliko/v_knife.mdl
-models/shmod/grief_drive/jetplane/projectiles/GradRocket.mdl
-models/shmod/grief_drive/jetplane/gunz/law/w_law.mdl
 models/shmod/grief_drive/jetplane/projectiles/rshell.mdl
 models/shmod/grief_drive/jetplane/gunz/mountgun/mountgun.mdl
 models/shmod/grief_drive/jetplane/fuselage/airattack_plane.mdl
 models/shmod/grief_drive/jetplane/projectiles/bomb.mdl
+models/shmod/grief_drive/jetplane/projectiles/GradRocket.mdl
+models/shmod/grief_drive/jetplane/gunz/law/w_law.mdl
 models/shmod/jaqueo/shield/shield.mdl
 models/shmod/heil_lancirano/v_lancirano.mdl
 models/shmod/heil_lancirano/p_lancirano.mdl
@@ -286,7 +286,6 @@ sprites/rifle_smoke2.spr
 sprites/rifle_smoke3.spr
 models/hgibs.mdl
 models/agibs.mdl
-sprites/flare1.spr
 models/w_squeak.mdl
 models/shmod/ksun/ksun_rifle/v_r5rifle.mdl
 models/shmod/ksun/ksun_rifle/p_r5rifle.mdl
@@ -336,6 +335,7 @@ models/player/ester/ester.mdl
 models/player/thrash/thrash.mdl
 models/player/jaqueo/jaqueo.mdl
 models/player/haloune/haloune.mdl
+models/player/graciete/graciete.mdl
 models/player/L96/L96.mdl
 models/player/swat/swat.mdl
 models/player/sh_darkpredator/sh_darkpredator.mdl

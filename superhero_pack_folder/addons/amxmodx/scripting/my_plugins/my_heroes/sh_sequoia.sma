@@ -1084,7 +1084,7 @@ public sequoia_beam_terminal_think(ent_id){
         explosion(gHeroID,ent_id,the_radius,the_damage,_,10.0,1,1,_,
                         /*(explosion_sfx_show_shockwave|explosion_sfx_show_burn_decal|explosion_sfx_show_shockwave|explosion_sfx_show_fireball),*/
                         (explosion_sfx_show_shockwave|explosion_sfx_show_fireball),
-                        CHUCKY_BLUE,_,HYDROCVTTR_wpn_id,_,_,false)
+                        CHUCKY_BLUE,_,HYDROCVTTR_wpn_id,_,_,true)
         explosion_custom_entity_with_origin(owner,aim_dest_coords,the_radius,the_damage,"func_breakable",10.0,enum_zero)
 
         if(!is_valid_ent(ent_id)){

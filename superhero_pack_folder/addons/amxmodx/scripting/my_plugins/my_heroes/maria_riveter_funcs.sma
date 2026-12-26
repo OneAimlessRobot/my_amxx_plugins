@@ -510,6 +510,7 @@ entity_set_vector(Ent,EV_VEC_vuser1,Origin)
 
 emit_sound(id, CHAN_WEAPON, MARIA_RIVETER_SHOTSOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
+orient_entity_with_move_vector(Ent)
 trail(Ent,LTGREEN,3,5)
 entity_set_float( Ent, EV_FL_nextthink, floatadd(get_gametime( ) ,MARIA_PROJECTILE_PHYS_UPDATE_TIME));
 
@@ -550,7 +551,7 @@ public rrrrroovvetoooo_touque_playor(pToucher, pTouched)
 									is_direct_hit,
 									_,DEFAULT_EXPLOSION_SFX_MASK|explosion_sfx_show_custom_sound,LTGREEN,
 									GENERIC_EXPLOSIVE_PIPE_BOMB_SAMPLE_SOUND,
-									maria_riveter_wpn_id,_,30,false)
+									maria_riveter_wpn_id,_,30,true)
 	explosion_custom_entity(pToucher,
 									MARIA_PROJECTILE_EXPLODE_RADIUS,damage,
 									"func_breakable",

@@ -138,7 +138,7 @@ public global_molly_fx_task(task_id){
 
 		set_render_with_color_const(id,PINK,1,16,50,1,1,MOLLY_FX_TASK_PERIOD,_,_,kRenderNormal,PRIO_RENDER_EFFECT_ACTIVE)
 
-		make_fire(id,30.0)
+		make_fire(id,30.0, (1|2))
 
 		emit_sound(id, CHAN_AUTO, MOLLY_FIRE_SFX , VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
 

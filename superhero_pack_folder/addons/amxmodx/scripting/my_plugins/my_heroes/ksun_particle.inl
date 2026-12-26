@@ -435,7 +435,8 @@ public spore_think(spore){
 		return
 	}
 
-	new trackresult=entity_set_follow(spore, spore_target,spore_owner)
+	static trackresult;
+	trackresult=entity_set_follow(spore, spore_target,spore_owner)
 
 	if(trackresult){
 
@@ -454,8 +455,12 @@ public spore_think(spore){
 		entity_set_float(spore, EV_FL_fuser1, max_macro(0.0,floatsub(current_track_time,SPORE_THINK_PERIOD)));
 			
 	}
-	new bool:had_trail=bool:entity_get_int(spore,EV_INT_iuser2),
-		bool:has_trail=(!(bool:entity_get_int(spore,EV_INT_iuser1)))&&trackresult
+	static bool:had_trail,
+			bool:has_trail
+	
+	had_trail=bool:entity_get_int(spore,EV_INT_iuser2)
+
+	has_trail=(!(bool:entity_get_int(spore,EV_INT_iuser1)))&&trackresult
 	
 	entity_set_int(spore,EV_INT_iuser2,has_trail)
 
@@ -509,9 +514,12 @@ stock entity_set_follow(entity, target,spore_owner)
 	Float:in_the_way_vector[3]
 	entity_get_vector(target, EV_VEC_origin, fl_Origin)
 	entity_get_vector(entity, EV_VEC_origin, fl_EntOrigin)
-	new Float: distance=vector_distance(fl_Origin, fl_EntOrigin)
+	static Float:distance;
+	distance = vector_distance(fl_Origin, fl_EntOrigin)
 	
-	new Float:fl_InvTime = (cvar_val(float, pcvar_ksun_spore_speed) / distance)
+	static Float:fl_InvTime;
+	
+	fl_InvTime = (cvar_val(float, pcvar_ksun_spore_speed) / distance)
 
 	static Float:fl_Distance[3]
 	fl_Distance[0] = fl_Origin[0] - fl_EntOrigin[0]
@@ -542,7 +550,8 @@ stock entity_set_follow(entity, target,spore_owner)
 	static Float:hit_end[3]
 	static Float:the_fraction;
 	the_fraction=0.0
-	new wall_in_the_way=is_wall_between_points(fl_EntOrigin, entity_in_the_way_origin, hit_end,the_fraction, entity)
+	static wall_in_the_way;
+	wall_in_the_way=is_wall_between_points(fl_EntOrigin, entity_in_the_way_origin, hit_end,the_fraction, entity)
 	if(wall_in_the_way&&bool:entity_get_int(entity,EV_INT_iuser1)){
 		return 0
 	}

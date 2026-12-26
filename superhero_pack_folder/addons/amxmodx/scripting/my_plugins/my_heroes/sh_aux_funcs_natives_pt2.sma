@@ -1,10 +1,13 @@
 
+#define I_WANT_CONSTANTS
 #define I_WANT_BASIC_MACROS
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_PDATA_ALIASES
+#define I_WANT_MISC_FUNCS
 #define I_WANT_RESOURCE_ALIASES
+#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
-#include "sh_aux_stuff/sh_aux_consts.inc"
+#include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_fx_natives_const_pt2.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"

@@ -43,7 +43,7 @@ public plugin_init()
 						godmode_stripper_wpn_log_name,
 						0)
 
-	set_task(0.1,"slayer_loop",0,"",0,"b")
+	set_task(0.1,"slayer_loop",_,_,_,"b")
 
 	register_event("Damage", "slayer_damage", "b", "2!0")
 

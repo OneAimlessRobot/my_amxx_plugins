@@ -85,3 +85,22 @@ stock bool:entity_is_of_classname(ent_id, const classname_compare[]){
 
 
 }
+
+
+stock print_bitmask_onto_string(bitmask,string[256]){
+
+	bzero(string)
+	static curr_cell=0;
+	curr_cell = 0
+
+	curr_cell+=formatex(string[curr_cell],charsmax(string)-curr_cell,"0b")
+	for(new i=0;i<32;i++){
+
+		curr_cell+=formatex(string[curr_cell],charsmax(string)-curr_cell,
+						"%c",Get_BitVar(bitmask,i)?'1':'0')
+
+
+	}
+	curr_cell+=formatex(string[curr_cell],charsmax(string)-curr_cell, "^n")
+
+}

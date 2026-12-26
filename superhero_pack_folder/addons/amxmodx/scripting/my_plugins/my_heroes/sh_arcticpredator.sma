@@ -62,6 +62,7 @@ new bool:gHuntMode[SH_MAXSLOTS+1]
 new g_spriteBlood, g_spriteBldSpray
 new ArcticPred_Revenge_HudSync
 
+
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -112,8 +113,8 @@ public plugin_init()
 
 	// REGISTER EVENTS THIS HERO WILL RESPOND TO! (AND SERVER COMMANDS)
 	register_event("CurWeapon", "weaponChange", "be", "1=1")
-	register_event("Damage", "predator_damage", "b", "2!0")
 
+	RegisterHam(Ham_TakeDamage,"player","predator_damage",1,true)
 	register_touch("pred_disc", "player", "touch_event")
 	
 	register_clcmd("nightvision","ToggleNVG")
@@ -416,6 +417,9 @@ public sh_client_death(id,attacker,my_hitpoint_enum:bodypart, custom_wpn_id){
 //----------------------------------------------------------------------------------------------
 public make_tracer(id)
 {
+	if ( !sh_is_active() || sh_is_freezetime() ||!sh_is_inround() ){
+		return PLUGIN_CONTINUE
+	}
 	if ( !sh_get_user_has_hero(id,gHeroID) ) return PLUGIN_CONTINUE
 	
 	new weap = read_data(2)        // id of the weapon
@@ -524,60 +528,76 @@ public make_tracer(id)
 
 	return PLUGIN_CONTINUE
 }
-//-----------------------------------------------------------------------------------------------
-public predator_damage(id)
+
+//----------------------------------------------------------------------------------------------
+public predator_damage(id, idinflictor, attacker, Float:damage, damagebits)
 {
-if (!sh_is_active() || !is_user_alive(id)) return PLUGIN_CONTINUE
+	if(damage <= 0.0){
 
-new damage = read_data(2)
-new weapon, bodypart, attacker = get_user_attacker(id, weapon, bodypart)
+		return HAM_IGNORED
+	}
+	if( !sh_is_active() || !is_user_alive(id) || !is_user_connected(id)) return HAM_IGNORED;
 
-if ( (attacker <= 0 || attacker > SH_MAXSLOTS )|| (attacker==id)||!is_user_connected(attacker)) return PLUGIN_CONTINUE
-new bool:has_hero=bool:sh_get_user_has_hero(attacker,gHeroID)
-if ( has_hero  && weapon == CSW_SCOUT && is_user_alive(id) && ( g_huntTimer[attacker] > 0 ) )
-{
-	new health = get_user_health(id)
+	if ( (attacker==id)||!is_user_connected(attacker)||!sh_get_user_has_hero(attacker,gHeroID) ) return HAM_IGNORED
 	
-	// damage is less than 10%
-	if ( ( (1.0 * damage) / (1.0 * (health + damage) ) ) < 0.01 ) return PLUGIN_CONTINUE
+	new weapon, my_hitpoint_enum:the_hitpoint = my_hitpoint_enum:get_pdata_int(id, m_iLastHitGroup, XO_PLAYER)
 	
-	new origin[3]
-	get_user_origin(id, origin)
+	weapon = get_user_weapon(attacker)
 	
-	// player fades..
-	set_user_rendering(id, kRenderFxFadeSlow, 255, 255, 255, kRenderTransColor, 4);
-	
-	
-	// beeeg explody!
-	message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
-	write_byte(3)			// TE_EXPLOSION
-	write_coord(origin[0])
-	write_coord(origin[1])
-	write_coord(origin[2]-22)
-	write_short(blast_shroom)	// mushroom cloud
-	write_byte(40)			// scale in 0.1's
-	write_byte(12)			// frame rate
-	write_byte(12)			// TE_EXPLFLAG_NOPARTICLES & TE_EXPLFLAG_NOSOUND
-	message_end()
-	
-	// do turn down that awful racket..to be replaced by a blood spurt!
-	message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
-	write_byte(10)	// TE_LAVASPLASH
-	write_coord(origin[0])
-	write_coord(origin[1])
-	write_coord(origin[2]-26)
-	message_end()
-	
-	// do extra damage
-	new extraDamage = max_macro(1000, get_cvar_num("arcticPredator_predgun_damage"))
+	pev(id, pev_dmg_take, damage)
 
-	sh_extra_damage(  id, attacker, extraDamage,
-						my_hitpoint_enum:bodypart,
-						_,_,_,_,_,
-						SH_NEW_DMG_ENERGY_BLAST,
-						custom_dmg_id_predgun)
-}
-return PLUGIN_CONTINUE
+	if ( (weapon == CSW_SCOUT) && ( g_huntTimer[attacker] > 0 ) )
+	{
+
+		static Float:origin[3]
+		
+		my_entity_get_origin(id,origin)
+
+
+		
+		
+		// beeeg explody!
+		message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
+		write_byte(TE_EXPLOSION)			// TE_EXPLOSION
+		write_coord_f(origin[0])
+		write_coord_f(origin[1])
+		write_coord_f(origin[2]-22.0)
+		write_short(blast_shroom)	// mushroom cloud
+		write_byte(40)			// scale in 0.1's
+		write_byte(12)			// frame rate
+		write_byte(12)			// TE_EXPLFLAG_NOPARTICLES & TE_EXPLFLAG_NOSOUND
+		message_end()
+		
+		// do turn down that awful racket..to be replaced by a blood spurt!
+		message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
+		write_byte(TE_LAVASPLASH)	// TE_LAVASPLASH
+		write_coord_f(origin[0])
+		write_coord_f(origin[1])
+		write_coord_f(origin[2]-26.0)
+		message_end()
+		
+		// do extra damage
+		static extraDamage;
+		extraDamage = max_macro(1000, get_cvar_num("arcticPredator_predgun_damage"))
+
+		static sh_extra_damage_result:the_result;
+		
+		the_result = sh_extra_damage(  id, attacker, extraDamage,
+							my_hitpoint_enum:the_hitpoint,
+							_,_,_,_,_,
+							SH_NEW_DMG_ENERGY_BLAST,
+							custom_dmg_id_predgun)
+
+		if(the_result == SH_DMG_RESULT_DMG_KILLED_OPPONENT){
+
+
+			// player fades..
+			set_user_rendering(id, kRenderFxFadeSlow, 255, 255, 255, kRenderTransColor, 4);
+		
+
+		}
+	}
+	return HAM_IGNORED
 }
 
 //----------------------------------------------------------------------------------------------
@@ -827,6 +847,9 @@ else
 //----------------------------------------------------------------------------------------------
 public fw_traceline(Float:v1[3],Float:v2[3],noMonsters,id)
 {
+	if ( !sh_is_active() || sh_is_freezetime() ||!sh_is_inround() ){
+		return FMRES_IGNORED;
+	}
 	if(!is_user_alive(id))
 		return FMRES_IGNORED;
 	

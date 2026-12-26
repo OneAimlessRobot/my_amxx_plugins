@@ -430,3 +430,4 @@ stock randomize_vector_using_player_punch_angle(id,
 	}
 
 }
+

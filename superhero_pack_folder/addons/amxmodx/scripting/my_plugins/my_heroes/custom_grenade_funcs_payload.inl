@@ -150,7 +150,7 @@ bool:gren_effect_neutral(grenade_ent, sh_grenade_type:gren_type, Float:the_origi
 	}
 	return false
 }
-gren_effect_user(grenade_ent,tg,attacker,sh_grenade_type:gren_type){
+gren_effect_user(grenade_ent,tg,attacker,sh_grenade_type:gren_type, size_here = 1){
 
 	switch(gren_type){
 
@@ -165,8 +165,8 @@ gren_effect_user(grenade_ent,tg,attacker,sh_grenade_type:gren_type){
 		}
 		case GREN_MOLLY:{
 			
-			
-			sh_molly_user(tg,attacker)
+			sh_molly_user(tg,attacker,BURN_TIME*float(size_here),
+								BURN_DAMAGE*float(size_here))
 		}
 		case GREN_CO2:{
 			
@@ -198,7 +198,7 @@ gren_effect_user(grenade_ent,tg,attacker,sh_grenade_type:gren_type){
 			sh_wet_user(tg,attacker,90.0);
 		}
 		case GREN_RANDOM_FX:{
-			sh_effect_user_direct(tg, attacker,10.0,-1,grenade_flags_and_fields[grenade_ent][grenade_fx])
+			sh_effect_user_direct(tg, attacker,10.0*float(size_here),-1,grenade_flags_and_fields[grenade_ent][grenade_fx])
 		}
 		case GREN_HAZE:{
 			
@@ -240,7 +240,7 @@ gren_effect_user(grenade_ent,tg,attacker,sh_grenade_type:gren_type){
 }
 
 
-grenade_apply_radius_effect(entity_id,owner_entity,sh_grenade_type:the_gren_type){
+grenade_apply_radius_effect(entity_id,owner_entity,sh_grenade_type:the_gren_type,size_here = 1){
 
 	if(!is_valid_ent(entity_id)){
 
@@ -281,6 +281,6 @@ grenade_apply_radius_effect(entity_id,owner_entity,sh_grenade_type:the_gren_type
 			continue
 
 		}
-		gren_effect_user(entity_id,pid,owner_entity,the_gren_type)
+		gren_effect_user(entity_id,pid,owner_entity,the_gren_type,size_here)
 	}
 }

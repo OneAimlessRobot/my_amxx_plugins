@@ -6,14 +6,37 @@
 
 #define JETPLANE_FUSELAGE_CLASSNAME "grief_drive_jet"
 
-stock Float:jetplane_min_dims[3]={-33.0,-33.0,-10.0}
-stock Float:jetplane_max_dims[3]={33.0,33.0,10.0}
-
+native jet_deployed(id)
 
 native jet_loaded(id)
 native jet_destroy(id,kill_pilot=false,inflictor=-1)
-native jet_deployed(id)
 native grief_drive_jet_uncharge_user(id)
 native grief_drive_jet_charge_user(id)
-native jet_get_user_jet(id)
-native jet_hurt_user_jet(id,attacker,damage_entity,Float:damage_to_do)
+
+/*
+
+
+native reset_jet_rockets(jet_id)
+native get_user_jet_rockets(id)
+native set_user_jet_rockets(id,num_rockets)
+native law_destroy(id)
+native spawn_jetplane_law(id)
+
+native reset_jet_scans(jet_id)
+native get_user_jet_scans(id)
+native set_user_jet_scans(id,num_scans)
+native reset_user_jet_scans(id)
+
+
+native reset_jet_bombs(jet_id)
+native get_user_jet_bombs(id)
+native set_user_jet_bombs(id,num_bombs)
+
+native reset_jet_shells(jet_id)
+native get_user_jet_shells(id)
+native mg_destroy(id)
+native spawn_jetplane_mg(id)
+
+
+*/
+

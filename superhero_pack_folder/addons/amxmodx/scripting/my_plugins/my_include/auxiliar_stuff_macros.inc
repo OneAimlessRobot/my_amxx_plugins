@@ -43,6 +43,17 @@ stock bool:true_for_macro=true,
 #define float_is_unusable(%1) ((((_:(%1))&NAN_UNUSABLE_BITMASK))==(NAN_UNUSABLE_BITMASK))
 
 
+#define closest_odd_up(%1) ((((%1)%(2))==0)?((%1)+1):(%1))
+
+#define closest_odd_down(%1) ((((%1)%(2))==0)?((%1)-1):(%1))
+
+#define closest_even_up(%1) ((((%1)%(2))==1)?((%1)+1):(%1))
+
+#define closest_even_down(%1) ((((%1)%(2))==1)?((%1)-1):(%1))
+
+
+
+#define my_entity_get_origin(%1,%2) (entity_get_vector((%1),EV_VEC_origin,(%2)))
 
 #define MUL_TWO(%0,%1)                                                          \
     (                                                                           \

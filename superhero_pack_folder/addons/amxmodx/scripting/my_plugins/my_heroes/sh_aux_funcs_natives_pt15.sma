@@ -656,10 +656,6 @@ public _bleed_fx_for_projectile_funcs(iPlugins, iParams){
 				blood_spray(origin, max_macro(1,scale_for_headshots/2),alien)
 			
 			}
-			else if(headshot){
-				
-				make_sparks(origin);
-			}
 		}
 		case CS_ARMOR_VESTHELM:{
 			emit_sound(affected_id, CHAN_VOICE,headshot?"player/bhit_helmet-1.wav":"player/bhit_kevlar-1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
@@ -934,6 +930,7 @@ orient_entity_with_move_vector_aux(ent, entity_field_for_storing_movedir_vector_
 	}
 	vector_to_angle(fl_Velocity, fl_NewAngle)
 	entity_set_vector(ent, EV_VEC_angles, fl_NewAngle)
+	fl_NewAngle[0] = -fl_NewAngle[0]
 	entity_set_vector(ent, EV_VEC_v_angle, fl_NewAngle)
 
 }

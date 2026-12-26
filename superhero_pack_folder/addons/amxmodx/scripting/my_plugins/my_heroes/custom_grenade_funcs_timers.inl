@@ -81,11 +81,20 @@ public grenade_cooldown_timer_timerstruct_task(entity_id){
 		for(new sh_grenade_type:i = enum_one; i< sh_grenade_type;i++){
 		
 			if(grenade_curr_cooldown[id][i] >0.0){
-		
+				
+				if(user_has_grenade_on(id)&&(i == curr_user_grenade[id])){
+					client_print(id,print_center,"Cooldown on %s: %0.3f^n",sh_grenade_structs_arr[i][sh_grenade_name],grenade_curr_cooldown[id][i])
+				}
+
+				static bool:user_is_lancirano_here = false;
+				
+				user_is_lancirano_here = bool:USER_IS_LANCIRANO_ON_THIS_NADE(id,i);
+
 				grenade_curr_cooldown[id][i]  =
 				
-								max_macro(0.0, grenade_curr_cooldown[id][i] - GLOBAL_COOLDOWN_PERIOD)
-		
+								max_macro(0.0, grenade_curr_cooldown[id][i] - GLOBAL_COOLDOWN_PERIOD*(user_is_lancirano_here?(cvar_val(float, pcvar_lancirano_charge_speed_mult)):1.0))
+				
+				
 			}
 
 		}

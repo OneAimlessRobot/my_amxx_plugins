@@ -1,24 +1,4 @@
-#define I_WANT_CONSTANTS
-#define I_WANT_QUICK_CHECKS
-#define I_WANT_MISC_FUNCS
-#define I_WANT_MATH_FUNCS
-#define I_WANT_ENTITY_VECTORS
-#define I_WANT_CUSTOM_COLORS
-#define I_WANT_RESOURCE_ALIASES
-#define I_WANT_MISC_FUNCS_3
-#include "../my_include/superheromod.inc"
-#include "jetplane_inc/sh_jetplane_funcs.inc"
-#include "jetplane_inc/sh_jetplane_mg_funcs.inc"
-#include "jetplane_inc/sh_jetplane_rocket_funcs.inc"
-#include "jetplane_inc/sh_grief_drive_get_set.inc"
-#include "sh_aux_stuff/sh_aux_inc.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 
-
-#define PLUGIN "Superhero grief_drive JETGATLING funcs"
-#define VERSION "1.0.0"
-#include "../my_include/my_author_header.inc"
 
 #define LAUNCH_SAFETY_DIST 100
 
@@ -63,10 +43,9 @@ new dmg_source_name_short_mg_gatling[SAFE_BUFFER_SIZE+1]="grief_drive_bullet"
 new dmg_source_name_log_mg_gatling[SAFE_BUFFER_SIZE+1]="grief_drive_bullet"
 new custom_dmg_id_mg_gatling
 
-public plugin_init(){
+jetplane_mg_init(){
 	
 	
-	register_plugin(PLUGIN, VERSION, AUTHOR);
 	pcvar_jetplane_mg_ammo = create_cvar("grief_drive_jetplane_mg_ammo", "5")
 	pcvar_jetplane_mg_dmg = create_cvar("grief_drive_jetplane_mg_dmg", "5")
 	pcvar_jetplane_mg_bulletspeed = create_cvar("grief_drive_jetplane_mg_bulletspeed", "5")
@@ -74,7 +53,6 @@ public plugin_init(){
 	pcvar_armor_piercing = create_cvar("grief_drive_jetplane_mg_shells_armor_piercing", "1")
 	pcvar_armor_piercing_pct = create_cvar("grief_drive_jetplane_mg_shells_armor_piercing_pct", "0.5",_,_,true,0.1,true,0.9)
 	
-	register_forward(FM_CmdStart, "CmdStart");
 	register_think(JETPLANE_MG_CLASSNAME, "mg_think")
 	register_think(JETPLANE_SHELL_CLASSNAME, "shell_think")
 
@@ -84,30 +62,7 @@ public plugin_init(){
 	
 }
 
-public plugin_natives(){
 
-	register_native("mg_destroy","_mg_destroy");
-	register_native("spawn_jetplane_mg","_spawn_jetplane_mg");
-	register_native("get_user_jet_shells","_get_user_jet_shells");
-	register_native("reset_jet_shells","_reset_jet_shells");
-	
-}
-public plugin_cfg(){
-
-	gHeroID = grief_drive_get_hero_id()
-
-	custom_dmg_id_mg_gatling=sh_log_custom_damage_source(gHeroID,
-				dmg_source_name_short_mg_gatling,
-				dmg_source_name_log_mg_gatling,
-				0)
-}
-
-public sh_round_new(){
-
-
-	remove_entity_name(JETPLANE_SHELL_CLASSNAME)
-
-}
 get_jet_shells(jet_id){
 
 	new num_shells=pev(jet_id,pev_iuser2)
@@ -118,26 +73,24 @@ set_jet_shells(jet_id, the_shells){
 
 	set_pev(jet_id,pev_iuser2,the_shells)
 }
-public _reset_jet_shells(iPlugins,iParams){
-	new jet_id=get_param(1)
-	
+reset_jet_shells(jet_id){
+
 	set_pev(jet_id,pev_iuser2,cvar_val(num, pcvar_jetplane_mg_ammo))
 }
-public _get_user_jet_shells(iPlugins,iParams){
+get_user_jet_shells(id){
 	
-	new id=get_param(1)
-	return get_jet_shells(jet_get_user_jet(id))
+	return get_jet_shells(g_jetplane[id])
 	
 }
 set_user_jet_shells(id, the_shells){
 
-	set_jet_shells(jet_get_user_jet(id),the_shells)
+	set_jet_shells(g_jetplane[id],the_shells)
 	
 }
-public _spawn_jetplane_mg(iPlugins,iParams){
+spawn_jetplane_mg(id){
 	
-	new id=get_param(1)
-	new jetplane_id=jet_get_user_jet(id)
+
+	new jetplane_id=g_jetplane[id]
 	
 	
 	static material[128]
@@ -169,54 +122,6 @@ public _spawn_jetplane_mg(iPlugins,iParams){
 	set_pev(mg_id,pev_origin,jetplane_orig)
 	set_pev(mg_id, pev_nextthink, get_gametime() + MG_THINK_PERIOD)
 }
-public CmdStart(id, uc_handle)
-{
-	
-	
-	if(!sh_is_active()||sh_is_freezetime()){
-		return FMRES_IGNORED
-	}
-	if(!is_user_alive(id)){
-			
-		return FMRES_IGNORED
-	}
-	if(!jet_deployed(id)){
-		return FMRES_IGNORED
-	}
-	if(sh_get_stun(id)) return FMRES_IGNORED
-
-	new button = get_uc(uc_handle, UC_Buttons);
-	new clip, ammo, weapon = get_user_weapon(id, clip, ammo);
-	
-	if((weapon==CSW_KNIFE)){
-		if(user_mg[id]>0){
-			if(button & IN_ATTACK)
-			{
-				button &= ~IN_ATTACK;
-				set_uc(uc_handle, UC_Buttons, button);
-				//retrieve gatling loaded
-				new gatling_loaded=entity_get_int(user_mg[id],EV_INT_iuser1)
-				if(!gatling_loaded) return FMRES_IGNORED
-				if(!get_user_jet_shells(id))
-				{
-					client_print(id, print_center, "You are out of shells")
-					return FMRES_IGNORED
-				}
-				launch_shell(id)
-				
-			}
-		}
-		else{
-			
-			client_print(id, print_center, "MG is unnavailable. Please try again later.")
-			
-		}
-	}
-	
-	return FMRES_IGNORED;
-}
-
-
 public shell_think(ent){
 
 
@@ -259,7 +164,7 @@ public mg_think(ent)
 	pev(ent, pev_vuser1, vEnd)
 	gametime = get_gametime()
 	new owner=pev(ent,pev_owner)
-	new bool:jet_deployed_here = bool:jet_deployed(owner)
+	new bool:jet_deployed_here = bool:Get_BitVar(g_jetplane_deployed_mask, owner)
 	new Float:mg_health
 	
 	pev(ent,pev_health,mg_health)
@@ -273,7 +178,7 @@ public mg_think(ent)
 		return
 	}
 	if(jet_deployed_here){
-		new user_jet=jet_get_user_jet(owner)
+		new user_jet=g_jetplane[owner]
 		static Float:vOrigin[3]
 		entity_get_vector(user_jet, EV_VEC_origin, vOrigin)
 		vOrigin[0]+=jetplane_origin_mg_offsets[0]
@@ -342,7 +247,7 @@ launch_shell(id)
 	static Float:bullet_place_dir_vec[3],
 			Float:Velocity[3],
 			Float:dest_origin[3]
-	new user_jet=jet_get_user_jet(id)
+	new user_jet=g_jetplane[id]
 	velocity_by_aim(user_jet, LAUNCH_SAFETY_DIST, bullet_place_dir_vec)
 	
 	add_3d_vectors(Origin,bullet_place_dir_vec,dest_origin)
@@ -368,6 +273,8 @@ launch_shell(id)
 
 	emit_sound(id, CHAN_WEAPON, MACHINE_GUN_SOUND , VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	trail(Ent,PINK,10,2)
+	
+	orient_entity_with_move_vector(Ent, EV_VEC_vuser2)
 	
 	entity_set_float( Ent, EV_FL_nextthink, floatadd(get_gametime( ) ,MG_SHELL_THINK_PERIOD));
 	return PLUGIN_CONTINUE
@@ -525,7 +432,7 @@ public shell_hit_jet(pToucher, pTouched)
 	if(!is_valid_ent(pToucher)) return
 
 	new the_owner=entity_get_edict(pToucher,EV_ENT_owner)
-	if((pTouched==jet_get_user_jet(the_owner))){
+	if((pTouched==g_jetplane[the_owner])){
 
 		remove_entity_safe(pToucher)
 		return
@@ -543,17 +450,8 @@ public shell_hit_jet(pToucher, pTouched)
 	}
 	remove_entity_safe(pToucher)
 }
-public plugin_precache()
-{
-	engfunc(EngFunc_PrecacheModel,GUN_SHELL)
-	engfunc(EngFunc_PrecacheModel,P_MACHINEGUN_MODEL)
-	engfunc(EngFunc_PrecacheSound, MACHINE_GUN_SOUND)
-	
-}
 
-public _mg_destroy(iPlugin,iParams){
-	
-	new id= get_param(1)
+mg_destroy(id){
 	
 	if(is_valid_ent(user_mg[id])){
 		remove_entity_safe(user_mg[id]);

@@ -63,6 +63,7 @@ new dmg_source_name_short_haramball_trigger_dmg_source[SAFE_BUFFER_SIZE+1]="heal
 new dmg_source_name_log_haramball_trigger_dmg_source[SAFE_BUFFER_SIZE+1]="health_cut"
 new custom_dmg_id_health_cut
 
+
 public plugin_init(){
 
 
@@ -102,7 +103,6 @@ public plugin_init(){
 	set_task(1.0,"demonic_healing",DEMONIC_HEALING_TASKID,_,_,"b")
 
 }
-
 public demonic_healing(task_id){
 
 
@@ -121,6 +121,25 @@ public demonic_healing(task_id){
 
 		}
 	}
+}
+public sh_hero_init(id, heroID, sh_init_mode:mode){
+
+	if(mode == SH_HERO_DROP ){
+		return
+	}
+	if(sh_get_hero_bit(heroID,SH_ETHEREAL_HERO)){
+
+
+		if(task_exists(id + REMOVE_WEAPONS_TASKID)){
+			remove_task(id + REMOVE_WEAPONS_TASKID)
+		}
+		new array[1];
+		array[0] = true
+		strip_all_player_weapons(array,id + REMOVE_WEAPONS_TASKID)
+	}
+
+
+
 }
 public plugin_cfg(){
 
@@ -317,9 +336,10 @@ public fw_HamPlayerTouchPre( iEntity, iPlayer ) {
 	}
 	
 	
-	static szModel[ 23 ];
+	static szModel[ 23 ]
 	entity_get_string( iEntity, EV_SZ_model, szModel, charsmax( szModel ) );
 	
+
 	//ethereal players cannot pick up weapons from the ground!
 
 	if(containi( szModel, "w_backpack" ) != -1 || !sh_get_player_has_hero_prop(iPlayer,SH_ETHEREAL_HERO)){

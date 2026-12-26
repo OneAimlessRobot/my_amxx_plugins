@@ -390,22 +390,33 @@ public _make_fire(iPlugins, iParams){
 
 	new id= get_param(1)
 	new Float:rad= get_param_f(2)
+	new mess_with_coordinate_mask = get_param(3)
 
-	new radius=floatround(rad)
-	new rx, ry, rz, Float:forigin[3]
-	rx = generate_int(-radius, radius)
-	ry = generate_int(-radius, radius)
-	rz = generate_int(-radius, radius)
+	static radius,
+			Float:rx,
+			Float:ry,
+			Float:rz,
+			Float:forigin[3]
+	
+	radius=floatround(rad)
+	
+	rx = (mess_with_coordinate_mask&1)?float(generate_int(-radius, radius)):0.0
 
+	ry = (mess_with_coordinate_mask&2)?float(generate_int(-radius, radius)):0.0
+
+	rz = (mess_with_coordinate_mask&4)?float(generate_int(-radius, radius)):0.0
+
+	
 	if(!is_valid_ent(id)) return 
+	
 	pev(id, pev_origin, forigin)
 
 	// Additive sprite, plays 1 cycle
 	message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
 	write_byte(TE_SPRITE)		// 17
-	engfunc(EngFunc_WriteCoord, forigin[0] + rx)	// coord, coord, coord (position)
-	engfunc(EngFunc_WriteCoord, forigin[1] + ry)
-	engfunc(EngFunc_WriteCoord, forigin[2] + 10 + rz)
+	write_coord_f( forigin[0] + rx)	// coord, coord, coord (position)
+	write_coord_f( forigin[1] + ry)
+	write_coord_f( forigin[2] + 10.0 + rz)
 	write_short(gSpriteBurning)	// short (sprite index)
 	write_byte(30)		// byte (scale in 0.1's)
 	write_byte(200)		// byte (brightness)
@@ -414,25 +425,33 @@ public _make_fire(iPlugins, iParams){
 	// Smoke
 	message_begin(MSG_BROADCAST,SVC_TEMPENTITY)
 	write_byte(TE_SMOKE)		// 5
-	engfunc(EngFunc_WriteCoord, forigin[0] + (rx*2))	// coord, coord, coord (position)
-	engfunc(EngFunc_WriteCoord, forigin[1] + (ry*2))
-	engfunc(EngFunc_WriteCoord, forigin[2] + 100 + (rz*2))
+	write_coord_f( forigin[0] + rx)	// coord, coord, coord (position)
+	write_coord_f( forigin[1] + ry)
+	write_coord_f( forigin[2] + 100.0 + rz)
 	write_short(gSpriteSmoke)	// short (sprite index)
 	write_byte(60)		// byte (scale in 0.1's)
 	write_byte(15)		// byte (framerate)
 	message_end()
 
 
+
 }
 public _make_shockwave(iPlugins, iParams){
 
-	new Float:point[3],
-	Float:radius=get_param_f(2),
-	color[3],
-	shockwave_frame_rate=get_param(4),
-	shockwave_life=get_param(5),
-	shockwave_line_width=get_param(6),
-	shockwave_amplitude=get_param(7),
+	static Float:point[3],
+			Float:radius,
+			color[3],
+			shockwave_frame_rate,
+			shockwave_life,
+			shockwave_line_width,
+			shockwave_amplitude,
+			alpha
+
+	radius=get_param_f(2)
+	shockwave_frame_rate=get_param(4)
+	shockwave_life=get_param(5)
+	shockwave_line_width=get_param(6)
+	shockwave_amplitude=get_param(7)
 	alpha=get_param(8)
 
 	get_array_f(1,point,3)
@@ -596,14 +615,21 @@ laser_line_aux(ent_id,Float:Pos[3], Float:vEnd[3],killbeam,
 //----------------------------------------------------------------------------------------------
 public _laser_line(iPlugins, iParams){
 
-	new ent_id=get_param(1),
-		Float:Pos[3],
-		Float:vEnd[3],
-		killbeam=get_param(4),
-		sh_custom_color:color_constants[3],
-		bool:for_one=bool:get_param(6),
-		bool:reliable=bool:get_param(7),
-		bool:make_sound= bool:get_param(8)
+	static ent_id,
+			Float:Pos[3],
+			Float:vEnd[3],
+			killbeam,
+			sh_custom_color:color_constants[3],
+			bool:for_one,
+			bool:reliable,
+			bool:make_sound
+
+ 	ent_id=get_param(1),
+	killbeam=get_param(4),
+	for_one=bool:get_param(6),
+	reliable=bool:get_param(7),
+	make_sound= bool:get_param(8)
+
 
 	static sound_sample[128]
 

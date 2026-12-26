@@ -200,34 +200,35 @@ push_incompatibility_pair(hero_a,hero_b,const complain_sentence[COMPLAIN_SENTENC
 	
 	filled_pair_count++
 }
-init_fwd_ret_id:safeguard_pair_process(id,heroID,heroID_a,heroID_b, sh_init_mode:mode, pair_id){
+init_fwd_ret_id:safeguard_pair_process(id,heroID,heroID_a,heroID_b, pair_id){
 
 
-	if(mode==SH_HERO_DROP){
-		return INIT_FWD_PASS
-	}
-		
-	new bool:is_a = (heroID==heroID_a),
-			bool:is_b = (heroID==heroID_b)
-
-	if(!is_a && !is_b){
+	if(!((heroID==heroID_a)||(heroID==heroID_b))){
 
 		return INIT_FWD_PASS
-	
 	}
-	new other_hero = is_a ? heroID_b : heroID_a
-	if(!sh_get_user_has_hero(id,other_hero)){
 
-		return INIT_FWD_PASS
-
-	}
 
 	static name_a[MAX_HERO_NAME_LENGTH],
 			name_b[MAX_HERO_NAME_LENGTH]
 
-	sh_get_hero_name_from_id(heroID_b,name_b)
+
+
 	sh_get_hero_name_from_id(heroID_a,name_a)
 	
+	sh_get_hero_name_from_id(heroID_b,name_b)
+
+	static bool:cant_do_it;
+	cant_do_it = (sh_get_user_has_hero(id,heroID_a)&&(heroID==heroID_b))
+									||
+				 (sh_get_user_has_hero(id,heroID_b)&&(heroID==heroID_a))
+
+	if(!cant_do_it){
+
+		return INIT_FWD_PASS
+
+	}			
+
 	sh_chat_message(id,-1,"[SH hero incompatibility pairs manager] ^"%s^"",
 			sh_incompatibility_pairs[pair_id][custom_complain_sentence])
 
@@ -245,7 +246,14 @@ init_fwd_ret_id:safeguard_pair_process(id,heroID,heroID_a,heroID_b, sh_init_mode
 	
 }
 public init_fwd_ret_id:sh_hero_init_pre(id,heroID, sh_init_mode:mode){
-	new init_fwd_ret_id:true_return_result = INIT_FWD_PASS
+	
+	if(mode!=SH_HERO_ADD){
+		return INIT_FWD_PASS
+	}
+
+	static init_fwd_ret_id:true_return_result;
+	
+	true_return_result = INIT_FWD_PASS
 	
 	if((heroID<0)||(heroID>=SH_MAXHEROS)){
 		return INIT_FWD_PASS
@@ -271,7 +279,6 @@ public init_fwd_ret_id:sh_hero_init_pre(id,heroID, sh_init_mode:mode){
 					heroID,
 					sh_incompatibility_pairs[i][pair_hero_a],
 					sh_incompatibility_pairs[i][pair_hero_b],
-					mode,
 					i),
 					true_return_result)
 		

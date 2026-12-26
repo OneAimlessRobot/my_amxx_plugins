@@ -1,5 +1,5 @@
 
-
+new const GRENADE_FIELD_DEBUG = 1
 public sh_grenade_think(id_grenade){
 
 if ( !pev_valid(id_grenade) ) return
@@ -60,6 +60,9 @@ if(AIR_DRAG_FOR_NADES_ENABLED>0){
 
 }
 
+if(grenade_flags_and_fields[id_grenade][was_lancirano]){
+	orient_entity_with_move_vector(id_grenade)
+}
 set_pev(id_grenade, pev_nextthink,get_gametime() + GRENADE_REAL_THINK_TIME)
 return
 
@@ -306,6 +309,8 @@ public sh_effect_field_think(field_ent){
 
 
 		entity_get_vector(field_ent, EV_VEC_origin, origin_field)
+		
+		origin_field[2] -= (FIELD_BBOX_SIZE)
 
 		new bool:result_neutral_fx= gren_effect_neutral(field_ent,the_gren_type,origin_field,false)
 
@@ -326,7 +331,11 @@ public sh_effect_field_think(field_ent){
 												PITCH_NORM)
 			
 		}
-		grenade_apply_radius_effect(field_ent,owner_ent,the_gren_type)
+		grenade_apply_radius_effect(field_ent,
+											owner_ent,
+											the_gren_type,
+											entity_get_int(field_ent, EV_INT_iuser3))
+		
 		if(sh_grenade_structs_arr[the_gren_type][think_callback_id]>=0){
 
 			callfunc_begin_i(sh_grenade_structs_arr[the_gren_type][think_callback_id])
@@ -337,7 +346,7 @@ public sh_effect_field_think(field_ent){
 
 		}
 
-		if(DEBUG){
+		if(GRENADE_FIELD_DEBUG){
 			draw_bbox(field_ent,0)
 		}
 		

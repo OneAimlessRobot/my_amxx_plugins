@@ -698,6 +698,8 @@ launch_pill(id)
 	
 	trail_custom(Ent,color,10,5)
 	
+	orient_entity_with_move_vector(Ent)
+
 
 	entity_set_float( Ent, EV_FL_nextthink, get_gametime( ) + PILL_PHYS_UPDATE_TIME );
 

@@ -247,12 +247,29 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 	entity_set_float(field_ent, EV_FL_max_health, DEFAULT_FIELD_HP+GRENADE_FIELD_HEALTH_BUFF)
 
 	entity_set_float(field_ent, EV_FL_fuser2,  sh_grenade_structs_arr[the_gren_type][field_effect_radius])
+	
+	static Float:bbox_min[3],
+			Float:bbox_max[3]
+	
+	bbox_min[0] = bbox_min[1] = -FIELD_BBOX_SIZE
+	
+	bbox_min[2] = -FIELD_BBOX_SIZE
+	
 
-	entity_set_size(  field_ent, Float:{ -30.0, -30.0, 0.0 }, Float:{ 30.0, 30.0, 60.0 } );
+	bbox_max[0] = bbox_max[1] = FIELD_BBOX_SIZE
 
+	bbox_max[2] = FIELD_BBOX_SIZE
+
+	entity_set_size(  field_ent, bbox_min, bbox_max );
+
+	
+	entity_set_float(field_ent, EV_FL_renderamt, 30.0)
+	
+	
 	//newborn field has size 1!
 	entity_set_int(field_ent,EV_INT_iuser3, 1)
 
+	
 	//newborn field isnt maxxed out
 	entity_set_int(field_ent,EV_INT_iuser4, 0)
 	
@@ -260,7 +277,8 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 	entity_set_int(field_ent,EV_INT_iuser1,the_gren_type)
 
 	entity_set_float(field_ent, EV_FL_fuser1, sh_grenade_structs_arr[the_gren_type][effect_field_duration])
-
+	
+	gren_origin[2] += FIELD_BBOX_SIZE*3.0
 	entity_set_origin(field_ent,gren_origin)
 
 
