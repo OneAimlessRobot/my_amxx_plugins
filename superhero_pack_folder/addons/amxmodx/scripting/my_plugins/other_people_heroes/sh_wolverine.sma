@@ -20,6 +20,7 @@ wolv_knifemult 1.35			//Multiplier for knife damage
 //------- Do not edit below this point ------//
 
 #define I_WANT_QUICK_CHECKS
+#define I_WANT_BASIC_MACROS
 #define I_WANT_CONSTANTS
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "../my_include/superheromod.inc"

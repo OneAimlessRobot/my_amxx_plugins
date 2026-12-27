@@ -1,4 +1,64 @@
 
+stock ham_is_here=0
+stock ham_is_on=0
+stock HamHook:the_damage_ham_hook;
+
+new const DMG_DEBUG = 1
+public grenade_field_got_hurt_sfx(this, idinflictor, idattacker, Float:damage, damagebits){
+	
+	if(!sh_is_active()){
+		return HAM_IGNORED
+	}
+	if(pev_valid(this)<=0){
+		return HAM_IGNORED
+	
+	}
+	
+	if(pev_valid(idattacker)<=0){
+		return HAM_IGNORED
+	
+	}
+	if(!is_user_connected(idattacker)){
+		return HAM_IGNORED
+	
+	}
+	if(pev_valid(idinflictor)<=0){
+		return HAM_IGNORED
+	
+	}
+	if(DMG_DEBUG){
+		
+		server_print("Did we damage a field?^n")
+
+	}
+	if(!entity_is_of_classname(this, EFFECT_FIELD_CLASSNAME)){
+
+		return HAM_IGNORED
+	}
+
+	emit_sound(this,
+				CHAN_WEAPON,
+				GENERIC_PAIN_SOUND,
+				VOL_NORM,
+				ATTN_NORM,
+				0,
+				generate_int(PITCH_LOW,PITCH_HIGH,40))
+
+	static Float:origin[3]
+
+	entity_get_vector(this, EV_VEC_origin,origin)
+	
+
+	if(DMG_DEBUG){
+		
+		server_print("The field with id %d has received %0.7f damage!^n",this ,damage)
+
+	}
+	make_sparks(origin)
+	
+	return HAM_IGNORED;
+}
+
 /*
 
 	we assume field two is already fully initialized!
@@ -216,7 +276,7 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 	static field_ent = -1;
 
 	field_ent = -1
-	field_ent = create_entity("info_target")
+	field_ent = create_entity("func_breakable")
 
 	if(field_ent<=0){
 
@@ -233,7 +293,6 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 
 	entity_set_int(field_ent, EV_INT_solid, SOLID_BBOX)
 
-	entity_set_float(field_ent, EV_FL_takedamage, DAMAGE_YES)
 
 	entity_set_int(field_ent, EV_INT_effects, LAG_MINIMIZE_MODE?0:EF_BRIGHTLIGHT)
 
@@ -278,7 +337,7 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 
 	entity_set_float(field_ent, EV_FL_fuser1, sh_grenade_structs_arr[the_gren_type][effect_field_duration])
 	
-	gren_origin[2] += FIELD_BBOX_SIZE*3.0
+	gren_origin[2] += FIELD_BBOX_SIZE*1.0
 	entity_set_origin(field_ent,gren_origin)
 
 
@@ -297,6 +356,24 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 		callfunc_end()
 
 	}
+
+	if(!ham_is_here){
+		the_damage_ham_hook=RegisterHam(Ham_TakeDamage,"func_breakable","grenade_field_got_hurt_sfx",_,true)
+		ham_is_here=1;
+	}
+	if(!ham_is_on){
+		EnableHamForward(the_damage_ham_hook)
+		ham_is_on=1;
+	}
+
+	entity_set_float(field_ent, EV_FL_takedamage, DAMAGE_YES)
+
+	static material[128]
+	
+	num_to_str(MAT_METAL,material,charsmax(material))
+	DispatchKeyValue( field_ent, "material", material );
+
+	
 
 	entity_set_float(field_ent, EV_FL_nextthink, get_gametime() + sh_grenade_structs_arr[the_gren_type][effect_field_think_period])
 	

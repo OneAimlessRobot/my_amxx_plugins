@@ -2,6 +2,9 @@
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_PDATA_ALIASES
+#define I_WANT_MISC_FUNCS
+#define I_WANT_MATH_FUNCS
+#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 
@@ -15,7 +18,7 @@
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
 
-
+new const ENDPOS_DEBUG = 0
 public plugin_init(){
 
 
@@ -38,19 +41,38 @@ public plugin_natives(){
 
 }
 public bool:_generic_weapon_tracer_logic(iPlugins, iParams){
-	new Attacker = get_param(1),
-		bool:custom_boolean = bool:get_param(2),
-		weapon_id = get_param(3),
-		hero_id = get_param(4)
 
-	static sh_custom_color:color_vector_indices[3],
-			shoot_sound_sample[128]
+	static Attacker,
+		bool:custom_boolean,
+		weapon_id,
+		hero_id,
+		Float:endVec[3],
+		weapon_tracer_fx_flags:the_bitsum_flags,
+		sh_custom_color:color_vector_indices[3],
+		shoot_sound_sample[128]
 
-	get_array(5,color_vector_indices, sizeof( color_vector_indices))
+	Attacker = get_param(1)
+	
+	get_array_f(2,endVec,sizeof endVec)
 
-	new weapon_tracer_fx_flags:the_bitsum_flags = weapon_tracer_fx_flags:get_param(6)
 
-	get_string(7,shoot_sound_sample, charsmax(shoot_sound_sample))
+	if(ENDPOS_DEBUG){
+
+		server_print("End pos:^n")
+		print_vector(endVec)
+	}
+
+	
+	custom_boolean = bool:get_param(3)
+	weapon_id = get_param(4)
+	hero_id = get_param(5)
+
+
+	get_array(6,color_vector_indices, sizeof( color_vector_indices))
+
+	the_bitsum_flags = weapon_tracer_fx_flags:get_param(7)
+
+	get_string(8,shoot_sound_sample, charsmax(shoot_sound_sample))
 
 	if(!is_user_alive(Attacker)){
 		return false
@@ -92,23 +114,36 @@ public bool:_generic_weapon_tracer_logic(iPlugins, iParams){
 
 		return false
 	}
-	static Float:fvec1[3], Float:fvec2[3],vec1[3],vec2[3]
+	static Float:fvec1[3]
 	if(the_bitsum_flags<=tracer_sfx_show_nothing){
 
 		return false
 	}
 	if(the_bitsum_flags & tracer_sfx_show_laser_line){
-		get_user_origin(Attacker, vec1, 1) // origin; your camera point.
-		get_user_origin(Attacker, vec2, 3) // termina; where your bullet goes (4 is cs-only)
-		IVecFVec(vec1,fvec1)
-		IVecFVec(vec2,fvec2)
-		laser_line(Attacker,fvec1, fvec2,true,color_vector_indices,false,false,
+		
+		my_get_head_pos(Attacker,fvec1)
+
+		if(ENDPOS_DEBUG){
+
+			server_print("Head pos:^n")
+			print_vector(fvec1)
+
+			static Float:demovec[3]
+
+			sub_3d_vectors(endVec,fvec1,demovec)
+
+			server_print("Direction vector:^n")
+			print_vector(demovec)
+		}
+		
+		laser_line(Attacker,fvec1, endVec,true,color_vector_indices,false,true,
 					bool:(the_bitsum_flags & tracer_sfx_show_play_shoot_sound),
 					shoot_sound_sample)
 	}
 
 	if(the_bitsum_flags & tracer_sfx_show_glow_aura){
-		aura(Attacker,LineColors[((cs_get_user_team(Attacker)==CS_TEAM_CT)?color_vector_indices[1]:color_vector_indices[0])])
+		//Index 1 for ct, index 0 for t. result of comparison gives index
+		aura(Attacker,LineColors[color_vector_indices[(cs_get_user_team(Attacker)==CS_TEAM_CT)]])
 	}
 	return true
 

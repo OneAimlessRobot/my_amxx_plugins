@@ -287,7 +287,7 @@ public laserEffects(id, aimvec[3])
 
 	//BEAMENTPOINTS
 	message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
-	write_byte (0)			//TE_BEAMENTPOINTS
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS
 	write_coord(origin[0])
 	write_coord(origin[1])
 	write_coord(origin[2])
@@ -309,7 +309,7 @@ public laserEffects(id, aimvec[3])
 
 	//BEAMENTPOINTS
 	message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
-	write_byte (0)			//TE_BEAMENTPOINTS
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS
 	write_coord(origin[0])
 	write_coord(origin[1])
 	write_coord(origin[2])

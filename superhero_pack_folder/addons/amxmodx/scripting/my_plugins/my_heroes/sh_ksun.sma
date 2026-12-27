@@ -64,7 +64,7 @@ public plugin_init()
 	sh_register_hero_healthcap(gHeroID, 210.0)
 
 
-	sh_register_superheromod_weapon_model(gHeroID,KSUN_WEAPON_ID,KSUN_WPN_MODEL_V,KSUN_WPN_MODEL_P)
+	sh_register_superheromod_weapon_model(gHeroID,KSUN_WEAPON_ID,KSUN_WPN_MODEL_V,KSUN_WPN_MODEL_P,"weapons/r5rifle-1.wav")
 
 
 
@@ -127,7 +127,8 @@ stock covert_spike_damage(id, &bool:spored_someone = false){
 		static Float:ksun_health
 		
 		ksun_health = entity_get_float(id,EV_FL_health)
-		new max_hp_to_check = sh_get_max_hp(id)
+		static max_hp_to_check;
+		max_hp_to_check = sh_get_max_hp(id)
 
 		if(sh_get_player_has_hero_prop(id,SH_HEALTH_CAP_HERO)&&
 						floatround(ksun_health)>=(max_hp_to_check)){
@@ -136,7 +137,8 @@ stock covert_spike_damage(id, &bool:spored_someone = false){
 		
 		}
 			
-		new Float:times_spiked_by_me=float(g_times_player_spiked_by_player[payer][id])
+		static Float:times_spiked_by_me;
+		times_spiked_by_me = float(g_times_player_spiked_by_player[payer][id])
 		if((times_spiked_by_me>0.0)){
 			spored_someone= true
 			static Float:dmg_to_drain,
@@ -148,7 +150,8 @@ stock covert_spike_damage(id, &bool:spored_someone = false){
 			tg_health=entity_get_float(payer,EV_FL_health)
 			remaining = floatmul(tg_health, floatpower(1.0 - tmp_it_pct, times_spiked_by_me))
 			dmg_to_drain = tg_health - remaining
-			new actual_dmg_done = 0
+			static actual_dmg_done;
+			actual_dmg_done = 0
 			spored_someone = ksun_heal(id,dmg_to_drain, actual_dmg_done)
 
 			if(spored_someone){
@@ -163,7 +166,8 @@ stock covert_spike_damage(id, &bool:spored_someone = false){
 
 stock overt_spike_damage(attacker,&Float:damage,is_in_ham_hook=1, &bool:spored_someone = false){
 	
-	new CsTeams:att_team=cs_get_user_team(attacker)
+	static CsTeams:att_team;
+	att_team = cs_get_user_team(attacker)
 	
 	static the_players[SH_MAXSLOTS], pnum, collector		
 	get_players(the_players, pnum, "ah")
@@ -180,19 +184,28 @@ stock overt_spike_damage(attacker,&Float:damage,is_in_ham_hook=1, &bool:spored_s
 			continue
 		}
 		
-		new CsTeams:collector_team=cs_get_user_team(collector)
+		static CsTeams:collector_team;
+		collector_team = cs_get_user_team(collector)
 		if(att_team==collector_team){
 			
 			continue
 		}
-		new times_spiked_by_them=g_times_player_spiked_player[collector][attacker]
+		static times_spiked_by_them;
+		times_spiked_by_them = g_times_player_spiked_player[collector][attacker]
 		if((times_spiked_by_them>0)){
-			new Float: pctDmgLost=cvar_val(float,pcvar_ksun_dmg_paycut)*float(times_spiked_by_them)
-			new Float: dmgSnatched=1.0+(damage*pctDmgLost)
-			new actual_dmg_done = 0
+			static Float:pctDmgLost,
+					Float:dmgSnatched,
+					Float:newDamage,
+					actual_dmg_done
+			
+			pctDmgLost=cvar_val(float,pcvar_ksun_dmg_paycut)*float(times_spiked_by_them)
+			dmgSnatched=1.0+(damage*pctDmgLost)
+			actual_dmg_done = 0
 			spored_someone = ksun_heal(collector,dmgSnatched, actual_dmg_done)
-			new Float:newDamage=damage- actual_dmg_done
+			newDamage= damage - actual_dmg_done
+
 			if(is_in_ham_hook){
+			
 				SetHamParamFloat(4, newDamage);
 			}
 			else{
@@ -215,14 +228,22 @@ public ksun_damage_debt(id, idinflictor, attacker, Float:damage, damagebits)
 
 	}
 
-	new bool:spored_someone_covert = false,
-		bool:spored_someone_overt = false,
-		bool:vic_has_hero = sh_get_user_has_hero(id,gHeroID),
-		bool:att_has_hero = sh_get_user_has_hero(attacker,gHeroID),
-		bool:vic_is_in_ultimate = sh_get_id_bit(id, SH_KSUN_IN_ULTIMATE),
-		bool:att_is_in_ultimate = sh_get_id_bit(attacker, SH_KSUN_IN_ULTIMATE)
+	static bool:spored_someone_covert,
+		bool:spored_someone_overt,
+		bool:vic_has_hero,
+		bool:att_has_hero,
+		bool:vic_is_in_ultimate,
+		bool:att_is_in_ultimate;
 
-	new weapon=get_user_weapon(attacker)
+	spored_someone_covert = false
+	spored_someone_overt = false
+	vic_has_hero = sh_get_user_has_hero(id,gHeroID)
+	att_has_hero = sh_get_user_has_hero(attacker,gHeroID)
+	vic_is_in_ultimate = sh_get_id_bit(id, SH_KSUN_IN_ULTIMATE)
+	att_is_in_ultimate = sh_get_id_bit(attacker, SH_KSUN_IN_ULTIMATE)
+
+	static weapon;
+	weapon = get_user_weapon(attacker)
 	
 	if (idinflictor != attacker)
 	{
@@ -250,8 +271,12 @@ public ksun_damage_debt(id, idinflictor, attacker, Float:damage, damagebits)
 			if(sh_get_id_bit(id, SH_IS_SLEEPING) && !att_is_in_ultimate){
 			
 				ksun_heal(attacker,damage)
-				new CsTeams:payer_team=cs_get_user_team(id)
-				new CsTeams:att_team=cs_get_user_team(attacker)
+				static CsTeams:payer_team,
+						CsTeams:att_team
+				payer_team = cs_get_user_team(id)
+
+				att_team = cs_get_user_team(attacker)
+				
 				if(att_team!=payer_team){
 
 					ksun_inc_player_supply_points(attacker,floatround(damage*0.5))
@@ -544,6 +569,45 @@ public sh_client_death(id, killer){
 	}
 	
 }
+
+
+public sh_extra_damage_fwd_post(victim,
+								attacker,
+								damage,
+								my_hitpoint_enum:bodypart,
+								sh_damage_mode:dmgMode,
+								sh_extra_damage_flags:sh_extra_dmg_flags,
+								const Float:dmgOrigin[3],
+								Float:punch_angle_multiplier,
+								dmg_type,
+								const sh_thrash_brat_dmg_type:new_dmg_type,
+								const custom_weapon_id){
+
+
+
+	static bool:spored_someone_covert= false,
+		bool:victim_has_hero;
+
+
+	
+	spored_someone_covert = false
+	victim_has_hero = sh_get_user_has_hero(victim,gHeroID)
+		
+	if(victim_has_hero&&COVERT_ABUSE_ENABLED){
+
+	
+		covert_spike_damage(victim,spored_someone_covert)
+
+	}
+
+
+	if(spored_someone_covert){
+
+		emit_sound(victim, CHAN_STATIC, SPORE_HEAL_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+	}
+	
+
+}
 public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 							&attacker,
 							&damage,
@@ -555,6 +619,11 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 							&dmg_type,
 							const sh_thrash_brat_dmg_type:new_dmg_type,const custom_weapon_id,
 							&bool:values_should_change){
+	
+	static bool:spored_someone_overt= false
+		
+	spored_someone_overt = false
+
 	if(damage <= 0){
             
 		return DMG_FWD_PASS
@@ -565,7 +634,6 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 	
 		return DMG_FWD_PASS
 	}
-
 
 	if(sh_get_user_has_hero(victim,gHeroID)&&sh_get_id_bit(victim, SH_KSUN_IN_ULTIMATE)&&CUSTOM_DMG_TYPE_IS_SPECIAL(new_dmg_type)){
 
@@ -578,23 +646,8 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 
 	}
 	
-
-	static bool:spored_someone_covert= false,
-		bool:spored_someone_overt= false,
-		bool:victim_has_hero;
-	
-	spored_someone_covert = false
-	spored_someone_overt = false
-	victim_has_hero = sh_get_user_has_hero(victim,gHeroID)
-		
 	static dmg_fwd_ret_id:return_result;
 	return_result = DMG_FWD_PASS
-	if(victim_has_hero&&COVERT_ABUSE_ENABLED){
-
-	
-		covert_spike_damage(victim,spored_someone_covert)
-
-	}
 
 	if((victim!=attacker)&&OVERT_ABUSE_ENABLED){
 		static Float:flDamage;
@@ -605,7 +658,7 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 	}
 	
 
-	if(spored_someone_overt||spored_someone_covert){
+	if(spored_someone_overt){
 
 		emit_sound(victim, CHAN_STATIC, SPORE_HEAL_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	}

@@ -264,7 +264,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )     		//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+60)    //X
 	write_coord(origin[1])	//Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -286,7 +286,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )     		//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+10)    //X
 	write_coord(origin[1]+60)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -308,7 +308,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )     		//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-50)    //X
 	write_coord(origin[1]+40)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -330,7 +330,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-50)    //X
 	write_coord(origin[1]-40)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -352,7 +352,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+10)    //X
 	write_coord(origin[1]-60)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -382,7 +382,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+40)    //X
 	write_coord(origin[1]-30)    //Z - TO
 	write_coord(origin[2]-50)    //Y
@@ -404,7 +404,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-10)    //X
 	write_coord(origin[1]-50)    //Z - TO
 	write_coord(origin[2]-50)    //Y
@@ -426,7 +426,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-50)    //X
 	write_coord(origin[1])	//Z - TO
 	write_coord(origin[2]-50)    //Y
@@ -448,7 +448,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-10)    //X
 	write_coord(origin[1]+50)    //Z - TO
 	write_coord(origin[2]-50)    //Y
@@ -470,7 +470,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+40)    //X
 	write_coord(origin[1]+30)    //Z - TO
 	write_coord(origin[2]-50)    //Y
@@ -500,7 +500,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+60)    //X
 	write_coord(origin[1])	//Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -522,7 +522,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+60)    //X
 	write_coord(origin[1])	//Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -544,7 +544,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+10)    //X
 	write_coord(origin[1]+60)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -566,7 +566,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+10)    //X
 	write_coord(origin[1]+60)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -588,7 +588,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-50)    //X
 	write_coord(origin[1]+40)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -610,7 +610,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-50)    //X
 	write_coord(origin[1]+40)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -632,7 +632,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-50)    //X
 	write_coord(origin[1]-40)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -654,7 +654,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-50)    //X
 	write_coord(origin[1]-40)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -676,7 +676,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+10)    //X
 	write_coord(origin[1]-60)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -698,7 +698,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+10)    //X
 	write_coord(origin[1]-60)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -728,7 +728,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+60)    //X
 	write_coord(origin[1])	//Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -750,7 +750,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+10)    //X
 	write_coord(origin[1]+60)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -772,7 +772,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-50)    //X
 	write_coord(origin[1]+40)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -794,7 +794,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-50)    //X
 	write_coord(origin[1]-40)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -816,7 +816,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+10)    //X
 	write_coord(origin[1]-60)    //Z - TO
 	write_coord(origin[2]+30)    //Y
@@ -846,7 +846,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+40)    //X
 	write_coord(origin[1]+30)    //Z - TO
 	write_coord(origin[2]-50)    //Y
@@ -868,7 +868,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]+40)    //X
 	write_coord(origin[1]-30)    //Z - TO
 	write_coord(origin[2]-50)    //Y
@@ -890,7 +890,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-10)    //X
 	write_coord(origin[1]-50)    //Z - TO
 	write_coord(origin[2]-50)    //Y
@@ -912,7 +912,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-10)    //X
 	write_coord(origin[1]+50)    //Z - TO
 	write_coord(origin[2]-50)    //Y
@@ -934,7 +934,7 @@ public DanimothStasisField(target)
 	
 	//BEAMENTPOINTS
 	message_begin( MSG_BROADCAST,SVC_TEMPENTITY)
-	write_byte ( 0 )    	 	//TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord(origin[0]-50)    //X
 	write_coord(origin[1])	//Z - TO
 	write_coord(origin[2]-50)    //Y

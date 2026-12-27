@@ -182,12 +182,13 @@ bool:grenade_type_should_spawn_field(sh_grenade_type:the_gren_type){
 public plugin_precache()
 {
 
-engfunc(EngFunc_PrecacheSound,"ambience/particle_suck2.wav")
+engfunc(EngFunc_PrecacheSound, "ambience/particle_suck2.wav")
 
 engfunc(EngFunc_PrecacheSound, CUSTOM_GRENADE_BOUNCE_SOUND)
 
 engfunc(EngFunc_PrecacheSound, FIELD_JOIN_SFX)
 
+engfunc(EngFunc_PrecacheSound, GENERIC_PAIN_SOUND)
 
 
 engfunc(EngFunc_PrecacheSound, THROWABLE_LAUNCH_SFX)

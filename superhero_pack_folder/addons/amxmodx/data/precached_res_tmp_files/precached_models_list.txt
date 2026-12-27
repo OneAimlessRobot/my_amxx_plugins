@@ -190,7 +190,6 @@ models/shmod/supernoodle/hrifle/v_mosin.mdl
 models/shmod/supernoodle/hrifle/p_mosin.mdl
 models/shmod/supernoodle/hrifle/w_mosin.mdl
 models/shmod/supernoodle/arifle/v_arifle.mdl
-models/shmod/supernoodle/arifle/p_arifle.mdl
 models/shmod/supernoodle/arifle/w_arifle.mdl
 sprites/muzzleflash7.spr
 models/shmod/graciete/qbarrel/v_qbarrel.mdl
@@ -264,6 +263,7 @@ sprites/b-tele1.spr
 sprites/c-tele1.spr
 sprites/ledglow.spr
 models/player.mdl
+models/player/vip/vip.mdl
 models/w_c4.mdl
 models/w_flashbang.mdl
 models/w_hegrenade.mdl
@@ -275,7 +275,6 @@ sprites/wall_puff2.spr
 sprites/wall_puff3.spr
 sprites/black_smoke1.spr
 sprites/black_smoke2.spr
-sprites/black_smoke3.spr
 sprites/black_smoke4.spr
 sprites/gas_puff_01.spr
 sprites/fast_wallpuff1.spr
@@ -286,6 +285,7 @@ sprites/rifle_smoke2.spr
 sprites/rifle_smoke3.spr
 models/hgibs.mdl
 models/agibs.mdl
+models/woodgibs.mdl
 models/w_squeak.mdl
 models/shmod/ksun/ksun_rifle/v_r5rifle.mdl
 models/shmod/ksun/ksun_rifle/p_r5rifle.mdl
@@ -335,7 +335,6 @@ models/player/ester/ester.mdl
 models/player/thrash/thrash.mdl
 models/player/jaqueo/jaqueo.mdl
 models/player/haloune/haloune.mdl
-models/player/graciete/graciete.mdl
 models/player/L96/L96.mdl
 models/player/swat/swat.mdl
 models/player/sh_darkpredator/sh_darkpredator.mdl

@@ -598,10 +598,9 @@ public fw_TraceAttack_World(Victim, Attacker, Float:Damage, Float:Direction[3], 
 
 	weapon_gating_macro_code_snippet(Attacker,CSW_ETHEREAL,return,HAM_IGNORED)
 
-	static Float:flEnd[3], Float:vecPlane[3]
+	static Float:flEnd[3]
 		
-	get_tr2(Ptr, TR_vecEndPos, flEnd)
-	get_tr2(Ptr, TR_vecPlaneNormal, vecPlane)		
+	get_tr2(Ptr, TR_vecEndPos, flEnd)	
 		
 	if(is_entity_brush(Victim)){
 		make_bullet(Attacker, flEnd,float(ETHEREAL_DAMAGE))

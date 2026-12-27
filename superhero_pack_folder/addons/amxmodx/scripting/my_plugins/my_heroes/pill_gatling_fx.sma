@@ -416,8 +416,12 @@ public make_tracer(Victim, Attacker, Float:Damage, Float:Direction[3], Ptr, Dama
 	}
 	static fx_id:fx_num_of_owner;
 	fx_num_of_owner = fx_id:(sh_get_id_custom_weapon_ammo_ammount(Attacker, SH_YAKUI_PILLGATLING_FX_NUM));
+	
+	static Float:flEnd[3]
+		
+	get_tr2(Ptr, TR_vecEndPos, flEnd)	
 
-	generic_weapon_tracer_logic(Attacker,((fx_num_of_owner==POISON)||(fx_num_of_owner==COCAINE)),
+	generic_weapon_tracer_logic(Attacker,flEnd,((fx_num_of_owner==POISON)||(fx_num_of_owner==COCAINE)),
 				-1,
 				-1,
 				(fx_num_of_owner==POISON)?

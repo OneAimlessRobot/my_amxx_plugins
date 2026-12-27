@@ -303,10 +303,9 @@ public fw_TraceAttack(Ent, Attacker, Float:Damage, Float:Dir[3], ptr, DamageType
 	if(get_user_weapon(Attacker) != _:CSW_QUADBARREL || !sh_get_id_custom_weapon_bit(Attacker, SH_QUAD_BARREL_SHOTGUN))
 		return HAM_IGNORED
 		
-	static Float:flEnd[3], Float:vecPlane[3]
+	static Float:flEnd[3]
 
-	get_tr2(ptr, TR_vecEndPos, flEnd)
-	get_tr2(ptr, TR_vecPlaneNormal, vecPlane)		
+	get_tr2(ptr, TR_vecEndPos, flEnd)	
 	
 
 	if(is_entity_brush(Ent)){

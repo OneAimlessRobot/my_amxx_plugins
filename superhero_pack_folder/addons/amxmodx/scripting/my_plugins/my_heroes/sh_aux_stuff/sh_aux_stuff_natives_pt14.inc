@@ -20,9 +20,10 @@ enum weapon_tracer_fx_flags (<<= 1){
 
 native bool:generic_weapon_tracer_logic(
 								Attacker,
+								Float:endOrigin[3],
 								bool:custom_boolean=true,
 								weapon_id=-1,
 								hero_id=-1,
 								sh_custom_color:color_vector_indices[3]={CUSTOM,CUSTOM,CUSTOM},
 								weapon_tracer_fx_flags:weapon_tracer_fx_flags = tracer_sfx_show_laser_line,
-      					const default_sound_sample[128]=LASER_LINE_DEFAULT_SOUND);
+      							const default_sound_sample[128]=LASER_LINE_DEFAULT_SOUND);

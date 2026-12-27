@@ -1004,7 +1004,11 @@ public sh_round_end(){
 
 public grief_drive_fire_Weapon(Victim, Attacker, Float:Damage, Float:Direction[3], Ptr, DamageBits)
 {
-	generic_weapon_tracer_logic(Attacker,bool:Get_BitVar(gSuperAngryMask,Attacker),_,gHeroID,sh_custom_color:{RED,RED,RED})
+	static Float:flEnd[3]
+		
+	get_tr2(Ptr, TR_vecEndPos, flEnd)	
+
+	generic_weapon_tracer_logic(Attacker,flEnd,bool:Get_BitVar(gSuperAngryMask,Attacker),_,gHeroID,sh_custom_color:{RED,RED,RED})
 
 }
 

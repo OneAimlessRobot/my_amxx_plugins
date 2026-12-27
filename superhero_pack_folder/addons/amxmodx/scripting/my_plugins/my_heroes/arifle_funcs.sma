@@ -27,7 +27,6 @@
 #define ARIFLE_OLDMODEL "models/w_m249.mdl"
 
 #define ARIFLE_V_MODEL "models/shmod/supernoodle/arifle/v_arifle.mdl"
-#define ARIFLE_P_MODEL "models/shmod/supernoodle/arifle/p_arifle.mdl"
 #define ARIFLE_W_MODEL "models/shmod/supernoodle/arifle/w_arifle.mdl"
 
 #define MUZZLE_FLASH "sprites/muzzleflash7.spr"
@@ -99,7 +98,6 @@ public plugin_natives(){
 public plugin_precache()
 {
 	engfunc(EngFunc_PrecacheModel, ARIFLE_V_MODEL)
-	engfunc(EngFunc_PrecacheModel, ARIFLE_P_MODEL)
 	engfunc(EngFunc_PrecacheModel, ARIFLE_W_MODEL)
 	
 
@@ -345,7 +343,6 @@ public fw_Item_Deploy_Post(Ent)
 	
 	
 	set_pev(Id, pev_viewmodel2, ARIFLE_V_MODEL)
-	set_pev(Id, pev_weaponmodel2, ARIFLE_P_MODEL)
 	
 	native_playanim(Id, anim_draw)
 }
@@ -504,10 +501,9 @@ public fw_TraceAttack_World(Victim, Attacker, Float:Damage, Float:Direction[3], 
 
 	weapon_gating_macro_code_snippet(Attacker,CSW_ARIFLE,return,HAM_IGNORED)
 	
-	static Float:flEnd[3], Float:vecPlane[3]
+	static Float:flEnd[3]
 		
-	get_tr2(Ptr, TR_vecEndPos, flEnd)
-	get_tr2(Ptr, TR_vecPlaneNormal, vecPlane)		
+	get_tr2(Ptr, TR_vecEndPos, flEnd)	
 	
 	
 	if(is_entity_brush(Victim)){

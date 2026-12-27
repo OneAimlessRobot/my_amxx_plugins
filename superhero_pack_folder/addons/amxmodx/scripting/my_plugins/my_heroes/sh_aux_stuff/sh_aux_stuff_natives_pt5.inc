@@ -21,6 +21,8 @@ native sh_register_superheromod_weapon_model(gHeroID,
                                               wpn_id,
                                               const filename_v_model[STRING_SIZE]="",
                                               const filename_p_model[STRING_SIZE]="",
+                                              const filename_shooting_sound[STRING_SIZE]="",
+                                              const filename_shooting_sound_silenced[STRING_SIZE]="",
                                               bool:ignore_v_model_if_empty=true,
                                               bool:ignore_p_model_if_empty=true)
 

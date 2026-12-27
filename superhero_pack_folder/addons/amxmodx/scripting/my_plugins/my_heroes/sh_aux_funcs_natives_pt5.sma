@@ -1,9 +1,13 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS_2
+#define I_WANT_MISC_FUNCS_4
 #define I_WANT_MISC_FUNCS
 #define I_WANT_QUICK_CHECKS
+#define I_WANT_PDATA_ALIASES
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_BASIC_MACROS
+#define I_WANT_ENTITY_VECTORS
+#define I_WANT_XS_FUNCS
 #include <amxmisc>
 #include <newmenus>
 #include "../my_include/superheromod.inc"
@@ -17,6 +21,7 @@
 #define GLOBAL_GLOW_TASK_LOOP_PERIOD 1.0
 #include "../my_include/my_author_header.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
 
 
@@ -44,7 +49,6 @@
 
 new GLOW_TASKID
 
-
 enum player_model_array_struct{
 
 	player_model_hero_id,
@@ -62,6 +66,7 @@ new curr_num_models_logged=0
 new gPlayersCurrHeroModelID[SH_MAXSLOTS+1]={-1, ...}
 new sh_array_of_player_model_structs[SH_MAX_PLAYER_MODELS+1][player_model_array_struct]
 
+
 new invert_glow_model_colors_mask = 0
 
 enum wpn_model_array_struct{
@@ -69,8 +74,12 @@ enum wpn_model_array_struct{
 	wpn_model_hero_id,
 	wpn_model_v_model_string[STRING_SIZE],
 	wpn_model_p_model_string[STRING_SIZE],
+	wpn_model_shooting_sound[STRING_SIZE],
+	wpn_model_shooting_sound_silenced[STRING_SIZE],
 	strlen_wpn_model_v_model_string,
 	strlen_wpn_model_p_model_string,
+	strlen_wpn_model_shooting_sound_string,
+	strlen_wpn_model_shooting_sound_silenced_string,
 	bool:ignore_v_model_if_empty,
 	bool:ignore_p_model_if_empty
 
@@ -88,6 +97,10 @@ second macro param: in-weapon model id
 #define strlen_of_v_model(%1,%2) (sh_array_of_wpn_model_structs[%1][%2][strlen_wpn_model_v_model_string])
 
 #define strlen_of_p_model(%1,%2) (sh_array_of_wpn_model_structs[%1][%2][strlen_wpn_model_p_model_string])
+
+#define strlen_of_shooting_sound(%1,%2) (sh_array_of_wpn_model_structs[%1][%2][strlen_wpn_model_shooting_sound_string])
+
+#define strlen_of_silenced_shooting_sound(%1,%2) (sh_array_of_wpn_model_structs[%1][%2][strlen_wpn_model_shooting_sound_silenced_string])
 
 new curr_num_models_logged_on_wpn[CSW_LAST_WEAPON+1] = {0, ...}
 new gPlayersCurrHeroWpnModelID[SH_MAXSLOTS+1][CSW_LAST_WEAPON+1]
@@ -110,7 +123,11 @@ new gGunsEventIdsBitSum
 
 stock const PRECACHE_EVENTS_DEBUG = 0
 
+stock const PRECACHE_ASSETS_DEBUG = 0
+
 stock const DEFAULT_WPN_MODELS_DEBUG = 0
+
+stock const SOUND_DEBUG = 0
 
 
 public plugin_init(){
@@ -140,25 +157,58 @@ public plugin_init(){
 	
 }
 
+
+
 public fw_PlaybackEvent(flags, invoker, eventid, Float:delay, Float:origin[3], Float:angles[3], Float:fparam1, Float:fparam2, iParam1, iParam2, bParam1, bParam2)
 {
 	if (!is_user_connected(invoker))
 		return FMRES_IGNORED
 
 	
-	static wpn_id;
+	static wpn_id,
+			model_id,
+			wpn_ent
 
-	wpn_id = get_user_weapon(invoker)
+	wpn_id = experimental_get_user_weapon_id_with_ent(invoker,wpn_ent);
 
-	if(gPlayersCurrHeroWpnModelID[invoker][wpn_id]< 0){
+	model_id = gPlayersCurrHeroWpnModelID[invoker][wpn_id]
+	if(model_id < 0){
 		return FMRES_IGNORED
+	}
+	static is_silenced;
+	is_silenced = cs_get_weapon_silen(wpn_ent)
+	
+
+	if(is_silenced&&(strlen_of_silenced_shooting_sound(wpn_id,model_id)<=0)){
+
+		return FMRES_IGNORED
+
+	}
+	if(!is_silenced&&(strlen_of_shooting_sound(wpn_id,model_id)<=0)){
+
+		return FMRES_IGNORED
+
 	}
 	if(!Get_BitVar(gGunsEventIdsBitSum,eventid)){
 		return FMRES_IGNORED
 	}
 	
-	engfunc(EngFunc_PlaybackEvent, flags | FEV_SERVER, invoker, eventid, delay, origin, angles, fparam1, fparam2, iParam1, iParam2, bParam1, bParam2)
 		
+	engfunc(EngFunc_PlaybackEvent, flags | FEV_HOSTONLY, invoker, eventid, delay, origin, angles, fparam1, fparam2, iParam1, iParam2, bParam1, bParam2)
+
+	static wpn_model_array_struct:the_const_to_use;
+
+	the_const_to_use = is_silenced?wpn_model_shooting_sound_silenced:wpn_model_shooting_sound
+
+	emit_sound(invoker,
+					CHAN_WEAPON,
+					sh_array_of_wpn_model_structs[wpn_id][model_id][the_const_to_use]
+					,VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+	
+	if(SOUND_DEBUG){
+
+		server_print("We played a custom weapon model sound!^nThe file name is: %s^n", sh_array_of_wpn_model_structs[wpn_id][model_id][wpn_model_shooting_sound])
+	}
 
 	
 	return FMRES_SUPERCEDE
@@ -214,6 +264,7 @@ public fw_PrecacheEvent_Post(type, const name[])
 
 public plugin_precache(){
 
+	
 
 
 	for(new i = 1; i<_:my_weapon_ids;i++){
@@ -974,33 +1025,50 @@ public _sh_register_superheromod_weapon_model(iPlugins, iParams){
 
 	sh_array_of_wpn_model_structs[wpn_id][result][strlen_wpn_model_p_model_string] = 0
 	
-	sh_array_of_wpn_model_structs[wpn_id][result][ignore_v_model_if_empty]=bool:get_param(5)
-	sh_array_of_wpn_model_structs[wpn_id][result][ignore_p_model_if_empty]=bool:get_param(6)
+
+	sh_array_of_wpn_model_structs[wpn_id][result][strlen_wpn_model_shooting_sound_string] = 0
+
+	sh_array_of_wpn_model_structs[wpn_id][result][strlen_wpn_model_shooting_sound_silenced_string] = 0
+	
+	sh_array_of_wpn_model_structs[wpn_id][result][ignore_v_model_if_empty]=bool:get_param(7)
+	sh_array_of_wpn_model_structs[wpn_id][result][ignore_p_model_if_empty]=bool:get_param(8)
 	
 	sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_hero_id]=hero_id
 	get_string(3,sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_v_model_string],STRING_SIZE-1)
 
 	sh_array_of_wpn_model_structs[wpn_id][result][strlen_wpn_model_v_model_string] = strlen(sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_v_model_string])
 
+	static wpn_name[50]
+
+	if(PRECACHE_ASSETS_DEBUG){
+
+		wlt_get_def_name(any:wpn_id,wpn_name,charsmax(wpn_name))
+	}
+
 	if(strlen_of_v_model(wpn_id,result)<=0){
 
-		/*
-		server_print("Warning: weapon model number %d from weapon %s (weapon id = %d):^nLoad attempted with empty filename on v model!^nFirst person model must be present in server!^nFirst person model will not be present...^n",
-					result,
-					wpn_name,
-					wpn_id,
-					sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_v_model_string])
-		*/
+		if(PRECACHE_ASSETS_DEBUG){
+			
+			
+			server_print("Warning: weapon model number %d from weapon %s (weapon id = %d):^nLoad attempted with empty filename on v model!^nFirst person model must be present in server!^nFirst person model will not be present...^n",
+						result,
+						wpn_name,
+						wpn_id,
+						sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_v_model_string])
+		}
 	}
 	else{
 		
-		/*
-		server_print("Note: Weapon first person model load attempted: %s^nWeapon model number %d from weapon %s (weapon id = %d):^nLoaded!",
+	
+		if(PRECACHE_ASSETS_DEBUG){
+		
+			server_print("Note: Weapon first person model load attempted: %s^nWeapon model number %d from weapon %s (weapon id = %d):^nLoaded!",
 					sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_v_model_string],
 					result,
 					wpn_name,
 					wpn_id)
-		*/
+		
+		}
 		engfunc(EngFunc_PrecacheModel,sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_v_model_string])
 	
 	}
@@ -1013,25 +1081,94 @@ public _sh_register_superheromod_weapon_model(iPlugins, iParams){
 
 	if(strlen_of_p_model(wpn_id,result)<=0){
 
-		/*
-		server_print("Warning: weapon model number %d from weapon %s (weapon id = %d):^nLoad attempted with empty filename on p model!!^nWorld model will not be present...^n",
+
+		if(PRECACHE_ASSETS_DEBUG){
+			
+			server_print("Warning: weapon model number %d from weapon %s (weapon id = %d):^nLoad attempted with empty filename on p model!!^nWorld model will not be present...^n",
 					result,
 					wpn_name,
 					wpn_id,
 					sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_p_model_string])
-		*/
+		}
 	}
 	else{
-		/*
-		server_print("Note: Weapon world model load attempted: %s^nWeapon model number %d from weapon %s (weapon id = %d):^nLoaded!",
+	
+		if(PRECACHE_ASSETS_DEBUG){
+			
+			server_print("Note: Weapon world model load attempted: %s^nWeapon model number %d from weapon %s (weapon id = %d):^nLoaded!",
 					sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_p_model_string],
 					result,
 					wpn_name,
 					wpn_id)
-		*/
+		}
 		engfunc(EngFunc_PrecacheModel,sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_p_model_string])
 		
 	}
+
+	get_string(5,sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_shooting_sound],STRING_SIZE-1)
+	
+	sh_array_of_wpn_model_structs[wpn_id][result][strlen_wpn_model_shooting_sound_string] = strlen(sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_shooting_sound])
+
+
+	if(strlen_of_shooting_sound(wpn_id,result)<=0){
+
+
+		if(PRECACHE_ASSETS_DEBUG){
+			
+			server_print("Warning: weapon model number %d from weapon %s (weapon id = %d):^nLoad attempted with empty filename on shooting sound!!^nShooting sound wont be present...^n",
+				result,
+					wpn_name,
+					wpn_id,
+					sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_shooting_sound])
+		
+		}
+	}
+	else{
+		
+		if(PRECACHE_ASSETS_DEBUG){
+			
+			server_print("Note: Weapon shooting sound load attempted: %s^nWeapon model number %d from weapon %s (weapon id = %d):^nLoaded!",
+					sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_shooting_sound],
+					result,
+					wpn_name,
+					wpn_id)
+		}
+		engfunc(EngFunc_PrecacheSound, sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_shooting_sound])
+		
+	}
+
+	get_string(6,sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_shooting_sound_silenced],STRING_SIZE-1)
+	
+	sh_array_of_wpn_model_structs[wpn_id][result][strlen_wpn_model_shooting_sound_silenced_string] = strlen(sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_shooting_sound_silenced])
+
+
+	if(strlen_of_silenced_shooting_sound(wpn_id,result)<=0){
+
+
+		if(PRECACHE_ASSETS_DEBUG){
+			
+			server_print("Warning: weapon model number %d from weapon %s (weapon id = %d):^nLoad attempted with empty filename on silenced shooting sound!!^nSilenced Shooting sound wont be present...^n",
+				result,
+					wpn_name,
+					wpn_id,
+					sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_shooting_sound_silenced])
+		
+		}
+	}
+	else{
+		
+		if(PRECACHE_ASSETS_DEBUG){
+			
+			server_print("Note: Weapon silenced shooting sound load attempted: %s^nWeapon model number %d from weapon %s (weapon id = %d):^nLoaded!",
+					sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_shooting_sound_silenced],
+					result,
+					wpn_name,
+					wpn_id)
+		}
+		engfunc(EngFunc_PrecacheSound, sh_array_of_wpn_model_structs[wpn_id][result][wpn_model_shooting_sound_silenced])
+		
+	}
+	
 	
 	curr_num_models_logged_on_wpn[wpn_id]++
 	

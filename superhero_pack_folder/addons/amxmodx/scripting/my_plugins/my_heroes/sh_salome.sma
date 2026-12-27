@@ -33,7 +33,7 @@ public plugin_init()
 
 	sh_register_superheromod_model(gHeroID,
 								"models/player/L96/L96.mdl",
-								"models/player/L96/L96T.mdl",
+								"models/player/L96/L96.mdl",
 								"L96",
 								"S- SOU A S'OME!",
 								"D'culpa...")

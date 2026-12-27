@@ -122,7 +122,7 @@ public field_deploy_task(id,field_id){
 	entity_set_int(field_id,EV_INT_solid, SOLID_BBOX)
 	entity_set_vector(field_id,EV_VEC_velocity,null_vector)
 	entity_set_int(field_id,EV_INT_movetype, MOVETYPE_TOSS)
-	entity_set_float( field_id, EV_FL_takedamage, DAMAGE_YES)
+	entity_set_float( field_id, EV_FL_takedamage, DAMAGE_AIM)
 	
 	static curr_num;
 	

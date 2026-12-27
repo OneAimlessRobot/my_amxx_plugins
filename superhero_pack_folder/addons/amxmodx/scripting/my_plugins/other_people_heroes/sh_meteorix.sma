@@ -183,7 +183,7 @@ public lightningEffects(id, aimvec[3])
 	{
 		// BEAMENTPOINTS
 		message_begin(MSG_BROADCAST,SVC_TEMPENTITY)
-		write_byte(0) // TE_BEAMENTPOINTS 0
+		write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 		if(i == 1) {
 			write_coord(origin[0])
 		} else if(i == 2 || i == 4) {

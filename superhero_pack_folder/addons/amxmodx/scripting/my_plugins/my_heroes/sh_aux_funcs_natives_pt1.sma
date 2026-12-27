@@ -590,7 +590,7 @@ laser_line_aux(ent_id,Float:Pos[3], Float:vEnd[3],killbeam,
 		emit_sound(ent_id,CHAN_ITEM, default_sound_sample, 1.0, ATTN_NORM, 0, PITCH_NORM)
 	}
 	message_begin((reliable)?(for_one?MSG_ONE:MSG_ALL):(for_one?MSG_ONE_UNRELIABLE:MSG_BROADCAST), SVC_TEMPENTITY,_,for_one?ent_id:0) //message begin
-	write_byte (0)     //TE_BEAMENTPOINTS 0
+	write_byte(TE_BEAMPOINTS)   //TE_BEAMPOINTS 0
 	write_coord_f(Pos[0])
 	write_coord_f(Pos[1])
 	write_coord_f(Pos[2])		// start entity

@@ -24,3 +24,15 @@ I will do it tomorrow.
 
 
 */
+
+
+/*
+
+
+([\s]*)write_byte\(0\)([\s]*)//TE_BEAMENTPOINTS([\s]*)0
+
+([\s]*)write_byte([\s]*)\(([\s]*)0([\s]*)\)([\s]*)//([\s]*)TE_BEAMENTPOINTS([\s]*)0
+
+TE_BEAMPOINTS
+
+*/

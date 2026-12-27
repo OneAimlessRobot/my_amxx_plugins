@@ -352,10 +352,9 @@ public fw_TraceAttack_World(ent, attacker, Float:Damage, Float:fDir[3], ptr, iDa
 
 	
 		
-	static Float:flEnd[3], Float:vecPlane[3]
+	static Float:flEnd[3]
 
-	get_tr2(ptr, TR_vecEndPos, flEnd)
-	get_tr2(ptr, TR_vecPlaneNormal, vecPlane)		
+	get_tr2(ptr, TR_vecEndPos, flEnd)	
 	 
 	
 	if(is_entity_brush(ent)){

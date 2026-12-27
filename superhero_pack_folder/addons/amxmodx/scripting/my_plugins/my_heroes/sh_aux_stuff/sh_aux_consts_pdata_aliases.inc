@@ -44,6 +44,7 @@
 	*/
 
 	#define PLAYER_SUPERJUMP 7
+	#define PLAYER_JUMP 6
 	#define ACT_LEAP 8
 	
 
@@ -53,6 +54,10 @@
 
 
 	#define m_flNextAttack 83					//when is next user attack allowed with any weapon?
+
+	#define m_fLongJump 356 						//A boolean flag we can check to see if the user can longjump
+													//this is also multiplied by 4
+													//as it is byte sized.
 
 	#define m_rgpPlayerItems_Slot0 367		//what item id does player have in slot 0?
 	#define m_pActiveItem 373				//what item is user holding?

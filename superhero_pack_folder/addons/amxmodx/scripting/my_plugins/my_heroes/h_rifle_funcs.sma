@@ -303,10 +303,9 @@ public fw_TraceAttack(Ent, Attacker, Float:Damage, Float:Dir[3], ptr, DamageType
 	if(get_user_weapon(Attacker) != CSW_MOSIN || !sh_get_id_custom_weapon_bit(Attacker, SH_HUNTING_RIFLE))
 		return HAM_IGNORED
 		
-	static Float:flEnd[3], Float:vecPlane[3]
+	static Float:flEnd[3]
 		
-	get_tr2(ptr, TR_vecEndPos, flEnd)
-	get_tr2(ptr, TR_vecPlaneNormal, vecPlane)		
+	get_tr2(ptr, TR_vecEndPos, flEnd)	
 	
 	if(is_entity_brush(Ent)){
 		make_bullet(Attacker, flEnd,float(H_RIFLE_DAMAGE))

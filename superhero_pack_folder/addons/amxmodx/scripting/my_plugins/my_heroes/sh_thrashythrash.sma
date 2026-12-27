@@ -257,7 +257,11 @@ public make_tracer(Victim, Attacker, Float:Damage, Float:Direction[3], Ptr, Dama
 		return
 	}
 	
-	generic_weapon_tracer_logic(Attacker,_,THRASHER_WEAPON_ID,gHeroID,sh_custom_color:{PINK,PINK,PINK})
+	static Float:flEnd[3]
+		
+	get_tr2(Ptr, TR_vecEndPos, flEnd)	
+
+	generic_weapon_tracer_logic(Attacker,flEnd,_,THRASHER_WEAPON_ID,gHeroID,sh_custom_color:{PINK,PINK,PINK})
 
 }
 

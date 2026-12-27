@@ -521,7 +521,11 @@ public ester_moralizer_ray_laser(Victim, Attacker, Float:Damage, Float:Direction
 		return
 	}
 	
-	generic_weapon_tracer_logic(Attacker,_,MORALIZER_WEAPON_ID,gHeroID,sh_custom_color:{YELLOW,ORANGE,LTGREEN},
+	static Float:flEnd[3]
+		
+	get_tr2(Ptr, TR_vecEndPos, flEnd)	
+
+	generic_weapon_tracer_logic(Attacker,flEnd,_,MORALIZER_WEAPON_ID,gHeroID,sh_custom_color:{YELLOW,ORANGE,LTGREEN},
 					tracer_sfx_show_laser_line)
 
 

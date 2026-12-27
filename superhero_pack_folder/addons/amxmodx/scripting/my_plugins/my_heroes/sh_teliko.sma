@@ -88,7 +88,7 @@ public plugin_init()
 	wlt_get_def_name(my_weapon_ids:TELIKO_RIFLE_CLASSID,wpn_name_for_future_lookup,charsmax(wpn_name_for_future_lookup))
 	gHeroID=shCreateHero(gHeroName, "COUNTER!", "Accumulate counter bullets and fire them back! (Bind to weapon on Keydown)", false, "teliko_level")
 	
-	sh_register_superheromod_weapon_model(gHeroID,CSW_FAMAS,famas_g2_v_model,famas_g2_p_model)
+	sh_register_superheromod_weapon_model(gHeroID,CSW_FAMAS,famas_g2_v_model,famas_g2_p_model,"weapons/teliko_famas/famassooom-1.wav")
 
 	register_ham_hook_multiple(Ham_TraceAttack,
 						full_entity_array_for_trace_attack,
@@ -404,8 +404,15 @@ public Teliko_Fire_Weapon(Victim, Attacker, Float:Damage, Float:Direction[3], Pt
 		return
 	}
 	
-	new bool:the_bool_to_use=((g_counter_bullets[Attacker])>0)
-	new bool:the_result=generic_weapon_tracer_logic(Attacker,the_bool_to_use,_,gHeroID)
+	static bool:the_bool_to_use,
+			bool:the_result,
+			Float:flEnd[3]
+
+	the_bool_to_use = ((g_counter_bullets[Attacker])>0)
+
+	get_tr2(Ptr, TR_vecEndPos, flEnd)	
+
+	the_result = generic_weapon_tracer_logic(Attacker,flEnd,the_bool_to_use,_,gHeroID)
 	
 	if(the_result){
 		g_counter_bullets[Attacker]--

@@ -1,29 +1,4 @@
- //CloneTrooper
 
- //Credits go to Vittu for Master Chief�s Morphing Code and Teh Creators of Cyclops
- 
- /* CVARS - copy and paste to shconfig.cfg
-
- //CTrooper
- CTrooper_level 10
- CTrooper_ak47mult 2.0            //Damage multiplyer for his Ak47
- CTrooper_health 150        //Default 150
- CTrooper_armor 150        //Default 150
- CTrooper_teamcolored 1    //Default 1,
-
- //Version 1.0 - Added hero and Added Player and Gun Model (First Created
- //Version 1.1 - Added Laser shots to gun to add more Realism to the Star Wars factor
- //Version 1.2 - Re-Coded and Compiled for AMXX to work again...(Permissiobn or Om3gA
- //Version 1.3 - Re-Coded and addet Laser bullets
- //Version 2.0 - Re-Codet and addet Laser bullets that work
- //Version 2.1 - Ad-Codes he works with the laser and gives you a free AK_47
- //Version 2.2 - Ad-Codes addet unlimited bullets
- //Version 2.3 - Ad-Codes/mdl addet a p mdl and he spawns with an AK_47 when you re-spawn
- //Version 2.4 - Ad-Codes Addet a new mdl and teamcolored lasers thx to JTP
- //version 2.5 - Cleand up the code
- //Version 2.6 - Fixed teh Laser Tracer So now Teh Laser Is Where Ya Shoot Removed Xtra Speed And Gravity And made a CZ Version
- //Version 2.7 - Fix for SND_STOP compile error
- */
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
 #define I_WANT_CUSTOM_WEAPONS
@@ -66,7 +41,7 @@ new pcvar_extra_lazadmg
 								"clonetrooper",
 								"CTrooper - Prepared for war..SIR!",
 								"CTrooper - All systems down...")
-	sh_register_superheromod_weapon_model(gHeroID,CTROOPER_LASERGUN_CLASSID,"models/shmod/clonetrooper_v_ak47.mdl","models/shmod/clonetrooper_p_ak47.mdl")
+	sh_register_superheromod_weapon_model(gHeroID,CTROOPER_LASERGUN_CLASSID,"models/shmod/clonetrooper_v_ak47.mdl","models/shmod/clonetrooper_p_ak47.mdl",LASER_LINE_DEFAULT_SOUND)
 	
 	register_ham_hook_multiple(Ham_TraceAttack,
 							full_entity_array_for_trace_attack,
@@ -110,8 +85,12 @@ public sh_hero_init(id, heroID, sh_init_mode:mode){
 		return
 	}
 	
-	generic_weapon_tracer_logic(Attacker,_,CTROOPER_LASERGUN_CLASSID,gHeroID,sh_custom_color:{RED,GREEN,GREEN},
-				tracer_sfx_show_laser_line|tracer_sfx_show_play_shoot_sound|tracer_sfx_show_glow_aura)
+	static Float:flEnd[3]
+		
+	get_tr2(Ptr, TR_vecEndPos, flEnd)	
+
+	generic_weapon_tracer_logic(Attacker,flEnd,_,CTROOPER_LASERGUN_CLASSID,gHeroID,sh_custom_color:{RED,GREEN,GREEN},
+				tracer_sfx_show_laser_line|tracer_sfx_show_glow_aura)
 	
 
  }

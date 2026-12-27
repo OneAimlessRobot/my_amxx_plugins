@@ -107,7 +107,7 @@ public plugin_init()
 								dmg_source_name_log_self_destroy,
 								0)
 
-	sh_register_superheromod_weapon_model(gHeroID,CSW_AWP,"models/shmod/predgun/predawp.mdl","",_, false)
+	sh_register_superheromod_weapon_model(gHeroID,CSW_AWP,"models/shmod/predgun/predawp.mdl","",_,_,_, false)
 	sh_register_superheromod_weapon_model(gHeroID,CSW_SCOUT,"models/shmod/predgun/v_predgun.mdl","models/shmod/predgun/p_predgun.mdl")
 	sh_register_superheromod_weapon_model(gHeroID,CSW_KNIFE,"models/shmod/predgun/predknife.mdl","")
 

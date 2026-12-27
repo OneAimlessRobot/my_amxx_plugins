@@ -89,8 +89,15 @@ public jvnko_tracer_red(Victim, Attacker, Float:Damage, Float:Direction[3], Ptr,
 		return
 	}
 
-	new bool:the_bool_to_use=sh_get_id_bit(Attacker,SH_IS_TR45H_GUN_EQUIPPED)
-	generic_weapon_tracer_logic(Attacker,the_bool_to_use,_,gHeroID,sh_custom_color:{RED,RED,RED})
+	static bool:the_bool_to_use;
+	
+	the_bool_to_use = sh_get_id_bit(Attacker,SH_IS_TR45H_GUN_EQUIPPED)
+	
+	static Float:flEnd[3]
+		
+	get_tr2(Ptr, TR_vecEndPos, flEnd)	
+
+	generic_weapon_tracer_logic(Attacker,flEnd,the_bool_to_use,_,gHeroID,sh_custom_color:{RED,RED,RED})
 
 }
 public Jvnko_Damage(id, idinflictor, attacker, Float:damage, damagebits){
