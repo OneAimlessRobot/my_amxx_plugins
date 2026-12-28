@@ -5,6 +5,7 @@
 
 
 #tryinclude "../my_include/randomx.inc"
+#tryinclude "../my_include/emit_sound2.inc"
 
 #if defined SHCORE
 

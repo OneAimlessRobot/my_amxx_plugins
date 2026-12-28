@@ -1,5 +1,5 @@
 
-new const GRENADE_FIELD_DEBUG = 1
+new const GRENADE_FIELD_DEBUG = 0
 public sh_grenade_think(id_grenade){
 
 if ( !pev_valid(id_grenade) ) return

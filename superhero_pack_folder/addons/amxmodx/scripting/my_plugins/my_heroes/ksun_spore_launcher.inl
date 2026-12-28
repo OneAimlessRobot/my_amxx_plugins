@@ -213,7 +213,7 @@ my_get_head_pos(id, b_orig)
 entity_set_string(launcher, EV_SZ_classname, LAUNCHER_CLASSNAME)
 
 
-entity_set_model(launcher, KSUN_LAUNCHER_MDL)
+engfunc(EngFunc_SetModel,launcher, KSUN_LAUNCHER_MDL)
 
 entity_set_float(launcher, EV_FL_takedamage, DAMAGE_YES)
 entity_set_int(launcher, EV_INT_solid, SOLID_BBOX)

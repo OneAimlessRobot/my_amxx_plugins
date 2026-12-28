@@ -151,7 +151,7 @@ public ham_Player_Jump_Pre(id)
 
 		new Float:vecTemp[3]
 		pev(id, pev_velocity, vecTemp)
-		if ( vector_length(vecTemp) > 50.0 )
+		if ( vector_length_3d(vecTemp) > 50.0 )
 		{
 			pev(id, pev_punchangle, vecTemp)
 			vecTemp[0] = -5.0

@@ -518,7 +518,7 @@ launch_dart(id)
 	if (!Ent) return
 
 	entity_set_string(Ent, EV_SZ_classname, DART_CLASSNAME)
-	entity_set_model(Ent, "models/shell.mdl")
+	engfunc(EngFunc_SetModel,Ent, "models/shell.mdl")
 
 	static Float:MinBox[3] = {-1.0, -1.0, -1.0},
 		Float:MaxBox[3] = {1.0, 1.0, 1.0}
@@ -530,13 +530,13 @@ launch_dart(id)
 	entity_set_int(Ent, EV_INT_effects, EF_MUZZLEFLASH)
 	entity_set_int(Ent, EV_INT_solid, SOLID_BBOX)
 	entity_set_int(Ent, EV_INT_movetype, (MOVETYPE_TOSS))
-	entity_set_size(Ent, MinBox,MaxBox)
+	engfunc(EngFunc_SetSize,Ent, MinBox,MaxBox)
 
 	entity_set_float(Ent,EV_FL_gravity, Get_BitVar(silencer_mode_mask,id)?(DART_GRAVITY_MULT):(DART_GRAVITY_MULT_UNSIL))
 
 	entity_set_edict(Ent, EV_ENT_owner, id)
 
-	velocity_by_aim(id, floatround(Get_BitVar(silencer_mode_mask,id)?(DART_SPEED_SIL):DART_SPEED_UNSIL) , Velocity)
+	my_velocity_by_aim(id, Get_BitVar(silencer_mode_mask,id)?(DART_SPEED_SIL):DART_SPEED_UNSIL , Velocity)
 
 
 	randomize_vector_using_last_player_weapon_attack(id,Velocity,

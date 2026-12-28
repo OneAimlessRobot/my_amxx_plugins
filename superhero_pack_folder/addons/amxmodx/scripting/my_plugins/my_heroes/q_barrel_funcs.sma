@@ -1,8 +1,7 @@
 #define I_WANT_QUICK_CHECKS
-#include <float>
-#include <xs>
 
 #define I_WANT_CONSTANTS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_MISC_FUNCS
 #define I_WANT_MISC_FUNCS_4
 #define I_WANT_CUSTOM_WEAPONS
@@ -350,17 +349,18 @@ public fw_TraceAttack_Post(Ent, Attacker, Float:Damage, Float:Dir[3], ptr, Damag
 	pev(Ent, pev_velocity, velocity)
 	
 	// Use damage on knockback calculation
-	xs_vec_mul_scalar(Dir, Damage, Dir)
+	multiply_3d_vector_by_scalar(Dir, Damage, Dir)
 	
 	// Use weapon power on knockback calculation
-	xs_vec_mul_scalar(Dir, float(Q_BARREL_KNOCKPOWER), Dir)
+	multiply_3d_vector_by_scalar(Dir, float(Q_BARREL_KNOCKPOWER), Dir)
 	
 	// Apply ducking knockback multiplier
 	new ducking = pev(Ent, pev_flags) & (FL_DUCKING | FL_ONGROUND) == (FL_DUCKING | FL_ONGROUND)
-	if (ducking) xs_vec_mul_scalar(Dir, 0.5, Dir)
-	
+	if (ducking){
+		multiply_3d_vector_by_scalar(Dir, 0.5, Dir)
+	}
 	// Add up the new vector
-	xs_vec_add(velocity, Dir, Dir)
+	add_3d_vectors(velocity, Dir, Dir)
 	
 	// Should knockback also affect vertical velocity?
 	//Dir[2] = velocity[2]
@@ -555,19 +555,10 @@ public fw_Weapon_PrimaryAttack_Post(iEnt)
 	}
 	static Float:Push[3]
 	pev(id, pev_punchangle, Push)
-	xs_vec_sub(Push, Recoil[id], Push)
+	sub_3d_vectors(Push, Recoil[id], Push)
 	
-	xs_vec_mul_scalar(Push, Q_BARREL_RECOIL, Push)
-	xs_vec_add(Push, Recoil[id], Push)
+	multiply_3d_vector_by_scalar(Push, Q_BARREL_RECOIL, Push)
+	add_3d_vectors(Push, Recoil[id], Push)
 	
 	set_pev(id, pev_punchangle, Push)
 }
-
-public Get_EndOrigin(Float:Start[3], Float:End[3], Float:Result[3], IgnoreEnt)
-{
-	static TraceID
-	engfunc(EngFunc_TraceLine, Start, End, DONT_IGNORE_MONSTERS, IgnoreEnt, TraceID)
-	
-	get_tr2(TraceID, TR_vecEndPos, Result)
-}
-

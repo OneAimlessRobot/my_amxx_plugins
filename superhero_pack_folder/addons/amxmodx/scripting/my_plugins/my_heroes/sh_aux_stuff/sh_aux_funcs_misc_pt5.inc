@@ -52,3 +52,52 @@ stock bool:is_user_armored_in_location(id, my_hitpoint_enum:the_hitpoint){
 
 
 
+
+stock bool:is_entity_in_water(ent)
+{
+	if(!is_valid_ent(ent)){
+
+
+		return false
+
+
+	}
+    static Float:origin[3],
+				Float:minsx[3],
+				Float:maxsx[3]
+	
+	entity_get_vector(ent,EV_VEC_minsx)
+    pev(ent, pev_origin, origin);
+
+    new contents = engfunc(EngFunc_PointContents, origin);
+    return (contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA);
+}
+/*
+
+	emit sound for everyone except player
+	warning: It uses get_players and is very performace heavy!
+
+*/
+stock emit_sound_everyone_except(id,channel,
+							const sound_sample[],
+							Float:volume=VOL_NORM,
+							Float:attn=ATTN_NORM,
+							flags = 0,
+							pitch=PITCH_NORM){	
+
+	static the_players[SH_MAXSLOTS], pnum, pid		
+	get_players(the_players, pnum, "h")
+
+	for (new i = 0; i < pnum; i++) {
+		
+		pid = the_players[i]
+
+		if(pid == id){
+			continue;
+		}
+
+		emit_sound2(id,pid,channel,sound_sample,volume,attn,flags,pitch);
+	}
+} 
+
+

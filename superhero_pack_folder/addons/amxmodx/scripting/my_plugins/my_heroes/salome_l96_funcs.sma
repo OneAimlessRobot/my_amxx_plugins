@@ -634,7 +634,7 @@ public bullettttte_hit_fucker(pToucher,pTouched){
 
 	entity_get_vector(pToucher, EV_VEC_vuser2, speed)
 
-	damage_index = (max_macro(0.1,vector_length(speed)/SALOME_PROJECTILE_SPEED))
+	damage_index = (max_macro(0.1,vector_length_3d(speed)/SALOME_PROJECTILE_SPEED))
 	
 
 

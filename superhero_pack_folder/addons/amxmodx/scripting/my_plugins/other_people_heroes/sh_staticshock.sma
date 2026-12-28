@@ -283,7 +283,7 @@ public make_trail(id,origin2[3])
 	
 	entity_set_string(ice[id], EV_SZ_classname, "ice_sheet") 
 
-	entity_set_model(ice[id], g_szRocketModel[0])
+	engfunc(EngFunc_SetModel,ice[id], g_szRocketModel[0])
 
 	new Float:MinBox[3] 
 	new Float:MaxBox[3] 

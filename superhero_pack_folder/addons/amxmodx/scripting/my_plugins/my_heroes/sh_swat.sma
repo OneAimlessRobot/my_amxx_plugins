@@ -1,4 +1,5 @@
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_CONSTANTS
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_CUSTOM_COLORS
@@ -302,7 +303,7 @@ public make_beam(id)
 	}
 
 	entity_set_string(NewEnt, EV_SZ_classname, "ICBM_missile")
-	entity_set_model(NewEnt, "models/rpgrocket.mdl")
+	engfunc(EngFunc_SetModel,NewEnt, "models/rpgrocket.mdl")
 
 
 
@@ -341,13 +342,13 @@ public make_beam(id)
 	entity_set_float(NewEnt, EV_FL_takedamage, 100.0)
 	entity_set_float(NewEnt, EV_FL_dmg_take, 100.0)
 
-	entity_set_size(NewEnt, Float:{-1.0, -1.0, -1.0},Float:{1.0, 1.0, 1.0})
+	engfunc(EngFunc_SetSize,NewEnt, Float:{-1.0, -1.0, -1.0},Float:{1.0, 1.0, 1.0})
 
 
 	new MissileVel = get_cvar_num("Swat_velocity")
 	static Float:fl_iNewVelocity[3]
 	//new iNewVelocity[3]
-	velocity_by_aim(id, MissileVel, fl_iNewVelocity)
+	my_velocity_by_aim(id, float(MissileVel), fl_iNewVelocity)
 	entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)
 
 	emit_sound(NewEnt, CHAN_WEAPON, "weapons/rocketfire1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM)

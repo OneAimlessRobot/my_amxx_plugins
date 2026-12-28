@@ -360,7 +360,7 @@ public curweapon(id)
 		
 		if( GokuKTTimer[id][the_time] > 0 ){ 
 			
-			set_user_maxspeed(id, get_pcvar_float(goku_speed));
+			engfunc(EngFunc_SetClientMaxspeed,id, get_pcvar_float(goku_speed));
 		
 		}
 	
@@ -376,7 +376,7 @@ public gokukt_kaiokenmode(id)
 		parm[1] = 5
 		if ( get_pcvar_float(goku_speed) > get_user_maxspeed(id) ) {
 
-			set_user_maxspeed(id, get_pcvar_float(goku_speed));
+			engfunc(EngFunc_SetClientMaxspeed,id, get_pcvar_float(goku_speed));
 			reset_speed[id] = true
 		}
 		

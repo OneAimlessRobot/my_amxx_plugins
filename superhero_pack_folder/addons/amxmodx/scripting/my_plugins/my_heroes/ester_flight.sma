@@ -328,7 +328,7 @@ public ester_flight_loop(task_id){
 			flight_speed = (Get_BitVar(g_is_desperate_mask,id)? flight_speed_if_desperate:flight_speed_if_not_desperate)
 
 			
-			velocity_by_aim(id, floatround(flight_speed), Velocity)
+			my_velocity_by_aim(id, flight_speed, Velocity)
 		
 			entity_set_vector(id, EV_VEC_velocity, Velocity)
 		}
@@ -843,7 +843,7 @@ public ester_break_shit(pToucher,pTouched){
 	pev(pToucher, pev_origin,killer_origin)
 	pev(pToucher, pev_velocity,killer_velocity)
 
-	killer_speed=max_macro(1.0,vector_length(killer_velocity))
+	killer_speed=max_macro(1.0,vector_length_3d(killer_velocity))
 
 	explosion_custom_entity(pToucher,
 							150.0,(0.2*killer_speed),
@@ -905,7 +905,7 @@ static Float:killer_velocity[3],Float:killer_origin[3],Float:killer_speed
 pev(pToucher, pev_origin,killer_origin)
 pev(pToucher, pev_velocity,killer_velocity)
 
-killer_speed=max_macro(1.0,vector_length(killer_velocity))
+killer_speed=max_macro(1.0,vector_length_3d(killer_velocity))
 
 explosion(gHeroID,pToucher,150.0,(0.2*killer_speed),_,
 		cvar_val(float, pcvar_ester_fly_knock_enemies_force),1,

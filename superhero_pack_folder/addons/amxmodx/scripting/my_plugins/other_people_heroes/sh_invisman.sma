@@ -128,7 +128,7 @@ public checkButtons()
 				//Check speed of player against the checkmove cvar
 				static Float:velocity[3]
 				pev(id, pev_velocity, velocity)
-				if ( vector_length(velocity) >= checkmove ) setVisible = true
+				if ( vector_length_3d(velocity) >= checkmove ) setVisible = true
 			}
 		}
 

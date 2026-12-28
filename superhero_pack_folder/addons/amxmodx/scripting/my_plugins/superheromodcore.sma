@@ -1674,6 +1674,46 @@ public bool:_sh_pick_hero_without_menu(iPlugins, iParams){
 }
 
 //----------------------------------------------------------------------------------------------
+ clearPower(id, level)
+{
+	static heroIndex,
+			playerpowercount,
+			powers;
+
+
+	heroIndex = gPlayerPowers[id][level]
+
+	if ( heroIndex < 0 || heroIndex >= gSuperHeroCount ){
+		return
+	}
+	// Ok shift over any levels higher
+
+
+	playerpowercount = getPowerCount(id)
+	for ( new x = level; x <= playerpowercount && x <= SH_MAXLEVELS; x++ ) {
+		if ( x != SH_MAXLEVELS ) gPlayerPowers[id][x] = gPlayerPowers[id][x + 1]
+	}
+
+	powers = gPlayerPowers[id][0]--
+	if ( powers < 0 ) gPlayerPowers[id][0] = 0
+
+	//Clear out powers higher than powercount
+	for ( new x = powers + 1; x <= gNumLevels && x <= SH_MAXLEVELS; x++ ) {
+		gPlayerPowers[id][x] = -1
+	}
+	new fwd_result=INIT_FWD_PASS
+	if(!ExecuteForward(fwd_HeroInit_Pre, fwd_result, id, heroIndex, SH_HERO_DROP)){
+
+		server_print("Hero init pre forward execution error!!!")
+		return
+	}
+	// Disable this power
+	initHero(id, heroIndex, SH_HERO_DROP)
+
+	// Display Levels will have to rebind this heroes powers...
+	gPlayerBinds[id][0] = 0
+}
+//----------------------------------------------------------------------------------------------
 public bool:_sh_remove_user_power_without_menu(iPlugins, iParams)
 {
 	new id = get_param(1)
@@ -1689,13 +1729,16 @@ public bool:_sh_remove_user_power_without_menu(iPlugins, iParams)
 		return false
 	
 	}
-	if ( heroID < 0 || heroID >= gSuperHeroCount ) return false
 	
 	if( !sh_get_user_has_hero(id, heroID)) return false
 	
-	// Ok shift over any levels higher
-	new playerpowercount = getPowerCount(id)
-	new level = 1
+	static playerpowercount,
+			level;
+	
+	
+	playerpowercount = max_macro(gPlayerPowers[id][0], 0)
+	
+	level = 1
 	for ( new x = level; x <= playerpowercount && x <= SH_MAXLEVELS; x++ ) {
 		if( gPlayerPowers[id][x] == heroID){
 			
@@ -1705,33 +1748,8 @@ public bool:_sh_remove_user_power_without_menu(iPlugins, iParams)
 		}
 		
 	}
-	
-	for ( new x = level; x <= playerpowercount && x <= SH_MAXLEVELS; x++ ) {
-		
-		if ( x != SH_MAXLEVELS ){
-		
-			gPlayerPowers[id][x] = gPlayerPowers[id][x + 1]
-		
-		}
-	}
-	new powers = gPlayerPowers[id][0]--
-	if ( powers < 0 ) gPlayerPowers[id][0] = 0
 
-	//Clear out powers higher than powercount
-	for ( new x = powers + 1; x <= gNumLevels && x <= SH_MAXLEVELS; x++ ) {
-		gPlayerPowers[id][x] = -1
-	}
-	new fwd_result=INIT_FWD_PASS
-	if(!ExecuteForward(fwd_HeroInit_Pre, fwd_result, id, heroID, SH_HERO_DROP)){
-
-		server_print("Hero init pre forward execution error!!!")
-		return false
-	}
-	// Disable this power
-	initHero(id, heroID, SH_HERO_DROP)
-
-	// Display Levels will have to rebind this heroes powers...
-	gPlayerBinds[id][0] = 0
+	clearPower(id,level)
 
 	return bool:Get_BitVar(gChangedHeroesMask, id);
 
@@ -1749,15 +1767,22 @@ bool:pickPowerWithoutMenu(id, heroID){
 		return false
 	}
 
-	new playerpowercount = getPowerCount(id)
-	new playerLevel = gPlayerLevel[id]
+	static playerpowercount,
+			playerLevel,
+			heroLevel,
+			MaxBinds;
+
+	
+	playerpowercount = getPowerCount(id)
+	playerLevel = gPlayerLevel[id]
 
 	if ( playerpowercount >= playerLevel || playerpowercount >= gMaxPowers ) return false
 
 	// Now decrement the level powers that they've picked
-	new heroLevel = getHeroLevel(heroID)
+	
+	heroLevel = getHeroLevel(heroID)
 
-	new MaxBinds = min(get_pcvar_num(sh_maxbinds), SH_MAXBINDPOWERS)
+	MaxBinds = min(get_pcvar_num(sh_maxbinds), SH_MAXBINDPOWERS)
 
 	if (playerLevel < heroLevel
 		|| gMaxPowersLeft[id][heroLevel] <= 0
@@ -1776,13 +1801,37 @@ bool:pickPowerWithoutMenu(id, heroID){
 
 		return false
 	}
+	
+	/*
+		
+		In the menu version, we obtain the hero level value
+		by looping through every power that the player has.
+		Because we do not know how many heroes we have picked at any given time
+		(In here, we are sure that it is equal to one)
+		We need to go through every single power
+		of the players list of powers,
+		check against invalid heroes
+		get its level and then run this loop.
+		This is what guarantees that the system
+		of being able to choose heroes of a same level
+		in an ammount strictly inferior to lower levels
+		and strightly higher to higher levels
 
-	for ( new y = heroLevel; y >= 0; y-- ) {
-		if ( --gMaxPowersLeft[id][y] < 0 ){
-			gMaxPowersLeft[id][y] = 0
+	*/
+	
+	for ( new y = heroLevel; y >= 0; y-- ) { //we start to take care of hero chosing options from the level we are at
+
+		if ( (--gMaxPowersLeft[id][y]) < 0 ){ //decrement and compare
+
+			gMaxPowersLeft[id][y] = 0 //We cannot be inferior to zero
 		}
+		//we need to take care of levels above
+		//by decrementing them once if we already ran out here
+
 		if ( gMaxPowersLeft[id][y] <= 0 && y < SH_MAXLEVELS ) {
-			if ( gMaxPowersLeft[id][y+1] != 0 ) {
+
+			if ( gMaxPowersLeft[id][y+1] != 0 ) { //check one step above. if there are heroes with more than zero,
+													//set them to zero straight up
 				for ( new z = y; z <= gNumLevels; z++ ) {
 					gMaxPowersLeft[id][z] = 0
 				}
@@ -1795,6 +1844,9 @@ bool:pickPowerWithoutMenu(id, heroID){
 
 	initHero(id, heroID, SH_HERO_ADD)
 	
+	// copied portion thgat displays what they chose
+
+
 	if(Get_BitVar(gChangedHeroesMask, id)){
 		
 
@@ -1811,7 +1863,7 @@ bool:pickPowerWithoutMenu(id, heroID){
 		set_hudmessage(100, 100, 0, -1.0, 0.2, 0, 1.0, 20.0, 0.1, 0.2, -1)
 		ShowSyncHudMsg(id, gHeroHudSync, "%s", message)
 
-		
+		//important to update speed, health and armor
 		set_task(0.6, "setPowers", id)	
 	}
 	return bool:Get_BitVar(gChangedHeroesMask, id);
@@ -1826,15 +1878,21 @@ menuSuperPowers(id, menuOffset)
 	Assign_BitVar(gInMenuMask, id, false_for_macro);
 	gPlayerMenuOffset[id] = 0
 
-	new bool:isBot = is_user_bot(id) ? true : false
+	static bool:isBot,
+			playerpowercount,
+			playerLevel,
+			LvlLimit;
+			
+
+	isBot = is_user_bot(id) ? true : false
 
 	if ( Get_BitVar(gIsPowerBannedMask, id)) {
 		if ( !isBot ) client_print(id, print_center, "You are not allowed to have powers")
 		return PLUGIN_HANDLED // Just don't show the gui menu
 	}
 
-	new playerpowercount = getPowerCount(id)
-	new playerLevel = gPlayerLevel[id]
+	playerpowercount = getPowerCount(id)
+	playerLevel = gPlayerLevel[id]
 
 	// Don't show menu if they already have enough powers
 	if ( playerpowercount >= playerLevel || playerpowercount >= gMaxPowers ) return PLUGIN_HANDLED
@@ -1842,7 +1900,7 @@ menuSuperPowers(id, menuOffset)
 	// Figure out how many powers a person should be able to have
 	// Example: At level 10 a person can pick a max of 1 lvl 10 hero
 	//		and a max of 2 lvl 9 heroes, and a max of 3 lvl 8 heors, etc...
-	new LvlLimit = get_pcvar_num(sh_lvllimit)
+	LvlLimit = get_pcvar_num(sh_lvllimit)
 	if ( LvlLimit == 0 ) LvlLimit = SH_MAXLEVELS
 
 	for ( new x = 0; x <= gNumLevels; x++ ) {
@@ -1855,20 +1913,41 @@ menuSuperPowers(id, menuOffset)
 	}
 
 	// Now decrement the level powers that they've picked
-	new heroIndex, heroLevel
+	static heroIndex, heroLevel
+
+
 
 	for ( new x = 1; x <= playerpowercount && x <= SH_MAXLEVELS; x++ ) {
+		
 		heroIndex = gPlayerPowers[id][x]
-		if ( heroIndex < 0 || heroIndex >= gSuperHeroCount) continue
-		heroLevel = getHeroLevel(heroIndex)
+
+		if ( heroIndex < 0 || heroIndex >= gSuperHeroCount){
+			
+			continue
+		
+		}
+		heroLevel = getHeroLevel(heroIndex)  // we obtain the hero level we will work on
+		
 		// Decrement all gMaxPowersLeft by 1 for the level hero they have and below
+		
 		for ( new y = heroLevel; y >= 0; y-- ) {
-			if ( --gMaxPowersLeft[id][y] < 0 ) gMaxPowersLeft[id][y] = 0
+			
+			if ( --gMaxPowersLeft[id][y] < 0 ){
+				
+			
+				gMaxPowersLeft[id][y] = 0
+			
+			}
 			//If none left on this level, there should be none left on any higher levels
+			
 			if ( gMaxPowersLeft[id][y] <= 0 && y < SH_MAXLEVELS ) {
+				
 				if ( gMaxPowersLeft[id][y+1] != 0 ) {
+
 					for ( new z = y; z <= gNumLevels; z++ ) {
+					
 						gMaxPowersLeft[id][z] = 0
+					
 					}
 				}
 			}
@@ -1877,10 +1956,22 @@ menuSuperPowers(id, menuOffset)
 
 	// OK BUILD A LIST OF HEROES THIS PERSON CAN PICK FROM
 	gPlayerMenuChoices[id][0] = 0  // <- 0 choices so far
-	new count = 0, enabled = 0
-	new MaxBinds = min(get_pcvar_num(sh_maxbinds), SH_MAXBINDPOWERS)
-	new menuMode = get_pcvar_num(sh_menumode)
-	new bool:thisEnabled
+
+	static count, enabled,
+			bool:thisEnabled,
+			MaxBinds,
+			menuMode,
+			total,
+			message[3000],
+			temp[90],
+			keys;
+
+	count = enabled = 0
+
+	MaxBinds = min(get_pcvar_num(sh_maxbinds), SH_MAXBINDPOWERS)
+	menuMode = get_pcvar_num(sh_menumode)
+	
+	thisEnabled = false
 
 	for ( new x = 0; x < gSuperHeroCount; x++ )  {
 		heroIndex = x
@@ -1904,8 +1995,9 @@ menuSuperPowers(id, menuOffset)
 	// Choose and give a random power to a bot
 	if ( isBot && count ) {
 		// Select a random power
-		heroIndex = gPlayerMenuChoices[id][generate_int(1, count)]
-		new init_fwd_ret_id:fwd_result=INIT_FWD_PASS
+		heroIndex = gPlayerMenuChoices[id][generate_int(1, count,400)]
+		static init_fwd_ret_id:fwd_result;
+		fwd_result = INIT_FWD_PASS
 		if(!ExecuteForward(fwd_HeroInit_Pre, fwd_result, id, heroIndex, SH_HERO_ADD)){
 
 			server_print("Hero init pre forward execution error!!!")
@@ -1927,9 +2019,8 @@ menuSuperPowers(id, menuOffset)
 	}
 
 	// show menu super power
-	static message[3000]
-	new temp[90]
-	new keys = 0
+
+	keys = 0
 
 	//menuOffset Stuff
 	if ( menuOffset < 1 || menuOffset > gPlayerMenuChoices[id][0] ){
@@ -1939,7 +2030,8 @@ menuSuperPowers(id, menuOffset)
 	}
 	gPlayerMenuOffset[id] = menuOffset
 
-	new total = min(gMaxPowers, playerLevel)
+
+	total = min(gMaxPowers, playerLevel)
 	formatex(message, 68, "\ySelect Super Power:%-16s\r(You've Selected %d/%d)^n^n", " ", playerpowercount, total)
 
 	// OK Display the Menu
@@ -2081,37 +2173,6 @@ public selectedSuperPower(id, key)
 	menuSuperPowers(id, gPlayerMenuOffset[id])
 
 	return PLUGIN_HANDLED
-}
-//----------------------------------------------------------------------------------------------
- clearPower(id, level)
-{
-	new heroIndex = gPlayerPowers[id][level]
-
-	if ( heroIndex < 0 || heroIndex >= gSuperHeroCount ) return
-	
-	// Ok shift over any levels higher
-	new playerpowercount = getPowerCount(id)
-	for ( new x = level; x <= playerpowercount && x <= SH_MAXLEVELS; x++ ) {
-		if ( x != SH_MAXLEVELS ) gPlayerPowers[id][x] = gPlayerPowers[id][x + 1]
-	}
-	new powers = gPlayerPowers[id][0]--
-	if ( powers < 0 ) gPlayerPowers[id][0] = 0
-
-	//Clear out powers higher than powercount
-	for ( new x = powers + 1; x <= gNumLevels && x <= SH_MAXLEVELS; x++ ) {
-		gPlayerPowers[id][x] = -1
-	}
-	new fwd_result=INIT_FWD_PASS
-	if(!ExecuteForward(fwd_HeroInit_Pre, fwd_result, id, heroIndex, SH_HERO_DROP)){
-
-		server_print("Hero init pre forward execution error!!!")
-		return
-	}
-	// Disable this power
-	initHero(id, heroIndex, SH_HERO_DROP)
-
-	// Display Levels will have to rebind this heroes powers...
-	gPlayerBinds[id][0] = 0
 }
 //----------------------------------------------------------------------------------------------
 public cl_clearpowers(id)
@@ -2546,15 +2607,20 @@ setSpeedPowers(id, bool:checkDefault)
 	if ( !is_user_alive(id) || gRoundFreeze || Get_BitVar(gReadXPNextRoundMask, id) ) return
 
 	if ( gPlayerStunTimer[id] > 0 ) {
-		new Float:stunSpeed = gPlayerStunSpeed[id]
-		set_user_maxspeed(id, stunSpeed)
+		static Float:stunSpeed;
+		stunSpeed = gPlayerStunSpeed[id]
+		engfunc(EngFunc_SetClientMaxspeed,id, gPlayerStunSpeed[id])
 		debugMsg(id, 5, "Setting Stun Speed To %f", stunSpeed)
 		return
 	}
 
-	new currentWeapon = gCurrentWeapon[id]
-	new Float:oldSpeed = get_user_maxspeed(id)
-	new Float:newSpeed = getMaxSpeed(id, currentWeapon)
+	static currentWeapon,
+			Float:oldSpeed,
+			Float:newSpeed;
+			
+	currentWeapon = gCurrentWeapon[id]
+	oldSpeed = get_user_maxspeed(id)
+	newSpeed = getMaxSpeed(id, currentWeapon)
 
 	debugMsg(id, 10, "Checking Speeds - Old: %f - New: %f", oldSpeed, newSpeed)
 
@@ -2566,18 +2632,18 @@ setSpeedPowers(id, bool:checkDefault)
 					if ( id == gXpBounsVIP ) {
 						//Still need to check this because vip speed may not be blocked
 						//and user may not have a hero with current weapon speed 
-						set_user_maxspeed(id, 227.0)
+						engfunc(EngFunc_SetClientMaxspeed,id, 227.0)
 					}
 					else {
 						// Set default weapon speed
 						// Do not need to check for scoped sniper rifles as getMaxSpeed will
 						// return that value since heroes can not effect scoped sniper rifles.
-						set_user_maxspeed(id, sh_get_weapon_speed(currentWeapon))
+						engfunc(EngFunc_SetClientMaxspeed,id, sh_get_weapon_speed(currentWeapon))
 					}
 				}
 			}
 			default: {
-				set_user_maxspeed(id, newSpeed)
+				engfunc(EngFunc_SetClientMaxspeed,id, newSpeed)
 				debugMsg(id, 5, "Setting Speed To %f", newSpeed)
 			}
 		}
@@ -3873,7 +3939,7 @@ public _sh_set_stun()
 		debugMsg(id, 5, "Stunning for %f seconds at %f speed", howLong, speed)
 		gPlayerStunTimer[id] = floatround(howLong)
 		gPlayerStunSpeed[id] = speed
-		set_user_maxspeed(id, speed)
+		engfunc(EngFunc_SetClientMaxspeed,id, speed)
 	}
 }
 //----------------------------------------------------------------------------------------------

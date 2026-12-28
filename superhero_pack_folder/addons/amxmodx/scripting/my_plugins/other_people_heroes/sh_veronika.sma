@@ -251,7 +251,7 @@ public launch_nade(id)
 	if (!Ent) return PLUGIN_HANDLED
 	
 	entity_set_string(Ent, EV_SZ_classname, "m203_nade")
-	entity_set_model(Ent, "models/grenade.mdl")
+	engfunc(EngFunc_SetModel,Ent, "models/grenade.mdl")
 	
 	new Float:MinBox[3] = {-1.0, -1.0, -1.0}
 	new Float:MaxBox[3] = {1.0, 1.0, 1.0}

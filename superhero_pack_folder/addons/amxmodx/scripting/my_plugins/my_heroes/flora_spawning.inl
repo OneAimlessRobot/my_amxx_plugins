@@ -35,7 +35,7 @@ form_field(id)
 	
 	entity_set_string(  Ent, EV_SZ_classname, FLORA_FIELD_CLASSNAME );
 	entity_set_int(  Ent , EV_INT_solid, SOLID_BBOX);
-	entity_set_model(  Ent , FLORA_FIELD_MODEL );
+	engfunc(EngFunc_SetModel,  Ent , FLORA_FIELD_MODEL );
 	entity_set_float( Ent, EV_FL_takedamage, DAMAGE_NO)
 
 	
@@ -89,7 +89,7 @@ form_field(id)
 	entity_set_int(Ent,EV_INT_renderfx,kRenderFxGlowShell)
 	
 	
-	entity_set_size(Ent, fl_vecminsx,fl_vecmaxsx)
+	engfunc(EngFunc_SetSize,Ent, fl_vecminsx,fl_vecmaxsx)
 	
 	glow(Ent,LineColors[ORANGE][0],LineColors[ORANGE][1],LineColors[ORANGE][2],100,1)
 	//set deployed status
@@ -419,7 +419,7 @@ form_merged_fields(id, field_one, field_two){
 		case 3,4:{
 
 
-			entity_set_model(  field_two , FLORA_FIELD_MODEL_LARGE );
+			engfunc(EngFunc_SetModel,  field_two , FLORA_FIELD_MODEL_LARGE );
 
 			if(DEBUG){
 
@@ -432,7 +432,7 @@ form_merged_fields(id, field_one, field_two){
 		case 5,6:{
 
 
-			entity_set_model(  field_two , FLORA_FIELD_MODEL_LARGER );
+			engfunc(EngFunc_SetModel,  field_two , FLORA_FIELD_MODEL_LARGER );
 
 			if(DEBUG){
 
@@ -448,7 +448,7 @@ form_merged_fields(id, field_one, field_two){
 				
 				entity_set_int(field_two,EV_INT_iuser3,!is_maxxed_out)
 
-				entity_set_model(  field_two , FLORA_FIELD_MODEL_LARGEST );
+				engfunc(EngFunc_SetModel,  field_two , FLORA_FIELD_MODEL_LARGEST );
 
 				if(DEBUG){
 
@@ -461,7 +461,7 @@ form_merged_fields(id, field_one, field_two){
 		}
 	}
 
-	entity_set_size(field_two, fl_vecminsx_final,fl_vecmaxsx_final)
+	engfunc(EngFunc_SetSize,field_two, fl_vecminsx_final,fl_vecmaxsx_final)
 
 
 	if(MERGE_DEBUG){
@@ -503,7 +503,7 @@ form_merged_fields(id, field_one, field_two){
 
 	entity_set_float(field_two, EV_FL_framerate, framerate)
 	entity_set_origin(field_two, ground_midpoint)
-	drop_to_floor(field_two)
+	engfunc(EngFunc_DropToFloor,field_two)
 
 	sh_chat_message(id,gHeroID,"This spore is close to another one of yours! A bigger one will be formed between them.")
 	sh_chat_message(id,gHeroID,"Did you hear what he said, Flora? You need to remember this. Promise?")

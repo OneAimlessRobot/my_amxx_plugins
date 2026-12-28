@@ -101,7 +101,19 @@ public global_molly_fx_task(task_id){
 			unburn_user(id)
 
 		}
+			
+		static Flags;
+		Flags = entity_get_int(id, EV_INT_flags)
 	
+		if((Flags & FL_INWATER)){
+
+
+			unburn_user(id,_,false)
+
+			return
+
+		}
+
 		burn_structs[id][burn_times_left]--
 		if(burn_structs[id][burn_should_spread]&&!burn_structs[id][burn_is_tomie_user]){
 			static players[33];
@@ -350,7 +362,7 @@ burn_user(id,attacker,og_burner, times, is_tomie_user, Float:damage_per_tick, Fl
 }
 
 
-unburn_user(id,bool:extinguished = false){
+unburn_user(id,bool:extinguished = false, bool:unfade_screen=true){
 
 	if ( !sh_is_active() ||!is_user_connected(id)) return
 
@@ -358,9 +370,11 @@ unburn_user(id,bool:extinguished = false){
 	
 	sh_assign_id_bit(id, SH_IS_BURNING, false)
 
+	if(unfade_screen){
 
-	unfade_screen_user(id)
+		unfade_screen_user(id)
 	
+	}
 	if(extinguished){
 
 		emit_sound(id, CHAN_BODY, GENERIC_FIRE_EXTINGUISH_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)

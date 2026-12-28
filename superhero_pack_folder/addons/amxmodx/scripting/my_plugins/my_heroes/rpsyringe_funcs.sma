@@ -112,7 +112,7 @@ public CmdStart(id, uc_handle)
 				}
 				return FMRES_IGNORED
 			}
-			make_rocket(id,floatround(ROCKET_SPEED))
+			make_rocket(id,ROCKET_SPEED)
 			
 		}
 	}
@@ -199,19 +199,15 @@ public seringa_toqueta_de_entiteta(pToucher, pTouched) {
 
 	remove_missile(pToucher)
 }
-make_rocket(id,iarg1)
+make_rocket(id,Float:farg1)
 {
 
 static Float:vOrigin[3], Float:vAngles[3]
 entity_get_vector(id, EV_VEC_origin, vOrigin)
 entity_get_vector(id, EV_VEC_v_angle, vAngles)
-static notFloat_vOrigin[3]
-notFloat_vOrigin[0] = floatround(vOrigin[0])
-notFloat_vOrigin[1] = floatround(vOrigin[1])
-notFloat_vOrigin[2]  =floatround(floatadd( vOrigin[2] , 50.0))
 
 
-new NewEnt
+static NewEnt
 NewEnt = create_entity("info_target")
 if(NewEnt == 0) {
 if(!is_user_bot(id)){
@@ -221,7 +217,7 @@ return PLUGIN_HANDLED
 }
 
 entity_set_string(NewEnt, EV_SZ_classname, ROCKET_CLASSNAME)
-entity_set_model(NewEnt, "models/rpgrocket.mdl")
+engfunc(EngFunc_SetModel,NewEnt, "models/rpgrocket.mdl")
 
 static Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0},Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
 
@@ -234,12 +230,12 @@ entity_set_int(NewEnt, EV_INT_solid, SOLID_BBOX)
 entity_set_int(NewEnt, EV_INT_movetype, MOVETYPE_TOSS)
 
 
-entity_set_size(NewEnt, fl_vecminsx,fl_vecmaxsx)
+engfunc(EngFunc_SetSize,NewEnt, fl_vecminsx,fl_vecmaxsx)
 
 entity_set_edict(NewEnt, EV_ENT_owner, id)
 
 static Float:fl_iNewVelocity[3]
-velocity_by_aim(id, iarg1, fl_iNewVelocity)
+my_velocity_by_aim(id, farg1, fl_iNewVelocity)
 entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)
 
 

@@ -5,7 +5,6 @@
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_ENTITY_VECTORS
-#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
@@ -245,7 +244,7 @@ my_get_aim_origin(Att,att_aim_f);
 static Float:aim_beam_f[3];
 sub_3d_vectors(att_aim_f,att_orig_f,aim_beam_f);
 static Float:aim_len;
-aim_len=vector_length(aim_beam_f);
+aim_len=vector_length_3d(aim_beam_f);
 multiply_3d_vector_by_scalar(aim_beam_f,cvar_val(float, g_reaper_range)/aim_len,aim_beam_f);
 
 add_3d_vectors(att_orig_f,aim_beam_f,att_aim_f);
@@ -300,7 +299,7 @@ public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags
 		
 	if ( sample[0] == 'w' && sample[6] == 's' && sample[8] == 'k' && sample[13] == '_' && sample[14] != 'd' )	//9 sounds dealing with knife, 1 of which not useful
 	{
-		engfunc(EngFunc_EmitSound, id, channel, GRIM_SWING_SFX, volume, attn, flags, pitch);
+		emit_sound( id, channel, GRIM_SWING_SFX, volume, attn, flags, pitch);
 
 		return FMRES_SUPERCEDE;
 	}

@@ -1,8 +1,7 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
 #define I_WANT_MISC_FUNCS_4
-#include <float>
-#include <xs>
+#define I_WANT_MATH_FUNCS
 #define I_WANT_CUSTOM_WEAPONS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_MATH_VECTORS
@@ -410,10 +409,10 @@ public fw_Weapon_PrimaryAttack_Post(Ent)
 		}
 		static Float:Push[3]
 		entity_get_vector(id, EV_VEC_punchangle, Push)
-		xs_vec_sub(Push, g_Recoil[id], Push)
+		sub_3d_vectors(Push, g_Recoil[id], Push)
 		
-		xs_vec_mul_scalar(Push, ETHEREAL_RECOIL, Push)
-		xs_vec_add(Push, g_Recoil[id], Push)
+		multiply_3d_vector_by_scalar(Push, ETHEREAL_RECOIL, Push)
+		add_3d_vectors(Push, g_Recoil[id], Push)
 		
 		entity_set_vector(id, EV_VEC_punchangle,Push)
 

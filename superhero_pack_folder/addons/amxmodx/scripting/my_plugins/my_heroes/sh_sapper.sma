@@ -164,12 +164,12 @@ plant_mine(id){
 	entity_set_origin(ent, origin);
 	entity_set_int(ent, EV_INT_solid, SOLID_BBOX);
 	
-	entity_set_model(ent, MINE_WORLD_MDL);
-	entity_set_size(ent,Float:{-16.0,-16.0,0.0},Float:{16.0,16.0,2.0});
+	engfunc(EngFunc_SetModel,ent, MINE_WORLD_MDL);
+	engfunc(EngFunc_SetSize,ent,Float:{-16.0,-16.0,0.0},Float:{16.0,16.0,2.0});
 	
 
 	glow(ent,1,1,1,120,1)
-	drop_to_floor(ent);
+	engfunc(EngFunc_DropToFloor,ent);
 	static mines_left;
 	mines_left = sh_dec_id_custom_weapon_ammo_ammount(id, SH_SAPPER_MINE)
 

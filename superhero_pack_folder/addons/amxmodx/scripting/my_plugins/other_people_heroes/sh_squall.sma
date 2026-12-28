@@ -16,7 +16,6 @@ squall_bullets 7
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_MATH_FUNCS
 #define I_WANT_MISC_FUNCS
-#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
@@ -168,7 +167,7 @@ public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags
 		
 	if ( sample[0] == 'w' && sample[6] == 's' && sample[8] == 'k' && sample[13] == '_' && sample[14] != 'd' )	//9 sounds dealing with knife, 1 of which not useful
 	{
-		engfunc(EngFunc_EmitSound, id, channel, gunsound, volume, attn, flags, pitch);
+		emit_sound( id, channel, gunsound, volume, attn, flags, pitch);
 		return FMRES_SUPERCEDE;
 	}
 	return FMRES_IGNORED;

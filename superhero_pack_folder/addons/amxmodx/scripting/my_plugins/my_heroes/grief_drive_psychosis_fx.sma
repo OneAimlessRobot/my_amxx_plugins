@@ -199,10 +199,10 @@ public psychosis_leap(id, uc_handle)
 				
 				pev(id,pev_velocity,velocity)
 
-				curr_movespeed = vector_length(velocity)
+				curr_movespeed = vector_length_3d(velocity)
 
 
-				my_velocity_by_aim(id,curr_movespeed,aimdir,dummy_vector)
+				my_velocity_by_aim(id,curr_movespeed,aimdir)
 
 				aimdir_2d[0] = aimdir[0]
 				aimdir_2d[1] = aimdir[1]

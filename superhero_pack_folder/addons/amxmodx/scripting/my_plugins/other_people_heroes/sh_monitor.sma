@@ -291,7 +291,7 @@ public monitor_think(ent)
 							#endif
 
 							pev(id, pev_velocity, velocity)
-							len += formatex(temp[len], charsmax(temp) - len, "SPD %d", floatround(vector_length(velocity)) )
+							len += formatex(temp[len], charsmax(temp) - len, "SPD %d", floatround(vector_length_3d(velocity)) )
 						#endif
 
 						#if defined MONITOR_ALPHA
@@ -355,7 +355,7 @@ public monitor_think(ent)
 												floatround(sh_get_player_healthcap(specPlayer),floatround_round),
 												UserArmor[specPlayer],sh_get_max_ap(specPlayer),
 												floatround(gravity*100.0),
-												floatround(vector_length(velocity)),
+												floatround(vector_length_3d(velocity)),
 												sh_get_player_cloak_pct(specPlayer))
 
 												:
@@ -369,7 +369,7 @@ public monitor_think(ent)
 												UserHealth[specPlayer],sh_get_max_hp(specPlayer),
 												UserArmor[specPlayer],sh_get_max_ap(specPlayer),
 												floatround(gravity*100.0),
-												floatround(vector_length(velocity)),
+												floatround(vector_length_3d(velocity)),
 												sh_get_player_cloak_pct(specPlayer))
 					}
 				#endif

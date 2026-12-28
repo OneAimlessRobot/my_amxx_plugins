@@ -195,7 +195,7 @@ public graciete_jump(id){
 
 
 
-	velocity_magnitude = vector_length(velocity_vec)
+	velocity_magnitude = vector_length_3d(velocity_vec)
 	
 
 
@@ -215,7 +215,7 @@ public graciete_jump(id){
 	
 	(cvar_val(float, pcvar_jet_max_cooldown) - cvar_val(float, pcvar_jet_min_cooldown))
 
-	JetpackJump(id, floatround(speed_to_set));
+	JetpackJump(id, speed_to_set);
 	set_task(the_cooldown,"load_jetpack",id+GRACIETE_LOAD_TASKID);
 	
 }
@@ -253,7 +253,8 @@ public charge_task(id){
 	
 	
 }
-public JetpackJump( id,intensity){
+
+JetpackJump( id, Float:intensity){
 	
 	static Float:vecTemp[3]
 
@@ -262,15 +263,12 @@ public JetpackJump( id,intensity){
 	set_pev(id, pev_punchangle, vecTemp)
 
 	static Float:velocity[3];
-	velocity_by_aim(id, intensity, velocity);
-	new Float:vector_len=vector_length(velocity);
-	velocity[0]=velocity[0]/vector_len;
-	velocity[1]=velocity[1]/vector_len;
-	velocity[2]=velocity[2]/vector_len;
+	my_velocity_by_aim(id, intensity, velocity);
+	vector_norm(velocity,velocity);
 	
-	velocity[0]=velocity[0]*float(intensity);
-	velocity[1]=velocity[1]*float(intensity);
-	velocity[2]=velocity[2]*float(intensity);
+	velocity[0]=velocity[0]*intensity;
+	velocity[1]=velocity[1]*intensity;
+	velocity[2]=velocity[2]*intensity;
 	velocity[2]=max_macro(max_macro(0.0,cvar_val(float, pcvar_min_launch_height)),float_abs_macro(velocity[2]));
 
 

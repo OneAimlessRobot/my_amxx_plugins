@@ -32,7 +32,7 @@
 
 /**
 	returns nothing!
-	void engfunc(EngFunc_EmitSound, 
+	void emit_sound( 
 					entity,
 					int channel,
 					const char *sample,
@@ -113,7 +113,7 @@ play_custom_sound_primitive(id,sound_id,channel,
 
 	if(is_player_playing_sound(id,channel)) return
 	
-	engfunc(EngFunc_EmitSound, 
+	emit_sound( 
 					id,
 					channel,
 					g_sound_structs_arr[sound_id][sound_file_name],
@@ -137,7 +137,7 @@ stop_curr_sound_on_player_channel(id,channel){
 	if(!is_player_playing_sound(id,channel)) return
 		
 	new the_curr_channel_sound=g_last_played_sound[id][channel]
-	engfunc(EngFunc_EmitSound, 
+	emit_sound( 
 				id,
 				channel,
 				g_sound_structs_arr[the_curr_channel_sound][sound_file_name],
@@ -145,7 +145,7 @@ stop_curr_sound_on_player_channel(id,channel){
 				ATTN_NORM,
 				SND_STOP,
 				PITCH_NORM)
-	engfunc(EngFunc_EmitSound, 
+	emit_sound( 
 				id,
 				channel,
 				NULL_SOUND,

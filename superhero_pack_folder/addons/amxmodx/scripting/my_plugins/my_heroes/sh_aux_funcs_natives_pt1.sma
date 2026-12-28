@@ -1,14 +1,14 @@
-#include <xs>
-#include <float>
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
-#define I_WANT_CUSTOM_COLORS
+#define I_WANT_CONSTANTS
 #define I_WANT_RESOURCE_ALIASES
+#define I_WANT_CUSTOM_COLORS
 #define I_WANT_BASIC_MACROS
-#include "sh_aux_stuff/sh_aux_consts.inc"
+#define I_WANT_MATH_FUNCS
+#define I_WANT_MISC_FUNCS
+#include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_fx_natives_const_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
-#include "sh_aux_stuff/sh_aux_funcs_misc.inc"
 
 #define ICON_HIDE 0
 #define ICON_SHOW 1
@@ -17,7 +17,7 @@ new m_trail, white,g_msgFade,gSpriteLaser,gMsgID_Status_icon
 new gSpriteSmoke,  gSpriteBurning, gSpriteLightning
 
 
-new g_iFireSprite, g_iSmokeSprite[2];
+new g_iSmokeSprite[2];
 
 #define PLUGIN "Superhero fx natives pt1"
 #define VERSION "1.0.0"
@@ -92,7 +92,6 @@ public plugin_natives(){
 	register_native("trail_custom","_trail_custom");
 	register_native("trail","_trail");
 	register_native("make_sparks","_make_sparks")
-	register_native("random_fire","_random_fire");
 	register_native("make_fire","_make_fire");
 	register_native("make_shockwave","_make_shockwave");
 	register_native("heal_stream","_heal_stream");
@@ -246,7 +245,6 @@ precache_native_fx_pt1(){
 	gSpriteBurning = engfunc(EngFunc_PrecacheModel,"sprites/xfire.spr")
 	g_iSmokeSprite[0] = engfunc(EngFunc_PrecacheModel,"sprites/black_smoke3.spr");
 	g_iSmokeSprite[1] = engfunc(EngFunc_PrecacheModel,"sprites/steam1.spr");
-	g_iFireSprite = engfunc(EngFunc_PrecacheModel,"sprites/flame.spr");
 	gSpriteLaser = engfunc(EngFunc_PrecacheModel,"sprites/laserbeam.spr")
 
 	engfunc(EngFunc_PrecacheSound, THUNDER_CRACK_SFX)
@@ -323,69 +321,6 @@ public _make_sparks(iPlugins, iParams){
 	
 }
 
-//(Origin[3], ent, Float:radius)
-public _random_fire(iPlugins, iParams){
-	
-	new Origin[3]
-	
-	get_array(1,Origin,3)
-	
-	new ent = get_param(2)
-
-	if(!is_valid_ent(ent)) return 
-	new Float:radius = get_param_f(3)
-
-	static iRange, iOrigin[3], g_g, i;
-
-	iRange = floatround(radius);
-
-	for (i = 1; i <= 5; i++) {
-
-		g_g = 1;
-
-		iOrigin[0] = Origin[0] + generate_int(-iRange, iRange);
-		iOrigin[1] = Origin[1] + generate_int(-iRange, iRange);
-		iOrigin[2] = Origin[2];
-		iOrigin[2] = ground_z(iOrigin, ent);
-
-		while (get_distance(iOrigin, Origin) > iRange) {		// If iOrigin is too far away, recalculate its position
-
-			iOrigin[0] = Origin[0] + generate_int(-iRange, iRange);
-			iOrigin[1] = Origin[1] + generate_int(-iRange, iRange);
-			iOrigin[2] = Origin[2];
-
-			if (++g_g >= ANTI_LAGG) {
-				iOrigin[2] = ground_z(iOrigin, ent, 1);
-			} else {
-				iOrigin[2] = ground_z(iOrigin, ent);
-			}
-		}
-
-		new rand = generate_int(5, 15);
-
-		message_begin(MSG_BROADCAST, SVC_TEMPENTITY);
-		write_byte(TE_SPRITE);
-		write_coord(iOrigin[0]);	// Position
-		write_coord(iOrigin[1]);
-		write_coord(iOrigin[2] + rand * 5);
-		write_short(g_iFireSprite);	// Sprite index
-		write_byte(rand);		// Scale
-		write_byte(100);		// Brightness
-		message_end();
-	}
-
-	// One smoke puff for each call to random_fire, regardless of number of flames
-	message_begin(MSG_BROADCAST, SVC_TEMPENTITY);
-	write_byte(TE_SMOKE);
-	write_coord(iOrigin[0]);			// Position
-	write_coord(iOrigin[1]);
-	write_coord(iOrigin[2] + 120);
-	write_short(g_iSmokeSprite[generate_int(0, 1)]);	// Sprite index
-	write_byte(generate_int(10, 30));			// Scale
-	write_byte(generate_int(10, 20));			// Framerate
-	message_end();
-
-}
 public _make_fire(iPlugins, iParams){
 
 	new id= get_param(1)
@@ -824,7 +759,7 @@ public _directed_spark(iPlugins, iParams){
 
 }
 public _create_fired_shot_disk(iPlugin,iParms){
-	new Float:Pos[3]
+	static Float:Pos[3]
 
 	get_array_f(1,Pos,3)
 	new ent=get_param(2)
@@ -833,20 +768,29 @@ public _create_fired_shot_disk(iPlugin,iParms){
 
 	torus_or_disk=clamp(torus_or_disk,0,1)
 
-	new Float:vOrigin[3]
+	static Float:vOrigin[3],
+				Float:vTraceDirection[3],
+				Float:vTraceEnd[3],
+				Float:vNormal[3]
+	
 	pev(ent, pev_origin, vOrigin)
 	
-	new Float:vTraceDirection[3], Float:vTraceEnd[3],Float:vNormal[3]
-	
-	velocity_by_aim(ent, 64, vTraceDirection)
+	my_velocity_by_aim(ent, 64.0, vTraceDirection)
 	vTraceEnd[0] = vTraceDirection[0] + vOrigin[0]
 	vTraceEnd[1] = vTraceDirection[1] + vOrigin[1]
 	vTraceEnd[2] = vTraceDirection[2] + vOrigin[2]
 	
-	new tr = 0
+	static tr = 0
+	tr = create_tr2();
+	if(tr<=0){
+
+		return
+	}
 	engfunc(EngFunc_TraceLine, vOrigin, vTraceEnd, 0, ent, tr)
 	get_tr2(tr, TR_vecPlaneNormal, vNormal)
 	
+	free_tr2(tr)
+
 	message_begin(MSG_BROADCAST,SVC_TEMPENTITY);
 	write_byte(torus_or_disk?TE_BEAMTORUS:TE_BEAMDISK)
 	write_coord_f(vOrigin[0])

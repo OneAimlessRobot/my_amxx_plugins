@@ -29,7 +29,7 @@ stock Float:jetplane_law_max_dims[3]={20.0,5.0,5.0}
 
 stock const Float:jetplane_origin_law_offsets[3]={0.0,0.0,30.0}
 
-#define LAUNCH_SAFETY_DIST 100
+#define LAUNCH_SAFETY_DIST 100.0
 
 new pcvar_jetplane_law_radius,
 pcvar_jetplane_law_rocketspeed,
@@ -113,7 +113,7 @@ spawn_jetplane_law(id){
 	new alpha=190;
 	set_pev(law_id,pev_renderamt,float(alpha))
 	
-	entity_set_size(law_id, jetplane_law_min_dims,jetplane_law_max_dims)
+	engfunc(EngFunc_SetSize,law_id, jetplane_law_min_dims,jetplane_law_max_dims)
 	jetplane_orig[0]+=jetplane_origin_law_offsets[0]
 	jetplane_orig[1]+=jetplane_origin_law_offsets[1]
 	jetplane_orig[2]+=jetplane_origin_law_offsets[2]
@@ -142,12 +142,12 @@ return PLUGIN_HANDLED
 }
 
 entity_set_string(NewEnt, EV_SZ_classname, JETPLANE_ROCKET_CLASSNAME)
-entity_set_model(NewEnt,ROCKET_MODEL)
+engfunc(EngFunc_SetModel,NewEnt,ROCKET_MODEL)
 
 static Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0},
 	Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
 
-entity_set_size(NewEnt, fl_vecminsx,fl_vecmaxsx)
+engfunc(EngFunc_SetSize,NewEnt, fl_vecminsx,fl_vecmaxsx)
 
 
 entity_set_vector(NewEnt, EV_VEC_angles, vAngles)
@@ -166,12 +166,12 @@ static Float:fl_iNewVelocity[3],
 
 new user_jet=g_jetplane[id]
 
-velocity_by_aim(user_jet, LAUNCH_SAFETY_DIST, rocket_place_dir_vec)
+my_velocity_by_aim(user_jet, LAUNCH_SAFETY_DIST, rocket_place_dir_vec)
 
 add_3d_vectors(vOrigin,rocket_place_dir_vec,dest_origin)
 
 entity_set_origin(NewEnt, dest_origin)
-velocity_by_aim(user_jet, floatround(cvar_val(float, pcvar_jetplane_law_rocketspeed)), fl_iNewVelocity)
+my_velocity_by_aim(user_jet, cvar_val(float, pcvar_jetplane_law_rocketspeed), fl_iNewVelocity)
 
 entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)
 

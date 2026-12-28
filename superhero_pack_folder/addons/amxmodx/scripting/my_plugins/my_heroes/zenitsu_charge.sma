@@ -4,6 +4,7 @@
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_CUSTOM_COLORS
+#define I_WANT_MATH_FUNCS
 
 #include "../my_include/superheromod.inc"
 #include "zenitsu_inc/zenitsu_charge_funcs.inc"
@@ -121,7 +122,7 @@ public zenitsu_flight_loop(task_id){
 
 
 		static Float:Velocity[3]
-		velocity_by_aim(id, floatround(get_zenitsu_charge_speed(id)), Velocity)
+		my_velocity_by_aim(id, get_zenitsu_charge_speed(id), Velocity)
 	
 		entity_set_vector(id, EV_VEC_velocity, Velocity)
 	

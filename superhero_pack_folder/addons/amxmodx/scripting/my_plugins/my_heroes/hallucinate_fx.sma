@@ -9,7 +9,6 @@
 #define I_WANT_MATH_FUNCS
 #define I_WANT_PRECACHE_UTILITIES
 #define I_WANT_INIT_UTILITIES
-#define I_WANT_XS_FUNCS
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "../my_include/superheromod.inc"
 #include "hallucinate_fx_inc/hallucinate_fx.inc"
@@ -417,7 +416,7 @@ spawn_random_doll(sick_id){
 
 	which_team = bool:generate_bool()
 
-	entity_set_model(ent_id,which_team?(model_filename_arrays_t[team_model_index_t:generate_int(0,(sizeof model_filename_arrays_t)-1,10)])
+	engfunc(EngFunc_SetModel,ent_id,which_team?(model_filename_arrays_t[team_model_index_t:generate_int(0,(sizeof model_filename_arrays_t)-1,10)])
 												:
 												model_filename_arrays_ct[team_model_index_ct:generate_int(0, (sizeof model_filename_arrays_ct)-1,10)])
 
@@ -439,7 +438,7 @@ spawn_random_doll(sick_id){
 
 
 
-	entity_set_size(ent_id, here_mins,here_maxs)
+	engfunc(EngFunc_SetSize,ent_id, here_mins,here_maxs)
 
 
 	static Float:view_angles_degrees[3],
@@ -774,7 +773,7 @@ public sleep_hallucinations_timer_task(entity_id){
 					
 					tick_waiting = generate_int(escalated_sound_tick_const,escalated_sound_tick_const*3,60)
 					global_hallucination_structs_arr[id][client_sound_tick_counter] = tick_waiting
-					engfunc(EngFunc_EmitSound, id,CHAN_VOICE,
+					emit_sound2(id,id,CHAN_VOICE,
 											random_sounds[curr_player_sound[id]]
 											,VOL_NORM,ATTN_NORM, 0, PITCH_NORM);
 
@@ -800,20 +799,24 @@ public sleep_hallucinations_timer_task(entity_id){
 //----------------------------------------------------------------------------------------------
 public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags, pitch)
 {
-	if ( !is_user_alive(id) ||(channel!=CHAN_VOICE)|| !sh_is_active() || !sh_get_id_bit(id, SH_USER_IS_HALLUCINATING) ){
+	if ( !is_user_alive(id) || !sh_is_active() ){
 		return FMRES_IGNORED;
 	}
+
+	if(sh_get_id_bit(id, SH_USER_IS_HALLUCINATING) ){
 	
-	for(new i=0;i<num_random_sounds;i++){
+		for(new i=0;i<num_random_sounds;i++){
 
-		if(equal(sample,random_sounds[i])){
+			if(equal(sample,random_sounds[i])){
 
-			return FMRES_IGNORED
+				emit_sound2(id,id,channel,sample, volume, attn,flags,pitch);
+			}
+
 		}
-
 	}
 	
-	return FMRES_SUPERCEDE;
+
+	return FMRES_SUPERCEDE
 }
 //----------------------------------------------------------------------------------------------
 public sh_client_spawn(id)
@@ -948,7 +951,7 @@ unhallucinate_user(id){
 	if(sh_get_id_bit(id,SH_USER_IS_HALLUCINATING)){
 
 
-		engfunc(EngFunc_EmitSound, id,CHAN_VOICE,
+		emit_sound( id,CHAN_VOICE,
 								random_sounds[curr_player_sound[id]]
 								,VOL_NORM,ATTN_NORM, SND_STOP, PITCH_NORM);
 		

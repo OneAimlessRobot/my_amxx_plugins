@@ -19,6 +19,7 @@ Forge_effects 2			//1 Regualy missile, no effects
 
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_MISC_FUNCS_3
 
@@ -232,7 +233,7 @@ public make_beam(id)
 	}
 
 	entity_set_string(NewEnt, EV_SZ_classname, "concussion_missile")
-	entity_set_model(NewEnt, "models/rpgrocket.mdl")
+	engfunc(EngFunc_SetModel,NewEnt, "models/rpgrocket.mdl")
 
 	new Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0}
 	new Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
@@ -275,10 +276,11 @@ public make_beam(id)
 	entity_set_float(NewEnt, EV_FL_takedamage, 100.0)
 	entity_set_float(NewEnt, EV_FL_dmg_take, 100.0)
 
-	new MissileVel = get_cvar_num("Forge_velocity")
-	new Float:fl_iNewVelocity[3]
+	static MissileVel;
+	MissileVel = get_cvar_num("Forge_velocity")
+	static Float:fl_iNewVelocity[3]
 	//new iNewVelocity[3]
-	velocity_by_aim(id, MissileVel, fl_iNewVelocity)
+	my_velocity_by_aim(id, float(MissileVel), fl_iNewVelocity)
 	entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)
 	//iNewVelocity[0] = floatround(fl_iNewVelocity[0])
 	//iNewVelocity[1] = floatround(fl_iNewVelocity[1])

@@ -174,7 +174,7 @@ public client_PreThink(id)
 
 	new Float:fCurOrigin[3]
 	entity_get_vector(id, EV_VEC_origin, fCurOrigin)
-	if(get_distance_f(fCurOrigin, g_fLastOrigin[id]) > 10.0)
+	if(vector_distance_3d(fCurOrigin, g_fLastOrigin[id]) > 10.0)
 	{
 		g_JumpPower[id] = 0
 		g_TouchingIsGood[id] = 0
@@ -401,7 +401,7 @@ public create_shuriken(id)
 	if(is_valid_ent(ent))
 	{
 		entity_set_string(ent, EV_SZ_classname, "shuriken")
-		entity_set_model(ent, MODEL_SHURIKEN)
+		engfunc(EngFunc_SetModel,ent, MODEL_SHURIKEN)
 		entity_set_int(ent, EV_INT_movetype, MOVETYPE_TOSS)
 		entity_set_int(ent, EV_INT_solid, SOLID_TRIGGER)
 		entity_set_edict(ent, EV_ENT_owner, id)

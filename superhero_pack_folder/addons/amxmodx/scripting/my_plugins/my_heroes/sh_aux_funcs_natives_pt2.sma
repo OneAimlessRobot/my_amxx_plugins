@@ -4,8 +4,8 @@
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_RESOURCE_ALIASES
-#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_fx_natives_const_pt2.inc"
@@ -497,7 +497,7 @@ public _draw_view_cone(iPlugins, iParams){
 	
 	entity_get_vector(player_id, EV_VEC_origin,origin_a)
 	get_player_aim_vector_raw(player_id, vec_a);
-	new Float:length_a = vector_length(vec_a);
+	new Float:length_a = vector_length_3d(vec_a);
 	multiply_3d_vector_by_scalar(vec_a,distance_limit / length_a,  vec_a);
 	fov_to_contain = angle_convert(fov_to_contain, false);
 	rotate_vector3(vec_left, vec_a, -0.5 * (fov_to_contain));

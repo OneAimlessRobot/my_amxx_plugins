@@ -263,7 +263,6 @@ sprites/b-tele1.spr
 sprites/c-tele1.spr
 sprites/ledglow.spr
 models/player.mdl
-models/player/vip/vip.mdl
 models/w_c4.mdl
 models/w_flashbang.mdl
 models/w_hegrenade.mdl
@@ -285,7 +284,6 @@ sprites/rifle_smoke2.spr
 sprites/rifle_smoke3.spr
 models/hgibs.mdl
 models/agibs.mdl
-models/woodgibs.mdl
 models/w_squeak.mdl
 models/shmod/ksun/ksun_rifle/v_r5rifle.mdl
 models/shmod/ksun/ksun_rifle/p_r5rifle.mdl

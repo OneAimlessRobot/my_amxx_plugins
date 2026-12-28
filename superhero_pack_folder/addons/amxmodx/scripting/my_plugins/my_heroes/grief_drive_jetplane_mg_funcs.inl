@@ -1,6 +1,6 @@
 
 
-#define LAUNCH_SAFETY_DIST 100
+#define LAUNCH_SAFETY_DIST 100.0
 
 #define P_MACHINEGUN_MODEL "models/shmod/grief_drive/jetplane/gunz/mountgun/mountgun.mdl"
 #define GUN_SHELL "models/shmod/grief_drive/jetplane/projectiles/rshell.mdl"
@@ -115,7 +115,7 @@ spawn_jetplane_mg(id){
 	set_pev(mg_id,pev_renderfx,kRenderFxGlowShell)
 	new alpha=255;
 	set_pev(mg_id,pev_renderamt,float(alpha))
-	entity_set_size(mg_id, jetplane_mg_min_dims,jetplane_mg_max_dims)
+	engfunc(EngFunc_SetSize,mg_id, jetplane_mg_min_dims,jetplane_mg_max_dims)
 	jetplane_orig[0]+=jetplane_origin_mg_offsets[0]
 	jetplane_orig[1]+=jetplane_origin_mg_offsets[1]
 	jetplane_orig[2]+=jetplane_origin_mg_offsets[2]
@@ -227,7 +227,7 @@ launch_shell(id)
 		return PLUGIN_HANDLED
 	}
 	entity_set_string(Ent, EV_SZ_classname, JETPLANE_SHELL_CLASSNAME)
-	entity_set_model(Ent, GUN_SHELL)
+	engfunc(EngFunc_SetModel,Ent, GUN_SHELL)
 	
 	static Float:MinBox[3] = {-1.0, -1.0, -1.0},
 		Float:MaxBox[3] = {1.0, 1.0, 1.0}
@@ -242,19 +242,19 @@ launch_shell(id)
 	entity_set_edict(Ent, EV_ENT_owner, id)
 	
 
-	entity_set_size(Ent, MinBox,MaxBox)
+	engfunc(EngFunc_SetSize,Ent, MinBox,MaxBox)
 
 	static Float:bullet_place_dir_vec[3],
 			Float:Velocity[3],
 			Float:dest_origin[3]
 	new user_jet=g_jetplane[id]
-	velocity_by_aim(user_jet, LAUNCH_SAFETY_DIST, bullet_place_dir_vec)
+	my_velocity_by_aim(user_jet, LAUNCH_SAFETY_DIST, bullet_place_dir_vec)
 	
 	add_3d_vectors(Origin,bullet_place_dir_vec,dest_origin)
 
 	entity_set_origin(Ent, dest_origin)
 
-	velocity_by_aim(user_jet, floatround(cvar_val(float, pcvar_jetplane_mg_bulletspeed)), Velocity)
+	my_velocity_by_aim(user_jet, cvar_val(float, pcvar_jetplane_mg_bulletspeed), Velocity)
 	
 
 	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)

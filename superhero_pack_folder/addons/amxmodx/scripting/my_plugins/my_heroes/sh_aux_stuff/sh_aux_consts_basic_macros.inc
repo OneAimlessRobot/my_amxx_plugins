@@ -24,6 +24,8 @@
 #define MINI_STRING_SIZE 32
 #define STRING_SIZE 128
 #define BIG_STRING_SIZE (STRING_SIZE*4)
+
+
 /**
 
 	Useful macro to shorten code!

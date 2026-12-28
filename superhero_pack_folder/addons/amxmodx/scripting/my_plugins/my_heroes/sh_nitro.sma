@@ -106,7 +106,7 @@ public FwdTouchWorld( id, World ) {
 	static Float:vVelocity[ 3 ];
 	entity_get_vector( id, EV_VEC_velocity, vVelocity );
 	
-	if( floatround( vector_length( vVelocity ) ) > 10 ) {
+	if( floatround( vector_length_3d( vVelocity ) ) > 10 ) {
 		vVelocity[ 0 ] *= 0.85;
 		vVelocity[ 1 ] *= 0.85;
 		vVelocity[ 2 ] *= 0.85;
@@ -165,9 +165,10 @@ public nitro_movement_loop(task_id){
 		
 		entity_get_vector(id,EV_VEC_velocity,velocity_player)
 
-		new Float:speed = vector_length(velocity_player)
+		static Float:speed;
+		speed = vector_length_var(velocity_player)
 
-		my_velocity_by_aim(id,propel_force+speed,final_velocity_player,dummy_vector)
+		my_velocity_by_aim(id,propel_force+speed,final_velocity_player)
 
 		if(DEBUG){
 			sh_chat_message(id,gHeroID,"Initial speed: %0.7f",speed)
@@ -180,7 +181,7 @@ public nitro_movement_loop(task_id){
 		entity_set_vector(id,EV_VEC_velocity,final_velocity_player)
 
 		
-		speed = vector_length(final_velocity_player)
+		speed = vector_length_3d(final_velocity_player)
 
 
 		if(DEBUG){
@@ -198,7 +199,7 @@ public nitro_movement_loop(task_id){
 
 		entity_get_vector(id,EV_VEC_velocity,velocity_player)
 
-		speed = vector_length(velocity_player)
+		speed = vector_length_3d(velocity_player)
 
 
 		if(DEBUG){

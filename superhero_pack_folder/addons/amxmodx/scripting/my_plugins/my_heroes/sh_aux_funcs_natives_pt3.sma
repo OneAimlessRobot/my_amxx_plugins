@@ -7,7 +7,6 @@
 #define I_WANT_BASIC_MACROS
 #define I_WANT_MATH_FUNCS
 #include "sh_aux_stuff/sh_aux_inc.inc"
-#include "sh_damage_sources_inc/sh_damage_sources_aux_code.inc"
 #include "sh_aux_stuff/sh_aux_fx_natives_const_pt3.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"

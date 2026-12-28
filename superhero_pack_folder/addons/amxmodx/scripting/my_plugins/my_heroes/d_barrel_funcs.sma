@@ -4,8 +4,7 @@
 #define I_WANT_MISC_FUNCS_4
 #define I_WANT_CUSTOM_WEAPONS
 #define I_WANT_PDATA_ALIASES
-#include <float>
-#include <xs>
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "d_barrel_inc/sh_d_barrel.inc"
@@ -323,17 +322,19 @@ public fw_TraceAttack_Post(Ent, Attacker, Float:Damage, Float:Dir[3], ptr, Damag
 	pev(Ent, pev_velocity, velocity)
 	
 	// Use damage on knockback calculation
-	xs_vec_mul_scalar(Dir, Damage, Dir)
+	multiply_3d_vector_by_scalar(Dir, Damage, Dir)
 	
 	// Use weapon power on knockback calculation
-	xs_vec_mul_scalar(Dir, float(D_BARREL_KNOCKPOWER), Dir)
+	multiply_3d_vector_by_scalar(Dir, float(D_BARREL_KNOCKPOWER), Dir)
 	
 	// Apply ducking knockback multiplier
 	new ducking = pev(Ent, pev_flags) & (FL_DUCKING | FL_ONGROUND) == (FL_DUCKING | FL_ONGROUND)
-	if (ducking) xs_vec_mul_scalar(Dir, 0.5, Dir)
-	
+	if (ducking){
+		multiply_3d_vector_by_scalar(Dir, 0.5, Dir)
+	}
+
 	// Add up the new vector
-	xs_vec_add(velocity, Dir, Dir)
+	add_3d_vectors(velocity, Dir, Dir)
 	
 	// Should knockback also affect vertical velocity?
 	//Dir[2] = velocity[2]
@@ -545,10 +546,10 @@ public fw_Weapon_PrimaryAttack_Post(ent)
 
 	static Float:push[3]
 	pev(id, pev_punchangle, push)
-	xs_vec_sub(push, g_punchangles[id], push)
+	sub_3d_vectors(push, g_punchangles[id], push)
 	
-	xs_vec_mul_scalar(push, D_BARREL_RECOIL, push)
-	xs_vec_add(push, g_punchangles[id], push)
+	multiply_3d_vector_by_scalar(push, D_BARREL_RECOIL, push)
+	add_3d_vectors(push, g_punchangles[id], push)
 	set_pev(id, pev_punchangle, push)	
 }
 

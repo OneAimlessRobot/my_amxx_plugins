@@ -62,7 +62,7 @@ public disorient_user(array[1],id)
 	set_pev( id, pev_fixangle, 0 );
 	pev(id, pev_angles, xAngles)
 	pev(id, pev_velocity, xMoveDir)
-	new Float:velocity=vector_length(xMoveDir)
+	new Float:velocity=vector_length_3d(xMoveDir)
 	xAngles[0]-=generate_float(-DISRUPT_AIM_RANDOMNESS,DISRUPT_AIM_RANDOMNESS)
 	xAngles[1]-=generate_float(-DISRUPT_AIM_RANDOMNESS,DISRUPT_AIM_RANDOMNESS)
 	xMoveDir[0]=clamp_macro(generate_float(-DISRUPT_MOVE_RANDOMNESS,DISRUPT_MOVE_RANDOMNESS)*xMoveDir[0],-floatmul(velocity,floatsqroot(2.0)/2.0),floatmul(velocity,floatsqroot(2.0)/2.0))

@@ -3,7 +3,6 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_MISC_FUNCS
-#define I_WANT_XS_FUNCS
 #define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
@@ -665,14 +664,14 @@ sablina_strike(id){
 	
 
 		
-	entity_set_model(ent_id,sablina_rock_spike_mdl_name)
+	engfunc(EngFunc_SetModel,ent_id,sablina_rock_spike_mdl_name)
 
 
 	entity_set_int(ent_id, EV_INT_solid, SOLID_BBOX)
 	
 
 
-	entity_set_size(ent_id, spike_min_dims,spike_max_dims)
+	engfunc(EngFunc_SetSize,ent_id, spike_min_dims,spike_max_dims)
 
 	
 	put_object_on_wall_from_aimer(id,ent_id,spike_min_dims, spike_max_dims)

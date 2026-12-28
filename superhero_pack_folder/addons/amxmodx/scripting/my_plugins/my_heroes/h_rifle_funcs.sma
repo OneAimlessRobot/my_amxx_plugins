@@ -1,9 +1,9 @@
 #define AUX_STUFF_GIVE_WEAPONS
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_CUSTOM_WEAPONS
 #define I_WANT_PDATA_ALIASES
-#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "h_rifle_inc/sh_h_rifle.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"

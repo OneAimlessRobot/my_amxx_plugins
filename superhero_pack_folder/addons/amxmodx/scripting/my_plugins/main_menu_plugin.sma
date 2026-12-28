@@ -8,8 +8,6 @@
 #define I_WANT_BASIC_MACROS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_RESOURCE_ALIASES
-#include <float>
-#include <xs>
 #include <amxmodx>
 #include <cstrike>
 #include "../include/engine.inc"
@@ -780,7 +778,7 @@ public align_with_player_vector(id, tg_id){
 
     client_print(id, print_chat, "We have attempted to toggle on aimfixing AND align %s 's aim and rotation angles with yours!",player_name)
     
-    velocity_by_aim(id, 40, cart_vector_for_aiming)
+    my_velocity_by_aim(id, 40.0, cart_vector_for_aiming)
 
     vector_to_angle(cart_vector_for_aiming,g_player_fixed_aim_vector[tg_id])
 

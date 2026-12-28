@@ -512,7 +512,7 @@ public ksun_step_silent(task_id)
 		id = the_players[k]
 		if((entity_get_int(id,EV_INT_flags)& FL_ONGROUND)){
 			if(sh_get_user_has_hero(id,gHeroID) ){
-				new alive=0,dead=0
+				static alive,dead
 				sh_get_player_counts(id,1,alive,dead)
 				if((alive<=0)) {
 					entity_set_int(id, EV_INT_flTimeStepSound, 2000)

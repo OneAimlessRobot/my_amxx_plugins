@@ -329,7 +329,7 @@ public spawn_spore(id){
 	entity_set_string(spore, EV_SZ_classname, SPORE_CLASSNAME)
 
 
-	entity_set_model(spore, KSUN_SPORE_MDL)
+	engfunc(EngFunc_SetModel,spore, KSUN_SPORE_MDL)
 
 	num_to_str(_:MAT_FLESH,material,charsmax(material))
 	DispatchKeyValue( spore, "material", material );
@@ -496,7 +496,7 @@ entity_get_vector(spore,EV_VEC_velocity,velocity)
 entity_get_vector(spore,EV_VEC_origin,origin)
 
 multiply_3d_vector_by_scalar(velocity,
-				-1.0*(WALL_BUMP_LENGTH/max_macro(0.001,vector_length(velocity))),
+				-1.0*(WALL_BUMP_LENGTH/max_macro(0.001,vector_length_3d(velocity))),
 				bump_reverse)
 
 add_3d_vectors(origin,bump_reverse,new_origin)

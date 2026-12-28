@@ -201,7 +201,7 @@ public create_power(id)
 	g_powerID[id] = newEnt
 
 	entity_set_string(newEnt, EV_SZ_classname, "lancer_lancerz")
-	entity_set_model(newEnt, "models/shmod/shootlancer.mdl")
+	engfunc(EngFunc_SetModel,newEnt, "models/shmod/shootlancer.mdl")
 
 	// Set entity size
 	entity_set_vector(newEnt, EV_VEC_mins, VecMins)

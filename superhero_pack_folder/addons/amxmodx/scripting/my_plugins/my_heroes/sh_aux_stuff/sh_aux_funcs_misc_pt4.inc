@@ -187,7 +187,7 @@ stock randomize_vector_with_coeff(Float:coeff,Float:vec_to_randomize[3]){
 		Float:speed,
 		Float:norm_random_speed;
 	
-	speed = vector_length(vec_to_randomize)
+	speed = vector_length_3d(vec_to_randomize)
 
 	multiply_3d_vector_by_scalar(vec_to_randomize,1.0/speed,normal_speed);
 
@@ -203,7 +203,7 @@ stock randomize_vector_with_coeff(Float:coeff,Float:vec_to_randomize[3]){
 	norm_speed_random[1]=normal_speed[1]+rnd_floaty
 	norm_speed_random[2]=normal_speed[2]+rnd_floatz
 
-	norm_random_speed=vector_length(norm_speed_random);
+	norm_random_speed=vector_length_3d(norm_speed_random);
 	multiply_3d_vector_by_scalar(norm_speed_random,speed/norm_random_speed,norm_speed_random);
 	multiply_3d_vector_by_scalar(norm_speed_random,1.0,vec_to_randomize);
 	
@@ -387,7 +387,7 @@ stock randomize_vector_using_player_punch_angle(id,
 
 	static Float:punch_angle_length_here;
 
-	punch_angle_length_here = vector_length(user_punchangle_to_use)
+	punch_angle_length_here = vector_length_3d(user_punchangle_to_use)
 
 
 	if(debug_value){

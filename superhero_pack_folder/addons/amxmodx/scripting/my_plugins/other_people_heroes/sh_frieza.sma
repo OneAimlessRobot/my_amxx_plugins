@@ -20,6 +20,7 @@ frieza_disklife 50
 #define I_WANT_CONSTANTS
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_MISC_FUNCS_3
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
@@ -165,15 +166,15 @@ public frieza_disklife(){
             }
             if(diskTimer[id] > 0){ 
                 diskTimer[id]-- 
-                new Float: fVelocity[3]
+                static Float:fVelocity[3]
                 //gets the velocity by the direction you are looking at
-                velocity_by_aim(id, get_cvar_num("frieza_diskspeed"), fVelocity)
+                my_velocity_by_aim(id, get_cvar_float("frieza_diskspeed"), fVelocity)
                 //sets the new velocity
                 entity_set_vector(disk[id], EV_VEC_velocity, fVelocity)
             } 
             else if(diskTimer[id] == 0){
-                new Float: fOrigin[3]
-                new origin[3]
+                static Float:fOrigin[3],
+                        origin[3]
                 //gets the current position of entity
                 entity_get_vector(disk[id], EV_VEC_origin, fOrigin)
                 //converts a floating vector to an integer vector
@@ -218,7 +219,7 @@ public fire_disk(id)
     disk[id] = NewEnt
 
     //This tells what the object will look like 
-    entity_set_model(NewEnt, "models/shmod/frieza_friezadisc.mdl") 
+    engfunc(EngFunc_SetModel,NewEnt, "models/shmod/frieza_friezadisc.mdl") 
 
     //This will set the origin of the entity 
     entity_set_origin(NewEnt, fOrigin) 
@@ -230,11 +231,11 @@ public fire_disk(id)
     entity_set_int(NewEnt, EV_INT_solid, SOLID_TRIGGER)
 
     //This will set the velocity of the entity 
-    velocity_by_aim(id, get_cvar_num("frieza_diskspeed"), fVelocity) 
+    my_velocity_by_aim(id, get_cvar_float("frieza_diskspeed"), fVelocity) 
     FVecIVec(fVelocity, velocity) //converts a floating vector to an integer vector
 
     //Sets the size of the entity
-    entity_set_size(NewEnt, minBound, maxBound)
+    engfunc(EngFunc_SetSize,NewEnt, minBound, maxBound)
 
     //Sets who the owner of the entity is
     entity_set_edict(NewEnt, EV_ENT_owner, id)

@@ -396,7 +396,7 @@ public create_power(id)
 	g_powerID[id] = newEnt
 
 	entity_set_string(newEnt, EV_SZ_classname, VEGETTO_POWER_CLASSNAME)
-	entity_set_model(newEnt, entModel)
+	engfunc(EngFunc_SetModel,newEnt, entModel)
 
 
 	entity_set_origin(newEnt, vOrigin)
@@ -406,7 +406,7 @@ public create_power(id)
 	entity_set_int(newEnt, EV_INT_solid, SOLID_BBOX)
 	entity_set_int(newEnt, EV_INT_movetype, MOVETYPE_FLY)
 
-	entity_set_size(newEnt, VecMins,VecMaxs)
+	engfunc(EngFunc_SetSize,newEnt, VecMins,VecMaxs)
 	
 	entity_set_int(newEnt, EV_INT_rendermode, 5)
 	entity_set_float(newEnt, EV_FL_renderamt, 255.0)
@@ -859,7 +859,7 @@ public ssj_boost(id){
 	// Speed Boost
 	new speedNum = g_isSaiyanLevel[id] - 1
 	if ( get_user_maxspeed(id) < g_ssjSpeed[speedNum] && !sh_get_stun(id)) {
-		set_user_maxspeed(id, g_ssjSpeed[speedNum])
+		engfunc(EngFunc_SetClientMaxspeed,id, g_ssjSpeed[speedNum])
 	}
 
 	if(sh_get_player_has_hero_prop(id,SH_UNHEALABLE_HERO)){
@@ -888,10 +888,10 @@ public curweapon(id)
 
 	if ( g_prevWeapon[id] != wpnid ) {
 		switch(g_isSaiyanLevel[id]) {
-			case 1: if ( get_user_maxspeed(id) < g_ssjSpeed[0] ) set_user_maxspeed(id, g_ssjSpeed[0])
-			case 2: if ( get_user_maxspeed(id) < g_ssjSpeed[1] ) set_user_maxspeed(id, g_ssjSpeed[1])
-			case 3: if ( get_user_maxspeed(id) < g_ssjSpeed[2] ) set_user_maxspeed(id, g_ssjSpeed[2])
-			case 4: if ( get_user_maxspeed(id) < g_ssjSpeed[3] ) set_user_maxspeed(id, g_ssjSpeed[3])
+			case 1: if ( get_user_maxspeed(id) < g_ssjSpeed[0] ) engfunc(EngFunc_SetClientMaxspeed,id, g_ssjSpeed[0])
+			case 2: if ( get_user_maxspeed(id) < g_ssjSpeed[1] ) engfunc(EngFunc_SetClientMaxspeed,id, g_ssjSpeed[1])
+			case 3: if ( get_user_maxspeed(id) < g_ssjSpeed[2] ) engfunc(EngFunc_SetClientMaxspeed,id, g_ssjSpeed[2])
+			case 4: if ( get_user_maxspeed(id) < g_ssjSpeed[3] ) engfunc(EngFunc_SetClientMaxspeed,id, g_ssjSpeed[3])
 		}
 	}
 	g_prevWeapon[id] = wpnid

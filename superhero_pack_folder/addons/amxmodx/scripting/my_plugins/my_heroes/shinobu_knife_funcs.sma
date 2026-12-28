@@ -4,8 +4,7 @@
 #define I_WANT_MATH_VECTORS
 #define I_WANT_PRECACHE_UTILITIES
 #define I_WANT_INIT_UTILITIES
-#include "../../include/float.inc"
-#include <xs>
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "shinobu_knife/shinobu_general.inc"
@@ -239,15 +238,6 @@ public bool:_nani_behind_player(iPlugin,iParams){
 	sh_chat_message(tele_player,gHeroID,"%s",shinobu_visiting_sentences[generate_int(0,num_visitor_sentences-1)])	
 
 
-	arrayset(g_shinobu_dst_positions[tele_player],0,sizeof g_shinobu_dst_positions[])
-	arrayset(g_shinobu_positions[tele_player],0,sizeof g_shinobu_positions[])
-
-	arrayset(g_shinobu_dst_angles[tele_player],0.0,sizeof g_shinobu_dst_angles[])
-	arrayset(g_shinobu_angles[tele_player],0.0,sizeof g_shinobu_angles[])
-
-	arrayset(g_shinobu_dst_v_angles[tele_player],0.0,sizeof g_shinobu_dst_v_angles[])
-	arrayset(g_shinobu_v_angles[tele_player],0.0,sizeof g_shinobu_v_angles[])
-
 	static Float:tg_player_aiming[3],
 			Float:tg_player_curr_origin[3]
 
@@ -255,15 +245,15 @@ public bool:_nani_behind_player(iPlugin,iParams){
 	entity_get_vector(tg_player,EV_VEC_origin,tg_player_curr_origin)
 	entity_get_vector(tg_player,EV_VEC_angles,g_shinobu_dst_angles[tele_player])
 	entity_get_vector(tg_player,EV_VEC_v_angle,g_shinobu_dst_v_angles[tele_player])
-	velocity_by_aim( tg_player,1, tg_player_aiming );
+	my_velocity_by_aim( tg_player,1.0, tg_player_aiming );
 
 
-	xs_vec_normalize(tg_player_aiming,tg_player_aiming)
+	vector_norm(tg_player_aiming,tg_player_aiming)
 
 	entity_get_vector(tg_player,EV_VEC_origin,tg_player_curr_origin)
 
 
-	xs_vec_add_scaled(tg_player_curr_origin,tg_player_aiming, -1.0*float_abs_macro(distance_tele_tg),g_shinobu_dst_positions[tele_player])
+	linear_comb_vectors(tg_player_aiming,tg_player_curr_origin, g_shinobu_dst_positions[tele_player],-1.0*float_abs_macro(distance_tele_tg))
 
 	
 	g_shinobu_dst_positions[tele_player][2]+=4.0

@@ -3,7 +3,6 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_MATH_FUNCS
-#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #define I_WANT_CUSTOM_COLORS
@@ -908,7 +907,7 @@ sequoia_summon_beam(id){
 
 
         
-    entity_set_model(ent_id,terminal_model)
+    engfunc(EngFunc_SetModel,ent_id,terminal_model)
 
 
 
@@ -918,7 +917,7 @@ sequoia_summon_beam(id){
 
 
 
-    entity_set_size(ent_id, Float:{-6.0, -6.0, -6.0},Float:{6.0, 6.0, 6.0})
+    engfunc(EngFunc_SetSize,ent_id, Float:{-6.0, -6.0, -6.0},Float:{6.0, 6.0, 6.0})
 
 
 
@@ -930,7 +929,7 @@ sequoia_summon_beam(id){
     entity_get_vector(id, EV_VEC_origin, owner_origin)
 
 
-    my_velocity_by_aim(id,40.0,terminal_advance,dummy_vector)
+    my_velocity_by_aim(id,40.0,terminal_advance)
 
     add_3d_vectors(owner_origin,terminal_advance,owner_origin)
 

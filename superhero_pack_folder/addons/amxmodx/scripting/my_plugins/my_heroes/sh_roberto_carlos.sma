@@ -115,7 +115,7 @@ public FwdTouchWorld( Ball, World ) {
 	static Float:vVelocity[ 3 ];
 	entity_get_vector( Ball, EV_VEC_velocity, vVelocity );
 	
-	if( floatround( vector_length( vVelocity ) ) > 10 ) {
+	if( floatround( vector_length_3d( vVelocity ) ) > 10 ) {
 		vVelocity[ 0 ] *= 0.85;
 		vVelocity[ 1 ] *= 0.85;
 		vVelocity[ 2 ] *= 0.85;
@@ -269,8 +269,8 @@ kick_the_ball(id)
 	entity_set_string(  Ent, EV_SZ_classname, BALL_CLASSNAME );
 	entity_set_int(  Ent , EV_INT_solid, SOLID_BBOX);
 	entity_set_int( Ent, EV_INT_movetype, MOVETYPE_BOUNCE );
-	entity_set_model(  Ent , g_szBallModel );
-	entity_set_size(  Ent, Float:{ -15.0, -15.0, 0.0 }, Float:{ 15.0, 15.0, 12.0 } );
+	engfunc(EngFunc_SetModel,  Ent , g_szBallModel );
+	engfunc(EngFunc_SetSize,  Ent, Float:{ -15.0, -15.0, 0.0 }, Float:{ 15.0, 15.0, 12.0 } );
 	
 	entity_set_float(  Ent, EV_FL_framerate, 1.0 );
 	entity_set_int(  Ent , EV_INT_sequence, 0 );
@@ -279,8 +279,8 @@ kick_the_ball(id)
 	entity_set_vector(Ent, EV_VEC_angles, vAngle)
 	
 	entity_set_edict(Ent, EV_ENT_euser1, id)
-	drop_to_floor(Ent)
-	velocity_by_aim(id, floatround(BALL_SPEED) , Velocity)
+	engfunc(EngFunc_DropToFloor,Ent)
+	my_velocity_by_aim(id, BALL_SPEED , Velocity)
 
 	static Float:mini_Velocity[3];
 	multiply_3d_vector_by_scalar(Velocity,1.0/BALL_SPEED,mini_Velocity);
@@ -379,7 +379,7 @@ public ball_think(ent)
 		
 		
 		new  Float:length
-		length = vector_length(AimDirVector)
+		length = vector_length_3d(AimDirVector)
 		
 		AimDirVector[0]*=(CURVE_APEX_DIST/(length))
 		AimDirVector[1]*=(CURVE_APEX_DIST/(length))
@@ -394,7 +394,7 @@ public ball_think(ent)
 		velocityVec[0] = velocityVec[0]+((AimDirVector[0])/BALL_MASS)
 		velocityVec[1] = velocityVec[1]+((AimDirVector[1])/BALL_MASS)
 		
-		length = vector_length(velocityVec)
+		length = vector_length_3d(velocityVec)
 		// Stupid Check but lets make sure you don't devide by 0
 		if ( !length ) length = 1.0
 		

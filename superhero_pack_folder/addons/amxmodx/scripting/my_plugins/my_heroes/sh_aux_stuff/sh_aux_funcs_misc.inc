@@ -119,43 +119,8 @@ stock register_custom_touchable(const entity_name[], const func_name[], const en
 }
 #endif
 
-stock sh_get_player_cloak_pct(id){
+#define sh_get_player_cloak_pct(%1)  ALPHA_PCT_CALC_FROM_RENDER_MODE_AND_AMT(entity_get_int((%1),EV_INT_rendermode),entity_get_float((%1), EV_FL_renderamt))
 
-	static Float:real_alpha = 0.0,  render_mode = 0
-	real_alpha = 0.0
-	render_mode = 0
-
-	real_alpha=entity_get_float(id, EV_FL_renderamt)
-	render_mode=entity_get_int(id, EV_INT_rendermode)
-
-	return ALPHA_PCT_CALC_FROM_RENDER_MODE_AND_AMT(render_mode,real_alpha)
-
-}
-stock ground_z(iOrigin[3], ent, skip = 0, iRecursion = 0) {
-
-	iOrigin[2] += generate_int(5, 80);
-
-	if (!pev_valid(ent)) {
-		return iOrigin[2];
-	}
-
-	new Float:fOrigin[3];
-	IVecFVec(iOrigin, fOrigin);
-	set_pev(ent, pev_origin, fOrigin);
-	engfunc(EngFunc_DropToFloor, ent);
-
-	if (!skip && !engfunc(EngFunc_EntIsOnFloor, ent)) {
-		if (iRecursion >= ANTI_LAGG) {
-			skip = 1;
-		}
-
-		return ground_z(iOrigin, ent, skip, ++iRecursion);
-	}
-
-	pev(ent, pev_origin, fOrigin);
-
-	return floatround(fOrigin[2]);
-}
 
 stock player_touching_entity_of_some_classname(id,the_entity_classname_to_search[],Float:touch_distance=50.0)
 {
@@ -250,7 +215,7 @@ stock set_user_maxspeed_controlled(id, Float:the_speed_to_set, bool:penetrate_fl
 								min_macro(curr_maxspeed,the_speed_to_set)
 								)
 	
-	set_user_maxspeed(id,the_true_speed_to_set);
+	engfunc(EngFunc_SetClientMaxspeed,id,the_true_speed_to_set);
 
 }
 stock print_entity_info(id, ent){
@@ -416,7 +381,7 @@ stock my_get_head_pos(index, Float:origin[3]) {
 	
 	pev(index, pev_view_ofs, view_ofs);
 	
-	xs_vec_add(start, view_ofs, origin);
+	add_3d_vectors(start, view_ofs, origin);
 
 
 
@@ -437,9 +402,9 @@ stock my_get_aim_origin(index, Float:origin[3], &aiming_ent = -1, &body_hit = 0)
 	
 	global_get(glb_v_forward, dest);
 	
-	xs_vec_mul_scalar(dest, 9999.0, dest);
+	multiply_3d_vector_by_scalar(dest, 9999.0, dest);
 	
-	xs_vec_add(start, dest, dest);
+	add_3d_vectors(start, dest, dest);
 
 	static tr;
 	tr = create_tr2()
@@ -513,7 +478,7 @@ stock bool:my_is_ent_visible_mkII(index, entity, ignoremonsters = 0, debug_val =
 	sub_3d_vectors(dest,start,direction_vector)
 
 
-	length_of_direction = vector_length(direction_vector)
+	length_of_direction = vector_length_3d(direction_vector)
 
 	if(length_of_direction<=0.0){
 
@@ -694,7 +659,7 @@ stock Float:get_entity_velocity(ent){
 
 	new Float:velocity_vector[3]
 	pev(ent,pev_velocity,velocity_vector)
-	return vector_length(velocity_vector)
+	return vector_length_3d(velocity_vector)
 
 
 }
@@ -789,19 +754,19 @@ stock get_weapon_attachment(id, Float:output[3], Float:fDis = 40.0)
 	pev(id, pev_origin, fOrigin) 
 	pev(id, pev_view_ofs, fAngle)
 	
-	xs_vec_add(fOrigin, fAngle, fOrigin) 
+	add_3d_vectors(fOrigin, fAngle, fOrigin) 
 	
 	static Float:fAttack[3]
 	
-	xs_vec_sub(vfEnd, fOrigin, fAttack)
-	xs_vec_sub(vfEnd, fOrigin, fAttack) 
+	sub_3d_vectors(vfEnd, fOrigin, fAttack)
+	sub_3d_vectors(vfEnd, fOrigin, fAttack) 
 	
 	static Float:fRate
 	
-	fRate = fDis / vector_length(fAttack)
-	xs_vec_mul_scalar(fAttack, fRate, fAttack)
+	fRate = fDis / vector_length_3d(fAttack)
+	multiply_3d_vector_by_scalar(fAttack, fRate, fAttack)
 	
-	xs_vec_add(fOrigin, fAttack, output)
+	add_3d_vectors(fOrigin, fAttack, output)
 }
 
 stock fake_smoke(id, trace_result, sprite_id)
@@ -811,14 +776,14 @@ stock fake_smoke(id, trace_result, sprite_id)
 	get_weapon_attachment(id, vecSrc)
 	global_get(glb_v_forward, vecEnd)
     
-	xs_vec_mul_scalar(vecEnd, 8192.0, vecEnd)
-	xs_vec_add(vecSrc, vecEnd, vecEnd)
+	multiply_3d_vector_by_scalar(vecEnd, 8192.0, vecEnd)
+	add_3d_vectors(vecSrc, vecEnd, vecEnd)
 
 	get_tr2(trace_result, TR_vecEndPos, vecSrc)
 	get_tr2(trace_result, TR_vecPlaneNormal, vecEnd)
     
-	xs_vec_mul_scalar(vecEnd, 2.5, vecEnd)
-	xs_vec_add(vecSrc, vecEnd, vecEnd)
+	multiply_3d_vector_by_scalar(vecEnd, 2.5, vecEnd)
+	add_3d_vectors(vecSrc, vecEnd, vecEnd)
     
 	TE_FLAG |= TE_EXPLFLAG_NODLIGHTS
 	TE_FLAG |= TE_EXPLFLAG_NOSOUND

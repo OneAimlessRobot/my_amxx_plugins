@@ -1,13 +1,13 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_MISC_FUNCS_5
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_MATH_VECTORS
 #define I_WANT_MATH_FUNCS
 #define I_WANT_INIT_UTILITIES
-#define I_WANT_XS_FUNCS
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "../my_include/superheromod.inc"
 #include "tranq_gun_inc/sh_tranq_fx.inc"
@@ -73,8 +73,31 @@ on_sleep_end_fwd = CreateMultiForward("sh_on_sleep_end_fwd",ET_CONTINUE ,FP_CELL
 
 init_monitor_entity_based_global_struct(sleep_timer_timerstruct)
 
-}
 
+register_forward(FM_EmitSound, "fw_EmitSound");
+
+}
+/*
+
+
+stock emit_sound_everyone_except(id,channel,
+							const sound_sample[],
+							Float:volume=VOL_NORM,
+							Float:attn=ATTN_NORM,
+							flags = 0,
+							pitch=PITCH_NORM){	
+
+*/
+//----------------------------------------------------------------------------------------------
+public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags, pitch)
+{
+	if ( !is_user_alive(id) || !sh_is_active() || !sh_get_id_bit(id, SH_IS_SLEEPING) ){
+		return FMRES_IGNORED;
+	}
+	emit_sound_everyone_except(id,channel,sample,volume,attn,flags,pitch)
+
+	return FMRES_SUPERCEDE;
+}
 public sleep_timer_task(entity_id){
 
 	if(!is_valid_ent(entity_id)){

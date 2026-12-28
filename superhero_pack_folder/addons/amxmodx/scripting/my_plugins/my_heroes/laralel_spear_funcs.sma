@@ -940,7 +940,7 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 
 	entity_get_vector(pToucher, EV_VEC_vuser2, speed)
 
-	damage_index = (charge_index * max_macro(0.1,vector_length(speed)/SPEAR_SPEED))
+	damage_index = (charge_index * max_macro(0.1,vector_length_3d(speed)/SPEAR_SPEED))
 	
 	static Float:damage_to_really_do = 1.0,
 

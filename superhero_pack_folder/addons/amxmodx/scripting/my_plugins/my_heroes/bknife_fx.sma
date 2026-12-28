@@ -95,31 +95,53 @@ public plugin_natives(){
 }
 public _do_bleed_knife_attack(iPlugin,iParam){
 
-new id= get_param(1)
-new attacker= get_param(2)
-new hero_id= get_param(3)
-new slash_damage=get_param(4)
-new stab_damage=get_param(5)
-new optional_bool=get_param(6)
-new custom_wpn_id=get_param(7)
-new blood_sound_sample[128]
-get_string(8,blood_sound_sample,127)
-new heal_attacker=get_param(9)
-new my_hitpoint_enum:the_hitpoint= my_hitpoint_enum:get_param(10)
+static id,
+		attacker,
+		hero_id,
+		slash_damage,
+		stab_damage,
+		optional_bool,
+		custom_wpn_id,
+		blood_sound_sample[128],
+		heal_attacker,
+		my_hitpoint_enum:the_hitpoint,
+		weapon,
+		damage,
+		button,
+		bool:slashing,
+		bool:stabbing,
+		fx_bleed_type:the_type,
+		Float:dot_product_result,
+		bool:is_good_angle,
+		is_valid_dmg_src;
+
+
+id= get_param(1)
+attacker= get_param(2)
+hero_id= get_param(3)
+slash_damage=get_param(4)
+stab_damage=get_param(5)
+optional_bool=get_param(6)
+custom_wpn_id=get_param(7)
+
+get_string(8,blood_sound_sample,charsmax(blood_sound_sample))
+
+heal_attacker=get_param(9)
+the_hitpoint= my_hitpoint_enum:get_param(10)
 
 if(!is_user_connected(attacker)||!is_user_alive(id)) return HAM_IGNORED
 
-new weapon=get_user_weapon(attacker)
+
+weapon = get_user_weapon(attacker)
 
 if(optional_bool&&!(sh_clients_are_same_team(id,attacker))&&(attacker!=id)){
 
 	if(weapon==CSW_KNIFE){
 
-		emit_sound(id, CHAN_WEAPON, blood_sound_sample, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-		static button;
+		emit_sound(id, CHAN_WEAPON, blood_sound_sample, VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
+
 		button = pev(attacker, pev_button);
-		new bool:slashing,
-			bool:stabbing;
+
 		if(button & IN_ATTACK2){
 			
 			button &= ~IN_ATTACK2;
@@ -137,20 +159,21 @@ if(optional_bool&&!(sh_clients_are_same_team(id,attacker))&&(attacker!=id)){
 				Float:vecForward2[3],
 				Float:vecForward2D[2];
 	
-		velocity_by_aim( attacker, 1, vecForward );
+		my_velocity_by_aim(attacker, 1.0, vecForward );
       
 		xs_vec_make2d( vecForward, vec2LOS );
 		vector_norm2d( vec2LOS, vec2LOS );
     
-		velocity_by_aim(id, 1, vecForward2 ); 
+		my_velocity_by_aim(id, 1.0, vecForward2 ); 
         
 		xs_vec_make2d( vecForward2, vecForward2D );
 		vector_norm2d( vecForward2D, vecForward2D );
-		new damage=(stabbing?stab_damage:slash_damage)
-		new fx_bleed_type:the_type = BLEED_MINI;
+		
+		damage = (stabbing?stab_damage:slash_damage)
+		the_type = BLEED_MINI;
 		if(stabbing){
-				new Float:dot_product_result = dot_product( vec2LOS, vecForward2D,2 ) 
-				new bool:is_good_angle = ((dot_product_result > 0.8))
+				dot_product_result = dot_product( vec2LOS, vecForward2D,2 ) 
+				is_good_angle = ((dot_product_result > 0.8))
 				the_type = (dot_product_result > 0.8) ? BLEED_ULTRA : BLEED_NORMAL
 				
 				damage *= is_good_angle? 4 : 1;
@@ -166,7 +189,7 @@ if(optional_bool&&!(sh_clients_are_same_team(id,attacker))&&(attacker!=id)){
 
 		sh_bleed_user(id,attacker,the_type,hero_id,heal_attacker,the_hitpoint)
 
-		new is_valid_dmg_src=is_valid_custom_dmg_source(custom_wpn_id)
+		is_valid_dmg_src = is_valid_custom_dmg_source(custom_wpn_id)
 
 		sh_extra_damage(id,attacker,damage,
 								the_hitpoint,
@@ -220,7 +243,6 @@ public _sh_bleed_user(iPlugin,iParams){
 		sh_chat_message(attacker,heroID,"You just bled %s!!!",user_name)
 	
 	}
-	emit_sound(user, CHAN_STATIC, WOUND_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 	sh_assign_id_bit(user,SH_IS_BLEEDING,true)
 	if(bleed_type==BLEED_ULTRA){
 
@@ -247,9 +269,9 @@ public _sh_unbleed_user(iPlugin,iParams){
 
 }
 
-public make_bleed_fx(id,my_hitpoint_enum:hitplace){
+make_bleed_fx(id,my_hitpoint_enum:hitplace){
 
-	new origin[3]
+	static origin[3]
 	get_user_origin(id,origin)
 	fx_blood(origin,origin,hitplace,false)
 }
@@ -266,10 +288,15 @@ public bleed_task(any:array[5],id){
 		unbleed_user(id)
 		return
 	}
-	new Float:victim_hp=float(get_user_health(id)),
-		Float:damage_to_deal=victim_hp*
-							bleed_task_parameters[fx_bleed_type:array[0]][bleed_type_damage_pct]
-	new sh_custom_color:the_color_of_this_blood = bleed_task_parameters[fx_bleed_type:array[0]][BLOOD_COLOR_CONST]
+	static Float:victim_hp,
+			Float:damage_to_deal,
+			sh_custom_color:the_color_of_this_blood,
+			sh_extra_damage_result:result;
+	
+	victim_hp=float(get_user_health(id))
+	damage_to_deal=victim_hp* bleed_task_parameters[fx_bleed_type:array[0]][bleed_type_damage_pct]
+	
+	the_color_of_this_blood = bleed_task_parameters[fx_bleed_type:array[0]][BLOOD_COLOR_CONST]
 	
 	set_render_with_color_const(id, the_color_of_this_blood,1,bleed_task_parameters[fx_bleed_type:array[0]][bleed_type_alphas][render_alpha],
 							bleed_task_parameters[fx_bleed_type:array[0]][bleed_type_alphas][hud_alpha],
@@ -291,8 +318,6 @@ public bleed_task(any:array[5],id){
 							_,
 							bleed_task_parameters[fx_bleed_type:array[0]][bleed_task_period],_,_,kRenderNormal,PRIO_RENDER_EFFECT_ACTIVE)
 	}
-	static sh_extra_damage_result:result;
-	
 	
 	result = sh_extra_damage(id,array[1],
 							floatround(damage_to_deal),
@@ -306,8 +331,7 @@ public bleed_task(any:array[5],id){
 		if(bleed_task_parameters[fx_bleed_type:array[0]][play_sound]){
 
 
-			emit_sound(id,CHAN_AUTO,GENERIC_HEALTH_DRAIN_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM
-)
+			emit_sound(id,CHAN_AUTO,GENERIC_HEALTH_DRAIN_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
 		}
 
 

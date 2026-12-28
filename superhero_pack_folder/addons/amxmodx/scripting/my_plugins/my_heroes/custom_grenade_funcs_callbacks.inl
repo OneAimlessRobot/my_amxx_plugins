@@ -5,7 +5,24 @@ public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gre
 
 		return
 	}
+	//oh my days...
+	if(pev_valid(field_ent)!=2){
 
+		return
+
+	}
+
+	static Flags;
+	Flags = entity_get_int(field_ent, EV_INT_flags)
+
+	if((Flags & FL_INWATER)){
+
+
+		ExecuteHamB(Ham_TakeDamage, field_ent, field_ent, 0, 30.0, 0);
+
+		return
+
+	}
 	static Float:the_effect_radius
 
 	the_effect_radius = entity_get_float(field_ent, EV_FL_fuser2)
@@ -74,11 +91,7 @@ public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gre
 
 	if(num_affected>0){
 
-		emit_sound(field_ent,CHAN_BODY, GENERIC_FIRE_EXTINGUISH_SOUND,
-									VOL_NORM,
-									ATTN_NORM,
-									0,
-									PITCH_NORM)
+		emit_sound(field_ent,CHAN_BODY, GENERIC_FIRE_EXTINGUISH_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
 	}
 
 

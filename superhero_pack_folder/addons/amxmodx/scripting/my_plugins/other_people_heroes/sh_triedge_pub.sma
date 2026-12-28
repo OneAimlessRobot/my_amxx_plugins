@@ -188,7 +188,7 @@ public triedge_hookOn(id)
                 }
                 sh_extra_damage(hooktarget, id, get_cvar_num("triedge_markdmg"))
                 sh_set_stun(hooktarget, float(get_cvar_num("triedge_stuntime")))
-                set_user_maxspeed(hooktarget, 100.0)
+                engfunc(EngFunc_SetClientMaxspeed,hooktarget, 100.0)
             }
         }
         else if ( get_cvar_num("triedge_dragmates") == 1 ) {
@@ -202,7 +202,7 @@ public triedge_hookOn(id)
                 }
                 sh_extra_damage(hooktarget, id, get_cvar_num("triedge_markdmg"))
                 sh_set_stun(hooktarget, float(get_cvar_num("triedge_stuntime")))
-                set_user_maxspeed(hooktarget, 100.0)
+                engfunc(EngFunc_SetClientMaxspeed,hooktarget, 100.0)
             }
         }
         else {

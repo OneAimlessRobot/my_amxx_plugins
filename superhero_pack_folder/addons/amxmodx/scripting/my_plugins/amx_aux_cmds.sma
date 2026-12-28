@@ -1,19 +1,15 @@
 
 #include "../include/amxmodx.inc"
 #include "../include/amxmisc.inc"
-#include "../include/amxconst.inc"
 #include "../include/engine.inc"
-#include "../include/fakemeta.inc"
 #include "../include/xs.inc"
 #include "../include/hamsandwich.inc"
 #include "../include/fun.inc"
 #include "../include/fakemeta.inc"
-#include "../include/cstrike.inc"
 #include "my_include/my_author_header.inc"
 #define AUX_STUFF_GIVE_HITPOINTS
 #include "my_include/auxiliar_stuff.inc"
 #include <orpheu>
-#include <orpheu_stocks>
 
 #define PLUGIN "amx aux admin cmds"
 #define VERSION "1.0.0"
@@ -134,7 +130,7 @@ public plugin_init()
 
         }
         else{
-            command_ide=array_of_commands[i][command_id]={register_con}cmd(
+            command_ide=array_of_commands[i][command_id]=register_concmd(
                             array_of_commands[i][cmd_name],
                             array_of_commands[i][cmd_callback_func],
                             array_of_commands[i][flags],
@@ -349,7 +345,7 @@ public entity_target_tracing(Float:v1[3],Float:v2[3],noMonsters,id,trace)
         static entity_classname[127]
         entity_get_string(entity,EV_SZ_classname,entity_classname,charsmax(entity_classname))
 
-        formatex(hud_msg,127,"Classname of entity %d: %s",entity,entity_classname)
+        formatex(hud_msg,charsmax(hud_msg),"Classname of entity %d: %s",entity,entity_classname)
         client_print(id,print_center,"%s",hud_msg)
                     
     }

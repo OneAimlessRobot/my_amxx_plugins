@@ -3,12 +3,11 @@
 #define I_WANT_MISC_FUNCS
 #define I_WANT_CONSTANTS
 #define I_WANT_BASIC_MACROS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_MISC_FUNCS_3
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
-#include <float>
-#include <xs>
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "camera_inc/sh_camman_get_set.inc"
@@ -373,7 +372,7 @@ set_camera_aiming(other_ent,cam_id,bool:change_origin=true){
 	
 	static Float:vTraceDirection[3], Float:vTraceEnd[3], Float:vTraceResult[3], Float:vNormal[3]
 	
-	velocity_by_aim(other_ent, 9999, vTraceDirection)
+	my_velocity_by_aim(other_ent, 9999.0, vTraceDirection)
 	vTraceEnd[0] = vTraceDirection[0] + vOrigin[0]
 	vTraceEnd[1] = vTraceDirection[1] + vOrigin[1]
 	vTraceEnd[2] = vTraceDirection[2] + vOrigin[2]
@@ -441,13 +440,13 @@ update_camera_aiming(other_ent,cam_id){
 
 	static Float:vector_direction_result[3]
 	
-	xs_vec_sub(aim_orig,vOrigin,vector_direction_result)
+	sub_3d_vectors(aim_orig,vOrigin,vector_direction_result)
 
-	xs_vec_normalize(vector_direction_result,vector_direction_result)
+	vector_norm(vector_direction_result,vector_direction_result)
 
-	xs_vec_mul_scalar(vector_direction_result,MAX_MAP_DIST_POSSIBLE,vector_direction_result)
+	multiply_3d_vector_by_scalar(vector_direction_result,MAX_MAP_DIST_POSSIBLE,vector_direction_result)
 	
-	xs_vec_add(vOrigin,vector_direction_result,aim_orig)
+	add_3d_vectors(vOrigin,vector_direction_result,aim_orig)
 
 	set_pev(cam_id, pev_vuser1, aim_orig)
 
@@ -647,7 +646,7 @@ user_can_plant_camera(id){
 	
 	static Float:vTraceDirection[3], Float:vTraceEnd[3], Float:vTraceResult[3], Float:vNormal[3]
 	
-	velocity_by_aim(id, 64, vTraceDirection)
+	my_velocity_by_aim(id, 64.0, vTraceDirection)
 	vTraceEnd[0] = vTraceDirection[0] + vOrigin[0]
 	vTraceEnd[1] = vTraceDirection[1] + vOrigin[1]
 	vTraceEnd[2] = vTraceDirection[2] + vOrigin[2]

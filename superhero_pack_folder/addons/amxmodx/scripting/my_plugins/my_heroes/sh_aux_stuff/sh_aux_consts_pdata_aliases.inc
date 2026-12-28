@@ -6,8 +6,6 @@
 
 
 
-//player flags
-
 #define TOUCHING_GROUND (1<<9)
 #define FL_INGROUND2 TOUCHING_GROUND
 

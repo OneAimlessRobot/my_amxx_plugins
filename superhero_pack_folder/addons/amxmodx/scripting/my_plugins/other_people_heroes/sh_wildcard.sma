@@ -14,7 +14,6 @@ wildcard_damage 20		//Damage AK47 burst fire does
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_MISC_FUNCS_3
-#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_heroes/bleed_knife_inc/sh_bknife_fx.inc"

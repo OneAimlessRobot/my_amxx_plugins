@@ -441,12 +441,12 @@ public _launch_projectile_native(iPlugins, iParams){
 	}
 
 	entity_set_string(Ent, EV_SZ_classname, new_classname)
-	entity_set_model(Ent, model_filename)
+	engfunc(EngFunc_SetModel,Ent, model_filename)
 
 	if(launch_advance > 0.0){
 
 
-		my_velocity_by_aim(id,launch_advance,the_launch_advance,dummy_vector)
+		my_velocity_by_aim(id,launch_advance,the_launch_advance)
 
 		add_3d_vectors(Origin,the_launch_advance,Origin)
 		
@@ -466,12 +466,12 @@ public _launch_projectile_native(iPlugins, iParams){
 	entity_set_int(Ent, EV_INT_movetype, move_type)
 	entity_set_float(Ent, EV_FL_gravity, gravity)
 
-	entity_set_size(Ent, box_mins,box_maxs)
+	engfunc(EngFunc_SetSize,Ent, box_mins,box_maxs)
 
 
 	entity_set_edict(Ent,EV_ENT_owner,id)
 	
-	my_velocity_by_aim(id, launch_speed , Velocity, dummy_vector)
+	my_velocity_by_aim(id, launch_speed , Velocity)
 	
 	if(stack_player_move_velocity){
 
@@ -699,7 +699,7 @@ public Float:_calculate_nuanced_projectile_damage(iPlugins, iParams){
 				
 	entity_get_vector(bull_et,EV_VEC_origin,hitter_origin)
 	entity_get_vector(bull_et,EV_VEC_velocity,velocity);
-	speed= max_macro(1.0,vector_length(velocity));
+	speed= max_macro(1.0,vector_length_3d(velocity));
 	speed_coeff= (speed/peak_projectile_speed)
 	distance=vector_distance(hitter_origin,bullet_launch_pos);
 	falloff_coeff= min_macro(1.0,distance/falloff_distance);
@@ -906,7 +906,7 @@ orient_entity_with_move_vector_aux(ent, entity_field_for_storing_movedir_vector_
 
 		print_vector(fl_Velocity, id)
 	}
-	if((entity_field_for_storing_movedir_vector_on>0)&&(vector_length(fl_Velocity)>speed_threshold_for_storage)){
+	if((entity_field_for_storing_movedir_vector_on>0)&&(vector_length_3d(fl_Velocity)>speed_threshold_for_storage)){
 
 		if(debug_value&&(id>=0)){
 

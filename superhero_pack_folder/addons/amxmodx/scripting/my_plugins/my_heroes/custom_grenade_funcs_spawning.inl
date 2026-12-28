@@ -3,22 +3,13 @@ stock ham_is_here=0
 stock ham_is_on=0
 stock HamHook:the_damage_ham_hook;
 
-new const DMG_DEBUG = 1
+new const DMG_DEBUG = 0
 public grenade_field_got_hurt_sfx(this, idinflictor, idattacker, Float:damage, damagebits){
 	
 	if(!sh_is_active()){
 		return HAM_IGNORED
 	}
 	if(pev_valid(this)<=0){
-		return HAM_IGNORED
-	
-	}
-	
-	if(pev_valid(idattacker)<=0){
-		return HAM_IGNORED
-	
-	}
-	if(!is_user_connected(idattacker)){
 		return HAM_IGNORED
 	
 	}
@@ -192,7 +183,7 @@ form_merged_fields(id, field_one, field_two){
 	add_3d_vectors(fl_vecmaxsx_one,fl_vecmaxsx_two,fl_vecmaxsx_final)
 
 
-	entity_set_size(field_two, fl_vecminsx_final,fl_vecmaxsx_final)
+	engfunc(EngFunc_SetSize,field_two, fl_vecminsx_final,fl_vecmaxsx_final)
 
 	entity_get_vector(field_one, EV_VEC_origin, origin_one)
 	entity_get_vector(field_two, EV_VEC_origin, origin_two)
@@ -289,7 +280,7 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 	
 	entity_set_edict(field_ent, EV_ENT_owner, owner_ent)
 
-	entity_set_model(field_ent, SPHERE_MODEL)
+	engfunc(EngFunc_SetModel,field_ent, SPHERE_MODEL)
 
 	entity_set_int(field_ent, EV_INT_solid, SOLID_BBOX)
 
@@ -319,7 +310,7 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 
 	bbox_max[2] = FIELD_BBOX_SIZE
 
-	entity_set_size(  field_ent, bbox_min, bbox_max );
+	engfunc(EngFunc_SetSize,  field_ent, bbox_min, bbox_max );
 
 	
 	entity_set_float(field_ent, EV_FL_renderamt, 30.0)
@@ -342,7 +333,7 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 
 
 
-	drop_to_floor(field_ent);
+	engfunc(EngFunc_DropToFloor,field_ent);
 	
 	
 	field_flags_and_fields[field_ent][will_merge_with_entity_id] = -1

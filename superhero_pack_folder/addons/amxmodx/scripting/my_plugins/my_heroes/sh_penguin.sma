@@ -178,7 +178,7 @@ public on_AmmoX(id)
 					new string[128]
 					entity_get_string(iGrenade, EV_SZ_model, string, 127)
 					if ( id == entity_get_edict(iGrenade, EV_ENT_owner) && equal(string, "models/w_hegrenade.mdl") ) {
-						entity_set_model(iGrenade, "models/shmod/penguin_w_hegrenade.mdl")
+						engfunc(EngFunc_SetModel,iGrenade, "models/shmod/penguin_w_hegrenade.mdl")
 
 						// Set speed here since it gets called so much
 						gNadeSpeed = get_cvar_float("penguin_nadespeed")

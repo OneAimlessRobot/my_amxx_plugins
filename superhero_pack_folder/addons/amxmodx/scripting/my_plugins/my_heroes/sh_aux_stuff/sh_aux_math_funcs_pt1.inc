@@ -3,6 +3,7 @@
 #endif
 #define sh_aux_math_funcs_pt1
 
+
 stock sv_gravity_pcvar = -1,
 	Float:dummy_vector[3]
 
@@ -15,6 +16,14 @@ stock init_gravity_pcvar(){
 	
 	}
 }
+
+#if !defined MYMATH_FLEQ_TOLERANCE
+	#define MYMATH_FLEQ_TOLERANCE 0.000005
+#endif
+
+
+#define MYMATH_FLEQ(%1,%2) (((%1) <= ((%2) + MYMATH_FLEQ_TOLERANCE)) && ((%1) >= ((%2) - MYMATH_FLEQ_TOLERANCE)))
+
 
 stock put_object_on_wall_from_aimer(aimer_id,ent_id, const Float:imput_mins[3], const Float:input_maxs[3], Float:in_and_out_vec[3]={0.0,0.0,0.0},
 							bool:use_custom_direction_vec = false,
@@ -66,23 +75,23 @@ stock put_object_on_wall_from_aimer(aimer_id,ent_id, const Float:imput_mins[3], 
 	fGaps[4] = -imput_mins[2]
 	fGaps[5] = input_maxs[2]
 
-	xs_vec_sub(in_and_out_vec, Float:{0.0, 0.0, 9999.9}, fVec1)
+	sub_3d_vectors(in_and_out_vec, Float:{0.0, 0.0, 9999.9}, fVec1)
 	engfunc(EngFunc_TraceLine, in_and_out_vec, fVec1, DONT_IGNORE_MONSTERS, ent_id, 0)
 	get_tr2(0, TR_vecEndPos,in_and_out_vec)
 
 	for ( new i = 0; i < 6; i ++ )
 	{
-		xs_vec_mul_scalar(fDirections[i], 9999.9, fVec1)
-		xs_vec_add(fVec1, in_and_out_vec, fVec1)
+		multiply_3d_vector_by_scalar(fDirections[i], 9999.9, fVec1)
+		add_3d_vectors(fVec1, in_and_out_vec, fVec1)
 		engfunc(EngFunc_TraceLine, in_and_out_vec, fVec1, DONT_IGNORE_MONSTERS, ent_id, 0)
 		get_tr2(0, TR_vecEndPos, fVec1)
-		fCurrentGap = xs_vec_distance(in_and_out_vec, fVec1)
+		fCurrentGap = vector_distance_3d(in_and_out_vec, fVec1)
 
 		if ( fCurrentGap < fGaps[i] )
 		{
 			get_tr2(0, TR_vecPlaneNormal, fVec1)
-			xs_vec_mul_scalar(fVec1, fGaps[i] - fCurrentGap, fVec1)
-			xs_vec_add(in_and_out_vec, fVec1, in_and_out_vec)
+			multiply_3d_vector_by_scalar(fVec1, fGaps[i] - fCurrentGap, fVec1)
+			add_3d_vectors(in_and_out_vec, fVec1, in_and_out_vec)
 		}
 	}
 
@@ -105,7 +114,7 @@ stock multiply_2d_vector_by_scalar(Float:in_vec[2],Float:scalar,Float:out_vec[2]
 	}
 
 }
-stock add_3d_vectors(Float:a_vec[],Float:b_vec[],Float:out_vec[],vec_size=3){
+stock add_3d_vectors(Float:a_vec[],Float:b_vec[],Float:out_vec[], vec_size = 3) {
 	
 	for(new i=0;i<vec_size;i++){
 		out_vec[i]=a_vec[i]+b_vec[i]
@@ -113,17 +122,17 @@ stock add_3d_vectors(Float:a_vec[],Float:b_vec[],Float:out_vec[],vec_size=3){
 	}
 
 }
-stock sub_3d_vectors(Float:a_vec[3],Float:b_vec[3],Float:out_vec[3]){
+stock sub_3d_vectors(Float:a_vec[],Float:b_vec[],Float:out_vec[], vec_size = 3) {
 	
-	for(new i=0;i<3;i++){
+	for(new i=0;i<vec_size;i++){
 		out_vec[i]=a_vec[i]-b_vec[i]
 			
 	}
 
 }
-stock mirror_3d_vec(Float:in_vec[3],Float:out_vec[3]){
+stock mirror_3d_vec(Float:in_vec[],Float:out_vec[], vec_size = 3) {
 	
-	for(new i=0;i<3;i++){
+	for(new i=0;i<vec_size;i++){
 		out_vec[i]=-in_vec[i]
 			
 	}
@@ -140,6 +149,27 @@ stock Float:dot_product( Float:input_a[], Float:input_b[], vec_size = 3) {
 		
 	}
 	return result;
+	
+}
+stock bool:vectors_are_equal(const Float:vec1[], const Float:vec2[], vec_size = 3) {
+
+	static bool:result;
+	result = true;
+	for (new i = 0; i < vec_size; i++) {
+		
+		result = result && (vec1[i] == vec2[i]) 
+		
+	}
+	return result;
+}
+
+stock vector_copy_var( Float:input[], Float:output[], vec_size = 3) {
+	
+	for (new i = 0; i < vec_size; i++) {
+		
+		output[i] = input[i];
+		
+	}
 	
 }
 stock cellwise_scalar_add( Float:input_a[], Float:scalar, Float:output[], vec_size = 3) {
@@ -504,7 +534,7 @@ stock Float:player_air_drag_update_speed(id,Float:drag_const,Float:phys_update_t
 
 }
 
-stock my_velocity_by_aim(iIndex, Float:fDistance, Float:fVelocity[3], Float:fViewAngle[3])
+stock my_velocity_by_aim(iIndex, Float:fDistance, Float:fVelocity[3], Float:fViewAngle[3]={0.0,0.0,0.0})
 {
 
 	pev(iIndex, pev_v_angle, fViewAngle)

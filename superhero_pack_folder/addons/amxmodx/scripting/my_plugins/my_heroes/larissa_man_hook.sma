@@ -233,12 +233,12 @@ public hook_think(ent)
 	pev(vic,pev_origin,vOrigin)
 	pev(id,pev_origin,eOrigin)
 	static Float:fl_Velocity[3]
-	my_velocity_by_aim(vic,9999.0,aimvec,dummy_vector)
+	my_velocity_by_aim(vic,9999.0,aimvec)
 	
 	xs_vec_normalize(aimvec,aimvec)
 
 	xs_vec_add_scaled(vOrigin,aimvec,-30.0,dst_origin)
-	new Float:curr_dist=get_distance_f(eOrigin,dst_origin)
+	new Float:curr_dist=vector_distance_3d(eOrigin,dst_origin)
 	
 	if (curr_dist==0.0){
 		curr_dist = 1.0        // avoid division by 0
@@ -265,7 +265,7 @@ public hook_think(ent)
 	vector_to_angle(slight_vel,dst_v_angles)
 	vector_to_angle(slight_vel,dst_angles)
 	orient_user(id,dst_angles,dst_v_angles)
-	set_user_maxspeed(id,1.0)
+	engfunc(EngFunc_SetClientMaxspeed,id,1.0)
 
 	if(!(times_left%SENTENCE_TICKS)){
 		new random_number=generate_int(0,num_sentences-1);
@@ -319,7 +319,8 @@ public CmdStart(attacker, uc_handle)
 		}
 		return FMRES_IGNORED;
 	}
-	new bool:is_dragging = bool:is_valid_ent(g_player_hook[attacker])
+	static bool:is_dragging;
+	is_dragging = bool:is_valid_ent(g_player_hook[attacker])
 	if(sh_get_id_bit(attacker,SH_USING_HOOK_ATTACK)&&!is_dragging){
 
 		return FMRES_IGNORED;
@@ -357,7 +358,7 @@ public CmdStart(attacker, uc_handle)
 							Float:vTrace[3]
 
 
-					velocity_by_aim( attacker, floatround(cvar_val(float,hook_distance_pcvar)), vecForward );
+					my_velocity_by_aim( attacker, cvar_val(float,hook_distance_pcvar), vecForward );
 					
 					
 					
@@ -388,7 +389,7 @@ public CmdStart(attacker, uc_handle)
 					xs_vec_make2d( vecForward, vec2LOS );
 					vector_norm2d( vec2LOS, vec2LOS );
 
-					velocity_by_aim(id, 1, vecForward_tg); 
+					my_velocity_by_aim(id, 1.0, vecForward_tg); 
 					
 					xs_vec_make2d( vecForward_tg, vecForward2D );
 					vector_norm2d( vecForward2D, vecForward2D );
@@ -407,7 +408,7 @@ public CmdStart(attacker, uc_handle)
 
 						entity_set_vector(attacker, EV_VEC_velocity, Float:{0.01,0.01,0.01})
 						g_prev_max_speed[attacker]=get_user_maxspeed(attacker)
-						set_user_maxspeed(attacker,0.1)
+						engfunc(EngFunc_SetClientMaxspeed,attacker,0.1)
 						spawn_larissa_hook(attacker,id)
 						get_user_name(attacker,att_name,127)
 						get_user_name(id,vic_name,127)
@@ -469,12 +470,12 @@ if(sh_get_user_has_hero(attacker,gHeroID)&&!(cs_get_user_team(id)==att_team)&&is
 				Float: vecForward[3],
 				Float: vecForward2D[2];
 		
-		velocity_by_aim( attacker, 1, vecForward );
+		my_velocity_by_aim( attacker, 1.0, vecForward );
 		
 		xs_vec_make2d( vecForward, vec2LOS );
 		vector_norm2d( vec2LOS, vec2LOS );
 		
-		velocity_by_aim(target, 1, vecForward ); 
+		my_velocity_by_aim(target, 1.0, vecForward ); 
 		
 		xs_vec_make2d( vecForward, vecForward2D );
 		static att_name[128],vic_name[128];

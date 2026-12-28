@@ -418,7 +418,7 @@ public jet_deploy(id, jetplane_id){
 	set_pev(jetplane_id, pev_solid, SOLID_BBOX)
 
 	
-	entity_set_size(jetplane_id, jetplane_min_dims,jetplane_max_dims)
+	engfunc(EngFunc_SetSize,jetplane_id, jetplane_min_dims,jetplane_max_dims)
 
 	if(get_user_gravity(id)>0.0){
 		set_user_gravity(id,0.0)
@@ -446,7 +446,7 @@ public jet_deploy(id, jetplane_id){
 			Float:angles[3],
 			Float:v_angle[3]
 		
-	velocity_by_aim(id,floatround(cvar_val(float, pcvar_jet_init_speed)),init_speed)
+	my_velocity_by_aim(id,cvar_val(float, pcvar_jet_init_speed),init_speed)
 	pev(jetplane_id,pev_origin,origin)
 	origin[2]+=jetplane_max_dims[2]+100.0
 	set_pev(jetplane_id,pev_origin,origin)
@@ -461,8 +461,8 @@ public jet_deploy(id, jetplane_id){
 		entity_set_string(camera[id], EV_SZ_classname, "grief_drive_jetplane_camera")
 		entity_set_int(camera[id], EV_INT_solid, SOLID_NOT)
 		entity_set_int(camera[id], EV_INT_movetype, MOVETYPE_NOCLIP)
-		entity_set_size(camera[id], Float:{-1.0,-1.0,-1.0}, Float:{1.0,1.0,1.0})
-		entity_set_model(camera[id], JETPLANE_CAMERA_MODEL)
+		engfunc(EngFunc_SetSize,camera[id], Float:{-1.0,-1.0,-1.0}, Float:{1.0,1.0,1.0})
+		engfunc(EngFunc_SetModel,camera[id], JETPLANE_CAMERA_MODEL)
 		set_rendering(camera[id], kRenderFxGlowShell, 0, 0, 0, kRenderTransColor, 0)
 		
 		
@@ -713,10 +713,10 @@ public jet_think(ent)
 		entity_set_vector(ent, EV_VEC_v_angle, v_angle)
 		entity_set_vector(ent, EV_VEC_angles, angles)
 		
-		velocity_by_aim(ent,floatround(CAMERA_DIST),velocity)
+		my_velocity_by_aim(ent, CAMERA_DIST,velocity)
 		static Float:length;
 		
-		length = vector_length(velocity)
+		length = vector_length_var(velocity)
 		static Float:vOriginCameraFinal[3]
 
 		if(pev_valid(camera[owner])==2){
@@ -782,7 +782,7 @@ public jet_think(ent)
 			Float:airbrake_vector[3],
 			Float:drag_vector[3];
 		if(Get_BitVar(g_jetplane_user_controls_mask[owner], jetplane_is_flying)){
-			velocity_by_aim(ent, floatround(accel_result), thrust_vector)
+			my_velocity_by_aim(ent, accel_result, thrust_vector)
 		}
 		if(Get_BitVar(g_jetplane_user_controls_mask[owner], jetplane_is_flying)){
 			vector_norm(airbrake_tmp_velocity,airbrake_tmp_velocity)
@@ -791,15 +791,15 @@ public jet_think(ent)
 		if(cvar_val(bool, pcvar_jetplane_enable_air_drag)){
 			static Float:norm,
 					Float:gravity_const;
-			norm= vector_length(velocity_copy);
+			norm= vector_length_3d(velocity_copy);
 			gravity_const=get_pcvar_float(sv_gravity_pcvar)*JETPLANE_GRAVITY_MULT
 			drag_vector[0]=-((JETPLANE_DRAG_CONST*norm*velocity_copy[0])/gravity_const)*JET_THINK_PERIOD;
 			drag_vector[1]=-((JETPLANE_DRAG_CONST*norm*velocity_copy[1])/gravity_const)*JET_THINK_PERIOD;
 			drag_vector[2]=-((JETPLANE_DRAG_CONST*norm*velocity_copy[2])/gravity_const)*JET_THINK_PERIOD;
 		}
 		static Float:norm;
-		norm= vector_length(raw_velocity);
-		velocity_by_aim(ent,floatround(norm),raw_velocity);
+		norm= vector_length_var(raw_velocity);
+		my_velocity_by_aim(ent,norm,raw_velocity);
 		raw_velocity[2]=velocity_copy[2]
 		for(new i=0;i<3;i++){
 			raw_velocity[i]+=thrust_vector[i]+(cvar_val(bool, pcvar_jetplane_enable_air_drag)?drag_vector[i]:0.0)+airbrake_vector[i];
@@ -807,7 +807,7 @@ public jet_think(ent)
 		
 		
 		static Float:raw_speed;
-		raw_speed = vector_length(raw_velocity);
+		raw_speed = vector_length_3d(raw_velocity);
 		
 		if(cvar_val(bool, pcvar_jetplane_enable_speed_limiter)){
 			static Float:speed_limit_thingie;

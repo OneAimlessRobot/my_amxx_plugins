@@ -11,7 +11,7 @@
 		{
 			"os" : "linux",
 			"mod" : "cstrike",
-			"value" : "PM_Duck"
+			"value" : "_Z16PM_Duck_OrigFuncv"
 		}
 	]
 }

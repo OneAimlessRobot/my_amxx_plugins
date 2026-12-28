@@ -649,7 +649,7 @@ launch_pill(id)
 	if (!Ent) return PLUGIN_HANDLED
 
 	entity_set_string(Ent, EV_SZ_classname, PILL_CLASSNAME)
-	entity_set_model(Ent, "models/shell.mdl")
+	engfunc(EngFunc_SetModel,Ent, "models/shell.mdl")
 
 
 	entity_set_origin(Ent, Origin)
@@ -661,11 +661,11 @@ launch_pill(id)
 	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
 	entity_set_float(Ent,EV_FL_gravity, PILL_GRAVITY_MULT)
 
-	entity_set_size(Ent, Float:{-1.0, -1.0, -1.0},Float:{1.0, 1.0, 1.0})
+	engfunc(EngFunc_SetSize,Ent, Float:{-1.0, -1.0, -1.0},Float:{1.0, 1.0, 1.0})
 
 	entity_set_edict(Ent, EV_ENT_owner, id)
 
-	my_velocity_by_aim(id, (PILL_SPEED) , Velocity,dummy_vector)
+	my_velocity_by_aim(id, (PILL_SPEED) , Velocity)
 
 
 
@@ -744,7 +744,7 @@ public pill_think(ent)
 	velocityVec[1] = velocityVec[1]+(rnd_floaty)
 
 	static Float:length;
-	length = vector_length(velocityVec)
+	length = vector_length_3d(velocityVec)
 		// Stupid Check but lets make sure you don't devide by 0
 	if ( !length ) length = 1.0
 

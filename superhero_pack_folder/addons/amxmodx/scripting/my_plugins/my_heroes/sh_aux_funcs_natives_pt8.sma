@@ -220,7 +220,7 @@ public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags
 	}
 	if(sh_get_player_has_hero_prop(id, SH_DISGUSTING_FREAK)){
 
-		engfunc(EngFunc_EmitSound,
+		emit_sound(
 					id,
 					CHAN_VOICE,
 					death_sounds[generate_int(0,num_death_sounds -1)],
@@ -236,7 +236,7 @@ public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags
 	}
 	if(sh_get_player_has_hero_prop(id, SH_SMALL_HERO)){
 
-		engfunc(EngFunc_EmitSound,
+		emit_sound(
 					id,
 					CHAN_VOICE,
 					smol_death_sounds[generate_int(0, num_death_sounds_smol -1)],

@@ -274,7 +274,7 @@ public FM_CmdStart_Pre(id, uc_handle, seed)
 	new Float:velocity[3]
 	pev(id, pev_velocity, velocity)
 
-	if ( vector_length(velocity) >= 2.0 || !(pev(id, pev_flags) & FL_ONGROUND) ) {
+	if ( vector_length_3d(velocity) >= 2.0 || !(pev(id, pev_flags) & FL_ONGROUND) ) {
 		if ( gIsCharging[id] ) {
 			sh_chat_message(id, gHeroID, "Don't move when you setup the beacon")
 			stop_charging(id)
@@ -771,7 +771,7 @@ public FM_EmitSound_Pre(id, channel, const sample[], Float:volume, Float:attn, f
 	if ( !is_user_alive(id) || !sh_get_user_has_hero(id,gHeroID)|| !gHasRadio[id] ) return FMRES_IGNORED
 
 	if ( sample[0] == 'w' && sample[6] == 's' && sample[8] == 'k' && sample[13] == '_' && sample[14] == 'd' ) {
-		engfunc(EngFunc_EmitSound, id, channel, gSoundRadioDraw, VOL_NORM, attn, flags, pitch)
+		emit_sound( id, channel, gSoundRadioDraw, VOL_NORM, attn, flags, pitch)
 		return FMRES_SUPERCEDE
 	}
 	return FMRES_IGNORED

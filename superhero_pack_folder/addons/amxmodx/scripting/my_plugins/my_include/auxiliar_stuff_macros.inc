@@ -16,7 +16,7 @@
 
 #define Assign_BitVar(%1,%2,%3) ((%3) ? Set_BitVar(%1,%2) : UnSet_BitVar(%1,%2))
 
-stock bool:true_for_macro=true,
+stock const bool:true_for_macro=true,
 	bool:false_for_macro=false
 
 
@@ -117,21 +117,6 @@ enum {
 
 
  */
-stock list_activated_bits_in_bitsum(generic_bitsum,bool:exclude_mode=false){
-	
-	new count=0
-	new bit_sum_to_actually_do = exclude_mode ? (~(generic_bitsum)): (generic_bitsum)
-	for ( new i=0;i<32;i++)
-	{	
-		new bool:do_eht= bool:((bit_sum_to_actually_do & (1<<i)))
-		if ( do_eht )
-		{	
-			count++
-			server_print("The bit %d (on %d position) in this bitsum is the number: %d",count,i,(1<<i));	
-		}
-	}
-}
-
 
 
 enum server_slot_idx
@@ -192,6 +177,8 @@ enum server_slot_idx
 
 #define my_entity_set_model(%1,%2) engfunc(EngFunc_SetModel, %1, %2)
 
+#define my_entity_set_size(%1,%2,%3) (engfunc(EngFunc_SetSize, %1,%2,%3))
+
 #define my_entity_set_origin(%1,%2) engfunc(EngFunc_SetOrigin, %1,%2)
 
 #define clamp_macro(%1,%2,%3) ((%2 < %3)?( ( %1 <= %2) ? %2 : ( ( %1 >= %3 )? %3 : %1) ) : ( ( %1 <= %3) ? %3 : ( ( %1 >= %2 )? %2 : %1) ) )
@@ -211,6 +198,12 @@ enum server_slot_idx
 #define bzero_float(%1) (arrayset(%1,0.0,sizeof(%1)))
 
 #define bzero_float_with_index(%1,%2) (arrayset(%1[%2],0.0,sizeof(%1[])))
+
+
+#define vector_length_3d(%1) floatsqroot(((%1)[0])*((%1)[0]) + ((%1)[1])*((%1)[1]) + ((%1)[2])*((%1)[2]))
+
+#define vector_distance_3d(%1,%2) floatsqroot( (((%2)[0])-((%1)[0]))*(((%2)[0])-((%1)[0])) + (((%2)[1])-((%1)[1]))*(((%2)[1])-((%1)[1]))   +  (((%2)[2])-((%1)[2]))*(((%2)[2])-((%1)[2])))
+
 
 /**
 

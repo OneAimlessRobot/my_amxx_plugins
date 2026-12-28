@@ -85,3 +85,8 @@ even further header file segregation for "optiomization" (UGhrrnn... lame...)
 //it ALSO shouldnt increase binary size
 	#include "sh_aux_consts_basic_macros.inc"
 #endif
+
+#if defined I_WANT_ENTITY_STATE_ALIASES // you will find yourself including this often
+//it ALSO shouldnt increase binary size
+	#include "sh_aux_consts_entity_state_aliases.inc"
+#endif

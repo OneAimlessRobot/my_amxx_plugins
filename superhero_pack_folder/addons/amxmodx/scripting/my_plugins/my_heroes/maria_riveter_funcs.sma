@@ -464,12 +464,12 @@ if (!Ent){
 	return PLUGIN_HANDLED
 }
 entity_set_string(Ent, EV_SZ_classname, MARIA_PROJECTILE_CLASSNAME)
-entity_set_model(Ent, "models/grenade.mdl")
+engfunc(EngFunc_SetModel,Ent, "models/grenade.mdl")
 
 static Float:MinBox[3] = {-1.0, -1.0, -1.0},
 	Float:MaxBox[3] = {1.0, 1.0, 1.0}
 
-entity_set_size(Ent, MinBox,MaxBox)
+engfunc(EngFunc_SetSize,Ent, MinBox,MaxBox)
 
 entity_set_origin(Ent, Origin)
 entity_set_vector(Ent, EV_VEC_angles, vAngle)
@@ -480,7 +480,7 @@ entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
 entity_set_float(Ent,EV_FL_gravity, 1.0*MARIA_PROJECTILE_GRAVITY_MULT)
 entity_set_edict(Ent, EV_ENT_owner, id)
 
-velocity_by_aim(id, floatround(MARIA_PROJECTILE_SPEED) , Velocity)
+my_velocity_by_aim(id, MARIA_PROJECTILE_SPEED , Velocity)
 
 static Float:mult_to_use,
 	bool:was_semi_auto;

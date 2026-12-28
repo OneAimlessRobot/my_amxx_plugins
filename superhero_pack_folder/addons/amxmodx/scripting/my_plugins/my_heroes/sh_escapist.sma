@@ -2,6 +2,7 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
 #define I_WANT_ENTITY_VECTORS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_CUSTOM_COLORS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
@@ -118,7 +119,7 @@ public Climb(id,alpha) {
 	if( !is_user_alive( id ) ){
 		return
 	}
-	static Float: fOrigin[ 3 ];
+	static Float:fOrigin[ 3 ];
 	entity_get_vector( id, EV_VEC_origin, fOrigin );
 	static flags;
 	flags=entity_get_int(id,EV_INT_flags)
@@ -127,14 +128,14 @@ public Climb(id,alpha) {
 	static iButton;
 	iButton = entity_get_int( id, EV_INT_button );
 	g_was_cloaked[id]=g_is_cloaked[id]
-	g_is_cloaked[id]=(g_is_climbing[id]&&(get_distance_f( fOrigin, g_wallorigin[id] ) <= 40.0)&&((( iButton & IN_FORWARD ) || ( iButton & IN_BACK ))&&!(flags&FL_ONGROUND)))
+	g_is_cloaked[id]=(g_is_climbing[id]&&(vector_distance_3d( fOrigin, g_wallorigin[id] ) <= 40.0)&&((( iButton & IN_FORWARD ) || ( iButton & IN_BACK ))&&!(flags&FL_ONGROUND)))
 	
 	
 	if( g_is_cloaked[id]) {
 		static Float: fVelocity[ 3 ];
 		new speed=max(gMinSpeed,min(gMaxSpeed,gMinSpeed+(gSpeedByLvlInc*(gPlayerLevel[id]-gHeroLevel))))
 		
-		velocity_by_aim( id, ( ( iButton & IN_FORWARD ) ? speed : -speed ), fVelocity );
+		my_velocity_by_aim( id, float(( ( iButton & IN_FORWARD ) ? speed : -speed )), fVelocity );
 		
 		entity_set_vector( id, EV_VEC_velocity, fVelocity );
 		

@@ -16,7 +16,7 @@ ricochet_extradamage 5	//Additional damage (not a damage mult)
 */
 #define I_WANT_CONSTANTS
 #define I_WANT_RESOURCE_ALIASES
-#define I_WANT_XS_FUNCS
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 
@@ -138,8 +138,8 @@ public fwTraceLine(const Float:start[3], const Float:dest[3], ignore_monsters, i
 	pev(id, pev_view_ofs, vector)
 
 	// get the fired particle start origin
-	xs_vec_add(fired_particle_start_origin, vector, fired_particle_start_origin)
-	static bool:particle_is_fired ; particle_is_fired = xs_vec_equal(fired_particle_start_origin, start)
+	add_3d_vectors(fired_particle_start_origin, vector, fired_particle_start_origin)
+	static bool:particle_is_fired ; particle_is_fired = vectors_are_equal(fired_particle_start_origin, start)
 
 	if (particle_is_fired) {
 		static Float: vnormal[3], Float:bulletshot[3], Float:v[3], Float:t[3], Float:t2[3], Float:n[3], Float:vdotvnormal, Float:r[3]
@@ -147,9 +147,9 @@ public fwTraceLine(const Float:start[3], const Float:dest[3], ignore_monsters, i
 
 		// get the end position of the current trace
 		get_tr2(ptr, TR_vecEndPos, vector)
-		xs_vec_copy(vector, bulletshot)
+		vector_copy_var(vector, bulletshot)
 
-		xs_vec_sub(vector, fired_particle_start_origin, vector)
+		sub_3d_vectors(vector, fired_particle_start_origin, vector)
 
 		get_tr2(ptr, TR_vecPlaneNormal, vnormal)
 
@@ -182,12 +182,12 @@ public fwTraceLine(const Float:start[3], const Float:dest[3], ignore_monsters, i
 		v[1] = (bulletshot[1] - fired_particle_start_origin[1]) * -1
 		v[2] = (bulletshot[2] - fired_particle_start_origin[2]) * -1
 
-		vdotvnormal = xs_vec_dot(v,vnormal) * 2.0
-		xs_vec_mul_scalar(vnormal, vdotvnormal, t)
-		xs_vec_sub(t, v, t2)
-		xs_vec_normalize(t2,r)
-		xs_vec_mul_scalar(r, 2048.0, r)
-		xs_vec_add(bulletshot, r, n)
+		vdotvnormal = dot_product(v,vnormal) * 2.0
+		multiply_3d_vector_by_scalar(vnormal, vdotvnormal, t)
+		sub_3d_vectors(t, v, t2)
+		vector_norm(t2,r)
+		multiply_3d_vector_by_scalar(r, 2048.0, r)
+		add_3d_vectors(bulletshot, r, n)
 
 		ptr2 = create_tr2()
 		engfunc(EngFunc_TraceLine,bulletshot, n, DONT_IGNORE_MONSTERS, id, ptr2)

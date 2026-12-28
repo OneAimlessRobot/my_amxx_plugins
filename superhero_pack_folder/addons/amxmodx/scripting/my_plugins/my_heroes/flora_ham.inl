@@ -8,15 +8,6 @@ public Field_got_hurt_sfx(this, idinflictor, idattacker, Float:damage, damagebit
 		return HAM_IGNORED
 	
 	}
-	
-	if(pev_valid(idattacker)<=0){
-		return HAM_IGNORED
-	
-	}
-	if(!is_user_connected(idattacker)){
-		return HAM_IGNORED
-	
-	}
 	if(pev_valid(idinflictor)<=0){
 		return HAM_IGNORED
 	

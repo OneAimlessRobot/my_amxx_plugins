@@ -1,8 +1,7 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
 #define I_WANT_MISC_FUNCS_4
-#include <float>
-#include <xs>
+#define I_WANT_MATH_FUNCS
 #define I_WANT_CUSTOM_WEAPONS
 #define I_WANT_PDATA_ALIASES
 #include "../my_include/superheromod.inc"
@@ -206,7 +205,8 @@ public fw_UpdateClientData_Post(id, sendweapons, cd_handle)
 		return FMRES_IGNORED
 
 	}
-	new pEntity = get_pdata_cbase(id, m_pActiveItem,XO_PLAYER)
+	static pEntity;
+	pEntity = get_pdata_cbase(id, m_pActiveItem,XO_PLAYER)
 	if(pev_valid(pEntity)==PDATA_SAFE){
 		set_cd(cd_handle, CD_flNextAttack, get_gametime()+1.0)
 		return FMRES_HANDLED
@@ -291,10 +291,10 @@ public fw_Weapon_PrimaryAttack_Post(Ent)
 		}
 		static Float:Push[3]
 		pev(id, pev_punchangle,  Push)
-		xs_vec_sub(Push, g_Recoil[id], Push)
+		sub_3d_vectors(Push, g_Recoil[id], Push)
 		
-		xs_vec_mul_scalar(Push, A_RIFLE_RECOIL, Push)
-		xs_vec_add(Push, g_Recoil[id], Push)
+		multiply_3d_vector_by_scalar(Push, A_RIFLE_RECOIL, Push)
+		add_3d_vectors(Push, g_Recoil[id], Push)
 		set_pev(id, pev_punchangle, Push)
 	}
 }

@@ -714,7 +714,7 @@ g_discID[id] = create_entity("info_target")
 entity_set_string(g_discID[id], EV_SZ_classname, "pred_disc")
 
 
-entity_set_model(g_discID[id], "models/shmod/predgun/preddisc.mdl")
+engfunc(EngFunc_SetModel,g_discID[id], "models/shmod/predgun/preddisc.mdl")
 
 entity_set_origin(g_discID[id], b_orig)
 //entity_set_float(g_discID[id],EV_FL_health,500.0)
@@ -738,7 +738,7 @@ entity_set_int(g_discID[id], EV_INT_solid, SOLID_TRIGGER)
 entity_set_int(g_discID[id],EV_INT_movetype, MOVETYPE_NOCLIP)
 
 
-entity_set_size(g_discID[id], MinBox,MaxBox)
+engfunc(EngFunc_SetSize,g_discID[id], MinBox,MaxBox)
 
 static velocity[3],
 	Float:fVelocity[3]

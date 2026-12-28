@@ -407,7 +407,7 @@ public sh_hero_key(id, heroID, sh_key_mode:key)
 			
 			if ( pev_valid(entWeapon[id]) )
 			{
-				entity_set_model(entWeapon[id], "sprites/shmod/esf_exp_blue.spr")
+				engfunc(EngFunc_SetModel,entWeapon[id], "sprites/shmod/esf_exp_blue.spr")
 				entity_set_int(entWeapon[id], EV_INT_rendermode, 5) 
 				entity_set_float(entWeapon[id], EV_FL_renderamt, 255.0)
 			}
@@ -573,7 +573,7 @@ public give_weapon(ent,id)
 	entity_set_int(entWeapon[id], EV_INT_movetype, MOVETYPE_FOLLOW)
 	entity_set_int(entWeapon[id], EV_INT_solid, SOLID_NOT)
 	entity_set_edict(entWeapon[id], EV_ENT_aiment, ent)
-	entity_set_model(entWeapon[id], "models/shmod/t800_minigun.mdl")
+	engfunc(EngFunc_SetModel,entWeapon[id], "models/shmod/t800_minigun.mdl")
 	entity_set_int(entWeapon[id], EV_INT_rendermode, kRenderFxNone) 
 	entity_set_float(entWeapon[id], EV_FL_renderamt, 255.0)
 }
@@ -610,7 +610,7 @@ public FM_Think_hook(ent)
 						static Float:origin[3]
 						static Float:origin2[3]
 						static Float:velocity[3]
-						new Float: Naruto_Distance = get_distance_f(origin,origin2)
+						new Float: Naruto_Distance = vector_distance_3d(origin,origin2)
 						pev(ent,pev_origin,origin2)
 						get_offset_origin_body(i,Float:{0.0,0.0,0.0},origin)
 						if(is_user_crouching(i)) origin[2] += 2.0
@@ -663,7 +663,7 @@ public FM_Think_hook(ent)
 						{
 							doingrasengan[i] = false
 							rasenganover[i] = false
-							entity_set_model(entWeapon[i], "models/shmod/t800_minigun.mdl")
+							engfunc(EngFunc_SetModel,entWeapon[i], "models/shmod/t800_minigun.mdl")
 							entity_set_int(entWeapon[i], EV_INT_rendermode, kRenderFxNone) 
 							entity_set_float(entWeapon[i], EV_FL_renderamt, 255.0)
 						}
@@ -834,7 +834,7 @@ public FM_Think_hook(ent)
 							}
 							else if(Naruto_Distance>=75.0)
 							{
-								drop_to_floor(ent)
+								engfunc(EngFunc_DropToFloor,ent)
 				
 								set_pev(ent,pev_velocity,Float:{0.0,0.0,0.0})
 								
@@ -845,7 +845,7 @@ public FM_Think_hook(ent)
 							}
 							else if(Naruto_Distance<75.0)
 							{
-								drop_to_floor(ent)
+								engfunc(EngFunc_DropToFloor,ent)
 				
 								set_pev(ent,pev_velocity,Float:{0.0,0.0,0.0})
 								
@@ -967,7 +967,7 @@ public target_found(ent,owner,target)
 			set_pev(ent,pev_movetype,MOVETYPE_NOCLIP)
 		}
 		
-		if(get_distance_f(entOrigin,targetOrigin)<60.0)
+		if(vector_distance_3d(entOrigin,targetOrigin)<60.0)
 		{
 			entity_get_vector(ent, EV_VEC_origin, entOriginR)
 			
@@ -996,7 +996,7 @@ public target_found(ent,owner,target)
 			
 			if ( pev_valid(entWeapon[owner]) )
 			{
-				entity_set_model(entWeapon[owner], "models/shmod/t800_minigun.mdl")
+				engfunc(EngFunc_SetModel,entWeapon[owner], "models/shmod/t800_minigun.mdl")
 				entity_set_int(entWeapon[owner], EV_INT_rendermode, kRenderFxNone) 
 				entity_set_float(entWeapon[owner], EV_FL_renderamt, 255.0)
 			}
@@ -1020,7 +1020,7 @@ public rasenganmissed(id)
 	
 	if ( pev_valid(entWeapon[id]) )
 	{
-		entity_set_model(entWeapon[id], "models/shmod/t800_minigun.mdl")
+		engfunc(EngFunc_SetModel,entWeapon[id], "models/shmod/t800_minigun.mdl")
 		entity_set_int(entWeapon[id], EV_INT_rendermode, kRenderFxNone) 
 		entity_set_float(entWeapon[id], EV_FL_renderamt, 255.0)
 	}

@@ -159,7 +159,7 @@ public create_bombtarget()
 		{
 			DispatchKeyValue(bombtarget, "classname", "func_bomb_target")
 			DispatchSpawn(bombtarget)
-			entity_set_size(bombtarget, Float:{-1000000.0,-1000000.0,-1000000.0}, Float:{1000000.0,1000000.0,1000000.0})
+			engfunc(EngFunc_SetSize,bombtarget, Float:{-1000000.0,-1000000.0,-1000000.0}, Float:{1000000.0,1000000.0,1000000.0})
 			entity_set_string(bombtarget, EV_SZ_classname, "func_bomb_target")
 			entity_set_origin(bombtarget, origin)
 			g_bombEnts[0] = bombtarget
@@ -169,7 +169,7 @@ public create_bombtarget()
 		{
 			DispatchKeyValue(bombtarget, "classname", "info_bomb_target")
 			DispatchSpawn(bombtarget)
-			entity_set_size(bombtarget, Float:{-1000000.0,-1000000.0,-1000000.0}, Float:{1000000.0,1000000.0,1000000.0})
+			engfunc(EngFunc_SetSize,bombtarget, Float:{-1000000.0,-1000000.0,-1000000.0}, Float:{1000000.0,1000000.0,1000000.0})
 			entity_set_string(bombtarget, EV_SZ_classname, "info_bomb_target")
 			entity_set_origin(bombtarget, origin)
 			g_bombEnts[1] = bombtarget

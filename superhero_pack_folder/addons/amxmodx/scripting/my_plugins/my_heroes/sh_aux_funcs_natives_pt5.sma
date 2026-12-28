@@ -2,12 +2,12 @@
 #define I_WANT_MISC_FUNCS_2
 #define I_WANT_MISC_FUNCS_4
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_BASIC_MACROS
 #define I_WANT_ENTITY_VECTORS
-#define I_WANT_XS_FUNCS
 #include <amxmisc>
 #include <newmenus>
 #include "../my_include/superheromod.inc"

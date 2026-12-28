@@ -128,7 +128,7 @@ public blink_kd(id)
 	if (get_cvar_num("blink_delaystuck")) {
 		
 		sh_set_stun(id, blinkdelay+1.0)
-		set_user_maxspeed(id, 1.0)
+		engfunc(EngFunc_SetClientMaxspeed,id, 1.0)
 	}
 
 	new flashtime = floatround(blinkdelay * 10)

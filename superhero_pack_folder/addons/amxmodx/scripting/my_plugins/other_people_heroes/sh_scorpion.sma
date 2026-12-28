@@ -142,7 +142,7 @@ public scorpion_hookOn(id)
 				if ( !my_get_user_godmode(hooktarget) ) blood_spurt(hooktarget, id)
 				sh_extra_damage(hooktarget, id, get_cvar_num("scorpion_speardmg"))
 				sh_set_stun(hooktarget, float(get_cvar_num("scorpion_stuntime")))
-				set_user_maxspeed(hooktarget, 100.0)
+				engfunc(EngFunc_SetClientMaxspeed,hooktarget, 100.0)
 			}
 
 			//Knife fight only with enemies
@@ -161,7 +161,7 @@ public scorpion_hookOn(id)
 				if ( !my_get_user_godmode(hooktarget) ) blood_spurt(hooktarget, id)
 				sh_extra_damage(hooktarget, id, get_cvar_num("scorpion_speardmg"))
 				sh_set_stun(hooktarget, float(get_cvar_num("scorpion_stuntime")))
-				set_user_maxspeed(hooktarget, 100.0)
+				engfunc(EngFunc_SetClientMaxspeed,hooktarget, 100.0)
 			}
 		}
 		else {

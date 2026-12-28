@@ -13,6 +13,7 @@ demoman_minehealth 80		// health of mines (determines how many shots blow them u
 */
 #define I_WANT_CONSTANTS
 #define I_WANT_CUSTOM_COLORS
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 
@@ -111,17 +112,19 @@ create_mine(id)
 		return
 	}
 
-	new Float:vOrigin[3]
+	static Float:vOrigin[3]
 	pev(id, pev_origin, vOrigin)
 
-	new Float:vTraceDirection[3], Float:vTraceEnd[3], Float:vTraceResult[3], Float:vNormal[3]
+	static Float:vTraceDirection[3], Float:vTraceEnd[3], Float:vTraceResult[3], Float:vNormal[3]
 
-	velocity_by_aim(id, 64, vTraceDirection)
+	my_velocity_by_aim(id, 64.0, vTraceDirection)
 	vTraceEnd[0] = vTraceDirection[0] + vOrigin[0]
 	vTraceEnd[1] = vTraceDirection[1] + vOrigin[1]
 	vTraceEnd[2] = vTraceDirection[2] + vOrigin[2]
 
-	new Float:fraction, tr = 0
+	static Float:fraction, tr = 0
+
+	tr = 0
 	engfunc(EngFunc_TraceLine, vOrigin, vTraceEnd, 0, id, tr)
 	get_tr2(tr, TR_vecEndPos, vTraceResult)
 	get_tr2(tr, TR_vecPlaneNormal, vNormal)

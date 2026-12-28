@@ -111,7 +111,7 @@ public test_target(id)
 	
 	new sPlayerModel[64]
 	entity_get_string(id, EV_SZ_model, sPlayerModel, 63)
-	entity_set_model(TestEnt[Testnr], sPlayerModel)
+	engfunc(EngFunc_SetModel,TestEnt[Testnr], sPlayerModel)
 	
 	new Float:fl_Origin[3]
 	entity_get_vector(id, EV_VEC_origin, fl_Origin)
@@ -144,7 +144,7 @@ public jaws_create(id)
   
 	JawsEnt = create_entity("info_target")
 	entity_set_string(JawsEnt, EV_SZ_classname, "jaws")
-	entity_set_model(JawsEnt, "models/shmod/jaws.mdl")
+	engfunc(EngFunc_SetModel,JawsEnt, "models/shmod/jaws.mdl")
 	entity_set_origin(JawsEnt, StartOrigin)
 
 	// Make jaws drop to the ground and let the HL engine take care of the physics
@@ -314,7 +314,7 @@ public jaws_loop()
 					Velocity[2] -= 100.0	// Go down
 			}
 			else {
-				if(vector_length(Velocity) < 25) {	// Jaws isn't moving that fast , he must be stuck or something
+				if(vector_length_3d(Velocity) < 25) {	// Jaws isn't moving that fast , he must be stuck or something
 					if(LastFind+1.5 < halflife_time()) {
 						LastFind = halflife_time()
 						

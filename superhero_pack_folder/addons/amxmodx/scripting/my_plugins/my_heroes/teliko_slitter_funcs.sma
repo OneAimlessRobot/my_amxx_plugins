@@ -240,7 +240,7 @@ public slitter_think(ent)
 	entity_get_vector(id, EV_VEC_v_angle, vAngle)
 	entity_get_vector(id, EV_VEC_angles, vAngles)
 	static Float:direction[3],Float:fl_Velocity[3], Float:length
-	my_velocity_by_aim(id,9999.0,aimvec,dummy_vector)
+	my_velocity_by_aim(id,9999.0,aimvec)
 	
 	static Float:vTrace[3], tr
 	static Float:vEnd[3],Float:newVec[3]
@@ -285,7 +285,7 @@ public slitter_think(ent)
 	
 	orient_user(vic,vAngles,vAngle)
 	sh_set_stun(vic,2.0)
-	set_user_maxspeed(id,cvar_val(float, pcvar_slitter_drag_speed))
+	engfunc(EngFunc_SetClientMaxspeed,id,cvar_val(float, pcvar_slitter_drag_speed))
 
 	if(user_has_weapon(id, CSW_KNIFE)&&(get_user_weapon(id)!=CSW_KNIFE)){
 		sh_switch_weapon(id,CSW_KNIFE)
@@ -330,7 +330,8 @@ public CmdStart(attacker, uc_handle)
 		}
 		return FMRES_IGNORED;
 	}
-	new bool:is_dragging = bool:is_valid_ent(g_player_slitter[attacker])
+	static bool:is_dragging;
+	is_dragging = bool:is_valid_ent(g_player_slitter[attacker])
 	if(sh_get_id_bit(attacker,SH_USING_HOOK_ATTACK)&&!is_dragging){
 
 		return FMRES_IGNORED;
@@ -378,7 +379,7 @@ public CmdStart(attacker, uc_handle)
 					
 					slitter_distance = cvar_val(float,pcvar_slitter_distance)
 					
-					velocity_by_aim( attacker, floatround(slitter_distance), vecForward );
+					my_velocity_by_aim( attacker, slitter_distance, vecForward );
 
 					pev(attacker, pev_origin, vOrigin)
 					
@@ -409,7 +410,7 @@ public CmdStart(attacker, uc_handle)
 					xs_vec_make2d( vecForward, vec2LOS );
 					vector_norm2d( vec2LOS, vec2LOS);
 
-					velocity_by_aim(id, 1, vecForward_tg );
+					my_velocity_by_aim(id, 1.0, vecForward_tg );
 					
 					xs_vec_make2d( vecForward_tg, vecForward2D );
 					vector_norm2d( vecForward2D, vecForward2D );
@@ -493,12 +494,12 @@ if(sh_get_user_has_hero(attacker,gHeroID) &&!(cs_get_user_team(id)==att_team)&&i
 				Float:vecForward[3],
 				Float:vecForward2D[2];
 		
-		velocity_by_aim( attacker, 1, vecForward );
+		my_velocity_by_aim( attacker, 1.0, vecForward );
 		
 		xs_vec_make2d( vecForward, vec2LOS );
 		vector_norm2d( vec2LOS, vec2LOS );
 		
-		velocity_by_aim(id, 1, vecForward ); 
+		my_velocity_by_aim(id, 1.0, vecForward ); 
 		
 		xs_vec_make2d( vecForward, vecForward2D );
 		static vic_name[128];

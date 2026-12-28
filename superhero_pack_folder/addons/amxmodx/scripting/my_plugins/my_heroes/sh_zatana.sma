@@ -251,10 +251,11 @@ public zatana_camera_think(camera_ent_id){
 
     entity_get_vector(the_tg_id_to_check, EV_VEC_origin, tg_origin)
 
-    velocity_by_aim(the_tg_id_to_check,floatround(ZATANA_CAMERA_DISTANCE),tg_velocity)
+    my_velocity_by_aim(the_tg_id_to_check,ZATANA_CAMERA_DISTANCE,tg_velocity)
 
 
-    new Float:length=vector_length(tg_velocity)
+    static Float:length;
+    length=vector_length_3d(tg_velocity)
 
     
     
@@ -305,8 +306,8 @@ zatana_spawn_enemy_camera(owner){
         entity_set_string(camera[owner], EV_SZ_classname, ZATANA_CHASE_CAMERA_CLASSNAME)
         entity_set_int(camera[owner], EV_INT_solid, SOLID_NOT)
         entity_set_int(camera[owner], EV_INT_movetype, MOVETYPE_NOCLIP)
-        entity_set_size(camera[owner], Float:{-1.0,-1.0,-1.0}, Float:{1.0,1.0,1.0})
-        entity_set_model(camera[owner], ZATANA_CAMERA_MODEL)
+        engfunc(EngFunc_SetSize,camera[owner], Float:{-1.0,-1.0,-1.0}, Float:{1.0,1.0,1.0})
+        engfunc(EngFunc_SetModel,camera[owner], ZATANA_CAMERA_MODEL)
         set_rendering(camera[owner], kRenderFxGlowShell, 0, 0, 0, kRenderTransColor, 0)
 
         entity_set_edict(camera[owner], EV_ENT_owner, owner)
@@ -318,10 +319,11 @@ zatana_spawn_enemy_camera(owner){
 
         entity_get_vector(the_tg_id_to_check, EV_VEC_origin, tg_origin)
 
-        velocity_by_aim(the_tg_id_to_check,floatround(ZATANA_CAMERA_DISTANCE),tg_velocity)
+        my_velocity_by_aim(the_tg_id_to_check,ZATANA_CAMERA_DISTANCE,tg_velocity)
 
 
-        new Float:length=vector_length(tg_velocity)
+        static Float:length;
+        length = vector_length_3d(tg_velocity)
 
         
         

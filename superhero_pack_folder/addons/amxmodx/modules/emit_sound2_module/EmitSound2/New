@@ -1,0 +1,5 @@
+mkdir -p Release                                                                                                                                
+mkdir -p Release/SDK                                                                                                                            
+make amxxmodule                                                                                                                                 
+make[1]: Entering directory '/home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/amxmodx/modules/emi t_sound2_module/EmitSound2'                                                                                                                     
+g++ -I. -ISDK/hlsdk -ISDK/hlsdk/dlls -ISDK/hlsdk/engine -ISDK/hlsdk/game_shared -ISDK/hlsdk/game_shared -ISDK/metamod -ISDK/hlsdk/common -ISDK/ hlsdk/pm_shared -ISDK -Iinclude -ISDK -O2 -funroll-loops -s -pipe -fomit-frame-pointer -fno-strict-aliasing -DNDEBUG -Wno-non-virtu al-dtor -DHAVE_STDINT_H -static-libgcc -m32 -DPAWN_CELL_SIZE=32 -DJIT -DASM32 -o Release/SDK/amxxmodule.o -c SDK/amxxmodule.cpp     

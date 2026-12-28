@@ -8,7 +8,6 @@
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_INIT_UTILITIES
 #define I_WANT_MISC_FUNCS_3
-#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "freeze_fx/freeze_fx.inc"
 #include "girlb_includes/girlb_get_set.inc"
@@ -217,9 +216,7 @@ public girlb_skating_loop(ent_id){
 		
 		entity_get_vector(id,EV_VEC_velocity,velocity_player)
 
-		new Float:speed = vector_length(velocity_player)
-
-		my_velocity_by_aim(id,min_macro(cvar_val(float, pcvar_speed_cap),propel_force+speed),final_velocity_player,dummy_vector)
+		my_velocity_by_aim(id,min_macro(cvar_val(float, pcvar_speed_cap),propel_force+vector_length_var(velocity_player)),final_velocity_player)
 
 		final_velocity_player[2] = 0.0
 

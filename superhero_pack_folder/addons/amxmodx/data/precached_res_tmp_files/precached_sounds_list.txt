@@ -451,6 +451,9 @@ player/pl_wade1.wav
 player/pl_wade2.wav
 player/pl_wade3.wav
 player/pl_wade4.wav
+debris/wood1.wav
+debris/wood2.wav
+debris/wood3.wav
 plats/train_use1.wav
 plats/vehicle_ignition.wav
 items/flashlight1.wav
@@ -468,6 +471,9 @@ weapons/ric5.wav
 weapons/ric_metal-1.wav
 weapons/ric_metal-2.wav
 weapons/ric_conc-2.wav
+debris/bustmetal1.wav
+debris/bustmetal2.wav
+debris/metal1.wav
 squeek/sqk_blast1.wav
 squeek/sqk_hunt2.wav
 squeek/sqk_hunt3.wav

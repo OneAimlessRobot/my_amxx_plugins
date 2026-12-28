@@ -100,7 +100,7 @@ public sh_hero_key(id, heroID, sh_key_mode:key)
 		if ( player == id || idTeam != cs_get_user_team(player) ) {
 			pev(player, pev_origin, victimOrigin)
 
-			distanceBetween = get_distance_f(userOrigin, victimOrigin)
+			distanceBetween = vector_distance_3d(userOrigin, victimOrigin)
 
 			if ( distanceBetween < hulkRadius ) {
 				sh_set_stun(player, hulkStunTime, hulkStunSpeed)

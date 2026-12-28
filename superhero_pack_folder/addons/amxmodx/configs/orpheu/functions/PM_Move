@@ -22,7 +22,7 @@
 		{
 			"os" : "linux",
 			"mod" : "cstrike",
-			"value" : "PM_Move"
+			"value" : "_Z16PM_Move_OrigFuncP12playermove_si"
 		}
 	]
 }

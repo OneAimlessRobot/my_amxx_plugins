@@ -64,6 +64,7 @@ bazooka_spawndelay 0
 */
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
+#define I_WANT_MATH_FUNCS
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_MISC_FUNCS_3
 
@@ -651,7 +652,7 @@ make_rocket(id,icmd,iarg1,antimissile)
 	missile_inv[id][0] = 0
 
 	entity_set_string(NewEnt, EV_SZ_classname, "bazooka_missile_ent")
-	entity_set_model(NewEnt, "models/rpgrocket.mdl")
+	engfunc(EngFunc_SetModel,NewEnt, "models/rpgrocket.mdl")
 
 	new Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0}
 	new Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
@@ -676,9 +677,9 @@ make_rocket(id,icmd,iarg1,antimissile)
 	entity_set_float(NewEnt, EV_FL_takedamage, 100.0)
 	entity_set_float(NewEnt, EV_FL_dmg_take, 100.0)
 
-	new Float:fl_iNewVelocity[3]
-	new iNewVelocity[3]
-	velocity_by_aim(id, iarg1, fl_iNewVelocity)
+	static Float:fl_iNewVelocity[3]
+	static iNewVelocity[3]
+	my_velocity_by_aim(id, float(iarg1), fl_iNewVelocity)
 	entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)
 	iNewVelocity[0] = floatround(fl_iNewVelocity[0])
 	iNewVelocity[1] = floatround(fl_iNewVelocity[1])
@@ -826,7 +827,7 @@ public guide_rocket_dir(args[])
 	new speed = args[2]
 	new Float:fl_iNewVelocity[3]
 	if (!is_valid_ent(ent)) return
-	velocity_by_aim(id, speed, fl_iNewVelocity)
+	my_velocity_by_aim(id, float(speed), fl_iNewVelocity)
 	entity_set_vector(ent, EV_VEC_velocity, fl_iNewVelocity)
 
 	new Float:vAngles[3]
@@ -1506,7 +1507,7 @@ public SD_CreateRocket(Float:vOrigin[3], Float:vVelocity[3], id)
 	new NewEnt = create_entity("info_target")
 	if(!NewEnt) return PLUGIN_CONTINUE
 	entity_set_string(NewEnt, EV_SZ_classname, "bazooka_missile_ent")
-	entity_set_model(NewEnt, "models/rpgrocket.mdl")
+	engfunc(EngFunc_SetModel,NewEnt, "models/rpgrocket.mdl")
 	new Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0}
 	new Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
 	entity_set_vector(NewEnt, EV_VEC_mins, fl_vecminsx)

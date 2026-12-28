@@ -2,8 +2,7 @@
 #define I_WANT_MISC_FUNCS
 #define I_WANT_CUSTOM_WEAPONS
 #define I_WANT_PDATA_ALIASES
-#include <float>
-#include <xs>
+#define I_WANT_MATH_FUNCS
 #include "../my_include/superheromod.inc"
 #include "colt_inc/sh_shard_cannon.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
@@ -421,14 +420,14 @@ public fw_Weapon_PrimaryAttack_Post(Ent)
 	static Float:Push[3]
 	
 	pev(Id, pev_punchangle, Push)
-	xs_vec_sub(Push, g_Recoil[Id], Push)
+	sub_3d_vectors(Push, g_Recoil[Id], Push)
 	
 	Push[0] *= random_float(-0.5, -2.0)
 	Push[1] *= random_float(-2.0, 2.0)
 	Push[2] *= random_float(-0.5, 2.0)
 	
-	xs_vec_mul_scalar(Push, 0.25, Push)
-	xs_vec_add(Push, g_Recoil[Id], Push)
+	multiply_3d_vector_by_scalar(Push, 0.25, Push)
+	add_3d_vectors(Push, g_Recoil[Id], Push)
 	
 	set_pev(Id, pev_punchangle, Push)
 }
