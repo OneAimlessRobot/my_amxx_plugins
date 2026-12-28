@@ -107,8 +107,13 @@ public sh_round_end()
 	if ( !sh_is_active() ) return
 
 	already_respawn_died = 0
-	// Reset the cooldown on round end, to start fresh for a new round
-	for (new id = 1; id < sh_maxplayers()+1; id++) {
+	
+
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "h")
+	for (new i = 0; i < pnum; i++) {
+		id = the_players[i]
+
 		if ( sh_get_user_has_hero(id,gHeroID)) {
 			remove_task(id+victim_revive_taskid)
 		}

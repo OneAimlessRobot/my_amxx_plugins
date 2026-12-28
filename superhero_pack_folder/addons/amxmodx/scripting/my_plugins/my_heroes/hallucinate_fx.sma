@@ -773,7 +773,7 @@ public sleep_hallucinations_timer_task(entity_id){
 					
 					tick_waiting = generate_int(escalated_sound_tick_const,escalated_sound_tick_const*3,60)
 					global_hallucination_structs_arr[id][client_sound_tick_counter] = tick_waiting
-					emit_sound2(id,id,CHAN_VOICE,
+					rh_emit_sound2(id,id,CHAN_VOICE,
 											random_sounds[curr_player_sound[id]]
 											,VOL_NORM,ATTN_NORM, 0, PITCH_NORM);
 
@@ -809,7 +809,7 @@ public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags
 
 			if(equal(sample,random_sounds[i])){
 
-				emit_sound2(id,id,channel,sample, volume, attn,flags,pitch);
+				rh_emit_sound2(id,id,channel,sample, volume, attn,flags,pitch);
 			}
 
 		}

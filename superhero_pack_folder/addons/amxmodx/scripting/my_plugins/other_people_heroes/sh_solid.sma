@@ -106,21 +106,22 @@ public sh_round_start()
 {
 	if(!sh_is_active()) return
 
-	for(new x = 1; x < sh_maxplayers()+1; x++)
-	{
-		if(is_user_alive(x))
+
+	static the_players[SH_MAXSLOTS], pnum, x		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		x = the_players[i]
+    
+		if(sh_get_user_has_hero(x,gHeroID))
 		{
-			if(sh_get_user_has_hero(x,gHeroID))
+			gMaxHealth[x] = get_user_health(x)
+			Rations[x] = maxRations
+			if((stealthMode == 1) || (stealthMode == 2 && sh_get_user_lvl(x) >= lvlStealth))
 			{
-				gMaxHealth[x] = get_user_health(x)
-				Rations[x] = maxRations
-				if((stealthMode == 1) || (stealthMode == 2 && sh_get_user_lvl(x) >= lvlStealth))
-				{
-					set_task(1.0, "stealthInvisible", x, "", 0, "b")
-				}
-				giveSocom(x)
-				setSocom(x)
+				set_task(1.0, "stealthInvisible", x, "", 0, "b")
 			}
+			giveSocom(x)
+			setSocom(x)
 		}
 	}
 }

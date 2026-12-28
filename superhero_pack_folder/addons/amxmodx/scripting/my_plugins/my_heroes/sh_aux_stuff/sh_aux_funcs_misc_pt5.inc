@@ -83,7 +83,8 @@ stock emit_sound_everyone_except(id,channel,
 							Float:volume=VOL_NORM,
 							Float:attn=ATTN_NORM,
 							flags = 0,
-							pitch=PITCH_NORM){	
+							pitch=PITCH_NORM,
+							bool:DEBUG = false){	
 
 	static the_players[SH_MAXSLOTS], pnum, pid		
 	get_players(the_players, pnum, "h")
@@ -93,10 +94,13 @@ stock emit_sound_everyone_except(id,channel,
 		pid = the_players[i]
 
 		if(pid == id){
+			if(DEBUG){
+				server_print("Excluding id ^"%d^" from hearing sample ^"%s^"!^n",id, sound_sample);
+			}
 			continue;
 		}
 
-		emit_sound2(id,pid,channel,sound_sample,volume,attn,flags,pitch);
+		rh_emit_sound2(id,pid,channel,sound_sample,volume,attn,flags,pitch);
 	}
 } 
 

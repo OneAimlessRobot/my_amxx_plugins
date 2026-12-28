@@ -300,11 +300,18 @@ switch(key)
  //----------------------------------------------------------------------------------------------
  public Storm_loop()
  {
- 	if (sh_is_freezetime()) return
 
-	for ( new id=1; id< sh_maxplayers()+1; id++ )
-	{
-		if ( sh_get_user_has_hero(id,gHeroID) && is_user_alive(id)  )
+	if(!sh_is_active()) return
+
+	if(sh_is_freezetime()) return
+
+
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		id = the_players[i]
+
+		if ( sh_get_user_has_hero(id,gHeroID) )
 		{
 			if ( gStormTimer[id]>0 )
 			{
@@ -327,7 +334,7 @@ switch(key)
 	if ( id <= 0 || id > SH_MAXSLOTS ) return
 
 	// Yeah don't want any left over residuals
-	remove_task(id+1337)
+	remove_task(id+STORM_TASK_ID)
 	gStormTimer[id] = -1
  }
  //----------------------------------------------------------------------------------------------

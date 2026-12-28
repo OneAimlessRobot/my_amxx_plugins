@@ -54,15 +54,24 @@ public plugin_init()
 //----------------------------------------------------------------------------------------------
 public slayer_loop()
 {
-	for ( new id=1; id< sh_maxplayers()+1; id++ ){
-		if (sh_get_user_has_hero(id,gHeroID)&&!sh_get_cooldown_flag(id)&&is_user_connected(id)&&is_user_alive(id))
+	if(!sh_is_active()) return
+
+	if(sh_is_freezetime()) return
+
+
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+
+		id = the_players[i]
+		if (sh_get_user_has_hero(id,gHeroID)&&!sh_get_cooldown_flag(id))
 		{
-			new aid,abody
+			static aid,abody
 			get_user_aiming(id,aid,abody)
 			if (aid && is_user_alive(aid) && my_get_user_godmode(aid)&&(get_user_team(id)!=get_user_team(aid))&&(aid != id) && !sh_get_id_bit(aid, SH_CONTROLLING_VEHICLE)) {
 				my_set_user_godmode(aid,0)
-				new name[128]
-				new slayer_name[128]
+				static name[128]
+				static slayer_name[128]
 				get_user_name(aid,name,127)
 				get_user_name(id,slayer_name,127)
 				sh_chat_message(id, gHeroID,"You removed %s's godmode!",name)

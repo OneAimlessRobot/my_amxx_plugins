@@ -80,8 +80,17 @@ public steel_loop()
 {
 	if ( !sh_is_active() || sh_is_freezetime() ) return
 
-	for ( new id = 1; id < sh_maxplayers()+1; id++ ) {
-		if ( sh_get_user_has_hero(id,gHeroID) && is_user_alive(id) ) {
+	if(!sh_is_active()) return
+
+	if(sh_is_freezetime()) return
+
+
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		id = the_players[i]
+
+		if ( sh_get_user_has_hero(id,gHeroID)) {
 			new userHealth = get_user_health(id)
 			if( userHealth <= cvar_val(num,pcvarg_hpSetSuit) ) {
 				// Only need to set it once, if they don't have the suit
@@ -107,8 +116,17 @@ public steel_armorloop()
 {
 	if ( !sh_is_active() || sh_is_freezetime() ) return
 
-	for ( new id = 1; id < sh_maxplayers()+1; id++ ) {
-		if ( sh_get_user_has_hero(id,gHeroID) && is_user_alive(id) && g_hasSuit[id] ) {
+	if(!sh_is_active()) return
+
+	if(sh_is_freezetime()) return
+
+
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		id = the_players[i]
+
+		if ( sh_get_user_has_hero(id,gHeroID)  && g_hasSuit[id] ) {
 			// Set glow here since it's called less
 			set_render_with_color_const(id,STEEL_GREY,1,16,_,0,1,1.0,_,kRenderFxGlowShell, kRenderNormal,PRIO_RENDER_POWERUP,gHeroID)
 

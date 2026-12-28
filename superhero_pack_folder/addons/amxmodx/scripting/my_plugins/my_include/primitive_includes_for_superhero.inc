@@ -4,8 +4,8 @@
 #define prmitive_includes_superhero_inc
 
 
-#tryinclude "../my_include/randomx.inc"
-#tryinclude "../my_include/emit_sound2.inc"
+#include "../my_include/randomx.inc"
+#include "../my_include/emit_sound_two.inc"
 
 #if defined SHCORE
 

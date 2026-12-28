@@ -1,7 +1,7 @@
-#if defined emit_sound2_inc
+#if defined emit_sound_two_inc
   #endinput
 #endif
-#define emit_sound2_inc
+#define emit_sound_two_inc
 
 
 /*
@@ -15,4 +15,4 @@
 * origin - Coordinates play the sound if "id" equal 0 (worldspawn)
 */
 
-native emit_sound2(id,receiver,channel,const sample[],Float:volume,Float:attn,flags,pitch,Float: origin[3] = {0.0,0.0,0.0});
+native bool:rh_emit_sound2(const entity, const recipient, const channel, const sample[], Float:vol = 1.0, Float:attn = 0.3, const flags = 0, const pitch = 100, emitFlags = 0, const Float:origin[3] = {0.0,0.0,0.0});

@@ -179,7 +179,11 @@ public vash_hitzones()
 {
 	if ( !sh_is_active() || sh_is_freezetime() ) return
 
-	for ( new id = 1; id < sh_maxplayers()+1; id++ ) {
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		id = the_players[i]
+
 		if ( sh_get_user_has_hero(id,gHeroID) && is_user_alive(id) ) {
 			new hitZone
 			hitZone = generate_int(1, 7)

@@ -63,9 +63,14 @@ public sh_round_end()
 	if ( !sh_is_active() ) return
 	
 	arrayset(gT800Timer,-1,SH_MAXSLOTS+1)
-	for (new id = 1; id < sh_maxplayers()+1; id++) {
+
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		id = the_players[i]
+
 		
-		if ( sh_get_user_has_hero(id,gHeroID) && is_user_alive(id) && sh_is_active() ) {
+		if ( sh_get_user_has_hero(id,gHeroID) && sh_is_active() ) {
 			t800_endmode(id)
 		}
 	}

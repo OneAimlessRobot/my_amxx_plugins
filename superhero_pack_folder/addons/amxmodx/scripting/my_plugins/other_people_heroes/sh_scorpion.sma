@@ -67,15 +67,20 @@ public sh_client_spawn(id)
 	// Should only get run if no one dies (ie. map objective was completed)
 	if ( g_inKnifeFight[id] ) {
 		g_inKnifeFight[id] = false
-		for (new i = 1; i < sh_maxplayers()+1; i++) {
+
+		static the_players[SH_MAXSLOTS], pnum, i
+
+		get_players(the_players, pnum, "h")
+		for (new j = 0; j < pnum; j++) {
+			
+			i = the_players[j]
 			// check id for any knife fights to turn off
-			if ( g_knifeFight[id][i] ) {
-				g_knifeFight[id][i] = false
-			}
+			
 			if ( g_knifeFight[i][id] ) {
 				g_knifeFight[i][id] = false
 			}
 		}
+		arrayset(g_knifeFight[id],false,sizeof g_knifeFight[])
 	}
 }
 
@@ -303,8 +308,15 @@ public scorpion_fight_on(id, enemy)
 public scorpion_fight_off(id)
 {
 	g_inKnifeFight[id] = false
+	
+	arrayset(g_knifeFight[id],false,sizeof g_knifeFight[])
 
-	for (new i = 1; i < sh_maxplayers()+1; i++) {
+	static the_players[SH_MAXSLOTS], pnum, i,j
+
+	get_players(the_players, pnum, "h")
+	for (new k = 0; k < pnum; k++) {
+		
+		i = the_players[k]
 		// check id for any knife fights to turn off
 		new bool:fight_found = false
 		if ( g_knifeFight[id][i] ) {
@@ -317,8 +329,12 @@ public scorpion_fight_off(id)
 		}
 		if ( fight_found ) {
 			// check if i is in any other knife fights
-			new bool:other_fight = false
-			for (new j = 1; j < sh_maxplayers()+1; j++) {
+			static bool:other_fight = false
+
+			for (new l = 0; l < pnum; l++) {
+
+				j = the_players[l]
+				
 				if ( g_knifeFight[j][i] || g_knifeFight[i][j] ) {
 					other_fight = true
 					break
@@ -326,7 +342,7 @@ public scorpion_fight_off(id)
 			}
 			if ( !other_fight ) {
 				g_inKnifeFight[i] = false
-				new i_name[32]
+				static i_name[32]
 				get_user_name(i, i_name, 31)
 				client_print(i, print_center, "%s WINS", i_name)
 				if ( is_user_connected(id) ) client_print(id, print_center, "%s WINS", i_name)
@@ -395,7 +411,7 @@ public hook_target(parm[])
 //----------------------------------------------------------------------------------------------
 public hook_notarget(id)
 {
-	new endorigin[3]
+	static endorigin[3]
 
 	// Set beam to users aim
 	get_user_origin(id, endorigin, 3)

@@ -66,8 +66,16 @@ public plugin_init()
 //----------------------------------------------------------------------------------------------
 public riddick_loop()
 {
-	if (!sh_is_active()) return
-	for ( new id = 1; id < sh_maxplayers()+1; id++ ) {
+	if(!sh_is_active()) return
+
+	if(sh_is_freezetime()) return
+
+
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		id = the_players[i]
+    
 		if (  sh_get_user_has_hero(id,gHeroID) && is_user_alive(id)  )   {
 			// Let the server add the hps back since the # of max hps is controlled by it
 			// I.E. Superman has more than 100 hps etc.

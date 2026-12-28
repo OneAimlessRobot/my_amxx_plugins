@@ -171,8 +171,16 @@ public stealth_ku(id)
 //----------------------------------------------------------------------------------------------
 public stealth_loop()
 {
-	if ( !sh_is_active() ) return
-	for ( new id = 1; id < sh_maxplayers()+1; id++ ) {
+	if(!sh_is_active()) return
+
+	if(sh_is_freezetime()) return
+
+
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		id = the_players[i]
+
 		if ( sh_get_user_has_hero(id,gHeroID) && is_user_alive(id) ) {
 			// Let the server add the hps back since the # of max hps is controlled by it
 			// I.E. Superman has more than 100 hps etc.
@@ -257,9 +265,13 @@ public remove_power(id, powerID)
 //----------------------------------------------------------------------------------------------
 public sh_round_end()
 {
-	if ( !sh_is_active() ) return
-	// Reset the cooldown on round end, to start fresh for a new round
-	for ( new id = 1; id < sh_maxplayers()+1; id++ ) {
+	if(!sh_is_active()) return
+
+
+	static the_players[SH_MAXSLOTS], pnum, id		
+	get_players(the_players, pnum, "ah")
+	for (new i = 0; i < pnum; i++) {
+		id = the_players[i]
 		if (sh_get_user_has_hero(id,gHeroID) ) {
 			remove_task(177+id)
 		}

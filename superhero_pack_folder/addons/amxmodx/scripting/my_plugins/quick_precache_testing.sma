@@ -1,5 +1,6 @@
 #include "../include/amxmodx.inc"
 #include "../include/engine.inc"
+#include "my_include/emit_sound_two.inc"
 #include "../include/fakemeta.inc"
 #include "my_include/my_author_header.inc"
 #include "my_include/auxiliar_stuff.inc"

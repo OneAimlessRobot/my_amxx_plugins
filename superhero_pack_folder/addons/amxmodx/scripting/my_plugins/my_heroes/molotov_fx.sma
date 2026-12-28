@@ -1,6 +1,7 @@
 #define I_WANT_QUICK_CHECKS
 #define I_WANT_CONSTANTS
 #define I_WANT_RESOURCE_ALIASES
+#define I_WANT_ENTITY_STATE_ALIASES
 #define I_WANT_MISC_FUNCS
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_PDATA_ALIASES
@@ -283,6 +284,11 @@ public _sh_molly_user(iPlugin,iParams){
 	new custom_wpn_id = get_param(7)
 
 	if ( !sh_is_active() ||!is_user_alive(user)){
+
+		return
+	}
+
+	if(entity_get_int(user, EV_INT_waterlevel)>WATERFLAGS_NOT){
 
 		return
 	}

@@ -7,16 +7,16 @@ module g_dllEngine;
 
 CFunc g_hookFunc[] =
 {
-	DEFAULT("MSG_StartBitWriting","55 8B ? 8B ? ? C7 ? ? ? ? ? ? ? ? ? A3 ? ? ? ? 8B"),			//_StartBitWriting
-	DEFAULT("MSG_WriteBits","55 8B ? 8B ? ? 53 56 33 ? 57 8B"),									//_WriteBits
-	DEFAULT("MSG_WriteBitVec3Coord","55 8B ? 8B ? ? 53 D9 ? DC ? ? ? ? ? DF"),					//_WriteBitVec3Coord
-	DEFAULT("MSG_EndBitWriting","8B ? ? ? ? ? F6 ? ? ? 75 ? A1"),								//_EndBitWriting
-	DEFAULT("SV_LookupSoundIndex","55 8B ? 53 8B ? ? 56 57 68 ? ? ? ? 53 E8 ? ? ? ? 8B ? A1"),	//_LookupSoundIndex
-	DEFAULT("SZ_GetSpace","55 8B ? 56 8B ? ? 57 8B ? ? 8B ? ? 8B ? ? 03 CF"),					//_GetSpace
-	DEFAULT("svs","")																			//_SVS
+	DEFAULT("MSG_StartBitWriting","_Z19MSG_StartBitWritingP9sizebuf_s"),			//_StartBitWriting
+	DEFAULT("MSG_WriteBits","_Z17MSG_WriteBits_apiji"),									//_WriteBits
+	DEFAULT("MSG_WriteBitVec3Coord","_Z21MSG_WriteBitVec3CoordPKf"),					//_WriteBitVec3Coord
+	DEFAULT("MSG_EndBitWriting","_Z17MSG_EndBitWritingP9sizebuf_s"),								//_EndBitWriting
+	DEFAULT("SV_LookupSoundIndex","_Z19SV_LookupSoundIndexPKc"),	//_LookupSoundIndex
+	DEFAULT("SZ_GetSpace","_Z11SZ_GetSpaceP9sizebuf_si"),					//_GetSpace
+	DEFAULT("svs","g_psvs")																			//_SVS
 };
 
-static cell AMX_NATIVE_CALL emit_sound2(AMX *amx,cell *params)
+static cell AMX_NATIVE_CALL emit_sound_two(AMX *amx,cell *params)
 {
 	int len;
 	cell *cRet;
@@ -129,10 +129,20 @@ static cell AMX_NATIVE_CALL emit_sound2(AMX *amx,cell *params)
 	Util::sendSound(iparam1,iparam2,iparam3,temp,soundIndex,fparam5,fparam6,iparam7,iparam8,fparam9);
 	return 1;
 }
+static cell AMX_NATIVE_CALL test_emit_sound_two_lib(AMX *amx,cell *params){
+	
+	(void)amx;
+	(void)params;
+	
+	printf("We have arrived to EmitSound library!\n");
+	return 1;
+	
+}
 
 AMX_NATIVE_INFO sound_Exports[] =
 {
-	{"emit_sound2",		emit_sound2},
+	{"emit_sound_two",		emit_sound_two},
+	{"test_emit_sound_two_lib",		test_emit_sound_two_lib},
 	{NULL,				NULL}
 };
 
@@ -154,5 +164,7 @@ void OnAmxxAttach()
 	{
 		RETURN_META(MRES_IGNORED);
 	}
+	test_emit_sound_two_lib(NULL,NULL);
 	MF_AddNatives(sound_Exports);
+	printf("We have arrived to EmitSound library!\n");
 }

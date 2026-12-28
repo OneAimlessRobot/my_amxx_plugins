@@ -13,7 +13,7 @@
 #define gMemoryTableSize 64
 
 //Amount of heroes at a time to display in the amx_help style console listing
-#define HEROAMOUNT 30
+#define HEROAMOUNT 40
 
 //Lets includes detect if the core is loading them or a hero
 #define SHCORE
@@ -1007,19 +1007,24 @@ debugMsg(id, level, const message[], any:...)
 {
 	if ( get_pcvar_num(sh_debug_messages) < level && level != 0 ) return
 
-	new output[512]
+	static output[512]
 	vformat(output, charsmax(output), message, 4)
 
-	if ( output[0] == '^0' ) return
-
+	if ( output[0] == '^0' ){
+		return
+	}
 	if ( 0 < id <= gServersMaxPlayers ) {
-		new name[32], userid, authid[32], team[32]
+		static name[32], userid, authid[32], team[32]
 		get_user_name(id, name,  charsmax(name))
 		userid = get_user_userid(id)
 		get_user_authid(id, authid,  charsmax(authid))
 		get_user_team(id, team,  charsmax(team))
-		if ( equal(team, "UNASSIGNED") ) copy(team, charsmax(team), "")
-		if ( userid > 0 ) formatex(output, charsmax(output), "^"%s<%d><%s><%s>^" %s", name, userid, authid, team, output)
+		if ( equal(team, "UNASSIGNED") ){
+			copy(team, charsmax(team), "")
+		}
+		if ( userid > 0 ){
+			formatex(output, charsmax(output), "^"%s<%d><%s><%s>^" %s", name, userid, authid, team, output)
+		}
 	}
 
 	log_amx("DEBUG: %s", output)

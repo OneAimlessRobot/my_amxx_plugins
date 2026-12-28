@@ -29,7 +29,8 @@
 
 #define SLEEP_PERIOD 0.25
 
-stock const DEBUG = 0
+stock const DEBUG = 0,
+			SOUND_DEBUG = 1;
 
 enum sleep_struct{
 
@@ -91,10 +92,10 @@ stock emit_sound_everyone_except(id,channel,
 //----------------------------------------------------------------------------------------------
 public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags, pitch)
 {
-	if ( !is_user_alive(id) || !sh_is_active() || !sh_get_id_bit(id, SH_IS_SLEEPING) ){
+	if ( !is_user_alive(id) || !sh_is_active()  ){
 		return FMRES_IGNORED;
 	}
-	emit_sound_everyone_except(id,channel,sample,volume,attn,flags,pitch)
+	emit_sound_everyone_except(id,channel,sample,volume,attn,flags,pitch,SOUND_DEBUG>0)
 
 	return FMRES_SUPERCEDE;
 }

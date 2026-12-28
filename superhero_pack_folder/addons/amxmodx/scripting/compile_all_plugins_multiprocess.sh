@@ -8,7 +8,7 @@ max_jobs=1
 
 max_sub_jobs=3
 
-is_even=0
+is_odd=0
 
 plugin_arr=()
 splice_data=()
@@ -96,8 +96,12 @@ function fill_plugin_arr(){
 function splitting_blade(){
 
 	num_of_plugins=${#plugin_arr[@]}
-	plugins_per_whole_part=$(( num_of_plugins / num_of_divs ))
-	plugins_per_last_part=$(( num_of_plugins % plugins_per_whole_part  ))
+	#19
+	num_of_divs=$(( (((${num_of_plugins}/${num_of_divs})-1)>0)?num_of_divs:$((num_of_divs-1))))
+	echo "True num_of_divs: $num_of_divs"
+	#plugins_per_whole_part=$(( $(echo "${num_of_plugins}/${num_of_divs}" | bc)  ))
+	plugins_per_whole_part=$(( ${num_of_plugins}/${num_of_divs}  ))
+	plugins_per_last_part=$(( num_of_plugins % plugins_per_whole_part ))
 	splice_data[0]=$num_of_plugins
 	splice_data[1]=$plugins_per_whole_part
 	splice_data[2]=$((plugins_per_last_part))
@@ -108,9 +112,9 @@ function get_even(){
 
 	if(( $((splice_data[2])) > 0 ))
 	then
-		is_even=$((0))
+		is_odd=$((1))
 	else
-		is_even=$((1))
+		is_odd=$((0))
 	fi
 
 }
@@ -119,25 +123,28 @@ function make_div_data(){
     for ((i=0; i<$((num_of_divs+1)); i++)); do
         div_data[$i]=$(( i * splice_data[1]))
     done
-
-    # If there's a remainder (uneven division), adjust the last division
-    if (( splice_data[2] > 0 )); then
-        div_data[$((num_of_divs+1))]=$(( div_data[$((num_of_divs))] + splice_data[2]))
-    fi
+	
+	if(( $is_odd > 0))
+	then
+		div_data[$((num_of_divs+is_odd))]=$(( div_data[$((num_of_divs))] + splice_data[2]))
+	fi
 }
 
 function print_divs(){
 
-	for ((i=0; i<num_of_divs; i++));
+	for ((i=0; i<$((num_of_divs)); i++));
 	do
 
 		   echo "Division $i starts at plugin index ${div_data[$i]}"
 		   echo "Division $i ends with plugin index $((${div_data[$((i))]}+$((splice_data[1])) - 1))"
 	done
 
-	echo "Division $((num_of_divs)) starts at plugin index ${div_data[$((num_of_divs))]}"
-	echo "Division $((num_of_divs)) ends with plugin index $(( ${div_data[$((num_of_divs))]} + $((splice_data[2])) - 1))"
-
+	if(( $is_odd > 0))
+	then
+		echo "Division $((num_of_divs)) starts at plugin index ${div_data[$((num_of_divs))]}"
+		echo "Division $((num_of_divs)) ends with plugin index $(( ${div_data[$((num_of_divs))]} + $((splice_data[2])) - 1))"
+	fi
+	
 }
 
 
@@ -159,13 +166,15 @@ function compile_plugins_in_range(){
 }
 fill_plugin_arr
 splitting_blade
+get_even
 echo "Plugins total: $((splice_data[0]))"
 echo "Plugins per whole part: $((splice_data[1]))"
 echo "Plugins per last part: $((splice_data[2]))"
+echo "Odd number of plugins? $is_odd"
 make_div_data
 print_divs
 
-for ((i=0; i<num_of_divs+1; i++)); do
+for ((i=0; i<$((num_of_divs+is_odd)); i++)); do
 	echo "Compiling division number $i"
 	touch "output$((i+1)).txt"
 	((compile_plugins_in_range "${div_data[$((i))]}" "${div_data[$((i+1))]}" "$i") > "output$((i+1)).txt")&

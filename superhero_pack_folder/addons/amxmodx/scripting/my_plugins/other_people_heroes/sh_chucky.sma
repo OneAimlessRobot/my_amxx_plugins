@@ -218,10 +218,6 @@ public chucky_damage(id, idinflictor, attacker, Float:damage, damagebits)
 //----------------------------------------------------------------------------------------------
 public sh_client_death(id,attacker)
 {
-	new weapon,body;
-	get_user_attacker(id,weapon,body)
-	
-	
 	if ( !sh_is_active() || !sh_is_inround() || !is_user_connected(id))
 		return
 		

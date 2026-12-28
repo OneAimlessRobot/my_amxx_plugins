@@ -616,8 +616,8 @@ public FM_Think_hook(ent)
 						if(is_user_crouching(i)) origin[2] += 2.0
 						else origin[2] += 2.0
 						
-						new Float:MinBox[3]
-						new Float:MaxBox[3]
+						static Float:MinBox[3]
+						static Float:MaxBox[3]
 						
 						if (is_user_crouching(i)) {
 							MinBox[0] = -20.0 

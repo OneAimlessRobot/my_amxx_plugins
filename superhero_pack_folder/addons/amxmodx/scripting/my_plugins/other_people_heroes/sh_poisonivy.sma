@@ -140,7 +140,8 @@ public poisonivy_damage(id)
 {
 	if ( !sh_is_active() || !is_user_alive(id) ) return
 
-	new weapon, bodypart, attacker = get_user_attacker(id, weapon, bodypart)
+	static weapon, attacker;
+	attacker = get_user_attacker(id,weapon)
 
 	if ( attacker <= 0 || attacker > SH_MAXSLOTS ||attacker == id ) return
 
@@ -175,21 +176,35 @@ public poisonivy_loop()
 {
 	if ( !sh_is_active() ) return
 
-	for ( new attacker = 1; attacker < sh_maxplayers()+1; attacker++ ) {
+	if(!sh_is_active()) return
+
+	if(sh_is_freezetime()) return
+
+
+	static the_players[SH_MAXSLOTS], pnum, attacker, id
+
+	get_players(the_players, pnum, "h")
+	for (new i = 0; i < pnum; i++) {
+		attacker = the_players[i]
+
 		if ( !sh_get_user_has_hero(attacker,gHeroID) || !is_user_connected(attacker) ) continue
 
-		for ( new id = 1; id < sh_maxplayers()+1; id++ ) {
+		for ( new j = 1; id < pnum; j++ ) {
+
+			id = the_players[j]
+
 			if (  is_user_alive(id) ) {
 				if(!Get_BitVar(gIsPoisonedMask[id],attacker) ) continue
 
-				new damage = gPoisonDamage[attacker]
+				static damage;
+				damage = gPoisonDamage[attacker]
 
 				sh_extra_damage(id, attacker, damage,
 											_,_,_,_,_,_,
 											SH_NEW_DMG_DRAIN,
 											custom_dmg_id_poison_ivy_drain)
 
-				new origin[3]
+				static origin[3]
 				get_user_origin(id, origin)
 
 				// Poison HUD Icon
