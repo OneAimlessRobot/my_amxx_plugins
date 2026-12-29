@@ -155,6 +155,11 @@ public _thrashy_thrash_get_hero_id(iPlugin,iParams){
 public fw_CmdStart( id, uc_handle, seed )
 {	
 
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+		
+		return FMRES_IGNORED
+
+	}
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}

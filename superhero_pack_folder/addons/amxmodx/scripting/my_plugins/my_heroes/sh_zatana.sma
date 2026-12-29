@@ -596,6 +596,13 @@ public _zatana_get_hero_id(iPlugins, iParams){
 }
 public fw_Zatana_aim_button(id, uc_handle)
 {
+
+
+    if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+        
+        return FMRES_IGNORED
+
+    }
     if(!sh_is_active()||sh_is_freezetime()){
         return FMRES_IGNORED
     }

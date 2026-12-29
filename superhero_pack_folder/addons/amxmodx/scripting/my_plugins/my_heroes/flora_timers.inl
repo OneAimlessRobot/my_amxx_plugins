@@ -2,11 +2,21 @@
 public flora_checks(entity_id){
 
 
+
 	if(!is_valid_ent(entity_id)){
 		
 		return PLUGIN_CONTINUE
 	
 	}
+
+
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + FLORA_MONITOR_THINK_PERIOD)
+		return PLUGIN_CONTINUE
+
+	}
+
 	if(!sh_is_active()){
 
 		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + FLORA_MONITOR_THINK_PERIOD)

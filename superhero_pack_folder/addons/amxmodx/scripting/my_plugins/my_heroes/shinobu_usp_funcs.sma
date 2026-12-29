@@ -80,6 +80,11 @@ public plugin_cfg(){
 }
 public fm_UpdateClientDataPost(player, sendWeapons, cd)
 {
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return FMRES_IGNORED
+
+	}
 	
 	if(!is_user_alive(player)){
 		return FMRES_IGNORED
@@ -292,6 +297,12 @@ public trace_shinobu_usp(this, attacker, Float:damage, Float:direction[3], Ptr, 
 
 public fw_Shut_Shinobu_Usp_Up(id, uc_handle)
 {
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return FMRES_IGNORED
+
+	}
+
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}

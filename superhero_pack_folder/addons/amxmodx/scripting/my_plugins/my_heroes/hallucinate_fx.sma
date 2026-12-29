@@ -9,6 +9,7 @@
 #define I_WANT_MATH_FUNCS
 #define I_WANT_PRECACHE_UTILITIES
 #define I_WANT_INIT_UTILITIES
+#define AUX_STUFF_GIVE_REAPI
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
 #include "../my_include/superheromod.inc"
 #include "hallucinate_fx_inc/hallucinate_fx.inc"
@@ -180,6 +181,11 @@ init_fov_message()
 public fm_Add_To_Full_Pack_pre(es_handle, e, ent, sick_id, flags, player, pSet)
 {
 
+	if(!sh_get_id_bitmask_direct(SH_USER_IS_HALLUCINATING)){
+
+		return FMRES_IGNORED;
+
+	}
 	if(!sh_is_active()){
 
 		return FMRES_IGNORED;
@@ -207,6 +213,8 @@ public fm_Add_To_Full_Pack_pre(es_handle, e, ent, sick_id, flags, player, pSet)
 
 	}
 	
+
+
 	static owner_id;
 	
 	static here_sz_classname[128]
@@ -227,6 +235,12 @@ public fm_Add_To_Full_Pack_pre(es_handle, e, ent, sick_id, flags, player, pSet)
 }
 public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 {
+
+	if(!sh_get_id_bitmask_direct(SH_USER_IS_HALLUCINATING)){
+
+		return FMRES_IGNORED;
+
+	}
 
 	if(!get_orig_retval() ){
 
@@ -258,7 +272,7 @@ public fm_Add_To_Full_Pack_post(es_handle, e, ent, sick_id, flags, player, pSet)
 
 	}
 	
-
+	
 	if(global_hallucination_structs_arr[sick_id][client_position_available_bitmask]==0){
 
 		return FMRES_IGNORED;

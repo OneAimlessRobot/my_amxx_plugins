@@ -110,7 +110,7 @@ public rg_EmitSound(const recipients,
 						const fFlags,
 						const pitch)
 {
-	if(!sh_get_id_bit_bitmask_direct(SH_IS_SLEEPING)){
+	if(!sh_get_id_bitmask_direct(SH_IS_SLEEPING)){
 
 		if(SOUND_DEBUG>1){
 
@@ -325,6 +325,11 @@ public sh_client_spawn(id)
 public CmdStart(id, uc_handle)
 {
 	
+	if(!sh_get_id_bitmask_direct(SH_IS_SLEEPING)){
+		
+		return FMRES_IGNORED
+
+	}
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}

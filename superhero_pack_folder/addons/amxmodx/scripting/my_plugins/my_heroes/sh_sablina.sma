@@ -189,7 +189,7 @@ public plugin_init()
 								"models/player/sablina/sablina.mdl",
 								"sablina",
 								"Please give up, sir! Your efforts are irrelevant, okay?",
-								"Oh well... Do as you wish")
+								"Heresy... Burn their flesh at the stake")
 
 
 	sh_register_elemental_probe_hero(gHeroID, 130.0, pcvar_sablina_gravity)

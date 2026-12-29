@@ -373,6 +373,18 @@ bool:zenitsu_init_battery_aux(id, bool:self_triggered = false){
 }
 public zenitsu_charge(id, uc_handle, seed)
 {	
+
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return FMRES_IGNORED
+
+	}
+
+	if(!sh_get_id_bitmask_direct(SH_ZENITSU_CHARGE_IS_ON)){
+
+		return FMRES_IGNORED
+	}
+
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}

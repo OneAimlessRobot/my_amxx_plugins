@@ -298,6 +298,12 @@ public slitter_think(ent)
 public CmdStart(attacker, uc_handle)
 {	
 
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+		
+		return FMRES_IGNORED
+
+	}
+	
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}

@@ -460,6 +460,7 @@ player/pl_pain5.wav
 player/pl_pain6.wav
 player/pl_pain7.wav
 common/wpn_select.wav
+common/null.wav
 weapons/ric1.wav
 weapons/ric2.wav
 weapons/ric3.wav
@@ -469,10 +470,14 @@ weapons/ric_metal-1.wav
 weapons/ric_metal-2.wav
 weapons/ric_conc-2.wav
 squeek/sqk_blast1.wav
+squeek/sqk_die1.wav
+squeek/sqk_hunt1.wav
 squeek/sqk_hunt2.wav
 squeek/sqk_hunt3.wav
 squeek/sqk_deploy1.wav
+items/suitchargeno1.wav
 weapons/r5rifle-1.wav
 weapons/teliko_famas/famassooom-1.wav
+shmod/frostnova.wav
 weapons/swatm4/m4a1_unsil-1.wav
 weapons/swatm4/m4a1-1.wav

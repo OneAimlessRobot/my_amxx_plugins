@@ -181,8 +181,8 @@ public:
 
 
 
-	state_cell_type_t get_id_bit_bitmask_direct(const state_cell_type_t& the_effect_flag_id);
-	void set_id_bit_bitmask_direct(const state_cell_type_t& the_effect_flag_id, const state_cell_type_t& the_value_to_set );
+	state_cell_type_t get_id_bitmask_direct(const state_cell_type_t& the_effect_flag_id);
+	void set_id_bitmask_direct(const state_cell_type_t& the_effect_flag_id, const state_cell_type_t& the_value_to_set );
 
 	state_cell_type_t get_hero_ownership_bitmask_direct(const state_cell_type_t& the_hero_id);  
 	void set_hero_ownership_bitmask_direct(const state_cell_type_t& the_hero_id, const state_cell_type_t& the_value_to_set );
@@ -194,6 +194,10 @@ public:
 	state_cell_type_t get_max_hero_custom_weapons(void);
 	bool get_id_custom_weapon_bit( const state_cell_type_t& player_id,  const state_cell_type_t& the_custom_weapon_id);
 	void assign_id_custom_weapon_bit( const state_cell_type_t& player_id, const state_cell_type_t& the_custom_weapon_id, const state_cell_type_t& the_polarity_to_set );
+	
+	
+	state_cell_type_t get_custom_weapon_ownership_bitmask_direct(const state_cell_type_t& the_custom_weapon_id);  
+	void set_custom_weapon_ownership_bitmask_direct(const state_cell_type_t& the_custom_weapon_id, const state_cell_type_t& the_value_to_set );
 
 };
 inline HeroArrays::HeroArrays(void){
@@ -445,7 +449,7 @@ inline void HeroArrays::set_id_has_hero( const state_cell_type_t& player_id, con
 inline state_cell_type_t HeroArrays::get_hero_ownership_bitmask_direct(const state_cell_type_t& the_hero_id)
 {
 	if((the_hero_id >= this->SH_MAXHEROS)){
-		return false;
+		return 0;
 	} 
 	
 	return this->ownership_memory[the_hero_id];
@@ -565,18 +569,18 @@ inline void HeroArrays::assign_id_bit( const state_cell_type_t& the_player_id, c
 	Assign_BitVar(this->the_player_masks[the_effect_flag_id], the_player_id, the_polarity_to_set);
 	
 }
-inline state_cell_type_t HeroArrays::get_id_bit_bitmask_direct(const state_cell_type_t& the_effect_flag_id)
+inline state_cell_type_t HeroArrays::get_id_bitmask_direct(const state_cell_type_t& the_effect_flag_id)
 {
 	
 	if((the_effect_flag_id >= this->SH_MAX_CLIENT_STATES)){
-		return false;
+		return 0;
 	}
 	
 	
 	return this->the_player_masks[the_effect_flag_id];
 }
 
-inline void HeroArrays::set_id_bit_bitmask_direct(const state_cell_type_t& the_effect_flag_id, const state_cell_type_t& the_value_to_set )
+inline void HeroArrays::set_id_bitmask_direct(const state_cell_type_t& the_effect_flag_id, const state_cell_type_t& the_value_to_set )
 {
 	
 	if((the_effect_flag_id >= this->SH_MAX_CLIENT_STATES)){
@@ -688,5 +692,26 @@ inline void HeroArrays::assign_id_custom_weapon_bit( const state_cell_type_t& th
 	Assign_BitVar(this->the_custom_weapon_masks[the_custom_weapon_id], the_player_id, the_polarity_to_set);
 	
 }
+	
+	
+inline state_cell_type_t HeroArrays::get_custom_weapon_ownership_bitmask_direct(const state_cell_type_t& the_custom_weapon_id)
+{
+	
+	if((the_custom_weapon_id >= this->SH_MAX_CUSTOM_WEAPONS)){
+		return 0;
+	}
+	
+	return this->the_custom_weapon_masks[the_custom_weapon_id];
+}
 
+inline void HeroArrays::set_custom_weapon_ownership_bitmask_direct(const state_cell_type_t& the_custom_weapon_id, const state_cell_type_t& the_value_to_set )
+{
+	
+	if((the_custom_weapon_id >= this->SH_MAX_CUSTOM_WEAPONS)){
+		return;
+	}
+
+	this->the_custom_weapon_masks[the_custom_weapon_id]= the_value_to_set;
+	
+}
 #endif

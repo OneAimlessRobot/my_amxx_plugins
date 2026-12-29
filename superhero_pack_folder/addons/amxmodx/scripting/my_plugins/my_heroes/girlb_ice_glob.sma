@@ -240,6 +240,12 @@ public girlb_skating_loop(ent_id){
 }
 public girlb_skating(id, uc_handle, seed)
 {	
+
+	if(!anyone_has_weapon(SH_ETHEREAL_RIFLE)){
+
+		return FMRES_IGNORED
+	}
+	
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}

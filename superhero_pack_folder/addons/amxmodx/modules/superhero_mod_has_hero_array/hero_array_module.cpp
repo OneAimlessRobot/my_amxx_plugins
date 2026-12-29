@@ -106,7 +106,7 @@ static cell AMX_NATIVE_CALL sh_set_user_has_hero(AMX *amx,cell *params)
 static cell AMX_NATIVE_CALL sh_get_hero_ownership_bitmask_direct(AMX *amx,cell *params)
 {
 	(void)amx;
-	return the_hero_array.get_hero_ownership_bitmask_direct((state_cell_type_t)params[1]);
+	return (cell)the_hero_array.get_hero_ownership_bitmask_direct((state_cell_type_t)params[1]);
 }
 
 static cell AMX_NATIVE_CALL sh_set_hero_ownership_bitmask_direct(AMX *amx,cell *params)
@@ -178,16 +178,30 @@ static cell AMX_NATIVE_CALL sh_assign_id_bit(AMX *amx,cell *params)
 
 
 //client bits
-static cell AMX_NATIVE_CALL sh_get_id_bit_bitmask_direct(AMX *amx,cell *params)
+static cell AMX_NATIVE_CALL sh_get_custom_weapon_ownership_bitmask_direct(AMX *amx,cell *params)
 {
 	(void)amx;
-	return the_hero_array.get_id_bit_bitmask_direct((state_cell_type_t)params[1]);
+	return (cell)the_hero_array.get_custom_weapon_ownership_bitmask_direct((state_cell_type_t)params[1]);
 }
 
-static cell AMX_NATIVE_CALL sh_set_id_bit_bitmask_direct(AMX *amx,cell *params)
+static cell AMX_NATIVE_CALL sh_set_custom_weapon_ownership_bitmask_direct(AMX *amx,cell *params)
 {
 	(void)amx;
-	the_hero_array.set_id_bit_bitmask_direct((state_cell_type_t) params[1], (state_cell_type_t)params[2]);
+	the_hero_array.set_custom_weapon_ownership_bitmask_direct((state_cell_type_t) params[1], (state_cell_type_t)params[2]);
+	return 0;
+}
+
+//client custom weapons
+static cell AMX_NATIVE_CALL sh_get_id_bitmask_direct(AMX *amx,cell *params)
+{
+	(void)amx;
+	return (cell)the_hero_array.get_id_bitmask_direct((state_cell_type_t)params[1]);
+}
+
+static cell AMX_NATIVE_CALL sh_set_id_bitmask_direct(AMX *amx,cell *params)
+{
+	(void)amx;
+	the_hero_array.set_id_bitmask_direct((state_cell_type_t) params[1], (state_cell_type_t)params[2]);
 	return 0;
 }
 
@@ -426,8 +440,11 @@ AMX_NATIVE_INFO sh_array_exports[] =
 	{"sh_get_hero_ownership_bitmask_direct", sh_get_hero_ownership_bitmask_direct},
 	{"sh_set_hero_ownership_bitmask_direct", sh_set_hero_ownership_bitmask_direct},
 	
-	{"sh_get_id_bit_bitmask_direct", sh_get_id_bit_bitmask_direct},
-	{"sh_set_id_bit_bitmask_direct", sh_set_id_bit_bitmask_direct},
+	{"sh_get_id_bitmask_direct", sh_get_id_bitmask_direct},
+	{"sh_set_id_bitmask_direct", sh_set_id_bitmask_direct},
+	
+	{"sh_get_custom_weapon_ownership_bitmask_direct", sh_get_custom_weapon_ownership_bitmask_direct},
+	{"sh_set_custom_weapon_ownership_bitmask_direct", sh_set_custom_weapon_ownership_bitmask_direct},
 	
 	
 	{ "sh_max_custom_weapon_ids", sh_max_custom_weapon_ids },

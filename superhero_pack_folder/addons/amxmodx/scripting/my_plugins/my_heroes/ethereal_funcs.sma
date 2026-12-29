@@ -3,6 +3,7 @@
 #define I_WANT_MISC_FUNCS_4
 #define I_WANT_MATH_FUNCS
 #define I_WANT_CUSTOM_WEAPONS
+#define I_WANT_BASIC_MACROS
 #define I_WANT_PDATA_ALIASES
 #define I_WANT_MATH_VECTORS
 #include "../my_include/superheromod.inc"
@@ -316,6 +317,10 @@ public fw_SetModel(entity, model[])
 
 public fw_CmdStart(id, uc_handle, seed)
 {
+	if(!anyone_has_weapon(SH_ETHEREAL_RIFLE)){
+
+		return FMRES_IGNORED
+	}
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}

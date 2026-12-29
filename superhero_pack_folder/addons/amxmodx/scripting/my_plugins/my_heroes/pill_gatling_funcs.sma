@@ -463,6 +463,10 @@ public yakui_speed_task(task_id){
 public CmdStart(id, uc_handle)
 {	
 
+	if(!anyone_has_weapon(SH_PILLGATLING)){
+
+		return FMRES_IGNORED
+	}
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}

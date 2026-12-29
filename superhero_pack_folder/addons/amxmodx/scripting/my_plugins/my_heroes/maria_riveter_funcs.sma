@@ -219,6 +219,12 @@ public rivette_thinque(ent){
 public CmdStart(id, uc_handle)
 {	
 
+
+	if(!anyone_has_weapon(SH_RIVETER)){
+		
+		return FMRES_IGNORED
+	}
+
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}
@@ -279,6 +285,11 @@ public CmdStart(id, uc_handle)
 
 public fw_Item_PostFrame(ent)
 {
+
+	if(!anyone_has_weapon(SH_RIVETER)){
+		
+		return HAM_IGNORED
+	}
 	
 	if(pev_valid(ent) != 2){
 		return HAM_IGNORED
@@ -311,6 +322,12 @@ public fw_Item_PostFrame(ent)
 
 public fw_WeaponReloadPre(entity)
 {
+
+	if(!anyone_has_weapon(SH_RIVETER)){
+		
+		return HAM_IGNORED
+	}
+
 	if(pev_valid(entity)!=2)
 		return HAM_IGNORED
 	
@@ -356,6 +373,12 @@ public fw_Weapon_Reload_Post(ent)
 
 public fw_ItemDeployPre(entity)
 {
+
+	if(!anyone_has_weapon(SH_RIVETER)){
+		
+		return HAM_IGNORED
+	}
+
 	if(pev_valid(entity)!=2)
 		return HAM_IGNORED
 		
@@ -374,6 +397,12 @@ public fw_ItemDeployPre(entity)
 
 public fw_WeaponPrimaryAttackPre(entity)
 {
+
+	if(!anyone_has_weapon(SH_RIVETER)){
+		
+		return HAM_IGNORED
+	}
+
 
 	if(pev_valid(entity)!=2)
 		return HAM_IGNORED
@@ -426,6 +455,12 @@ public fw_WeaponPrimaryAttackPre(entity)
 
 public fw_Weapon_PrimaryAttack_Post(Ent)
 {
+
+	if(!anyone_has_weapon(SH_RIVETER)){
+		
+		return
+	}
+
 	
 	if(pev_valid(Ent)!=2)
 		return
@@ -598,6 +633,12 @@ public fm_PlaybackEventPre(flags,
 							bParam1, 
 							bParam2)
 {
+
+	if(!anyone_has_weapon(SH_RIVETER)){
+		
+		return HAM_IGNORED
+	}
+
 	if (!is_user_alive(invoker))
 		return FMRES_IGNORED	
 	

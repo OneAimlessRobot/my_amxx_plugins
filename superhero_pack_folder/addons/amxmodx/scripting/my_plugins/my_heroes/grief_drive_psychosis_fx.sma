@@ -166,6 +166,14 @@ public Player_TakeDamage(id)
 //----------------------------------------------------------------------------------------------
 public psychosis_leap(id, uc_handle)
 {
+
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return FMRES_IGNORED
+
+	}
+
+
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}
@@ -240,6 +248,11 @@ public psychosis_leap(id, uc_handle)
 
 public psychosis_loop(taskid){
 
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return
+
+	}
 
 	if(!sh_is_active()) return
 

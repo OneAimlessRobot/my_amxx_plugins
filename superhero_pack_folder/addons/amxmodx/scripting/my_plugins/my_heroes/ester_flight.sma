@@ -220,6 +220,17 @@ public plugin_cfg(){
 }
 public ester_drain_loop(task_id){
 
+
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return
+
+	}
+	if(!sh_get_id_bitmask_direct(SH_IS_REBORN)){
+
+		return
+	}
+
 	if(!sh_is_active()) return
 
 	if(sh_is_freezetime()) return
@@ -290,6 +301,18 @@ public ester_drain_loop(task_id){
 	}
 }
 public ester_flight_loop(task_id){
+
+
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return
+
+	}
+
+	if(!sh_get_id_bitmask_direct(SH_IS_REBORN)){
+
+		return
+	}
 
 	if(!sh_is_active()) return
 
@@ -464,6 +487,18 @@ public _ester_set_reborn_mode(iPlugins,iParams){
 }
 public OnCmdStart(id, uc_handle)
 {	
+
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return FMRES_IGNORED
+
+	}
+
+	if(!sh_get_id_bitmask_direct(SH_IS_REBORN)){
+
+		return FMRES_IGNORED
+	}
+
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}

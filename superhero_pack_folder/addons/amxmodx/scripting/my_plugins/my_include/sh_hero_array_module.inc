@@ -565,10 +565,27 @@ bool
  
  
 */
-native sh_get_id_bit_bitmask_direct(player_state_flags_id:the_flag_id);
+native sh_get_id_bitmask_direct(player_state_flags_id:the_flag_id);
 /*
 
 no return value
  
 */
-native sh_set_id_bit_bitmask_direct(player_state_flags_id:the_flag_id, the_bitmask_to_set);
+native sh_set_id_bitmask_direct(player_state_flags_id:the_flag_id, the_bitmask_to_set);
+
+
+
+//custom weapon ownership
+/*
+
+bool
+ 
+ 
+*/
+native sh_get_custom_weapon_ownership_bitmask_direct(sh_custom_weapon_ids:the_flag_id);
+/*
+
+no return value
+ 
+*/
+native sh_set_custom_weapon_ownership_bitmask_direct(sh_custom_weapon_ids:the_flag_id, the_bitmask_to_set);

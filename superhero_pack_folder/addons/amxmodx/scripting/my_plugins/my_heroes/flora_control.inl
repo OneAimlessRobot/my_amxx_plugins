@@ -1,6 +1,13 @@
 
 public flora_noclip_control(id, uc_handle)
 {	
+	
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return FMRES_IGNORED
+
+	}
+
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}
