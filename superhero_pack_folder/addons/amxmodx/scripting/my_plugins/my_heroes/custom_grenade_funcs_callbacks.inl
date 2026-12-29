@@ -1,4 +1,6 @@
 
+new const SUBMERSION_DEBUG = 0
+
 public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gren_type){
 
 	if(!is_valid_ent(field_ent)){
@@ -11,14 +13,22 @@ public remove_freeze_fields_callback(field_ent,owner_ent,sh_grenade_type:the_gre
 		return
 
 	}
+	static submersion_score;
+	submersion_score = entity_submersion_score(field_ent, CONTENTS_WATER)
+	if(submersion_score>0){
 
-	static Flags;
-	Flags = entity_get_int(field_ent, EV_INT_flags)
+		static Float:the_submersion_damage;
 
-	if((Flags & FL_INWATER)){
+		the_submersion_damage = float(submersion_score)*30.0
 
+		if(SUBMERSION_DEBUG>0){
 
-		ExecuteHamB(Ham_TakeDamage, field_ent, field_ent, 0, 30.0, 0);
+			server_print("This water vulnerable field had a submersion score of %d and will receive %0.7f damage!^n",
+									submersion_score,
+									the_submersion_damage)
+		}
+
+		ExecuteHamB(Ham_TakeDamage, field_ent, field_ent, 0, the_submersion_damage, 0);
 
 		return
 

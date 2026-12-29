@@ -51,26 +51,138 @@ stock bool:is_user_armored_in_location(id, my_hitpoint_enum:the_hitpoint){
 }
 
 
+stock gather_entity_bottom_top_and_middle_points(ent_id,Float:origin[3],Float:top_points[4][3],Float:bottom_points[4][3]){
+
+	if(!is_valid_ent(ent_id)){
 
 
-stock bool:is_entity_in_water(ent)
+		return
+
+
+	}
+
+	static Float:minsx[3],
+				Float:maxsx[3]
+
+
+
+	entity_get_vector(ent_id,EV_VEC_mins,minsx)
+	entity_get_vector(ent_id,EV_VEC_maxs,maxsx)
+
+	entity_get_vector(ent_id, EV_VEC_origin, origin);
+
+
+	for(new i = 0;i<sizeof top_points;i++){
+
+		top_points[i][2] = origin[2]+maxsx[2]
+		bottom_points[i][2] = origin[2]+minsx[2]
+
+
+	}
+
+	top_points[0][0] = origin[0] + maxsx[0]
+	top_points[0][1] = origin[1] + maxsx[1]
+
+	top_points[1][0] = origin[0] + maxsx[0]
+	top_points[1][1] = origin[1] + minsx[1]
+
+	top_points[2][0] = origin[0] + minsx[0]
+	top_points[2][1] = origin[1] + maxsx[1]
+
+	top_points[3][0] = origin[0] + minsx[0]
+	top_points[3][1] = origin[1] + minsx[1]
+
+
+
+	bottom_points[0][0] = origin[0] + maxsx[0]
+	bottom_points[0][1] = origin[1] + maxsx[1]
+
+	bottom_points[1][0] = origin[0] + maxsx[0]
+	bottom_points[1][1] = origin[1] + minsx[1]
+
+	bottom_points[2][0] = origin[0] + minsx[0]
+	bottom_points[2][1] = origin[1] + maxsx[1]
+
+	bottom_points[3][0] = origin[0] + minsx[0]
+	bottom_points[3][1] = origin[1] + minsx[1]
+
+
+}
+
+/**
+
+	#define CONTENTS_EMPTY                  -1
+	#define CONTENTS_SOLID                  -2
+	#define CONTENTS_WATER                  -3
+	#define CONTENTS_SLIME                  -4
+	#define CONTENTS_LAVA                   -5
+	#define CONTENTS_SKY                    -6
+	#define CONTENTS_ORIGIN                 -7          // Removed at csg time
+	#define CONTENTS_CLIP                   -8          // Changed to contents_solid
+	#define CONTENTS_CURRENT_0              -9
+	#define CONTENTS_CURRENT_90             -10
+	#define CONTENTS_CURRENT_180            -11
+	#define CONTENTS_CURRENT_270            -12
+	#define CONTENTS_CURRENT_UP             -13
+	#define CONTENTS_CURRENT_DOWN           -14
+	#define CONTENTS_TRANSLUCENT            -15
+	#define CONTENTS_LADDER                 -16
+	#define CONTENT_FLYFIELD                -17
+	#define CONTENT_GRAVITY_FLYFIELD        -18
+	#define CONTENT_FOG                     -19
+
+**/
+
+stock entity_submersion_score(ent, fluid_constant = -1)
 {
 	if(!is_valid_ent(ent)){
 
 
-		return false
+		return 0
 
 
 	}
-    static Float:origin[3],
-				Float:minsx[3],
-				Float:maxsx[3]
-	
-	entity_get_vector(ent,EV_VEC_minsx)
-    pev(ent, pev_origin, origin);
+	static Float:origin[3],
+			Float:top_points[4][3],
+			Float:bottom_points[4][3]
 
-    new contents = engfunc(EngFunc_PointContents, origin);
-    return (contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA);
+	gather_entity_bottom_top_and_middle_points(ent,origin,top_points,bottom_points)
+	static result,
+			contents;
+
+	result = 0
+	static bool:is_valid_fluid_here;
+
+	is_valid_fluid_here = is_valid_fluid(fluid_constant)
+	for(new i=0;i<4;i++){
+		
+
+		contents = engfunc(EngFunc_PointContents, top_points[i]);
+		result += ((!is_valid_fluid_here)?(contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA):(contents == fluid_constant))?1:0
+
+
+
+
+
+	}
+	for(new i=0;i<4;i++){
+		
+
+		contents = engfunc(EngFunc_PointContents, bottom_points[i]);
+		result += ((!is_valid_fluid_here)?(contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA):(contents == fluid_constant))?1:0
+
+
+
+
+
+	}
+	contents = engfunc(EngFunc_PointContents, origin);
+	result += ((!is_valid_fluid_here)?(contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA):(contents == fluid_constant))?1:0
+
+
+	return result;
+
+
 }
 /*
 

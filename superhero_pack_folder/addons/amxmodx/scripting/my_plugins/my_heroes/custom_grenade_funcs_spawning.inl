@@ -361,7 +361,7 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 
 	static material[128]
 	
-	num_to_str(MAT_METAL,material,charsmax(material))
+	num_to_str(MAT_WOOD,material,charsmax(material))
 	DispatchKeyValue( field_ent, "material", material );
 
 	

@@ -11,6 +11,6 @@ public plugin_init() {
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 	ep_calibrate();
 	ep_start();
-	ep_sleep(10.0);
+	ep_sleep(0.5);
 	ep_end(1, "Time is %.17f");
 }

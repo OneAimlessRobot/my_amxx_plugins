@@ -1,6 +1,7 @@
 
 #define I_WANT_MISC_FUNCS_3
 #define I_WANT_MISC_FUNCS_4
+#define I_WANT_MISC_FUNCS_5
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
 #define I_WANT_QUICK_CHECKS

@@ -2,6 +2,7 @@
 #define I_WANT_MISC_FUNCS
 #define I_WANT_MISC_FUNCS_4
 #define I_WANT_MATH_FUNCS
+#define I_WANT_BASIC_MACROS
 #define I_WANT_CUSTOM_WEAPONS
 #define I_WANT_PDATA_ALIASES
 #include "../my_include/superheromod.inc"
@@ -349,6 +350,15 @@ public fw_Item_Deploy_Post(Ent)
 
 public fw_AddToFullPack_post(esState, iE, iEnt, iHost, iHostFlags, iPlayer, pSet)
 {
+
+
+	if(!anyone_has_weapon(SH_ASSAULT_RIFLE)){
+		
+		return
+
+	}
+
+
 	if(iEnt != g_Muzzleflash_Ent)
 		return
 		

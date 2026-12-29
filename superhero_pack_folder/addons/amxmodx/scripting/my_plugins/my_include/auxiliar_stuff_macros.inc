@@ -52,6 +52,31 @@ stock const bool:true_for_macro=true,
 #define closest_even_down(%1) ((((%1)%(2))==1)?((%1)-1):(%1))
 
 
+/**
+
+	#define CONTENTS_EMPTY                  -1
+	#define CONTENTS_SOLID                  -2
+	#define CONTENTS_WATER                  -3
+	#define CONTENTS_SLIME                  -4
+	#define CONTENTS_LAVA                   -5
+	#define CONTENTS_SKY                    -6
+	#define CONTENTS_ORIGIN                 -7          // Removed at csg time
+	#define CONTENTS_CLIP                   -8          // Changed to contents_solid
+	#define CONTENTS_CURRENT_0              -9
+	#define CONTENTS_CURRENT_90             -10
+	#define CONTENTS_CURRENT_180            -11
+	#define CONTENTS_CURRENT_270            -12
+	#define CONTENTS_CURRENT_UP             -13
+	#define CONTENTS_CURRENT_DOWN           -14
+	#define CONTENTS_TRANSLUCENT            -15
+	#define CONTENTS_LADDER                 -16
+	#define CONTENT_FLYFIELD                -17
+	#define CONTENT_GRAVITY_FLYFIELD        -18
+	#define CONTENT_FOG                     -19
+
+**/
+
+#define is_valid_fluid(%1) ( ( (%1)>=(-19))&&( (%1)<=(-1) ) )
 
 #define my_entity_get_origin(%1,%2) (entity_get_vector((%1),EV_VEC_origin,(%2)))
 

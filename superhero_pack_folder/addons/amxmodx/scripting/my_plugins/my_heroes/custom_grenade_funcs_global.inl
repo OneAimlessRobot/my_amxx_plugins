@@ -446,7 +446,7 @@ new sh_grenade_structs_arr[sh_grenade_type][sh_grenade_struct]={
 					-1,
 					"",
 					false,
-					"",
+					"shmod/komak/fast_shot.wav",
 					false,
 					"makes players visible on the radar of the team of who launches it!"},
 

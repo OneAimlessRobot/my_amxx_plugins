@@ -282,9 +282,12 @@ public sh_effect_field_think(field_ent){
 	}
 
 	static Float:remaining_time = 0.0,
-		Float:current_health;
+		Float:current_health,
+		Float:floated_size;
 
 	remaining_time = 0.0
+
+	floated_size = float(entity_get_int(field_ent, EV_INT_iuser3))
 
 	
 	remaining_time = entity_get_float(field_ent, EV_FL_fuser1)
@@ -382,10 +385,10 @@ public sh_effect_field_think(field_ent){
 				field_flags_and_fields[field_ent][will_merge_with_entity_id] = -1
 				
 
-				entity_set_float(field_ent, EV_FL_fuser1, max_macro(0.0,remaining_time + (3.0*sh_grenade_structs_arr[the_gren_type][effect_field_think_period])))
+				entity_set_float(field_ent, EV_FL_fuser1, max_macro(0.0,remaining_time + (3.0*floated_size*sh_grenade_structs_arr[the_gren_type][effect_field_think_period])))
 
 
-				entity_set_float(field_ent, EV_FL_nextthink, get_gametime() + (4.0*sh_grenade_structs_arr[the_gren_type][effect_field_think_period]))
+				entity_set_float(field_ent, EV_FL_nextthink, get_gametime() + (4.0*floated_size*sh_grenade_structs_arr[the_gren_type][effect_field_think_period]))
 
 				return PLUGIN_CONTINUE
 			}
@@ -394,10 +397,10 @@ public sh_effect_field_think(field_ent){
 		
 	}
 
-	entity_set_float(field_ent, EV_FL_fuser1, max_macro(0.0,remaining_time - sh_grenade_structs_arr[the_gren_type][effect_field_think_period]))
+	entity_set_float(field_ent, EV_FL_fuser1, max_macro(0.0,remaining_time - floated_size*sh_grenade_structs_arr[the_gren_type][effect_field_think_period]))
 
 
-	entity_set_float(field_ent, EV_FL_nextthink, get_gametime() + sh_grenade_structs_arr[the_gren_type][effect_field_think_period])
+	entity_set_float(field_ent, EV_FL_nextthink, get_gametime() + floated_size*sh_grenade_structs_arr[the_gren_type][effect_field_think_period])
 
 	return PLUGIN_CONTINUE
 	

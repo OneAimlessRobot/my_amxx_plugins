@@ -2,4 +2,4 @@
 
 
 rm -rf ./cstrike/logs/*
-rm -rf ./amx_logs_link/error*log
+rm -rf ./amx_logs_link/*log

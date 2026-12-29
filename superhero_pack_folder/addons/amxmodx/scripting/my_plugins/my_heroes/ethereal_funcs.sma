@@ -346,6 +346,14 @@ public fw_CmdStart(id, uc_handle, seed)
 
 public fw_AddToFullPack_post(esState, iE, iEnt, iHost, iHostFlags, iPlayer, pSet)
 {
+
+
+	if(!anyone_has_weapon(SH_ETHEREAL_RIFLE)){
+		
+		return
+
+	}
+
 	if(iEnt != g_Muzzleflash_Ent)
 		return
 		

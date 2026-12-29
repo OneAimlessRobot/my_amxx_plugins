@@ -54,6 +54,14 @@ public plugin_init()
 //----------------------------------------------------------------------------------------------
 public slayer_loop()
 {
+
+
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return
+
+	}
+
 	if(!sh_is_active()) return
 
 	if(sh_is_freezetime()) return
