@@ -281,6 +281,13 @@ weapon_change_routine(id){
 //https://forums.alliedmods.net/showthread.php?t=258006
 public Ham_PlayerPreThink(id)
 {
+
+	if(!sh_get_id_bitmask_direct(SH_IS_SLEEPING)){
+		
+		return FMRES_IGNORED
+
+	}
+
 	if(!sh_is_active()) return HAM_IGNORED
 
 	if(!is_user_alive(id)){

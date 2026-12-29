@@ -139,6 +139,14 @@ public _grief_drive_unpsychosis_user(iPlugin,iParams){
 }
 
 public Ham_Think_Post(id) {
+
+
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return HAM_IGNORED
+
+	}
+	
 	if(!sh_is_active()) return HAM_IGNORED
 
 	if(!is_user_alive(id)||!sh_get_user_has_hero(id,gHeroID)||(gPsychosisTime[id]<=0.0)) { 

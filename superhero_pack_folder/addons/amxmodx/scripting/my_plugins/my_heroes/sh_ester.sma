@@ -326,8 +326,8 @@ public Ester_revenge_loop(taskid)
 {
 	if ( !sh_is_active() || sh_is_freezetime() ) return
 	
-	static the_players_attacked[SH_MAXSLOTS], pnum_attacked, x_attacked,
-			the_players[SH_MAXSLOTS], pnum, id
+	static the_players[SH_MAXSLOTS], pnum, id, x_attacked
+	
 	get_players(the_players, pnum, "h")
 
 	for(new j=0;j< pnum;j++){
@@ -428,10 +428,10 @@ public Ester_revenge_loop(taskid)
 				static damage_done_this_it = 0;
 
 				damage_done_this_it = 0
-				get_players(the_players_attacked, pnum_attacked, "ah")
-				for (new k = 0; k < pnum_attacked; k++) {
+				
+				for (new k = 0; k < pnum; k++) {
 					
-					x_attacked = the_players_attacked[k]
+					x_attacked = the_players[k]
 					if ( is_user_alive(x_attacked) && (get_user_team(id)!=get_user_team(x_attacked)) && x_attacked!=id &&(Get_BitVar(g_ester_enemies_masks[id],x_attacked)))
 					{
 						

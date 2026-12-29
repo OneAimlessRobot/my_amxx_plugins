@@ -52,6 +52,8 @@ new custom_dmg_id_poison_ivy_drain
 new gIsPoisonedMask[SH_MAXSLOTS+1] = {0, ...}
 new gPoisonDamage[SH_MAXSLOTS+1]
 new gmsgDamage, gmsgIcon
+
+new const DEBUG = 0
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -74,7 +76,7 @@ public plugin_init()
 	register_event("Damage", "poisonivy_damage", "b", "2!0")
 
 	// LOOP
-	set_task(1.0, "poisonivy_loop", 0, "", 0, "b")
+	set_task(1.0, "poisonivy_loop",_,_,_,"b")
 
 
 	gmsgDamage = get_user_msgid("Damage")
@@ -138,6 +140,13 @@ public sh_client_spawn(id)
 //----------------------------------------------------------------------------------------------
 public poisonivy_damage(id)
 {
+
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return
+
+	}
+
 	if ( !sh_is_active() || !is_user_alive(id) ) return
 
 	static weapon, attacker;
@@ -172,8 +181,15 @@ public poisonivy_damage(id)
 	}
 }
 //----------------------------------------------------------------------------------------------
-public poisonivy_loop()
+public poisonivy_loop(taskid)
 {
+
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return
+
+	}
+
 	if ( !sh_is_active() ) return
 
 	if(sh_is_freezetime()) return
@@ -187,13 +203,35 @@ public poisonivy_loop()
 
 		if ( !sh_get_user_has_hero(attacker,gHeroID) || !is_user_connected(attacker) ) continue
 
-		for ( new j = 1; id < pnum; j++ ) {
-
+		for ( new j = 0; j < pnum; j++ ) {
+			
+			
 			id = the_players[j]
 
-			if (  is_user_alive(id) ) {
-				if(!Get_BitVar(gIsPoisonedMask[id],attacker) ) continue
+			if (id == attacker) continue
+			
 
+			if (  is_user_alive(id) ) {
+
+				if(DEBUG){
+
+					server_print("Inflict poison damage on %d from %d?^n",id,attacker)
+				}
+				
+				if(!Get_BitVar(gIsPoisonedMask[id],attacker) ){
+					
+					if(DEBUG){
+
+						server_print("No...^n")
+					}
+					continue
+				
+				}
+
+				if(DEBUG){
+
+					server_print("Yes!^n")
+				}
 				static damage;
 				damage = gPoisonDamage[attacker]
 

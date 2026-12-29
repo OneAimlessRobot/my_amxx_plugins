@@ -70,14 +70,16 @@ public ElectroB00M_loop(task_id)
 {
 	if ( !sh_is_active() || sh_is_freezetime() ) return
 	
-	static the_players_attacked[SH_MAXSLOTS], pnum_attacked, x_attacked,
-			the_players[SH_MAXSLOTS], pnum, id
+	static the_players[SH_MAXSLOTS], pnum, id, x_attacked
+
+	
 	get_players(the_players, pnum, "ah")
 
 
 	for(new i=0;i< pnum;i++){
 
 		id = the_players[i]
+
 
 
 		if ( !gRechargeAllowed[id] ||!sh_get_user_has_hero(id,gHeroID) ) continue
@@ -121,16 +123,24 @@ public ElectroB00M_loop(task_id)
 				new ElectroB00MRadius = get_pcvar_num(pCvarElectroB00MRadius)
 
 				new ElectroB00MDamage=get_pcvar_num(pCvarElectroB00MDamage)
-				pnum_attacked=find_sphere_class(id,"player",float(ElectroB00MRadius),the_players_attacked,sizeof(the_players_attacked))
-				for ( new j = 0; j < pnum_attacked; j++) {
+				
+				for ( new j = 0; j < pnum; j++) {
 					
-					x_attacked = the_players_attacked[j]
+					x_attacked = the_players[j]
 					
+					if(x_attacked==id){
+
+						continue
+					}
 					//oh my days...
 					if(pev_valid(id)!=2){
 
 						return
 
+					}
+					if(floatround(entity_range(x_attacked,id))>ElectroB00MRadius){
+
+						continue
 					}
 					if(!ExecuteHam( Ham_FVisible,id,x_attacked)){
 						

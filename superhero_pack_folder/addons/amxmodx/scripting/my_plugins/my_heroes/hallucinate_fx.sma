@@ -662,18 +662,15 @@ public sleep_hallucinations_timer_task(entity_id){
 					
 					if((global_hallucination_structs_arr[id][client_movement_phase]==phase_origin)){
 
-							static player_array_here[SH_MAXSLOTS], num_players_here,l
-							get_players(player_array_here,num_players_here,"ah")
-
-
+							static l
 							if(HEAVY_DEBUG){
 
 								sh_chat_message(id,_,"Prediction vector change!")
 							}
 
-							for(new k=0;k<num_players_here;k++){
+							for(new k=0;k<pnum;k++){
 
-								l = player_array_here[k]
+								l = the_players[k]
 
 
 								UnSet_BitVar(global_hallucination_structs_arr[id][client_position_available_bitmask],l)

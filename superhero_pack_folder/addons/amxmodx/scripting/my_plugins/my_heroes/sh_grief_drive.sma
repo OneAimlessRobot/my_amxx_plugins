@@ -119,7 +119,6 @@ stock gTransTimerStartedMask
 stock g_mates_dead[SH_MAXSLOTS+1]
 stock g_mates_alive[SH_MAXSLOTS+1]
 
-new g_num_players = 0; 
 
 stock g_curr_sound[SH_MAXSLOTS+1] = {-1, ...}
 
@@ -392,8 +391,8 @@ public grief_drive_team_count_monitor_callback(entity_id){
 	}
 	
 	static the_players[SH_MAXSLOTS], pnum, id	
-	g_num_players = get_playersnum(0)
-	get_players(the_players, pnum, "ah")
+	
+	get_players(the_players, pnum, "h")
 	for (new k = 0; k < pnum; k++) {
 		
 		id = the_players[k]
@@ -403,7 +402,7 @@ public grief_drive_team_count_monitor_callback(entity_id){
 		}
 		sh_get_player_counts(id,1,g_mates_alive[id],g_mates_dead[id],true)
 
-		new bool:can_transform= (g_num_players>=cvar_val(num,pcvar_min_players))&&(g_mates_alive[id]<=0)
+		new bool:can_transform= (pnum>=cvar_val(num,pcvar_min_players))&&(g_mates_alive[id]<=0)
 		if(can_transform && !Get_BitVar(gSuperAngryMask,id) && sh_is_inround() &&!sh_is_freezetime()){
 
 			Set_BitVar(gTransTimerStartedMask,id)
@@ -529,14 +528,16 @@ public grief_drive_loop(entity_id){
 update_grief_drives_stats(CsTeams:the_team,bool:died_or_spawned,id_to_exclude=-1){
 
 	static the_players[SH_MAXSLOTS], pnum, id	
-	g_num_players = get_playersnum(0)
-	get_players(the_players, pnum, "ah")
+	get_players(the_players, pnum, "h")
 	for (new k = 0; k < pnum; k++) {
 		
 		id = the_players[k]
 
 		if(!sh_get_user_has_hero(id,gHeroID) ){
 			continue;
+		}
+		if(!is_user_alive(id)){
+			continue
 		}
 		static CsTeams:curr_grief_drives_team = CS_TEAM_UNASSIGNED;
 

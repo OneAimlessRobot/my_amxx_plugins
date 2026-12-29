@@ -121,6 +121,11 @@ public plugin_init(){
 }
 public Ham_Think_Pre(id) {
 	
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return HAM_IGNORED
+
+	}
 	if(!sh_is_active()) return HAM_IGNORED
 
 	if(sh_is_freezetime()) return HAM_IGNORED
@@ -241,9 +246,10 @@ public girlb_skating_loop(ent_id){
 public girlb_skating(id, uc_handle, seed)
 {	
 
-	if(!anyone_has_weapon(SH_ETHEREAL_RIFLE)){
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
 
 		return FMRES_IGNORED
+
 	}
 	
 	if(!sh_is_active()||sh_is_freezetime()){

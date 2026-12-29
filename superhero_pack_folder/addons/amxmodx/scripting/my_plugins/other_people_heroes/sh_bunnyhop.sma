@@ -35,6 +35,12 @@ public plugin_init()
 
 public Ham_Think_Hook(id) {
 	
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return HAM_IGNORED
+
+	}
+
 	if(!sh_is_active()) return HAM_IGNORED
 
 	if(sh_is_freezetime()) return HAM_IGNORED
@@ -65,6 +71,11 @@ public Ham_Think_Hook(id) {
 		return HAM_IGNORED
 
 	}
+	if(!(Flags & FL_ONGROUND)){
+
+		return HAM_IGNORED
+
+	}
 	if((entity_get_int(id, EV_INT_waterlevel) >= 2))
 	{
 		return HAM_IGNORED
@@ -73,8 +84,10 @@ public Ham_Think_Hook(id) {
 		
 	entity_set_float(id, EV_FL_fuser2, 0.0)
 	
-	if(entity_get_int(id, EV_INT_button) & IN_JUMP)
-	{
+	if((entity_get_int(id, EV_INT_button) & IN_JUMP)
+									&&
+						(entity_get_int(id, EV_INT_oldbuttons) & IN_JUMP)){
+
 		static Float:fVelocity[3]
 		entity_get_vector(id, EV_VEC_velocity, fVelocity)
 		static iLJ;
