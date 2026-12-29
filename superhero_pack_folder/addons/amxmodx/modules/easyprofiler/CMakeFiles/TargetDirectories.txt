@@ -1,0 +1,7 @@
+/home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/amxmodx/modules/easyprofiler/CMakeFiles/easyprofiler.dir
+/home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/amxmodx/modules/easyprofiler/CMakeFiles/easyprofiler_static.dir
+/home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/amxmodx/modules/easyprofiler/CMakeFiles/edit_cache.dir
+/home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/amxmodx/modules/easyprofiler/CMakeFiles/rebuild_cache.dir
+/home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/amxmodx/modules/easyprofiler/test/CMakeFiles/tester.dir
+/home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/amxmodx/modules/easyprofiler/test/CMakeFiles/edit_cache.dir
+/home/addysmagic/all_Half-Life_Backup_Locations/test_folder_half_life/Half-Life/cstrike/addons/amxmodx/modules/easyprofiler/test/CMakeFiles/rebuild_cache.dir

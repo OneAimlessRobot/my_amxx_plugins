@@ -1,0 +1,2 @@
+/usr/bin/ar qc libeasyprofiler_static.a CMakeFiles/easyprofiler_static.dir/src/easyprofiler.cpp.o CMakeFiles/easyprofiler_static.dir/src/main.cpp.o CMakeFiles/easyprofiler_static.dir/src/profilerframe.cpp.o CMakeFiles/easyprofiler_static.dir/third_party/amxmodx/public/sdk/amxxmodule.cpp.o
+/usr/bin/ranlib libeasyprofiler_static.a
