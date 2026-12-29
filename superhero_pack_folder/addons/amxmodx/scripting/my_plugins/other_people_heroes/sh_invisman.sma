@@ -49,6 +49,7 @@ public plugin_init()
 	sh_set_hero_info(gHeroID, "Invisibility", "Makes you less visible and harder to see. Only works while standing/not shooting and not zooming.")
 
 	sh_assign_hero_bit(gHeroID,SH_PASSIVE_INVISIBILITY_HERO, true)
+	sh_assign_hero_bit(gHeroID,SH_BOT_RESTRICTED, true)
 
 	// CHECK SOME BUTTONS
 	set_task(INVISMAN_TICK_PERIOD, "checkButtons", _, _, _, "b")

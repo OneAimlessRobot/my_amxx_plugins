@@ -18,7 +18,18 @@
 
 #else
 
+
   #tryinclude "../../include/amxmodx.inc"
+
+  #if defined AUX_STUFF_GIVE_REAPI
+    #tryinclude <reapi>
+  #endif
+  #if defined AUX_STUFF_GIVE_ORPHEU
+    #tryinclude <orpheu>
+  #endif
+  #if defined AUX_STUFF_GIVE_ORPHEU_STOCKS
+    #tryinclude <orpheu_stocks>
+  #endif
   #tryinclude "../../include/fun.inc"
 
   #define AUX_STUFF_GIVE_SAFEGUARD_STOCKS
@@ -34,6 +45,7 @@
 #tryinclude "../../include/fakemeta.inc"
 #tryinclude "../../include/fun.inc"
 #tryinclude "../my_include/auxiliar_stuff.inc"
+
 #tryinclude "../my_include/sh_hero_array_module.inc"
 #tryinclude "../../include/cstrike.inc"
 #tryinclude "../my_include/superheroconst.inc"

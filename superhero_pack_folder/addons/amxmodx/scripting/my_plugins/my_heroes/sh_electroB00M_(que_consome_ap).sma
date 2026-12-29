@@ -94,8 +94,6 @@ public ElectroB00M_loop(task_id)
 					cs_set_user_armor(id, userArmor + 1, armorType)
 
 				}
-				emit_sound(id, CHAN_WEAPON,gTeslaCoilRevvingSound, VOL_NORM, ATTN_NORM, SND_STOP, PITCH_NORM)
-
 				
 			}
 			

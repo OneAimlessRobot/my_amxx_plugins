@@ -520,12 +520,11 @@ if(!client_is_weapon_user(id, SH_L96A1)){
 	return
 }
 
-static func_id;
-func_id = get_func_id("bullet_post_launch_callback",PLUGIN_ID_HERE)
+static func_id = -1;
 
-if(!is_user_alive(id)){
+if(func_id<0){
 
-	return
+	func_id = get_func_id("bullet_post_launch_callback",PLUGIN_ID_HERE)
 }
 
 emit_sound(id, CHAN_WEAPON, SALOME_L96_SHOTSOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)

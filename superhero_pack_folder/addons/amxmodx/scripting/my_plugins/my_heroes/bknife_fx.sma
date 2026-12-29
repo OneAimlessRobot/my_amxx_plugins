@@ -5,8 +5,6 @@
 #define I_WANT_BASIC_MACROS
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_RESOURCE_ALIASES
-#include <float>
-#include <xs>
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "bleed_knife_inc/sh_bknife_fx.inc"
@@ -161,13 +159,13 @@ if(optional_bool&&!(sh_clients_are_same_team(id,attacker))&&(attacker!=id)){
 	
 		my_velocity_by_aim(attacker, 1.0, vecForward );
       
-		xs_vec_make2d( vecForward, vec2LOS );
-		vector_norm2d( vec2LOS, vec2LOS );
+		vector_make2d( vecForward, vec2LOS );
+		vector_norm( vec2LOS, vec2LOS, 2);
     
 		my_velocity_by_aim(id, 1.0, vecForward2 ); 
         
-		xs_vec_make2d( vecForward2, vecForward2D );
-		vector_norm2d( vecForward2D, vecForward2D );
+		vector_make2d( vecForward2, vecForward2D );
+		vector_norm( vecForward2D, vecForward2D, 2);
 		
 		damage = (stabbing?stab_damage:slash_damage)
 		the_type = BLEED_MINI;

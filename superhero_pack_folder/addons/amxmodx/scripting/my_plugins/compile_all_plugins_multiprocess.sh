@@ -55,7 +55,9 @@ function compile_plugin(){
 
     printf "The plugin name: ${output_plugin_name}\n(Index ${i})\n\n"
 
-    "/usr/bin/time" -p "${compiler_path}" "$plugin_name.${source_ext}" -o"$output_plugin_name" -d0 -v -C+ -sui+ 2>&1
+    #"/usr/bin/time" -p "${compiler_path}" "$plugin_name.${source_ext}" -o"$output_plugin_name" -d0 -v -C+ -sui+ 2>&1
+
+    "/usr/bin/time" -p "${compiler_path}" "$plugin_name.${source_ext}" -o"$output_plugin_name" -d3 -v -C+ -sui+ 2>&1
 
     printf "\n\n\n"
 

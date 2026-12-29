@@ -67,6 +67,9 @@ public plugin_init(){
 
 	EntityCreated_OrpheuHook = OrpheuGetFunction("CREATE_NAMED_ENTITY")
 
+	//./bin_zip/hlsdk/engine/eiface.h
+	//the pfnNumberOfEntities thing is in here!
+	//Get the file in the source notes 7!
 	EntityCount_OrpheuHook = OrpheuGetEngineFunction("pfnNumberOfEntities", "NumberOfEntities")
 
 	OrpheuRegisterHook(EntityCreated_OrpheuHook, "on_entity_created", OrpheuHookPost);

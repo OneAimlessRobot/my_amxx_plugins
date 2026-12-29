@@ -139,6 +139,8 @@ public:
 	void set_id_has_hero( const state_cell_type_t& player_id, const state_cell_type_t& the_hero_id, const state_cell_type_t& the_value_to_set );
 	
 	
+	
+	
 	bool get_id_hero_cooldown_bit( const state_cell_type_t& hero_id, const state_cell_type_t& the_player_id);  
 	void set_id_hero_cooldown_bit( const state_cell_type_t& hero_id, const state_cell_type_t& the_player_id, const state_cell_type_t& the_value_to_set );
 	void set_one_hero_cooldown_bits( const state_cell_type_t& hero_id, const state_cell_type_t& the_value_to_set);
@@ -177,6 +179,14 @@ public:
 	bool get_id_bit( const state_cell_type_t& player_id,  const state_cell_type_t& the_effect_flag_id);
 	void assign_id_bit( const state_cell_type_t& player_id, const state_cell_type_t& the_effect_flag_id, const state_cell_type_t& the_polarity_to_set );
 
+
+
+	state_cell_type_t get_id_bit_bitmask_direct(const state_cell_type_t& the_effect_flag_id);
+	void set_id_bit_bitmask_direct(const state_cell_type_t& the_effect_flag_id, const state_cell_type_t& the_value_to_set );
+
+	state_cell_type_t get_hero_ownership_bitmask_direct(const state_cell_type_t& the_hero_id);  
+	void set_hero_ownership_bitmask_direct(const state_cell_type_t& the_hero_id, const state_cell_type_t& the_value_to_set );
+	
 
 	state_cell_type_t get_max_heroes(void);
 	
@@ -431,6 +441,23 @@ inline void HeroArrays::set_id_has_hero( const state_cell_type_t& player_id, con
 	Assign_BitVar(this->ownership_memory[the_hero_id], player_id, the_value_to_set);
 }
 
+//Hero ownership
+inline state_cell_type_t HeroArrays::get_hero_ownership_bitmask_direct(const state_cell_type_t& the_hero_id)
+{
+	if((the_hero_id >= this->SH_MAXHEROS)){
+		return false;
+	} 
+	
+	return this->ownership_memory[the_hero_id];
+}
+
+inline void HeroArrays::set_hero_ownership_bitmask_direct(const state_cell_type_t& the_hero_id, const state_cell_type_t& the_value_to_set )
+{
+	if( (the_hero_id >= this->SH_MAXHEROS)){
+		return;
+	}
+	this->ownership_memory[the_hero_id] = the_value_to_set;
+}
 //Hero cooldown bits
 inline bool HeroArrays::get_id_hero_cooldown_bit( const state_cell_type_t& hero_id, const state_cell_type_t& the_player_id)
 {
@@ -538,7 +565,30 @@ inline void HeroArrays::assign_id_bit( const state_cell_type_t& the_player_id, c
 	Assign_BitVar(this->the_player_masks[the_effect_flag_id], the_player_id, the_polarity_to_set);
 	
 }
+inline state_cell_type_t HeroArrays::get_id_bit_bitmask_direct(const state_cell_type_t& the_effect_flag_id)
+{
+	
+	if((the_effect_flag_id >= this->SH_MAX_CLIENT_STATES)){
+		return false;
+	}
+	
+	
+	return this->the_player_masks[the_effect_flag_id];
+}
 
+inline void HeroArrays::set_id_bit_bitmask_direct(const state_cell_type_t& the_effect_flag_id, const state_cell_type_t& the_value_to_set )
+{
+	
+	if((the_effect_flag_id >= this->SH_MAX_CLIENT_STATES)){
+		return;
+	}
+
+	this->the_player_masks[the_effect_flag_id]= the_value_to_set;
+	
+}
+
+
+	
 inline state_cell_type_t HeroArrays::get_id_custom_weapon_ammo_ammount(const state_cell_type_t& the_player_id, const state_cell_type_t& the_weapon_id){
 	
 	if( !(the_player_id) || (the_player_id > SH_MAXSLOTS)|| (the_weapon_id >= this->SH_MAX_CUSTOM_WEAPONS)){

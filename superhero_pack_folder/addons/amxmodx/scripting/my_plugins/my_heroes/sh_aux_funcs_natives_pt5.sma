@@ -18,7 +18,7 @@
 
 #define PLUGIN "SH_AuxFun5: player/wpn mdl REG"
 #define VERSION "1.0.0"
-#define GLOBAL_GLOW_TASK_LOOP_PERIOD 1.0
+#define GLOBAL_GLOW_TASK_LOOP_PERIOD 5.0
 #include "../my_include/my_author_header.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
@@ -1292,11 +1292,11 @@ teamglow_player(id){
 		
 		case CS_TEAM_T:{
 
-			set_render_with_color_const(id,invert_render_team_here?BLUE:RED,1,16,_,0,_,GLOBAL_GLOW_TASK_LOOP_PERIOD,0,_,kRenderNormal,PRIO_RENDER_PASSIVE)
+			set_render_with_color_const(id,invert_render_team_here?BLUE:RED,1,8,_,0,_,GLOBAL_GLOW_TASK_LOOP_PERIOD,0,_,kRenderNormal,PRIO_RENDER_PASSIVE)
 		}
 		case CS_TEAM_CT:{
 
-			set_render_with_color_const(id,invert_render_team_here?RED:BLUE,1,16,_,0,_,GLOBAL_GLOW_TASK_LOOP_PERIOD,0,_,kRenderNormal,PRIO_RENDER_PASSIVE)
+			set_render_with_color_const(id,invert_render_team_here?RED:BLUE,1,8,_,0,_,GLOBAL_GLOW_TASK_LOOP_PERIOD,0,_,kRenderNormal,PRIO_RENDER_PASSIVE)
 
 		}
 

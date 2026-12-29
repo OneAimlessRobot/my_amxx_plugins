@@ -176,8 +176,6 @@ public poisonivy_loop()
 {
 	if ( !sh_is_active() ) return
 
-	if(!sh_is_active()) return
-
 	if(sh_is_freezetime()) return
 
 

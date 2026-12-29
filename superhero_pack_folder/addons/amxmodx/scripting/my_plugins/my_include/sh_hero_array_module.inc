@@ -361,6 +361,7 @@ no return value
 */
 native sh_set_user_has_hero(id, the_hero_id, bool:the_value_to_set)
 
+
 //Hero cooldown
 /*
 
@@ -457,6 +458,7 @@ enum player_state_flags_id {
 native sh_assign_id_bit(player_id, player_state_flags_id:the_flag_id, bool:the_polarity)
 
 
+
 native bool:sh_get_hero_projectile_weapon_bit(the_hero_id, my_weapon_ids:the_weapon_id)
 
 
@@ -536,3 +538,37 @@ native sh_max_custom_weapon_ids()
 
 //to be used by the superhero core
 native sh_zero_out_cooldown_memory();
+
+
+
+
+//Hero ownership
+/*
+
+bool
+ 
+ 
+*/
+native sh_get_hero_ownership_bitmask_direct(the_hero_id);
+/*
+
+no return value
+ 
+*/
+native sh_set_hero_ownership_bitmask_direct(the_hero_id, the_bitmask_to_set);
+
+
+//Hero ownership
+/*
+
+bool
+ 
+ 
+*/
+native sh_get_id_bit_bitmask_direct(player_state_flags_id:the_flag_id);
+/*
+
+no return value
+ 
+*/
+native sh_set_id_bit_bitmask_direct(player_state_flags_id:the_flag_id, the_bitmask_to_set);

@@ -13,6 +13,7 @@
 #include "../my_include/my_author_header.inc"
 
 new const DEBUG = 0
+new const MINI_DEBUG = 0
 
 /*
 
@@ -225,24 +226,40 @@ public _aura(iPlugins, iParams){
 
 }
 public _set_render_with_color_const(iPlugins,iParams){
-	new id=get_param(1)
+	
+
+	static id,
+		sh_custom_color:the_color_const,
+		glow_on_user,
+		alpha,
+		the_hud_alpha,
+		glow_user_hud,
+		is_sleep,
+		Float:the_glow_timer,
+		set_aura_glow,
+		rendering_fx,
+		rendering_mode,
+		rendering_priority_consts:the_priority,
+		heroID
+		
+	id = get_param(1)
 
 	if(!is_valid_ent(id)){
 		return 
 	}
 
-	new sh_custom_color:the_color_const=sh_custom_color:get_param(2),
-		glow_on_user=get_param(3),
-		alpha=get_param(4),
-		the_hud_alpha=get_param(5),
-		glow_user_hud=get_param(6),
-		is_sleep=get_param(7),
-		Float:the_glow_timer=get_param_f(8),
-		set_aura_glow=get_param(9),
-		rendering_fx=get_param(10),
-		rendering_mode=get_param(11),
-		rendering_priority_consts:the_priority = rendering_priority_consts:get_param(12),
-		heroID = get_param(13)
+	the_color_const=sh_custom_color:get_param(2),
+	glow_on_user=get_param(3),
+	alpha=get_param(4),
+	the_hud_alpha=get_param(5),
+	glow_user_hud=get_param(6),
+	is_sleep=get_param(7),
+	the_glow_timer=get_param_f(8),
+	set_aura_glow=get_param(9),
+	rendering_fx=get_param(10),
+	rendering_mode=get_param(11),
+	the_priority = rendering_priority_consts:get_param(12),
+	heroID = get_param(13)
 
 	static bool:is_valid_client;
 	
@@ -367,6 +384,14 @@ public _set_render_with_color_const(iPlugins,iParams){
 		/*
 		static bool:result;
 		result = bool:*/
+		
+		if(MINI_DEBUG){
+			static hero_name[MAX_HERO_NAME_LENGTH]
+
+			sh_get_hero_name_from_id(heroID,hero_name)
+			server_print("Hero ^"%s^" asked for rendering!",hero_name)
+
+		}
 		sh_set_rendering(id,
 						player_rendering_priority_structs_array[server_slot_idx:id][curr_color][0],
 						player_rendering_priority_structs_array[server_slot_idx:id][curr_color][1],
@@ -476,17 +501,21 @@ remove_glow_user_aux(id,
 public _remove_glow_user(iPlugin,iParams){
 
 
+	static	id,
+			rendering_priority_consts:the_priority,
+			gating_alpha,
+			heroID,
+			the_rendering_mode_obtained,
+			Float:delay
 
-	new id=get_param(1)
-	new rendering_priority_consts:the_priority = rendering_priority_consts:get_param(2)
-	
 
-	new gating_alpha= get_param(3)
-	new heroID = get_param(6)
+	id=get_param(1)
+	the_priority = rendering_priority_consts:get_param(2)
+	gating_alpha= get_param(3)
+	the_rendering_mode_obtained = get_param(4)
+	delay=get_param_f(5)
+	heroID = get_param(6)
 
-	new the_rendering_mode_obtained = get_param(4)
-
-	new Float:delay=get_param_f(5)
 
 	remove_glow_user_aux(id,
 				the_priority,

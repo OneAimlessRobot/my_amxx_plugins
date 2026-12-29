@@ -639,7 +639,7 @@ stock bool:is_entity_brush(ent_id){
 
 	return ( model_name[0] == '*')
 }
-public orient_user(id,Float:angles[3],Float:v_angle[3])
+stock orient_user(id,Float:angles[3],Float:v_angle[3])
 {
 	
 	if(!is_user_alive(id)){

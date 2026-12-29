@@ -80,10 +80,6 @@ public steel_loop()
 {
 	if ( !sh_is_active() || sh_is_freezetime() ) return
 
-	if(!sh_is_active()) return
-
-	if(sh_is_freezetime()) return
-
 
 	static the_players[SH_MAXSLOTS], pnum, id		
 	get_players(the_players, pnum, "ah")
@@ -115,10 +111,6 @@ public steel_loop()
 public steel_armorloop()
 {
 	if ( !sh_is_active() || sh_is_freezetime() ) return
-
-	if(!sh_is_active()) return
-
-	if(sh_is_freezetime()) return
 
 
 	static the_players[SH_MAXSLOTS], pnum, id		

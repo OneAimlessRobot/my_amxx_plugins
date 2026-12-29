@@ -7,7 +7,6 @@
 #define I_WANT_MATH_VECTORS
 #define I_WANT_INIT_UTILITIES
 #define I_WANT_MISC_FUNCS_3
-#define I_WANT_XS_FUNCS
 #define I_WANT_BASIC_MACROS
 #include "../my_include/superheromod.inc"
 #include "flora_inc/flora_field.inc"

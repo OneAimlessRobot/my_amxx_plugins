@@ -783,14 +783,19 @@ public spear_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_spe
 }
 launch_spear(id)
 {
-	static func_id;
-	func_id = get_func_id("spear_post_launch_callback",PLUGIN_ID_HERE)
 
 	if(!is_user_alive(id)){
 
 		return
 	}
 
+
+	static func_id = -1;
+
+	if(func_id<0){
+
+		func_id = get_func_id("spear_post_launch_callback",PLUGIN_ID_HERE)
+	}
 
 	launch_projectile_native(id,
 		SPEAR_SPEED*(get_charge_index_from_id(id)),

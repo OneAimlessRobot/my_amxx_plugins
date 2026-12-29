@@ -207,7 +207,7 @@ public psychosis_leap(id, uc_handle)
 				aimdir_2d[0] = aimdir[0]
 				aimdir_2d[1] = aimdir[1]
 
-				multiply_2d_vector_by_scalar(aimdir_2d,0.15,aimdir_2d)
+				multiply_3d_vector_by_scalar(aimdir_2d,0.15,aimdir_2d,2)
 
 				aimdir[0] = aimdir_2d[0]
 				aimdir[1] = aimdir_2d[1]

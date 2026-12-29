@@ -144,8 +144,6 @@ naruto_hitchance 65	//How often the shadow clone hits its target the given perce
 #define I_WANT_BASIC_MACROS
 #define I_WANT_MISC_FUNCS_3
 #define I_WANT_MATH_FUNCS
-#include <float>
-#include <xs>
 #include "../my_include/superheromod.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_inc.inc"
 #include "../my_heroes/sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"

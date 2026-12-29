@@ -14,8 +14,6 @@
 #define I_WANT_MATH_VECTORS
 #define I_WANT_INIT_UTILITIES
 #define I_WANT_MISC_FUNCS_3
-#include <float>
-#include <xs>
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "shock_fx_inc/shock_fx.inc"

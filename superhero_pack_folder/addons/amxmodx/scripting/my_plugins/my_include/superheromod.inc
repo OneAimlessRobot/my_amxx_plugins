@@ -10,7 +10,6 @@
   #pragma loadlib "SuperHero Core"
 #endif
 
-
 #include "../my_include/primitive_includes_for_superhero.inc"
 
 

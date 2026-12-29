@@ -8,7 +8,9 @@
 #define I_WANT_MATH_VECTORS
 #define I_WANT_MATH_FUNCS
 #define I_WANT_INIT_UTILITIES
+#define AUX_STUFF_GIVE_REAPI
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt11.inc"
+
 #include "../my_include/superheromod.inc"
 #include "tranq_gun_inc/sh_tranq_fx.inc"
 #include "hallucinate_fx_inc/hallucinate_fx.inc"
@@ -30,7 +32,7 @@
 #define SLEEP_PERIOD 0.25
 
 stock const DEBUG = 0,
-			SOUND_DEBUG = 1;
+			SOUND_DEBUG = 0;
 
 enum sleep_struct{
 
@@ -75,7 +77,7 @@ on_sleep_end_fwd = CreateMultiForward("sh_on_sleep_end_fwd",ET_CONTINUE ,FP_CELL
 init_monitor_entity_based_global_struct(sleep_timer_timerstruct)
 
 
-register_forward(FM_EmitSound, "fw_EmitSound");
+RegisterHookChain(RH_SV_StartSound, "rg_EmitSound",0)
 
 }
 /*
@@ -89,15 +91,67 @@ stock emit_sound_everyone_except(id,channel,
 							pitch=PITCH_NORM){	
 
 */
-//----------------------------------------------------------------------------------------------
-public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags, pitch)
-{
-	if ( !is_user_alive(id) || !sh_is_active()  ){
-		return FMRES_IGNORED;
-	}
-	emit_sound_everyone_except(id,channel,sample,volume,attn,flags,pitch,SOUND_DEBUG>0)
+public is_asleep_callback(id, &bool:stored_result){
 
-	return FMRES_SUPERCEDE;
+	if(DEBUG>0){
+
+		server_print("We got a callback call!")
+	}
+	stored_result = sh_get_id_bit(id, SH_IS_SLEEPING)
+
+}
+//----------------------------------------------------------------------------------------------
+public rg_EmitSound(const recipients,
+						const entity,
+						const channel,
+						const sample[],
+						const volume,
+						Float:attenuation,
+						const fFlags,
+						const pitch)
+{
+	if(!sh_get_id_bit_bitmask_direct(SH_IS_SLEEPING)){
+
+		if(SOUND_DEBUG>1){
+
+
+			server_print("No one was asleep!^n")
+			
+		}
+		return HC_CONTINUE;
+
+	}
+	if(SOUND_DEBUG){
+
+
+		server_print("Sample name: %s^n",sample)
+		
+	}
+	if ( !sh_is_active() || (fFlags&SND_STOP) ){
+		return HC_CONTINUE;
+	}
+	static func_id = -1
+
+	if(func_id<0){
+
+		func_id = get_func_id("is_asleep_callback")
+
+
+	}
+	if(!recipients){
+		emit_sound_everyone_except(entity,channel,sample,(float(volume)/255.0),attenuation,fFlags,pitch,SOUND_DEBUG>0,func_id)
+		return HC_SUPERCEDE;
+
+	}
+
+	if(!is_user_connected(recipients) ||!sh_get_id_bit(recipients, SH_IS_SLEEPING)){
+
+		return HC_CONTINUE
+	}
+	if(is_user_alive(recipients)){
+		return HC_SUPERCEDE
+	}
+	return HC_CONTINUE
 }
 public sleep_timer_task(entity_id){
 

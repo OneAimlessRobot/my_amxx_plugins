@@ -658,11 +658,12 @@ public _launch_ice_glob(iPlugin,iParams)
 	
 	if(!sh_get_user_has_hero(id,gHeroID)||!is_user_alive(id)) return
 	
-	static func_id;
+	static func_id = -1;
 
-	func_id = get_func_id("girlb_glob_post_launch_callback",PLUGIN_ID_HERE)
+	if(func_id<0){
 
-
+		func_id = get_func_id("girlb_glob_post_launch_callback",PLUGIN_ID_HERE)
+	}
 	launch_projectile_native(id,
 		GLOB_SPEED,
 		GLOB_THINK_PERIOD,

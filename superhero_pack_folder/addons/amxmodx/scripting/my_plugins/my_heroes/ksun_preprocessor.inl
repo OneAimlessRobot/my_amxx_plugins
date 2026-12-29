@@ -10,7 +10,6 @@
 #define I_WANT_PRECACHE_UTILITIES
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_CUSTOM_COLORS
-#define I_WANT_XS_FUNCS
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"

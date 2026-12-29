@@ -436,9 +436,11 @@ if(!is_user_alive(id)){
 }
 
 
-static func_id;
-func_id = get_func_id("custom_grenade_post_launch_callback",PLUGIN_ID_HERE)
+static func_id = -1;
 
+if(func_id<0){
+	func_id = get_func_id("custom_grenade_post_launch_callback",PLUGIN_ID_HERE)
+}
 curr_grenade_charge[id][the_grenade_type] = the_type;
 
 static the_model_name_here[128]

@@ -102,6 +102,19 @@ static cell AMX_NATIVE_CALL sh_set_user_has_hero(AMX *amx,cell *params)
 	the_hero_array.set_id_has_hero((state_cell_type_t)params[1],(state_cell_type_t) params[2], (state_cell_type_t)params[3]);
 	return 0;
 }
+//hero ownership
+static cell AMX_NATIVE_CALL sh_get_hero_ownership_bitmask_direct(AMX *amx,cell *params)
+{
+	(void)amx;
+	return the_hero_array.get_hero_ownership_bitmask_direct((state_cell_type_t)params[1]);
+}
+
+static cell AMX_NATIVE_CALL sh_set_hero_ownership_bitmask_direct(AMX *amx,cell *params)
+{
+	(void)amx;
+	the_hero_array.set_hero_ownership_bitmask_direct((state_cell_type_t) params[1], (state_cell_type_t)params[2]);
+	return 0;
+}
 
 //hero cooldown
 static cell AMX_NATIVE_CALL sh_get_id_hero_cooldown_bit(AMX *amx,cell *params)
@@ -162,6 +175,22 @@ static cell AMX_NATIVE_CALL sh_assign_id_bit(AMX *amx,cell *params)
 	the_hero_array.assign_id_bit((state_cell_type_t)params[1], (state_cell_type_t)params[2], (state_cell_type_t)params[3]);
 	return 0;
 }
+
+
+//client bits
+static cell AMX_NATIVE_CALL sh_get_id_bit_bitmask_direct(AMX *amx,cell *params)
+{
+	(void)amx;
+	return the_hero_array.get_id_bit_bitmask_direct((state_cell_type_t)params[1]);
+}
+
+static cell AMX_NATIVE_CALL sh_set_id_bit_bitmask_direct(AMX *amx,cell *params)
+{
+	(void)amx;
+	the_hero_array.set_id_bit_bitmask_direct((state_cell_type_t) params[1], (state_cell_type_t)params[2]);
+	return 0;
+}
+
 
 
 //client custom weapon possession
@@ -393,8 +422,16 @@ AMX_NATIVE_INFO sh_array_exports[] =
 	
 	{ "sh_assign_id_custom_weapon_bit", sh_assign_id_custom_weapon_bit },
 	{ "sh_get_id_custom_weapon_bit", sh_get_id_custom_weapon_bit },
-
+	
+	{"sh_get_hero_ownership_bitmask_direct", sh_get_hero_ownership_bitmask_direct},
+	{"sh_set_hero_ownership_bitmask_direct", sh_set_hero_ownership_bitmask_direct},
+	
+	{"sh_get_id_bit_bitmask_direct", sh_get_id_bit_bitmask_direct},
+	{"sh_set_id_bit_bitmask_direct", sh_set_id_bit_bitmask_direct},
+	
+	
 	{ "sh_max_custom_weapon_ids", sh_max_custom_weapon_ids },
+	
 	
 	{ NULL, NULL }
 };

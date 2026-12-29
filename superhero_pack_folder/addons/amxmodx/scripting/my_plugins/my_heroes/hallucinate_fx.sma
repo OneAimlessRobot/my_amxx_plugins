@@ -172,8 +172,6 @@ init_monitor_entity_based_global_struct(sleep_hallucination_timer_timerstruct)
 register_forward(FM_AddToFullPack, "fm_Add_To_Full_Pack_pre",0)
 register_forward(FM_AddToFullPack, "fm_Add_To_Full_Pack_post",1)
 
-
-register_forward(FM_EmitSound, "fw_EmitSound");
 register_think(DOLL_CLASSNAME,"sh_hallucination_doll_think")
 
 init_fov_message()
@@ -795,28 +793,6 @@ public sleep_hallucinations_timer_task(entity_id){
 	return PLUGIN_CONTINUE
 
 
-}
-//----------------------------------------------------------------------------------------------
-public fw_EmitSound(id, channel, const sample[], Float:volume, Float:attn, flags, pitch)
-{
-	if ( !is_user_alive(id) || !sh_is_active() ){
-		return FMRES_IGNORED;
-	}
-
-	if(sh_get_id_bit(id, SH_USER_IS_HALLUCINATING) ){
-	
-		for(new i=0;i<num_random_sounds;i++){
-
-			if(equal(sample,random_sounds[i])){
-
-				rh_emit_sound2(id,id,channel,sample, volume, attn,flags,pitch);
-			}
-
-		}
-	}
-	
-
-	return FMRES_SUPERCEDE
 }
 //----------------------------------------------------------------------------------------------
 public sh_client_spawn(id)

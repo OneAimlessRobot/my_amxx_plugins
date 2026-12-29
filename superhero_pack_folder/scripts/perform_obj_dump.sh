@@ -1,4 +1,4 @@
 #!/bin/bash
 
 
-objdump -d ./"${1}" > ./core.so.dump
+objdump -sd ./"${1}" > ./core.so.dump

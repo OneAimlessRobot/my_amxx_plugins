@@ -6,8 +6,6 @@
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_PRECACHE_UTILITIES
 #define I_WANT_MISC_FUNCS_3
-#include <float>
-#include <xs>
 #include "../my_include/superheromod.inc"
 #include "tranq_gun_inc/sh_larissa_get_set.inc"
 #include "tranq_gun_inc/sh_man_hook_funcs.inc"
@@ -235,9 +233,9 @@ public hook_think(ent)
 	static Float:fl_Velocity[3]
 	my_velocity_by_aim(vic,9999.0,aimvec)
 	
-	xs_vec_normalize(aimvec,aimvec)
+	vector_norm(aimvec,aimvec)
 
-	xs_vec_add_scaled(vOrigin,aimvec,-30.0,dst_origin)
+	linear_comb_vectors(aimvec,vOrigin,dst_origin,-30.0)
 	new Float:curr_dist=vector_distance_3d(eOrigin,dst_origin)
 	
 	if (curr_dist==0.0){
@@ -259,9 +257,9 @@ public hook_think(ent)
 			Float:dst_v_angles[3],
 			Float:slight_vel[3]
 	
-	xs_vec_sub(vOrigin, eOrigin,slight_vel)
-	xs_vec_normalize(slight_vel,slight_vel)
-	xs_vec_mul_scalar(slight_vel,100.0,slight_vel)
+	sub_3d_vectors(vOrigin, eOrigin,slight_vel)
+	vector_norm(slight_vel,slight_vel)
+	multiply_3d_vector_by_scalar(slight_vel,100.0,slight_vel)
 	vector_to_angle(slight_vel,dst_v_angles)
 	vector_to_angle(slight_vel,dst_angles)
 	orient_user(id,dst_angles,dst_v_angles)
@@ -386,13 +384,13 @@ public CmdStart(attacker, uc_handle)
 						return FMRES_IGNORED
 					}
 
-					xs_vec_make2d( vecForward, vec2LOS );
-					vector_norm2d( vec2LOS, vec2LOS );
+					vector_make2d( vecForward, vec2LOS );
+					vector_norm( vec2LOS, vec2LOS, 2 );
 
 					my_velocity_by_aim(id, 1.0, vecForward_tg); 
 					
-					xs_vec_make2d( vecForward_tg, vecForward2D );
-					vector_norm2d( vecForward2D, vecForward2D );
+					vector_make2d( vecForward_tg, vecForward2D );
+					vector_norm( vecForward2D, vecForward2D,2 );
 					static att_name[128],vic_name[128];
 					
 					if( (dot_product( vec2LOS, vecForward2D ,2 ) > 0.5) )
@@ -472,12 +470,12 @@ if(sh_get_user_has_hero(attacker,gHeroID)&&!(cs_get_user_team(id)==att_team)&&is
 		
 		my_velocity_by_aim( attacker, 1.0, vecForward );
 		
-		xs_vec_make2d( vecForward, vec2LOS );
-		vector_norm2d( vec2LOS, vec2LOS );
+		vector_make2d( vecForward, vec2LOS );
+		vector_norm( vec2LOS, vec2LOS,2 );
 		
 		my_velocity_by_aim(target, 1.0, vecForward ); 
 		
-		xs_vec_make2d( vecForward, vecForward2D );
+		vector_make2d( vecForward, vecForward2D );
 		static att_name[128],vic_name[128];
 		
 		

@@ -106,14 +106,6 @@ stock multiply_3d_vector_by_scalar(Float:in_vec[],Float:scalar,Float:out_vec[],v
 	}
 
 }
-stock multiply_2d_vector_by_scalar(Float:in_vec[2],Float:scalar,Float:out_vec[2]){
-	
-	for(new i=0;i<2;i++){
-		out_vec[i]=in_vec[i]*scalar
-			
-	}
-
-}
 stock add_3d_vectors(Float:a_vec[],Float:b_vec[],Float:out_vec[], vec_size = 3) {
 	
 	for(new i=0;i<vec_size;i++){
@@ -353,13 +345,12 @@ stock Float:vector_length_var(Float:vec_in[], vector_size=3) {
 	return result
 
 }
-stock vector_norm2d(Float:vec_result[2], Float:vec_in[2]) {
-	
-	new Float:len = vector_length_var(vec_in,2);
-	new Float:inv_len = 1.0 / len;
-	multiply_2d_vector_by_scalar(vec_in,inv_len,vec_result);
-	
+stock vector_make2d(const Float:vec[3], Float:out[2])
+{
+	out[0] = vec[0];
+	out[1] = vec[1];
 }
+
 stock print_vector(Float:vec_in[3], id=0) {
 	
 	if(id>=0){
@@ -510,7 +501,7 @@ stock Float:player_air_drag_update_speed(id,Float:drag_const,Float:phys_update_t
 	velocity2d[0] = velocity[0]
 	velocity2d[1] = velocity[1]
 
-	multiply_2d_vector_by_scalar(velocity2d,1.0,velocity_copy2d);
+	multiply_3d_vector_by_scalar(velocity2d,1.0,velocity_copy2d,2);
 	speedx=velocity_copy2d[0]
 	speedy=velocity_copy2d[1]
 
