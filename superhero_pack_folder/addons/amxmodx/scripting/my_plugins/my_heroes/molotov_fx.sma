@@ -13,6 +13,7 @@
 #include "co2_fx_inc/co2_fx.inc"
 #include "tomie_yu_inc/tomie_yu.inc"
 #include "freeze_fx/freeze_fx.inc"
+#include "wet_fx_inc/wet_fx.inc"
 #include "tranq_gun_inc/sh_molotov_fx.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
@@ -275,14 +276,16 @@ public dmg_fwd_ret_id:sh_extra_damage_fwd_pre(&victim,
 }
 public _sh_molly_user(iPlugin,iParams){
 	
-	new user=get_param(1)
-	new attacker=get_param(2)
-	new Float:the_time = get_param_f(3)
-	new Float:damage_per_tick = get_param_f(4)
-	new Float:spread_radius = get_param_f(5)
-	new bool:should_spread = bool:get_param(6)
-	new custom_wpn_id = get_param(7)
+	static user,
+			attacker,
+			Float:the_time,
+			Float:damage_per_tick,
+			Float:spread_radius,
+			bool:should_spread,
+			custom_wpn_id
 
+
+	user=get_param(1)
 	if ( !sh_is_active() ||!is_user_alive(user)){
 
 		return
@@ -292,11 +295,22 @@ public _sh_molly_user(iPlugin,iParams){
 
 		return
 	}
+
+	attacker=get_param(2)
+	the_time = get_param_f(3)
+	damage_per_tick = get_param_f(4)
+	spread_radius = get_param_f(5)
+	should_spread = bool:get_param(6)
+	custom_wpn_id = get_param(7)
+
 	
 	custom_wpn_id = ((custom_wpn_id<0)?generic_dmg_source_fire:custom_wpn_id)
 
-	new bool:is_tomie_user = sh_get_player_has_hero_prop(user, SH_FIRE_RETARDANT_HERO)
-	new times_to_count=floatround(float(BURN_TIMES) * (is_tomie_user?0.5:1.0),floatround_floor)
+	static times_to_count,
+			bool:is_tomie_user;
+	
+	is_tomie_user = sh_get_player_has_hero_prop(user, SH_FIRE_RETARDANT_HERO)
+	times_to_count=floatround(float(BURN_TIMES) * (is_tomie_user?0.5:1.0),floatround_floor)
 	
 	
 	sh_molly_user_fast(user,attacker,attacker, times_to_count,is_tomie_user, damage_per_tick, spread_radius, should_spread, custom_wpn_id)
@@ -327,6 +341,7 @@ public _sh_unmolly_user(iPlugin,iParams){
 
 
 	if(sh_get_id_bit(user, SH_IS_BURNING)){
+		
 		unburn_user(user,extinguished)
 	}
 	
@@ -347,6 +362,7 @@ burn_user(id,attacker,og_burner, times, is_tomie_user, Float:damage_per_tick, Fl
 	
 	if(sh_get_id_bit(id, SH_IS_FROZEN)){
 		sh_unfreeze_user(id)
+		sh_wet_user(id,attacker)
 		return
 	}
 

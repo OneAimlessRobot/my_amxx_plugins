@@ -23,11 +23,11 @@
 
 #define ROCKET_SPEED 2000.0
 
-stock Float:jetplane_law_min_dims[3]={-20.0,-5.0,-5.0}
-stock Float:jetplane_law_max_dims[3]={20.0,5.0,5.0}
+stock Float:jetplane_law_min_dims[3]={-14.0,-3.5,-3.5}
+stock Float:jetplane_law_max_dims[3]={14.0,3.5,3.5}
 
 
-stock const Float:jetplane_origin_law_offsets[3]={0.0,0.0,30.0}
+stock const Float:jetplane_origin_law_offsets[3]={0.0,0.0,21.0}
 
 #define LAUNCH_SAFETY_DIST 100.0
 

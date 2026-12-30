@@ -97,7 +97,7 @@ public fwd_Ham_TakeDamage_post(id, nothing, Attacker, Float:fDamage)
 			{
 				if(generate_int(0, 100) <= get_pcvar_num(gloce_pct))
 				{
-					sh_freeze_user(id,get_pcvar_float(gloce_time),130.0)
+					sh_freeze_user(id,Attacker,get_pcvar_float(gloce_time),130.0)
 					times_id[Attacker]--
 				}
 			}

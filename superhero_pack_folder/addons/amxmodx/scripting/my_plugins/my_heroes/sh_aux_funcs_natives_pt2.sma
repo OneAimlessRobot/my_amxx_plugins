@@ -483,32 +483,55 @@ precache_gibs(){
 }
 
 public _draw_view_cone(iPlugins, iParams){
-	new player_id= get_param(1)
-	new Float:fov_to_contain=get_param_f(2)
-	new Float:distance_limit=get_param_f(3)
-	static 
-	Float:origin_a[3], 
-	Float:aimorigin_a[3], 
-	Float:aimorigin_left[3], 
-	Float:aimorigin_right[3], 
-	Float:vec_a[3], 
-	Float:vec_left[3], 
-	Float:vec_right[3];
+	
+	
+	static player_id
+	
+	player_id= get_param(1)
+
+	if(!is_valid_ent(player_id)){
+
+		return
+	}
+	static msg_tg
+
+	
+	msg_tg= get_param(2)
+	
+	static Float:fov_to_contain,
+			Float:distance_limit,
+			Float:origin_a[3], 
+			Float:aimorigin_a[3], 
+			Float:aimorigin_left[3], 
+			Float:aimorigin_right[3], 
+			Float:vec_a[3], 
+			Float:vec_b[3], 
+			Float:vec_c[3], 
+			Float:vec_left[3], 
+			Float:vec_right[3];
+
+
+	fov_to_contain=get_param_f(3)
+	distance_limit=get_param_f(4)
 	
 	entity_get_vector(player_id, EV_VEC_origin,origin_a)
-	get_player_aim_vector_raw(player_id, vec_a);
-	new Float:length_a = vector_length_3d(vec_a);
-	multiply_3d_vector_by_scalar(vec_a,distance_limit / length_a,  vec_a);
-	fov_to_contain = angle_convert(fov_to_contain, false);
-	rotate_vector3(vec_left, vec_a, -0.5 * (fov_to_contain));
-	rotate_vector3(vec_right, vec_a, 0.5 * (fov_to_contain));
-	add_3d_vectors(vec_a, aimorigin_a,origin_a);
-	add_3d_vectors(vec_right, aimorigin_right,origin_a);
-	add_3d_vectors(vec_left, aimorigin_left,origin_a);
 	
-	aimorigin_a[2] = aimorigin_right[2] = aimorigin_left[2] = origin_a[2];
-	laser_line(player_id, origin_a, aimorigin_a,false);
-	laser_line(player_id, origin_a, aimorigin_right, false);
-	laser_line(player_id, origin_a, aimorigin_left, false);
+	my_velocity_by_aim(player_id, distance_limit, vec_a);
+
+	vector_copy_var(vec_a,vec_b);
+	vector_copy_var(vec_a,vec_c);
+
+	fov_to_contain = angle_convert(fov_to_contain, false);
+	rotate_vector3(vec_left, vec_b, -0.5 * (fov_to_contain));
+	rotate_vector3(vec_right, vec_c, 0.5 * (fov_to_contain));
+	add_3d_vectors(vec_a, origin_a, aimorigin_a);
+	add_3d_vectors(vec_right,origin_a, aimorigin_right);
+	add_3d_vectors(vec_left, origin_a, aimorigin_left);
+
+
+
+	laser_line(msg_tg, origin_a, aimorigin_a,false,_,true,_,_,_,1);
+	laser_line(msg_tg, origin_a, aimorigin_right, false,_,true,_,_,_,1);
+	laser_line(msg_tg, origin_a, aimorigin_left, false,_,true,_,_,_,1);
 	
 }

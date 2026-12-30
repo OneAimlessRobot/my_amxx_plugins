@@ -17,6 +17,7 @@
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "track_fx_inc/track_fx.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
 
@@ -28,15 +29,15 @@
 
 
 
-stock Float:jetplane_min_dims[3]={-33.0,-33.0,-10.0}
-stock Float:jetplane_max_dims[3]={33.0,33.0,10.0}
+stock Float:jetplane_min_dims[3]={-22.88,-22.88,-6.933}
+stock Float:jetplane_max_dims[3]={22.88,22.88, 6.933}
 
 #define FlameRate 20
 #define SoundRate 1
 #define JETPLANE_GRAVITY_MULT 1.0
 #define JETPLANE_PHYS_UPDATE_TIME 0.05
 
-#define JETPLANE_THRUST 100.0
+#define JETPLANE_THRUST 66.0
 #define JETPLANE_MAX_TURN_SPEED_THRESHOLD 1.0
 #define JETPLANE_MAX_SPEED_BOUNCE_RATIO 50.0
 #define JETPLANE_MIN_TURN_CONST 0.5
@@ -80,7 +81,7 @@ stock Float:jetplane_max_dims[3]={33.0,33.0,10.0}
 #define JET_AVG_SPEED_CALC_PERIOD 0.1666667
 #define JET_CHARGE_RATE 1000.0
 
-#define CAMERA_DIST 300.0
+#define CAMERA_DIST 210.0
 stock const jetplane_color[4]={100,100,100,50}
 
 
@@ -127,6 +128,9 @@ stock JET_LOAD_TASKID,
 new buff_for_jetplane_sound_task_struct[init_timer_entity_struct] = {"Jetplane_global_sound_monitor","jet_sound_task",JET_HUD_PERIOD,-1,-1},
 	buff_for_jetplane_hud_task_struct[init_timer_entity_struct] = {"Jetplane_global_hud_monitor","jet_hud_task",JET_HUD_PERIOD,-1,-1}
 
+
+static const BBOX_DEBUG = 0
+
 #include "grief_drive_jetplane_engine_funcs.inl"
 #include "grief_drive_jetplane_bomb_funcs.inl"
 #include "grief_drive_jetplane_mg_funcs.inl"
@@ -159,6 +163,8 @@ public plugin_init()
 	pcvar_stabilizer_mushyness = create_cvar("grief_drive_jetplane_stabilizer_mushyness","0.25");
 	
 	hud_sync_jetplane=CreateHudSyncObj()
+
+	register_clcmd("nightvision","ToggleNVG")
 
 	register_forward(FM_CmdStart, "WeaponCMD");
 
@@ -562,7 +568,12 @@ public jet_think(ent)
 {
 	if ( !is_valid_ent(ent) ) return
 
+	if(!g_jetplane_deployed_mask){ //no one uses the jet here. thats what this means
+
+		return
 	
+	}
+
 	static Float:gametime,
 			Float:Pos[3]
 	gametime = get_gametime()
@@ -965,6 +976,18 @@ public jet_hud_task(ent_id){
 		return PLUGIN_CONTINUE
 	}
 
+	if(!has_map_ent_class(JETPLANE_FUSELAGE_CLASSNAME)){
+
+		entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + JET_HUD_PERIOD)
+		return PLUGIN_CONTINUE
+		
+	}
+	if(!g_jetplane_deployed_mask){ //no one uses the jet here. thats what this means
+
+		entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + JET_HUD_PERIOD)
+		return PLUGIN_CONTINUE
+	
+	}
 	static the_players[SH_MAXSLOTS], pnum, owner		
 	get_players(the_players, pnum, "ah")
 	for (new i = 0; i < pnum; i++) {
@@ -1018,7 +1041,21 @@ public jet_hud_task(ent_id){
 		
 		g_jetplane_telemetry_data[owner][0]+=JET_HUD_PERIOD
 		g_jetplane_telemetry_data[owner][1]+=abs_velocity
+		
+	
 
+		if(Get_BitVar(g_jetplane_user_controls_mask[owner], jetplane_fov_viewer_on)){
+
+
+			draw_view_cone(g_jetplane[owner], owner,70.0,1000.0)
+			
+		}
+
+		if(BBOX_DEBUG){
+
+
+			draw_bbox(g_jetplane[owner],0)
+		}
 	}
 	entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + JET_HUD_PERIOD)
 	return PLUGIN_CONTINUE

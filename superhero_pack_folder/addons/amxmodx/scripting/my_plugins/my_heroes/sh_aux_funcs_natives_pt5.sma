@@ -9,7 +9,6 @@
 #define I_WANT_BASIC_MACROS
 #define I_WANT_ENTITY_VECTORS
 #include <amxmisc>
-#include <newmenus>
 #include "../my_include/superheromod.inc"
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"

@@ -484,7 +484,8 @@ laser_line_aux(ent_id,Float:Pos[3], Float:vEnd[3],killbeam,
       bool:for_one=false,
 	  bool:reliable=false,
       bool:make_sound=false,
-      default_sound_sample[]=LASER_LINE_DEFAULT_SOUND){
+      default_sound_sample[]=LASER_LINE_DEFAULT_SOUND,
+	  life_duration=1){
 
 
 
@@ -535,7 +536,7 @@ laser_line_aux(ent_id,Float:Pos[3], Float:vEnd[3],killbeam,
 	write_short(gSpriteLaser)// sprite index
 	write_byte(0)		// starting frame
 	write_byte(0)		// frame rate in 0.1's
-	write_byte(1)		// life in 0.1's
+	write_byte(life_duration)		// life in 0.1's
 	write_byte(5)		// line width in 0.1's
 	write_byte(0)		// noise amplitude in 0.01's
 	write_byte(colors[0])	// Red
@@ -557,7 +558,8 @@ public _laser_line(iPlugins, iParams){
 			sh_custom_color:color_constants[3],
 			bool:for_one,
 			bool:reliable,
-			bool:make_sound
+			bool:make_sound,
+			life_duration
 
  	ent_id=get_param(1),
 	killbeam=get_param(4),
@@ -573,13 +575,17 @@ public _laser_line(iPlugins, iParams){
 	get_array_f(3,vEnd,3)
 	get_array(5,color_constants,3)
 	get_string(9,sound_sample,charsmax(sound_sample))
+	life_duration = get_param(10)
+
+
 	
 	laser_line_aux(ent_id,Pos,vEnd,killbeam,
 					color_constants,
 					for_one,
 					reliable,
 					make_sound,
-					sound_sample)
+					sound_sample,
+					life_duration)
 }
 //(ent_id,killbeam)
 public _draw_bbox(iPlugins, iParams){

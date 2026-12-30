@@ -1,8 +1,27 @@
 
 public WeaponCMD(id, uc_handle)
 {
+
+
+	if(!g_jetplane_deployed_mask){ //no one uses the jet here. thats what this means
+
+		return FMRES_IGNORED
+	
+	}
 	
 	
+	if(!sh_get_id_bitmask_direct(SH_CONTROLLING_VEHICLE)){
+
+		return FMRES_IGNORED
+	}
+	
+	if(!has_map_ent_class(JETPLANE_FUSELAGE_CLASSNAME)){
+
+		return FMRES_IGNORED
+		
+	}
+
+
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}
@@ -10,7 +29,7 @@ public WeaponCMD(id, uc_handle)
 			
 		return FMRES_IGNORED
 	}
-	if(!jet_deployed(id)){
+	if(!Get_BitVar(g_jetplane_deployed_mask, id)){
 		return FMRES_IGNORED
 	}
 	if(sh_get_stun(id)) return FMRES_IGNORED
@@ -41,8 +60,7 @@ public WeaponCMD(id, uc_handle)
 				button &= ~IN_ALT1;
 				set_uc(uc_handle, UC_Buttons, button);
 				//retrieve law loaded
-				new law_loaded=entity_get_int(law[id],EV_INT_iuser1)
-				if(!law_loaded) return FMRES_IGNORED
+				if(!entity_get_int(law[id],EV_INT_iuser1)) return FMRES_IGNORED
 				if(!get_user_jet_rockets(id))
 				{
 					client_print(id, print_center, "You are out of rockets!")
@@ -64,8 +82,7 @@ public WeaponCMD(id, uc_handle)
 				button &= ~IN_ATTACK;
 				set_uc(uc_handle, UC_Buttons, button);
 				//retrieve gatling loaded
-				new gatling_loaded=entity_get_int(user_mg[id],EV_INT_iuser1)
-				if(!gatling_loaded) return FMRES_IGNORED
+				if(!entity_get_int(user_mg[id],EV_INT_iuser1)) return FMRES_IGNORED
 				if(!get_user_jet_shells(id))
 				{
 					client_print(id, print_center, "You are out of shells")
@@ -127,8 +144,25 @@ enum jetplane_control_bits(<<=1){
 public OnCmdStart(id,uc_handle)
 {
 
+
+	if(!g_jetplane_deployed_mask){ //no one uses the jet here. thats what this means
+
+		return FMRES_IGNORED
 	
+	}
 	
+
+	if(!sh_get_id_bitmask_direct(SH_CONTROLLING_VEHICLE)){
+
+		return FMRES_IGNORED
+	}
+	
+	if(!has_map_ent_class(JETPLANE_FUSELAGE_CLASSNAME)){
+
+		return FMRES_IGNORED
+		
+	}
+
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
 	}
@@ -158,6 +192,7 @@ public OnCmdStart(id,uc_handle)
 	Assign_BitVar(g_jetplane_user_controls_mask[id], jetplane_right_flap,(button &  IN_RIGHT));
 	Assign_BitVar(g_jetplane_user_controls_mask[id], jetplane_left_roll_flap  ,(button & IN_MOVELEFT));
 	Assign_BitVar(g_jetplane_user_controls_mask[id], jetplane_right_roll_flap  ,(button &  IN_MOVERIGHT));
+	
 	if((button & IN_FORWARD)){
 		
 		button&=~IN_FORWARD
@@ -201,3 +236,42 @@ public OnCmdStart(id,uc_handle)
 	
 }
 
+
+//-----------------------------------------------------------------------------------------------
+public ToggleNVG(id)
+{
+
+	if(!sh_get_id_bitmask_direct(SH_CONTROLLING_VEHICLE)){
+
+		return PLUGIN_HANDLED
+	}
+	
+	if(!has_map_ent_class(JETPLANE_FUSELAGE_CLASSNAME)){
+
+		return PLUGIN_HANDLED
+		
+	}
+
+	if(!Get_BitVar(g_jetplane_deployed_mask, id)){
+		return PLUGIN_HANDLED
+	}
+
+	if ( !sh_is_active() ||  !is_user_alive(id) ){
+	
+		return PLUGIN_HANDLED
+	
+	}
+
+	if(sh_get_stun(id)){
+		
+		return PLUGIN_HANDLED
+	
+	}
+
+	
+	Assign_BitVar(g_jetplane_user_controls_mask[id], jetplane_fov_viewer_on, !Get_BitVar(g_jetplane_user_controls_mask[id], jetplane_fov_viewer_on));
+
+
+
+	return PLUGIN_HANDLED
+}

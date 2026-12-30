@@ -64,9 +64,14 @@ public plugin_natives(){
 }
 public _sh_wet_user(iPlugin,iParams){
 	
-	new user=get_param(1),
-		attacker= get_param(2),
-		Float:the_time = get_param_f(3)
+	static user,
+		attacker,
+		Float:the_time;
+	
+	user=get_param(1)
+	attacker= get_param(2)
+	the_time = get_param_f(3)
+
 
 	if(!sh_get_id_bit(user, SH_IS_WET)){
 		wet_user(user,attacker, the_time)
@@ -91,8 +96,12 @@ public unwet_task(id){
 
 }
 wet_user(id,attacker, Float:the_time){
-	if(!sh_is_active()||!is_user_alive(id)||!is_user_connected(attacker)||sh_get_id_bit(id, SH_IS_WET)) return
 
+	if(!sh_is_active()||!is_user_alive(id)||!is_user_connected(attacker)||sh_get_id_bit(id, SH_IS_FROZEN)){
+									
+		return
+
+	}
 
 
 
@@ -118,6 +127,7 @@ wet_user(id,attacker, Float:the_time){
 
 
 		if(sh_get_id_bit(id,SH_IS_BURNING)){
+			
 			sh_unmolly_user(id,true)
 	
 		}

@@ -22,10 +22,10 @@
 
 #define MG_SHELL_HEADSHOT_DIST_THRESHOLD 30.0
 
-stock Float:jetplane_mg_min_dims[3]={-30.0,-30.0,-30.0}
-stock Float:jetplane_mg_max_dims[3]={30.0,30.0,30.0}
+stock Float:jetplane_mg_min_dims[3]={-21.0,-21.0,-21.0}
+stock Float:jetplane_mg_max_dims[3]={21.0,21.0,21.0}
 
-stock const Float:jetplane_origin_mg_offsets[3]={0.0,0.0,10.0}
+stock const Float:jetplane_origin_mg_offsets[3]={0.0,0.0,7.0}
 
 new user_mg[SH_MAXSLOTS+1]
 

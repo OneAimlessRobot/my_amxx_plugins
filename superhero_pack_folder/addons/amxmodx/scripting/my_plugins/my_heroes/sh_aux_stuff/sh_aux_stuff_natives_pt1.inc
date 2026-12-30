@@ -94,7 +94,8 @@ native laser_line(ent_id,Float:Pos[3], Float:vEnd[3],killbeam,
       bool:for_one=false,
       bool:reliable=false,
       bool:make_sound=false,
-      const default_sound_sample[]=LASER_LINE_DEFAULT_SOUND);
+      const default_sound_sample[]=LASER_LINE_DEFAULT_SOUND,
+      life_duration=1);
 
 native draw_bbox(ent_id,killbeam)
 

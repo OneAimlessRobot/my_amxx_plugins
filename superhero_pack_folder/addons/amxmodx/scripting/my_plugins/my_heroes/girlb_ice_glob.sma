@@ -371,6 +371,13 @@ public player_on_ice_glob_checks(ent_id){
 		return PLUGIN_CONTINUE
 	}
 
+	if(!has_map_ent_class(GLOB_CLASSNAME)){
+
+		entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + SKATING_GLOBAL_TASK_PERIOD)
+		return PLUGIN_CONTINUE
+		
+	}
+
 	static the_players[SH_MAXSLOTS], pnum, id		
 	get_players(the_players, pnum, "ah")
 	for (new i = 0; i < pnum; i++) {
@@ -512,7 +519,7 @@ public bool:player_touch_logic(Glob, Other_Entity){
 				generic_dmg_source_freezing)
 
 		if(!sh_get_id_bit(Other_Entity, SH_IS_FROZEN)){
-			sh_freeze_user(Other_Entity,7.0,130.0)
+			sh_freeze_user(Other_Entity,owner_edict,7.0,130.0)
 		}
 	}
 	return true
@@ -546,8 +553,8 @@ public FwdTouch( Glob, World ) {
 
 		if( sh_clients_are_same_team(pid,owner_edict)) continue
 		
-		if(!sh_get_id_bit(pid, SH_IS_FROZEN)){
-			sh_freeze_user(pid,7.0,130.0)
+		if(!sh_get_id_bit(pid,  SH_IS_FROZEN)){
+			sh_freeze_user(pid,owner_edict,7.0,130.0)
 		}
 
 	}

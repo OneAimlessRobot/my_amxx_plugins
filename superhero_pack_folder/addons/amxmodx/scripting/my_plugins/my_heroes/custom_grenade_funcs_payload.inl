@@ -178,7 +178,7 @@ gren_effect_user(grenade_ent,tg,attacker,sh_grenade_type:gren_type, size_here = 
 		}
 		case GREN_FREEZE:{
 			
-			sh_freeze_user(tg,_,130.0)
+			sh_freeze_user(tg,attacker,_,130.0)
 		}
 		case GREN_DISRUPT:{
 			

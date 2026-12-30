@@ -530,12 +530,12 @@ public OnCmdStart(id, uc_handle)
 			if(not_weak){
 				
 				emit_sound(id, CHAN_AUTO, FLIGHT_IGNITION, VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
-				trail(id,COLOR_STRONG,6,20)
+				trail(id,COLOR_STRONG,20,20)
 				emit_sound(id, CHAN_BODY, FLIGHT_POWER, VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
 			
 			}
 			else{
-				trail(id,COLOR_WEAK,1,10)
+				trail(id,COLOR_WEAK,10,10)
 				emit_sound(id, CHAN_BODY, FLIGHT_HUM, VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
 				
 				

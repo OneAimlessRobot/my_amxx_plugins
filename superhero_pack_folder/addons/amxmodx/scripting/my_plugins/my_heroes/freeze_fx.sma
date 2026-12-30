@@ -7,6 +7,7 @@
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
 #include "freeze_fx/freeze_fx.inc"
+#include "wet_fx_inc/wet_fx.inc"
 #include "bleed_knife_inc/sh_bknife_fx.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt4.inc"
@@ -144,32 +145,48 @@ public plugin_natives(){
 public _sh_freeze_user(iPlugins,iParams){
 	
 
-	new id=get_param(1)
+	static id,
+			attacker,
+			Float:the_time,
+			Float:speed,
+			Float:damage_vuln_mult
 
-	if ( !sh_is_active() ||!is_user_alive(id)){
+
+
+
+	id=get_param(1)
+
+	attacker=get_param(2)
+
+	if ( !sh_is_active() ||!is_user_alive(id)||!is_user_connected(attacker)){
 
 		return
 	}
 
-
-	if(!sh_is_active()||!is_user_alive(id)||
-				sh_get_id_bit(id, SH_IS_FROZEN)||
-				sh_get_id_bit(id, SH_IS_BURNING)){
-					
-			return
+	if(sh_get_id_bit(id, SH_IS_FROZEN)){	
+		
+		return
 	}
 
+	if(sh_get_id_bit(id, SH_IS_BURNING)){
+
+		sh_wet_user(id,attacker)			
+		return
+	}
+	
 	if(sh_get_id_bit(id,SH_IS_SLEEPING)){
 		sh_unsleep_user(id)
 	}
 	if(sh_get_id_bit(id,SH_IS_BLEEDING)){
 		sh_unbleed_user(id)
 	}
-	new Float:the_time=get_param_f(2)
 
-	new Float:speed=get_param_f(3)
 
-	new Float:damage_vuln_mult=get_param_f(4)
+
+	the_time=get_param_f(3)
+	speed=get_param_f(4)
+	damage_vuln_mult=get_param_f(5)
+	
 
 
 	if(task_exists(id+FREEZE_TASK_ID)){

@@ -15,7 +15,8 @@ enum{
 	jetplane_left_roll_flap,
 	jetplane_right_roll_flap,
 	jetplane_is_flying,
-	jetplane_engine_is_on
+	jetplane_engine_is_on,
+	jetplane_fov_viewer_on
 
 }
 
@@ -92,6 +93,15 @@ public engine_loop(entity_id){
 
 		return PLUGIN_CONTINUE
 	}
+
+	
+	if(!g_jetplane_deployed_mask){ //no one uses the jet here. thats what this means
+
+		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + ENGINE_TASK_PERIOD)
+		return PLUGIN_CONTINUE
+	
+	}
+
 	if(!sh_is_active()){
 
 		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + ENGINE_TASK_PERIOD)
@@ -102,6 +112,15 @@ public engine_loop(entity_id){
 		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + ENGINE_TASK_PERIOD)
 		return PLUGIN_CONTINUE
 	}
+
+
+	if(!has_map_ent_class(JETPLANE_FUSELAGE_CLASSNAME)){
+
+		entity_set_float(entity_id, EV_FL_nextthink, get_gametime() + ENGINE_TASK_PERIOD)
+		return PLUGIN_CONTINUE
+		
+	}
+
 	static the_players[SH_MAXSLOTS], pnum, id		
 	get_players(the_players, pnum, "ah")
 	for (new i = 0; i < pnum; i++) {
@@ -150,6 +169,7 @@ public engine_loop(entity_id){
 		{
 			set_pev(user_jet,pev_fuser1,min_macro(cvar_val(float, pcvar_jetplane_fuel),fuel_ammount+(((entity_get_int(user_jet, EV_INT_flags) & FL_ONGROUND)?cvar_val(float, pcvar_fuel_spend)*JETPLANE_STANDSTILL_FUEL_REGEN_PERSEC:cvar_val(float, pcvar_fuel_spend)))*ENGINE_TASK_PERIOD))
 		}
+
 
 	}
 
