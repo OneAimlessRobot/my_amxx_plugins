@@ -396,8 +396,12 @@ stock my_get_aim_origin(index, Float:origin[3], &aiming_ent = -1, &body_hit = 0)
 
 	static Float:dest[3];
 	
-	pev(index, pev_v_angle, dest);
-	
+	static enum_to_use;
+
+	enum_to_use = ((bool:is_user_connected(index)))?EV_VEC_v_angle:EV_VEC_angles
+
+	entity_get_vector(index, enum_to_use, dest);
+
 	engfunc(EngFunc_MakeVectors, dest);
 	
 	global_get(glb_v_forward, dest);
@@ -639,27 +643,31 @@ stock bool:is_entity_brush(ent_id){
 
 	return ( model_name[0] == '*')
 }
-stock orient_user(id,Float:angles[3],Float:v_angle[3])
+stock orient_user(ent,Float:angles_vec[3])
 {
 	
-	if(!is_user_alive(id)){
+	if(!is_valid_ent(ent)){
 		return
 	}
-	set_pev( id, pev_fixangle, 0 );
-	set_pev( id, pev_v_angle,v_angle)
-	set_pev( id, pev_angles,angles)
-	set_pev( id, pev_fixangle, 1 );
+
+	
+	entity_set_vector(ent, EV_VEC_angles, angles_vec);
+	
+	if(is_user_connected(ent)){
+	
+		entity_set_int( ent, EV_INT_fixangle, 1 );
+	
+	}
 
 }
-stock Float:get_entity_velocity(ent){
+stock Float:get_entity_velocity(ent, Float:in_out_vec[3] = {0.0,0.0,0.0}){
 	if(pev_valid(ent)!=2){
 
 		return -1.0
 	}
 
-	new Float:velocity_vector[3]
-	pev(ent,pev_velocity,velocity_vector)
-	return vector_length_3d(velocity_vector)
+	pev(ent,pev_velocity,in_out_vec)
+	return vector_length_3d(in_out_vec)
 
 
 }

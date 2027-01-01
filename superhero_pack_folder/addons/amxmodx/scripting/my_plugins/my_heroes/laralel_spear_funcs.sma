@@ -1056,7 +1056,7 @@ public spaaaaeer_touch_player(pToucher, pTouched)
 	static Float:the_speed = 1.0
 
 
-	the_speed = vector_length_var(speed,3)
+	the_speed = vector_length_3d(speed)
 
 
 	if(the_speed > 100.0){

@@ -166,7 +166,7 @@ public nitro_movement_loop(task_id){
 		entity_get_vector(id,EV_VEC_velocity,velocity_player)
 
 		static Float:speed;
-		speed = vector_length_var(velocity_player)
+		speed = vector_length_3d(velocity_player)
 
 		my_velocity_by_aim(id,propel_force+speed,final_velocity_player)
 

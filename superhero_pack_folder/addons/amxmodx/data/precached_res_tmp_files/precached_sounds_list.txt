@@ -270,9 +270,9 @@ shmod/grief_drive/Yakui_the_maid-46.wav
 shmod/grief_drive/Yakui_the_maid-Chloramine.wav
 shmod/grief_drive/LOONA_hiHigh_sewerslvt_rmix.wav
 shmod/grief_drive/YAKUITHEMAID_Refracted.wav
-shmod/grief_drive/jetsounds/engine/fly2.wav
-shmod/grief_drive/jetsounds/engine/blow.wav
-shmod/grief_drive/jetsounds/engine/idle.wav
+shmod/cod_sound/uav_enemy.wav
+shmod/cod_sound/uav_friend.wav
+shmod/grief_drive/jetsounds/engine/idle-loop.wav
 shmod/generic_shero_sfx/gravity_bomb_drop.wav
 shmod/grief_drive/jetsounds/weapons/mg/m60-1.wav
 shmod/grief_drive/jetsounds/weapons/law/rocketfire1.wav

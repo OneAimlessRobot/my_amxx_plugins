@@ -218,7 +218,7 @@ stock Float:angle_between_vectors_radians(Float:input_a[3], Float:input_b[3], ve
 		Float:angle_between_input_a_and_input_b
 
 	dot_product_between_vecs = dot_product(input_a, input_b, vec_size);
-	vector_len_product = vector_length_var(input_a) * vector_length_var(input_b);
+	vector_len_product = vector_length_3d(input_a) * vector_length_3d(input_b);
 	before_last = (dot_product_between_vecs / (vector_len_product));
 	before_last = clamp_macro(before_last, -1.0, 1.0);
 	angle_between_input_a_and_input_b = floatacos(before_last,anglemode:radian);
@@ -525,13 +525,37 @@ stock Float:player_air_drag_update_speed(id,Float:drag_const,Float:phys_update_t
 
 }
 
-stock my_velocity_by_aim(iIndex, Float:fDistance, Float:fVelocity[3], Float:fViewAngle[3]={0.0,0.0,0.0})
+stock my_velocity_by_aim(iIndex, Float:fDistance, Float:fVelocity[3], Float:fViewAngle[3]={0.0,0.0,0.0},bool:fix_pitch=false, bool:debug_mode = false)
 {
 
-	pev(iIndex, pev_v_angle, fViewAngle)
-	fVelocity[0] = floatcos(fViewAngle[1], degrees) * fDistance
-	fVelocity[1] = floatsin(fViewAngle[1], degrees) * fDistance
-	fVelocity[2] = floatcos(fViewAngle[0]+90.0, degrees) * fDistance
+	if(!is_valid_ent(iIndex)){
+
+		return 0
+
+	}
+	static bool:user_is_connected,
+			enum_to_use,
+			Float:horizontal;
+
+	enum_to_use = ((user_is_connected=(bool:is_user_connected(iIndex)))?EV_VEC_v_angle:EV_VEC_angles)
+
+	entity_get_vector(iIndex,enum_to_use,fViewAngle)
+
+	horizontal = floatcos(fViewAngle[0], degrees) * fDistance
+	fVelocity[1] = floatsin(fViewAngle[1],degrees) * horizontal
+	fVelocity[0] = floatcos(fViewAngle[1],degrees) * horizontal
+	fVelocity[2] = (fix_pitch?-1.0:1.0)*(user_is_connected?1.0:-1.0)*floatcos(fViewAngle[0]+90.0,degrees) * fDistance
+	
+	if(debug_mode){
+
+		server_print("Angle vector of entity:^n")
+		print_vector(fViewAngle)
+		server_print("Calculated speed vector:^n")
+		print_vector(fVelocity)
+		server_print("Length of calculated speed vector:%0.7f^n",vector_length_3d(fVelocity))
+
+	}
+	
 	return 1
 }
 

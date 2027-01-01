@@ -55,10 +55,6 @@ new Float:g_shinobu_positions[SH_MAXSLOTS+1][3],
 	Float:g_shinobu_dst_positions[SH_MAXSLOTS+1][3]
 
 
-new Float:g_shinobu_angles[SH_MAXSLOTS+1][3],
-	Float:g_shinobu_dst_angles[SH_MAXSLOTS+1][3]
-
-
 new Float:g_shinobu_v_angles[SH_MAXSLOTS+1][3],
 	Float:g_shinobu_dst_v_angles[SH_MAXSLOTS+1][3]
 
@@ -168,12 +164,12 @@ bool:shinobu_teleport(id,attacker)
 	if(!sh_hull_vacant(attacker, g_shinobu_dst_positions[attacker],HULL_HUMAN)){
 
 		entity_set_origin(attacker,g_shinobu_positions[attacker])
-		orient_user(attacker,g_shinobu_angles[attacker],g_shinobu_v_angles[attacker])
+		orient_user(attacker,g_shinobu_v_angles[attacker])
 		sh_chat_message(attacker,gHeroID,"Finalizing teleport would have gotten you stuck! Aborting...")
 		return false
 	}
 
-	orient_user(attacker,g_shinobu_dst_angles[attacker],g_shinobu_dst_v_angles[attacker])
+	orient_user(attacker,g_shinobu_dst_v_angles[attacker])
 	entity_set_origin(attacker,g_shinobu_dst_positions[attacker])
 	
 
@@ -243,7 +239,6 @@ public bool:_nani_behind_player(iPlugin,iParams){
 
 
 	entity_get_vector(tg_player,EV_VEC_origin,tg_player_curr_origin)
-	entity_get_vector(tg_player,EV_VEC_angles,g_shinobu_dst_angles[tele_player])
 	entity_get_vector(tg_player,EV_VEC_v_angle,g_shinobu_dst_v_angles[tele_player])
 	my_velocity_by_aim( tg_player,1.0, tg_player_aiming );
 
@@ -260,8 +255,6 @@ public bool:_nani_behind_player(iPlugin,iParams){
 	
 	entity_get_vector(tele_player,EV_VEC_origin,g_shinobu_positions[tele_player])
 
-	entity_get_vector(tele_player,EV_VEC_angles,g_shinobu_angles[tele_player])
-	
 	entity_get_vector(tele_player,EV_VEC_v_angle,g_shinobu_v_angles[tele_player])
 
 	return shinobu_teleport(tg_player,tele_player)

@@ -533,9 +533,7 @@ stock entity_set_follow(entity, target,spore_owner)
 
 	static Float:fl_NewAngle[3]
 	vector_to_angle(fl_Velocity, fl_NewAngle)
-	fl_NewAngle[0]*=-1.0
 	entity_set_vector(entity, EV_VEC_angles, fl_NewAngle)
-	entity_set_vector(entity, EV_VEC_v_angle, fl_NewAngle)
 	
 	if(distance> cvar_val(float, pcvar_ksun_spore_track_detect_distance)){
 

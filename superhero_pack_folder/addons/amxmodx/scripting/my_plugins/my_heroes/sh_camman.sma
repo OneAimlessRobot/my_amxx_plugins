@@ -7,6 +7,7 @@
 #define I_WANT_CUSTOM_COLORS
 #define I_WANT_RESOURCE_ALIASES
 #define I_WANT_MISC_FUNCS_3
+#define I_WANT_PDATA_ALIASES
 #include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "../my_include/superheromod.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
@@ -20,6 +21,7 @@
 
 #define gHeroName "Camman"
 
+new const dummyint = 0
 
 // GLOBAL VARIABLES
 new gHasCameraMask = 0
@@ -64,11 +66,11 @@ new gHasCameraMask = 0
 #define CAMERA_FRAMERATE 60.0
 
 
-#define ZOOM_INC 2.0
+#define ZOOM_INC 2
 
-#define MAX_ZOOM 160.0
+#define MAX_ZOOM 160
 
-#define MIN_ZOOM 45.0
+#define MIN_ZOOM 45
 
 
 
@@ -81,6 +83,8 @@ new disarmer_on_mask = 0
 
 new Float:curr_charge[SH_MAXSLOTS+1]
 new Float:curr_disarm_charge[SH_MAXSLOTS+1]
+new Float:stored_camera_angles[SH_MAXSLOTS+1][3]
+
 new user_camera[SH_MAXSLOTS+1]
 new Float:camera_charge[SH_MAXSLOTS+1]
 stock ham_is_here=0
@@ -123,9 +127,74 @@ public plugin_init(){
 	CAMERA_CHARGE_TASKID=allocate_typed_task_id(player_task)
 	CAMERA_DISARM_TASKID=allocate_typed_task_id(player_task)
 
+	register_forward(FM_UpdateClientData, "fm_UpdateClientDataPost", 1)
+
+	RegisterHam(Ham_Player_PreThink,"player","Ham_PlayerThink",_,true)
+	RegisterHam(Ham_Player_PostThink,"player","Ham_PlayerThink",_,true)
+
 }
 
+//https://forums.alliedmods.net/showthread.php?t=258006
+public Ham_PlayerThink(id)
+{
 
+	if(!looking_with_camera_mask){
+
+		return HAM_IGNORED
+
+	}
+
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+		 
+		return HAM_IGNORED
+
+	}
+	if(!sh_is_active()) return HAM_IGNORED
+
+	if(!is_user_alive(id)){
+		return HAM_IGNORED
+	}
+
+	if(!sh_get_user_has_hero(id,gHeroID)) return HAM_IGNORED
+
+	if(!Get_BitVar(gHasCameraMask,id)) return HAM_IGNORED
+	
+	if(!Get_BitVar(looking_with_camera_mask, id)) return HAM_IGNORED
+
+	entity_set_vector( id, EV_VEC_angles, stored_camera_angles[id] )
+
+	return HAM_IGNORED
+}
+public fm_UpdateClientDataPost(player, sendWeapons, cd)
+{
+	if(!looking_with_camera_mask){
+
+		return FMRES_IGNORED
+
+	}
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return FMRES_IGNORED
+
+	}
+
+	if(!is_user_alive(player)){
+		
+		return FMRES_IGNORED
+	}
+
+	if(!sh_get_user_has_hero(player,gHeroID)) return FMRES_IGNORED
+
+	if(!Get_BitVar(gHasCameraMask,player)) return FMRES_IGNORED
+	
+	if(!Get_BitVar(looking_with_camera_mask, player)) return FMRES_IGNORED
+
+	if(pev_valid(get_pdata_cbase(player, m_pActiveItem,XO_PLAYER))==PDATA_SAFE){
+		set_cd(cd, CD_flNextAttack, get_gametime()+1.0)
+		return FMRES_HANDLED
+	}
+	return FMRES_IGNORED
+}
 //----------------------------------------------------------------------------------------------
 public sh_hero_init(id, heroID, sh_init_mode:mode){
 	if(heroID!=gHeroID) return
@@ -172,6 +241,10 @@ public Camera_Damage(this, idinflictor, attacker, Float:damage, damagebits)
 	
 	}
 	
+	if(!entity_is_of_classname(this, CAMERA_CLASSNAME)){
+
+		return HAM_IGNORED
+	}
 	
 	if(pev_valid(attacker)<=0){
 		return HAM_IGNORED
@@ -191,6 +264,17 @@ public Camera_Damage(this, idinflictor, attacker, Float:damage, damagebits)
 //----------------------------------------------------------------------------------------------
 public camera_controls(id, uc_handle)
 {	
+	
+	if(!looking_with_camera_mask){
+
+		return FMRES_IGNORED
+
+	}
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+		return FMRES_IGNORED
+
+	}
 	
 	if(!sh_is_active()||sh_is_freezetime()){
 		return FMRES_IGNORED
@@ -218,31 +302,59 @@ public camera_controls(id, uc_handle)
 
 	}
 	
-	new Float:zoom = entity_get_float(id,EV_FL_fov)
+	static zoom,
+			bool:set_buttons_here,
+			button,
+			this_buttons;
 	
+	zoom = get_pdata_int(id, m_iFOV,XO_PLAYER)
 	
-	new button = get_uc(uc_handle, UC_Buttons);
+
+	button = get_uc(uc_handle, UC_Buttons);
 	
+	this_buttons = button
+
+	set_buttons_here = false
+
 	if(button & IN_ATTACK)
 	{
-		button &= ~IN_ATTACK;
-		set_uc(uc_handle, UC_Buttons, button);
 
-		entity_set_float(id,EV_FL_fov,min_macro( MAX_ZOOM ,zoom+ZOOM_INC))
-		set_pdata_int(id, m_iFOV, floatround(min_macro(MAX_ZOOM,zoom+ZOOM_INC)));
+
+		set_buttons_here = true
+		
+		button &= ~IN_ATTACK;
+		
+
+		set_pdata_int(id, m_iFOV,clamp_macro(zoom+ZOOM_INC, MIN_ZOOM,dummyint+MAX_ZOOM),XO_PLAYER);
 		
 		
 	}
-	else if(button & IN_ATTACK2)
+	if(button & IN_ATTACK2)
 	{
+
+		set_buttons_here = true
+
 		button &= ~IN_ATTACK2;
-		set_uc(uc_handle, UC_Buttons, button);
 		
-		entity_set_float(id,EV_FL_fov,min_macro(MIN_ZOOM,zoom-ZOOM_INC))
-		set_pdata_int(id, m_iFOV,floatround(min_macro(MIN_ZOOM,zoom-ZOOM_INC)));
+		
+		set_pdata_int(id, m_iFOV,clamp_macro(zoom-ZOOM_INC, MIN_ZOOM,dummyint+MAX_ZOOM),XO_PLAYER);
 		
 	}
-	return FMRES_SUPERCEDE;
+	if(button & IN_ALT1)
+	{
+
+		set_buttons_here = true
+
+		button &= ~IN_ALT1;
+		
+		
+		set_pdata_int(id, m_iFOV,90,XO_PLAYER);
+		
+	}
+	
+	set_uc(uc_handle, UC_Buttons, set_buttons_here?button:this_buttons);
+	return set_buttons_here?FMRES_SUPERCEDE:FMRES_IGNORED;
+
 }
 camera_get_camera_charging(id){
 	
@@ -286,7 +398,8 @@ camera_set_camera_disarmer_on(id, value_to_set){
 toggle_camera_view(id){
 	
 	if(!Get_BitVar(looking_with_camera_mask, id)){
-		new camera_id=user_camera[id]
+		static camera_id;
+		camera_id = user_camera[id]
 		
 		if(!pev_valid(camera_id)){
 			
@@ -303,7 +416,8 @@ toggle_camera_view(id){
 			
 		}
 		
-		new Float: battery_pct=camera_charge[id]*(100.0/cvar_val(float, pcvar_max_camera_charge))
+		static Float:battery_pct;
+		battery_pct =camera_charge[id]*(100.0/cvar_val(float, pcvar_max_camera_charge))
 		if(battery_pct<25.0){
 			
 			
@@ -312,20 +426,22 @@ toggle_camera_view(id){
 			UnSet_BitVar(looking_with_camera_mask, id)
 			return
 		}
-		new Float:cam_health = entity_get_float(camera_id,EV_FL_health)
 		Set_BitVar(looking_with_camera_mask, id)
 		set_camera_aiming(camera_id,id,false)
 		update_camera_aiming(id,camera_id)
 		attach_view(id,camera_id)
+
+		entity_get_vector( id, EV_VEC_angles, stored_camera_angles[id] )
+
 		entity_set_float(camera_id, EV_FL_nextthink, get_gametime() + (1.0/CAMERA_FRAMERATE))
-		sh_chat_message(id,gHeroID,"Health: %0.2f Charge: %0.2f",cam_health,battery_pct);
+		sh_chat_message(id,gHeroID,"Health: %0.2f Charge: %0.2f",
+		entity_get_float(camera_id,EV_FL_health),battery_pct);
 		return
 		
 	}
 	else {
 		
 		UnSet_BitVar(looking_with_camera_mask, id)
-		set_pev(id,pev_fov,90.0)
 		set_pdata_int(id, m_iFOV,90);
 		attach_view(id,id)
 		
@@ -408,7 +524,7 @@ set_camera_aiming(other_ent,cam_id,bool:change_origin=true){
 
 	}
 	vector_to_angle(vNormal, vEntAngles)
-	set_pev(cam_id, pev_angles, vEntAngles)
+	entity_set_vector(cam_id, EV_VEC_angles, vEntAngles)
 	
 	static Float:vBeamEnd[3], Float:vTracedBeamEnd[3]
 	vBeamEnd[0] = vNewOrigin[0] + (vNormal[0] * 8192.0)
@@ -429,11 +545,8 @@ update_camera_aiming(other_ent,cam_id){
 	
 	static Float:angles[3];
 	
-	pev(cam_id, pev_v_angle, angles)
-	angles[0] = - angles[0]
-	set_pev(cam_id, pev_v_angle, angles)
 
-	static Float:vOrigin[3],Float: aim_orig[3];
+	static Float:vOrigin[3],Float:aim_orig[3];
 	
 	pev(cam_id,pev_origin,vOrigin);
 	my_get_aim_origin(cam_id,aim_orig)
@@ -450,12 +563,9 @@ update_camera_aiming(other_ent,cam_id){
 
 	set_pev(cam_id, pev_vuser1, aim_orig)
 
-	pev(other_ent, pev_v_angle, angles)
-	angles[0] = - angles[0]
-	set_pev(cam_id, pev_v_angle, angles)
-	pev(other_ent, pev_angles, angles)
-	angles[0] = - angles[0]
-	set_pev(cam_id, pev_angles, angles)
+	entity_get_vector(other_ent, EV_VEC_v_angle, angles)
+	entity_set_vector(cam_id, EV_VEC_angles, angles)
+	entity_set_int(cam_id, EV_INT_fixangle, 1)
 
 	
 	
@@ -577,6 +687,10 @@ remove_camera(pid,bool:drastic_removal=false){
 	if(!is_user_connected(pid)) return
 	camman_set_has_camera(pid,0)
 	if(!is_valid_ent(user_camera[pid])) return
+	
+	set_pev(pid,pev_fov,90.0)
+	set_pdata_int(pid, m_iFOV,90);
+	attach_view(pid,pid)
 	
 	drastic_removal?remove_entity(user_camera[pid]):remove_entity_safe(user_camera[pid])
 

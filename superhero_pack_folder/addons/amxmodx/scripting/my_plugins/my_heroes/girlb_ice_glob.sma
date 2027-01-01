@@ -221,7 +221,7 @@ public girlb_skating_loop(ent_id){
 		
 		entity_get_vector(id,EV_VEC_velocity,velocity_player)
 
-		my_velocity_by_aim(id,min_macro(cvar_val(float, pcvar_speed_cap),propel_force+vector_length_var(velocity_player)),final_velocity_player)
+		my_velocity_by_aim(id,min_macro(cvar_val(float, pcvar_speed_cap),propel_force+vector_length_3d(velocity_player)),final_velocity_player)
 
 		final_velocity_player[2] = 0.0
 
@@ -369,13 +369,6 @@ public player_on_ice_glob_checks(ent_id){
 		
 		entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + SKATING_GLOBAL_TASK_PERIOD)
 		return PLUGIN_CONTINUE
-	}
-
-	if(!has_map_ent_class(GLOB_CLASSNAME)){
-
-		entity_set_float(ent_id, EV_FL_nextthink, get_gametime() + SKATING_GLOBAL_TASK_PERIOD)
-		return PLUGIN_CONTINUE
-		
 	}
 
 	static the_players[SH_MAXSLOTS], pnum, id		

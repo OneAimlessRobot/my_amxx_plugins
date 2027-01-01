@@ -385,7 +385,7 @@ public goku_ku(id)
 //----------------------------------------------------------------------------------------------
 public create_power(id)
 {
-	new Float:vOrigin[3], Float:vAngles[3], Float:vAngle[3], entModel[40]
+	new Float:vOrigin[3], Float:vAngle[3], entModel[40]
 	new Float:entScale, Float:entSpeed, trailModel, trailLength, trailWidth
 	new Float:VecMins[3] = {-1.0,-1.0,-1.0}
 	new Float:VecMaxs[3] = {1.0,1.0,1.0}
@@ -444,7 +444,6 @@ public create_power(id)
 
 	// Get users postion and angles
 	entity_get_vector(id, EV_VEC_origin, vOrigin)
-	entity_get_vector(id, EV_VEC_angles, vAngles)
 	entity_get_vector(id, EV_VEC_v_angle, vAngle)
 
 	// Change height for entity origin
@@ -464,8 +463,7 @@ public create_power(id)
 
 
 	entity_set_origin(newEnt, vOrigin)
-	entity_set_vector(newEnt, EV_VEC_angles, vAngles)
-	entity_set_vector(newEnt, EV_VEC_v_angle, vAngle)
+	entity_set_vector(newEnt, EV_VEC_angles, vAngle)
 
 	entity_set_int(newEnt, EV_INT_solid, SOLID_BBOX)
 	entity_set_int(newEnt, EV_INT_movetype, MOVETYPE_FLY)

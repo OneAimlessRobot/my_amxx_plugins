@@ -462,7 +462,6 @@ public sequoia_active_loop(ent_id)
         }
         
         entity_set_vector( id, EV_VEC_angles, g_sequoia_look_direction[id] )
-        entity_set_vector( id, EV_VEC_v_angle, g_sequoia_look_direction[id] )
         entity_set_int( id, EV_INT_fixangle, 1 )
 
 
@@ -837,7 +836,6 @@ point_player_towards_other_player(handled_player, target_player){
     vector_to_angle(the_raw_carthesian_vector_to_store,g_sequoia_look_direction[handled_player])
 
 
-    g_sequoia_look_direction[handled_player][0] = -g_sequoia_look_direction[handled_player][0]
 
 
 }
@@ -955,7 +953,6 @@ sequoia_summon_beam(id){
     g_sequoia_look_direction[id][0] = SEQUOIA_START_ANGLE;
 
     entity_set_vector( id, EV_VEC_angles, g_sequoia_look_direction[id] )
-    entity_set_vector( id, EV_VEC_v_angle, g_sequoia_look_direction[id] )
     entity_set_int( id, EV_INT_fixangle, 1 )
 
     entity_set_float(ent_id,EV_FL_nextthink,get_gametime()+SEQUOIA_BEAM_THINK_PERIOD)

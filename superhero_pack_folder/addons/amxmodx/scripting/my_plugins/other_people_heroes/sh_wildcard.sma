@@ -393,25 +393,28 @@ public wildcard_burstfx(id,Float:xcoord,Float:zcoord,Float:ycoord)
 		engfunc(EngFunc_SetModel, newEnt, gModelShell)
 		engfunc(EngFunc_SetSize, newEnt, {-0.1, -0.1, -0.1}, {0.1, 0.1, 0.1})
 
-		static Float:fl_Origin[3], Float:fl_Angles[3], Float:fl_vAngle[3]
+		static Float:fl_Origin[3]
 		// Get users postion and angles (angles are probably not needed in this case)
-		pev(id, pev_origin, fl_Origin)
-		pev(id, pev_angles, fl_Angles)
-		pev(id, pev_v_angle, fl_vAngle)
+		entity_get_vector(id, EV_VEC_origin, fl_Origin)
+		
 		
 		//This will make it so that the disk appears in front of the user	
-		static Float:viewing_angles[3]
+		static Float:viewing_angles[3],
+				Float:dv[3]
 		static Float:distance_from_user;
 		distance_from_user = 10.0
-		entity_get_vector(id, EV_VEC_angles, viewing_angles)
-		fl_Origin[0] += (floatcos(viewing_angles[1], degrees) * distance_from_user)+xcoord
-		fl_Origin[1] += (floatsin(viewing_angles[1], degrees) * distance_from_user)+zcoord
-		fl_Origin[2] += (floatsin(-viewing_angles[0], degrees) * distance_from_user)+ycoord
+		entity_get_vector(id, EV_VEC_v_angle, viewing_angles)
+
+		my_velocity_by_aim(id,distance_from_user,dv)
+		fl_Origin[0] += dv[0]+xcoord
+		fl_Origin[1] += dv[1]+zcoord
+		fl_Origin[2] += dv[2]+ycoord
 	
 		// Set entity postion and angles
 		engfunc(EngFunc_SetOrigin, newEnt, fl_Origin)
-		set_pev(newEnt, pev_angles, fl_Angles)
-		set_pev(newEnt, pev_v_angle, fl_vAngle)
+		entity_set_vector(newEnt, EV_VEC_angles, viewing_angles)
+
+
 
 		// Set properties of the entity
 		set_pev(newEnt, pev_solid, SOLID_BBOX)

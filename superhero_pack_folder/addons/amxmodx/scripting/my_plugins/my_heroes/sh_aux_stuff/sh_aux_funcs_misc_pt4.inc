@@ -36,7 +36,7 @@ stock get_player_punch_angle(id,
 
 	static Float:length_here;
 
-	length_here = vector_length_var(tmp_here)
+	length_here = vector_length_3d(tmp_here)
 	
 	will_set = (length_threshold_for_setting>=0.0)&&(length_here<=length_threshold_for_setting)
 
@@ -113,7 +113,7 @@ stock modulate_player_recoil(id,
 
 	static Float:length_here;
 
-	length_here = vector_length_var(Push)
+	length_here = vector_length_3d(Push)
 
 	will_ignore = (recoil_max>=0.0)&&(length_here>recoil_max)
 
@@ -221,7 +221,7 @@ stock Float:get_user_curr_speed_ratio(id){
 
 	entity_get_vector(id,EV_VEC_velocity,curr_user_movespeed_vec)
 
-	curr_user_movespeed_val = vector_length_var(curr_user_movespeed_vec)
+	curr_user_movespeed_val = vector_length_3d(curr_user_movespeed_vec)
 
 	wpn_id = my_weapon_ids:get_user_weapon(id)
 

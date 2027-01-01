@@ -178,21 +178,26 @@ public mg_think(ent)
 		return
 	}
 	if(jet_deployed_here){
-		new user_jet=g_jetplane[owner]
-		static Float:vOrigin[3]
+		static Float:vOrigin[3],
+				Float:angles[3],
+				user_jet;
+		
+		user_jet=g_jetplane[owner]
+		
 		entity_get_vector(user_jet, EV_VEC_origin, vOrigin)
 		vOrigin[0]+=jetplane_origin_mg_offsets[0]
 		vOrigin[1]+=jetplane_origin_mg_offsets[1]
 		vOrigin[2]+=jetplane_origin_mg_offsets[2]
 		entity_set_origin(ent, vOrigin)
 		
-		static Float:angles[3]
-		entity_get_vector(user_jet, EV_VEC_v_angle, angles)
-		entity_set_vector(ent, EV_VEC_v_angle, angles)
+		
 		entity_get_vector(user_jet, EV_VEC_angles, angles)
 		entity_set_vector(ent, EV_VEC_angles, angles)
 		entity_set_vector(ent, EV_VEC_velocity, NULL_VECTOR)
-		new Float:current_mg_loading_time=entity_get_float(ent,EV_FL_fuser1)
+		
+		static Float:current_mg_loading_time;
+		
+		current_mg_loading_time = entity_get_float(ent,EV_FL_fuser1)
 		if(!entity_get_int(ent,EV_INT_iuser1)){
 		
 			if(current_mg_loading_time>0.0){

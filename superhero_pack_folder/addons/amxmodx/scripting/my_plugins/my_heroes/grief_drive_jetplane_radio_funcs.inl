@@ -2,6 +2,11 @@
 #define RADIO_SCAN_PERIOD 5.0
 
 
+#define ENEMY_WAV "shmod/cod_sound/uav_enemy.wav"
+
+
+#define FRIEND_WAV "shmod/cod_sound/uav_friend.wav"
+
 #define RADIO_RADIUS 500.0
 
 new scan_loaded[SH_MAXSLOTS+1]
@@ -74,6 +79,9 @@ launch_scan(id){
 	{		
 		new pid = entlist[i];
 		if(cs_get_user_team(pid)==idTeam){
+			rh_emit_sound2(g_jetplane[id],pid,CHAN_VOICE,
+											FRIEND_WAV
+											,VOL_NORM,ATTN_NORM, 0, PITCH_NORM);
 			continue
 		}
 		else if(!(is_user_alive(pid))){

@@ -232,11 +232,10 @@ public slitter_think(ent)
 	
 	}
 	
-	static Float:aimvec[3],Float:vAngle[3],Float:vAngles[3],Float:eOrigin[3],Float:vOrigin[3]
+	static Float:aimvec[3],Float:vAngle[3],Float:eOrigin[3],Float:vOrigin[3]
 	pev(id,pev_origin,vOrigin)
 	pev(vic,pev_origin,eOrigin)
 	entity_get_vector(id, EV_VEC_v_angle, vAngle)
-	entity_get_vector(id, EV_VEC_angles, vAngles)
 	static Float:direction[3],Float:fl_Velocity[3], Float:length
 	my_velocity_by_aim(id,9999.0,aimvec)
 	
@@ -281,7 +280,7 @@ public slitter_think(ent)
 
 	entity_set_vector(vic, EV_VEC_velocity, fl_Velocity)
 	
-	orient_user(vic,vAngles,vAngle)
+	orient_user(vic,vAngle)
 	sh_set_stun(vic,2.0)
 	engfunc(EngFunc_SetClientMaxspeed,id,cvar_val(float, pcvar_slitter_drag_speed))
 

@@ -67,7 +67,8 @@ public plugin_init(){
 
 register_plugin(PLUGIN, VERSION, AUTHOR);
 register_forward(FM_CmdStart, "CmdStart");
-RegisterHam(Ham_Player_PreThink,"player","Ham_PlayerPreThink",_,true)
+RegisterHam(Ham_Player_PreThink,"player","Ham_PlayerThink",_,true)
+RegisterHam(Ham_Player_PostThink,"player","Ham_PlayerThink",_,true)
 register_forward(FM_UpdateClientData, "fm_UpdateClientDataPost", 1)
 
 on_sleep_start_fwd = CreateMultiForward("sh_on_sleep_start_fwd",ET_CONTINUE ,FP_CELL,FP_CELL, FP_FLOAT, FP_FLOAT, FP_CELL, FP_CELL)
@@ -279,7 +280,7 @@ weapon_change_routine(id){
 
 }
 //https://forums.alliedmods.net/showthread.php?t=258006
-public Ham_PlayerPreThink(id)
+public Ham_PlayerThink(id)
 {
 
 	if(!sh_get_id_bitmask_direct(SH_IS_SLEEPING)){
@@ -299,7 +300,6 @@ public Ham_PlayerPreThink(id)
 	}
 	
 	entity_set_vector( id, EV_VEC_angles, global_sleep_struct_arr[id][keep_angles] )
-	entity_set_vector( id, EV_VEC_v_angle, global_sleep_struct_arr[id][keep_angles] )
 	entity_set_int( id, EV_INT_fixangle, 1 )
 	return HAM_IGNORED
 }

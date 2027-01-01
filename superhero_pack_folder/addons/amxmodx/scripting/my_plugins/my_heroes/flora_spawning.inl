@@ -34,7 +34,7 @@ form_field(id)
 	
 	
 	entity_set_string(  Ent, EV_SZ_classname, FLORA_FIELD_CLASSNAME );
-	entity_set_int(  Ent , EV_INT_solid, SOLID_BBOX);
+	entity_set_int(  Ent , EV_INT_solid, SOLID_NOT);
 	engfunc(EngFunc_SetModel,  Ent , FLORA_FIELD_MODEL );
 	entity_set_float( Ent, EV_FL_takedamage, DAMAGE_NO)
 

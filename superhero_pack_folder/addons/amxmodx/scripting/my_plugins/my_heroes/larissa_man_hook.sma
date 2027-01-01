@@ -254,15 +254,13 @@ public hook_think(ent)
 	dst_origin[2]+=4.0
 
 	static Float:dst_angles[3],
-			Float:dst_v_angles[3],
 			Float:slight_vel[3]
 	
 	sub_3d_vectors(vOrigin, eOrigin,slight_vel)
 	vector_norm(slight_vel,slight_vel)
 	multiply_3d_vector_by_scalar(slight_vel,100.0,slight_vel)
-	vector_to_angle(slight_vel,dst_v_angles)
 	vector_to_angle(slight_vel,dst_angles)
-	orient_user(id,dst_angles,dst_v_angles)
+	orient_user(id,dst_angles)
 	engfunc(EngFunc_SetClientMaxspeed,id,1.0)
 
 	if(!(times_left%SENTENCE_TICKS)){

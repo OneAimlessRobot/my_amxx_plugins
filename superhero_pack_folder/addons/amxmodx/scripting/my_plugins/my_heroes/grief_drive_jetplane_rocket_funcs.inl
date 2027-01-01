@@ -4,7 +4,7 @@
 
 
 #define P_ROCKET_LAUNCHER_MODEL "models/shmod/grief_drive/jetplane/gunz/law/w_law.mdl"
-#define ROCKET_MODEL "models/shmod/grief_drive/jetplane/projectiles/GradRocket.mdl"
+#define ROCKET_MODEL "models/shmod/cod_models/cod_predator.mdl"
 
 
 #define LAW_THINK_PERIOD 0.1
@@ -102,6 +102,8 @@ spawn_jetplane_law(id){
 	set_pev(law_id,pev_owner,id)
 	set_pev(law_id, pev_takedamage, DAMAGE_YES)
 	set_pev(law_id, pev_solid, SOLID_TRIGGER)
+	set_pev(law_id,pev_movetype, MOVETYPE_FOLLOW)
+	set_pev(law_id,pev_aiment, jetplane_id)
 	set_pev(law_id , pev_classname, JETPLANE_LAW_CLASSNAME)
 	engfunc(EngFunc_SetModel, law_id , P_ROCKET_LAUNCHER_MODEL)
 	set_pev(law_id,pev_health,1050.0)
@@ -129,7 +131,7 @@ static Float:vOrigin[3],
 		Float:vAngles[3]
 if(!is_valid_ent(law[id])) return PLUGIN_HANDLED
 entity_get_vector(law[id], EV_VEC_origin , vOrigin)
-entity_get_vector(law[id], EV_VEC_v_angle, vAngles)
+entity_get_vector(law[id], EV_VEC_angles, vAngles)
 
 vOrigin[0]+=(jetplane_law_max_dims[0]+10.0)
 
@@ -175,6 +177,7 @@ my_velocity_by_aim(user_jet, cvar_val(float, pcvar_jetplane_law_rocketspeed), fl
 
 entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)
 
+entity_set_float(NewEnt, EV_FL_framerate, 1.0)
 set_user_jet_rockets(id,get_user_jet_rockets(id)-1)
 
 //set law loaded
@@ -225,14 +228,20 @@ public law_think(ent)
 	if ( !is_valid_ent(ent) ) return
 	
 	
-	static Float:gametime,Float:Pos[3]
-	pev(ent, pev_origin, Pos)
-	gametime = get_gametime()
-	new owner=pev(ent,pev_owner)
+	static Float:gametime,owner,
+			bool:jet_deployed_here,
+			Float:law_health,
+			Float:Pos[3]
 	
-	new bool:jet_deployed_here = bool:Get_BitVar(g_jetplane_deployed_mask, owner)
+	
+	pev(ent, pev_origin, Pos)
 
-	new Float:law_health
+	gametime = get_gametime()
+	
+	owner = pev(ent,pev_owner)
+	
+	jet_deployed_here = bool:Get_BitVar(g_jetplane_deployed_mask, owner)
+
 	pev(ent,pev_health,law_health)
 	
 	if ( (law_health<1000.0)) {
@@ -242,28 +251,33 @@ public law_think(ent)
 	}
 	if(jet_deployed_here){
 		
-		new Float:velocity[3]
-		new Float:ref_pos[3]
-		new Float:spawn_pos[3]
-		new user_jet=g_jetplane[owner]
+		static Float:ref_pos[3],
+				Float:spawn_pos[3],
+				user_jet
+		
+		user_jet = g_jetplane[owner]
 		// Get the origin (position) of the reference entity
-		pev(user_jet, pev_origin, ref_pos)
 		
 		
 		// Set the spawn position to the left*/
+	
+
+		pev(user_jet, pev_origin, ref_pos)
+
 		spawn_pos[0] = ref_pos[0]
 		spawn_pos[1] = ref_pos[1]
 		spawn_pos[2] = ref_pos[2] + jetplane_origin_law_offsets[2]
-		pev(user_jet,pev_velocity,velocity)
+		
 		set_pev(ent,pev_origin,spawn_pos)
 		
-		new Float:angles[3]
+		static Float:angles[3]
 		entity_get_vector(user_jet, EV_VEC_v_angle, angles)
-		entity_set_vector(ent, EV_VEC_v_angle, angles)
-		entity_get_vector(user_jet, EV_VEC_angles, angles)
 		entity_set_vector(ent, EV_VEC_angles, angles)
-		entity_set_vector(ent, EV_VEC_velocity, NULL_VECTOR)
-		new Float:current_law_loading_time=entity_get_float(ent,EV_FL_fuser1)
+		
+		
+		static Float:current_law_loading_time;
+		current_law_loading_time = entity_get_float(ent,EV_FL_fuser1)
+		
 		if(!entity_get_int(ent,EV_INT_iuser1)){
 		
 			if(current_law_loading_time>0.0){

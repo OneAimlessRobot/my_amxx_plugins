@@ -269,9 +269,49 @@ public ToggleNVG(id)
 	}
 
 	
-	Assign_BitVar(g_jetplane_user_controls_mask[id], jetplane_fov_viewer_on, !Get_BitVar(g_jetplane_user_controls_mask[id], jetplane_fov_viewer_on));
+	Assign_BitVar(g_jetplane_user_controls_mask[id], jetplane_stealth_camo_on, !Get_BitVar(g_jetplane_user_controls_mask[id], jetplane_stealth_camo_on));
+	if(!Get_BitVar(g_jetplane_user_controls_mask[id], jetplane_stealth_camo_on)){
+		set_pev(g_jetplane[id], pev_renderamt, 255.0)
+	}
 
 
+	return PLUGIN_HANDLED
+}
+//-----------------------------------------------------------------------------------------------
+public kickstand_trigger(id)
+{
+
+	if(!sh_get_id_bitmask_direct(SH_CONTROLLING_VEHICLE)){
+
+		return PLUGIN_HANDLED
+	}
+	
+	if(!has_map_ent_class(JETPLANE_FUSELAGE_CLASSNAME)){
+
+		return PLUGIN_HANDLED
+		
+	}
+
+	if(!Get_BitVar(g_jetplane_deployed_mask, id)){
+		return PLUGIN_HANDLED
+	}
+
+	if ( !sh_is_active() ||  !is_user_alive(id) ){
+	
+		return PLUGIN_HANDLED
+	
+	}
+
+	if(sh_get_stun(id)){
+		
+		return PLUGIN_HANDLED
+	
+	}
+
+	
+	teleport_entity_ahead(g_jetplane[id],
+									15.0,
+									Float:{0.0,0.0,1.0})
 
 	return PLUGIN_HANDLED
 }

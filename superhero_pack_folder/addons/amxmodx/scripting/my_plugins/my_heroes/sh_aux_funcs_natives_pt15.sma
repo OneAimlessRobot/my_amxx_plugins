@@ -56,8 +56,7 @@ public fm_UpdateClientDataPostProjectileWeapons(player, sendWeapons, cd)
 	if(!Get_BitVar(sh_player_hero_projectile_weapon_tracker[player], _:get_user_weapon(player))){
 		return FMRES_IGNORED
 	}
-	new pEntity = get_pdata_cbase(player, m_pActiveItem,XO_PLAYER)
-	if(pev_valid(pEntity)==PDATA_SAFE){
+	if(pev_valid(get_pdata_cbase(player, m_pActiveItem,XO_PLAYER))==PDATA_SAFE){
 		set_cd(cd, CD_flNextAttack, get_gametime()+1.0)
 		return FMRES_HANDLED
 	}
@@ -493,7 +492,7 @@ public _launch_projectile_native(iPlugins, iParams){
 		if(DEBUG){
 
 			server_print("Pre callback speed value of entity: %0.7f^nPre callback speed vector of entity:^n",
-							vector_length_var(modded_speed,3))
+							vector_length_3d(modded_speed))
 			print_vector(modded_speed)
 		}
 		
@@ -508,7 +507,7 @@ public _launch_projectile_native(iPlugins, iParams){
 			if(DEBUG){
 				server_print("The vector WAS modded by caller!^n")
 				server_print("Post callback speed value of entity: %0.7f^nPost callback speed vector of entity:^n",
-							vector_length_var(modded_speed,3))
+							vector_length_3d(modded_speed))
 				server_print("Post callback speed vector of entity:^n")
 				print_vector(modded_speed)
 			}
@@ -886,7 +885,6 @@ public _orient_entity_with_move_vector(iPlugins, iParams){
 	debug_value = get_param(4)
 	id = get_param(5)
 
-
 	orient_entity_with_move_vector_aux(ent, entity_field_for_storing_movedir_vector_on,
 				speed_threshold_for_storage,
 				debug_value,
@@ -930,8 +928,6 @@ orient_entity_with_move_vector_aux(ent, entity_field_for_storing_movedir_vector_
 	}
 	vector_to_angle(fl_Velocity, fl_NewAngle)
 	entity_set_vector(ent, EV_VEC_angles, fl_NewAngle)
-	fl_NewAngle[0] = -fl_NewAngle[0]
-	entity_set_vector(ent, EV_VEC_v_angle, fl_NewAngle)
 
 }
 public _teleport_entity_ahead(iPlugins, iParams){

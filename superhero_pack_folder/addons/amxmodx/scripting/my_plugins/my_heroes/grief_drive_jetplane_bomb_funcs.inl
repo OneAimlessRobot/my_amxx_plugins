@@ -100,7 +100,7 @@ static user_jet;
 user_jet = g_jetplane[id]
 pev(user_jet,pev_velocity,jet_velocity);
 static Float:jet_velocity_num;
-jet_velocity_num = vector_length_var(jet_velocity);
+jet_velocity_num = vector_length_3d(jet_velocity);
 
 static Float:fl_NewVelocity[3]
 my_velocity_by_aim( user_jet, jet_velocity_num, fl_NewVelocity)

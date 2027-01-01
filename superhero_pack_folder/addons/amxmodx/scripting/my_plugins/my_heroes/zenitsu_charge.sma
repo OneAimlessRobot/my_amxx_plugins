@@ -65,7 +65,9 @@ public plugin_init(){
 
 	register_plugin(PLUGIN, VERSION, AUTHOR);
 
-	register_forward(FM_PlayerPreThink, "Fwd_PlayerPreThink")
+	RegisterHam(Ham_Player_PreThink,"player","Ham_PlayerThink",_,true)
+	RegisterHam(Ham_Player_PostThink,"player","Ham_PlayerThink",_,true)
+
 	pcvar_zenitsu_min_battery = create_cvar("zenitsu_min_battery","1000.0")
 	pcvar_zenitsu_init_battery = create_cvar("zenitsu_init_battery","2000.0")
 	pcvar_zenitsu_max_battery = create_cvar("zenitsu_max_battery","5000.0")
@@ -79,6 +81,7 @@ public plugin_init(){
 	pcvar_battery_fill_mult = create_cvar("zenitsu_battery_fill_mult", "20.0")
 
 	register_forward(FM_CmdStart, "zenitsu_charge")
+
 
 	register_custom_touchable("player","zenitsu_ele_cuerte_de_la_spada",player_vector,1)
 
@@ -226,20 +229,35 @@ Float:get_zenitsu_electrostatic_damage_mult(id){
 
 
 }
-public Fwd_PlayerPreThink(id)
+//https://forums.alliedmods.net/showthread.php?t=258006
+public Ham_PlayerThink(id)
 {
+
+	if(!g_zenitsu_is_charging_mask){
+		
+		return HAM_IGNORED
+
+	}
+	if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+		 
+		return HAM_IGNORED
+
+	}
+	if(!sh_is_active()) return HAM_IGNORED
+
 	if(!is_user_alive(id)){
-		return FMRES_IGNORED
+		return HAM_IGNORED
 	}
 
 	if(!Get_BitVar(g_zenitsu_is_charging_mask, id)){
-		return FMRES_IGNORED
+		return HAM_IGNORED
 	}
+
 	entity_set_vector( id, EV_VEC_angles, g_zenitsu_curr_charge_look_direction[id] )
-	entity_set_vector( id, EV_VEC_v_angle, g_zenitsu_curr_charge_look_direction[id] )
 	entity_set_int( id, EV_INT_fixangle, 1 )
-	return FMRES_IGNORED
+	return HAM_IGNORED
 }
+
 public plugin_cfg(){
 
 	gHeroID = zenitsu_get_hero_id()

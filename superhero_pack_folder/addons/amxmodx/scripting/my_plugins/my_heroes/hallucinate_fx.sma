@@ -456,7 +456,7 @@ spawn_random_doll(sick_id){
 	static Float:view_angles_degrees[3],
 		Float:carthesian_vector_to_use[3]
 
-	pev(sick_id, pev_v_angle, view_angles_degrees)
+	entity_set_vector(sick_id, EV_VEC_v_angle, view_angles_degrees)
 
 	view_angles_degrees[0] += (float(generate_int(-80,80,50)))
 	view_angles_degrees[1] += (float(generate_int(-80,80,50)))

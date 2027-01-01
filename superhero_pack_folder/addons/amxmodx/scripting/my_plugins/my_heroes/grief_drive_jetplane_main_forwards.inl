@@ -42,9 +42,9 @@ public plugin_precache(){
 	engfunc(EngFunc_PrecacheModel,P_ROCKET_LAUNCHER_MODEL)
 
 	engfunc(EngFunc_PrecacheSound,"ambience/particle_suck2.wav")
+	engfunc(EngFunc_PrecacheSound, ENEMY_WAV);
+	engfunc(EngFunc_PrecacheSound, FRIEND_WAV)
 	engfunc(EngFunc_PrecacheSound,JETPLANE_FLY_SOUND );
-	engfunc(EngFunc_PrecacheSound,JETPLANE_BLOW_SOUND );
-	engfunc(EngFunc_PrecacheSound,JETPLANE_IDLE_SOUND );
 	engfunc(EngFunc_PrecacheSound, GENERIC_GRAVITY_BOMB_DROP_SOUND)
 	engfunc(EngFunc_PrecacheSound,BOMB_EXPLODE_SOUND)
 	engfunc(EngFunc_PrecacheSound, MACHINE_GUN_SOUND)

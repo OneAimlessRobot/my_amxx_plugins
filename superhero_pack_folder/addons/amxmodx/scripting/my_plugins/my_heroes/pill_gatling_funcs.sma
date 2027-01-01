@@ -739,7 +739,7 @@ public pill_think(ent)
 	entity_get_vector( ent, EV_VEC_velocity, velocityVec );
 
 	static Float:length_here;
-	length_here = vector_length_var(velocityVec)
+	length_here = vector_length_3d(velocityVec)
 
 	new Float:rnd_floatx=generate_float(-PILL_MASS,PILL_MASS)*float(generate_bool()?-1:1),
 		Float:rnd_floaty=generate_float(-PILL_MASS,PILL_MASS)*float(generate_bool()?-1:1)

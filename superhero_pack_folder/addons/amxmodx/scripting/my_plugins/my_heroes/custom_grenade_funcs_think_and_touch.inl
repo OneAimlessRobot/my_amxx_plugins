@@ -48,7 +48,7 @@ if(H_E_A_V_Y__DEBUG){
 
 	static Float:velocity[3]
 	entity_get_vector(id_grenade,EV_VEC_velocity, velocity)
-	server_print("This grenade currently travels at %0.2f speed!",vector_length_var(velocity,3))
+	server_print("This grenade currently travels at %0.2f speed!",vector_length_3d(velocity))
 
 }
 if(AIR_DRAG_FOR_NADES_ENABLED>0){
@@ -209,7 +209,7 @@ public sh_grenade_touch_things(pToucher, pTouched)
 	}
 	static Float:velocity[3]
 	pev(pToucher, pev_velocity ,velocity)
-	if(vector_length_var(velocity,3)> 50.0){
+	if(vector_length_3d(velocity)> 50.0){
 
 		if(!is_user_alive(pTouched)){
 			emit_sound(pToucher, CHAN_WEAPON, CUSTOM_GRENADE_BOUNCE_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)

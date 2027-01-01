@@ -81,11 +81,12 @@ public abe_kd(id)
 			set_user_origin(victimID, origin)
 
 			// Get aiming from victim
-			pev(victimID, pev_angles, anglesVictim)
+
+			entity_get_vector(victimID, EV_VEC_v_angle, anglesVictim)
 
 			// Set aiming of victim to Abe
-			set_pev(id, pev_angles, anglesVictim)
-			set_pev(id, pev_fixangle, 1)
+			entity_set_vector(id, EV_VEC_angles, anglesVictim)
+			entity_set_int(id, EV_INT_fixangle, 1)
 
 			// Light effects (credits to AssKicR and JTP10181)
 			message_begin(MSG_BROADCAST, SVC_TEMPENTITY)

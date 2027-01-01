@@ -1935,7 +1935,7 @@ stock color_saytext(message[], dest, id = 0, color_by_team = 0 )
 
 stock fm_velocity_by_aim(iIndex, Float:fDistance, Float:fVelocity[3], Float:fViewAngle[3])
 {
-	//new Float:fViewAngle[3]
+	
 	pev(iIndex, pev_v_angle, fViewAngle)
 	fVelocity[0] = floatcos(fViewAngle[1], degrees) * fDistance
 	fVelocity[1] = floatsin(fViewAngle[1], degrees) * fDistance

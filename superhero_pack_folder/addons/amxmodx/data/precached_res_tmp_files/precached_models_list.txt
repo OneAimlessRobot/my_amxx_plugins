@@ -204,7 +204,7 @@ models/shmod/grief_drive/jetplane/projectiles/rshell.mdl
 models/shmod/grief_drive/jetplane/gunz/mountgun/mountgun.mdl
 models/shmod/grief_drive/jetplane/fuselage/airattack_plane.mdl
 models/shmod/grief_drive/jetplane/projectiles/bomb.mdl
-models/shmod/grief_drive/jetplane/projectiles/GradRocket.mdl
+models/shmod/cod_models/cod_predator.mdl
 models/shmod/grief_drive/jetplane/gunz/law/w_law.mdl
 models/shmod/jaqueo/shield/shield.mdl
 models/shmod/heil_lancirano/v_lancirano.mdl
