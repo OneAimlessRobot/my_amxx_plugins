@@ -161,7 +161,7 @@ plant_mine(id){
 	entity_set_string(ent ,EV_SZ_classname, MINE_CLASSNAME);
 	entity_set_edict(ent ,EV_ENT_owner, id);
 	entity_set_int(ent, EV_INT_movetype, MOVETYPE_TOSS);
-	entity_set_origin(ent, origin);
+	entity_set_origin( ent, origin);
 	entity_set_int(ent, EV_INT_solid, SOLID_BBOX);
 	
 	engfunc(EngFunc_SetModel,ent, MINE_WORLD_MDL);

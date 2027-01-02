@@ -241,7 +241,7 @@ public make_beam(id)
 	entity_set_vector(NewEnt, EV_VEC_mins,fl_vecminsx)
 	entity_set_vector(NewEnt, EV_VEC_maxs,fl_vecmaxsx)
 
-	entity_set_origin(NewEnt, vOrigin)
+	entity_set_origin( NewEnt, vOrigin)
 	entity_set_vector(NewEnt, EV_VEC_angles, vAngles)	
 	entity_set_int(NewEnt, EV_INT_solid, 2)
 	//entity_set_int(NewEnt, EV_INT_effects, 64)

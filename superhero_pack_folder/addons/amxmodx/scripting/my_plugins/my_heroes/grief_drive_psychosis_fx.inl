@@ -1,18 +1,4 @@
-#define I_WANT_CONSTANTS
-#define I_WANT_MISC_FUNCS_2
-#define I_WANT_QUICK_CHECKS
-#define I_WANT_BASIC_MACROS
-#define I_WANT_MATH_FUNCS
-#define I_WANT_CUSTOM_COLORS
-#define I_WANT_PDATA_ALIASES
-#define I_WANT_PRECACHE_UTILITIES
-#include "../my_include/superheromod.inc"
-#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
-#include "sh_aux_stuff/sh_aux_inc.inc"
-#include "hallucinate_fx_inc/hallucinate_fx.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
-#include "jetplane_inc/sh_grief_drive_get_set.inc"
-#include "grief_drive_inc/sh_grief_drive_psychosis.inc"
+
 
 
 new num_psychosis_sounds = 0
@@ -38,10 +24,6 @@ stock Float:gPsychosisTime[SH_MAXSLOTS+1]
 stock curr_player_pain_sound[SH_MAXSLOTS+1]
 
 
-#define PLUGIN "Superhero psychosis fx"
-#define VERSION "1.0.0"
-#include "../my_include/my_author_header.inc"
-
 new pcvar_psychosis_cooldown
 new pcvar_psychosis_time
 new pcvar_psychosis_add_ap
@@ -49,11 +31,9 @@ new pcvar_psychosis_dmg_cushion
 
 new YANDERE_PSYCHOSIS_TASKID
 
-new const DEBUG = 0
-public plugin_init(){
-	
-	
-	register_plugin(PLUGIN, VERSION, AUTHOR);
+new const PSYCHOSIS_DEBUG = 0
+
+psychosis_init(){
 
 	pcvar_psychosis_time = create_cvar("grief_drive_psychosis_time", "5")
 	pcvar_psychosis_add_ap = create_cvar("grief_drive_psychosis_add_ap", "5")
@@ -71,41 +51,32 @@ public plugin_init(){
 	init_hud_syncs()
 	
 }
-public plugin_cfg(){
-
-	gHeroID = grief_drive_get_hero_id()
-
-}
-public plugin_precache(){
+psychosis_precache(){
 
 
 	num_psychosis_sounds = count_null_terminated_string_array(grief_drive_pain_sounds,
 															"grief_drive psychosis morph sounds",
 															"Sentence",
-															DEBUG)
+															PSYCHOSIS_DEBUG)
 
-	precache_null_terminated_resource_list(grief_drive_pain_sounds,PRECACHE_SOUNDS, DEBUG)
+	precache_null_terminated_resource_list(grief_drive_pain_sounds,PRECACHE_SOUNDS, PSYCHOSIS_DEBUG)
 
-}
-//----------------------------------------------------------------------------------------------
-public sh_client_spawn(id)
-{	
-	if(sh_is_active()&&is_user_alive(id)){
-		if(gPsychosisTime[id]>0.0){
-			psychosis_off(id)
-		}
-	}
-	
 }
 public psychosis_ham_damage(id, idinflictor, attacker, Float:damage, damagebits)
 {
+
+if(!sh_get_hero_ownership_bitmask_direct(gHeroID)){
+
+	return HAM_IGNORED
+
+}
 if(damage <= 0.0){
 
 	return HAM_IGNORED
 }
 if ( !sh_is_active() || !is_user_alive(id)||!is_user_alive(attacker) ||(id==attacker)) return HAM_IGNORED
-new bool:clients_here_are_same_team=sh_clients_are_same_team(id,attacker)
-if(sh_get_user_has_hero(id,gHeroID)&&!(clients_here_are_same_team)&&grief_drive_get_is_super(id)&&
+
+if(sh_get_user_has_hero(id,gHeroID)&&!(sh_clients_are_same_team(id,attacker))&&Get_BitVar(gSuperAngryMask,id)&&
 			gPsychosisTime[id]>0.0){
 	
 	damage=1.0+damage- (damage*
@@ -115,28 +86,7 @@ if(sh_get_user_has_hero(id,gHeroID)&&!(clients_here_are_same_team)&&grief_drive_
 return HAM_IGNORED
 	
 }
-public plugin_natives(){
 
-	register_native("grief_drive_psychosis_user","_grief_drive_psychosis_user");
-	register_native("grief_drive_unpsychosis_user","_grief_drive_unpsychosis_user");
-
-
-}
-public _grief_drive_psychosis_user(iPlugin,iParams){
-	new id= get_param(1)
-	
-	psychosis_on(id)
-
-
-}
-
-public _grief_drive_unpsychosis_user(iPlugin,iParams){
-	new id= get_param(1)
-	
-	psychosis_off(id)
-
-
-}
 
 public Ham_Think_Post(id) {
 
@@ -162,7 +112,7 @@ public Ham_Think_Post(id) {
 }
 public Player_TakeDamage(id)
 {
-	if ( !sh_is_active() || !grief_drive_get_is_super(id)||
+	if ( !sh_is_active() || !Get_BitVar(gSuperAngryMask,id)||
 				(gPsychosisTime[id]<=0.0)||
 				!is_user_alive(id)) return HAM_IGNORED
 	
@@ -278,7 +228,7 @@ public psychosis_loop(taskid){
 		if((gPsychosisTime[id]<=0.0)){
 			continue
 		}
-		if(!grief_drive_get_is_super(id)){
+		if(!Get_BitVar(gSuperAngryMask,id)){
 			continue
 		}
 		if(gPsychosisTime[id]<=0.0){
@@ -338,13 +288,4 @@ psychosis_on(id){
 	sh_hallucinate_user(id,id,gPsychosisTime[id],_,gHeroID)
 	sh_assign_id_bit(id,SH_IS_PSYCHOSIS,true)
 
-}
-
-
-public sh_client_death(id){
-	
-	if(is_user_connected(id)&&sh_is_active()){
-		psychosis_off(id)
-	}
-	
 }

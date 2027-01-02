@@ -34,87 +34,73 @@ public WeaponCMD(id, uc_handle)
 	}
 	if(sh_get_stun(id)) return FMRES_IGNORED
 
+	static bool:fire_laws_here,
+			bool:fire_mgs_here,
+			bool:fire_scanner_here,
+			bool:drop_the_bombshell_here
+
+	fire_laws_here = false
+	fire_mgs_here = false
+	fire_scanner_here = false
+	drop_the_bombshell_here = false
+
 	static button,
 			weapon
 
 	button = get_uc(uc_handle, UC_Buttons);
+
+	if(button & IN_ALT1)
+	{
+		button &= ~IN_ALT1;
+		set_uc(uc_handle, UC_Buttons, button);
+		fire_laws_here = true
+
+	}
+
+	if(button & IN_ATTACK)
+	{
+		button &= ~IN_ATTACK;
+		set_uc(uc_handle, UC_Buttons, button);
+		fire_mgs_here = true
+
+	}
+
+	if(button & IN_USE)
+	{
+		button &= ~IN_USE;
+		set_uc(uc_handle, UC_Buttons, button);
+		fire_scanner_here = true
+	
+	}
+	if(button & IN_ATTACK2)
+	{
+		button &= ~IN_ATTACK2;
+		set_uc(uc_handle, UC_Buttons, button);
+		drop_the_bombshell_here = true
+	
+	}
+
 	weapon = get_user_weapon(id);
 	
 	if((weapon==CSW_KNIFE)){
-		if(button & IN_ATTACK2)
+
+		if(drop_the_bombshell_here)
 		{
-			button &= ~IN_ATTACK2;
-			set_uc(uc_handle, UC_Buttons, button);
-			if( !(is_user_alive(id))||!has_bomb[id]) return FMRES_IGNORED
-			if(!get_user_jet_bombs(id))
-			{
-				client_print(id, print_center, "You are out of bombs!")
-				return FMRES_IGNORED
-			}
-			make_bomb(id)
-			
+			drop_bomb(id)
 		}
-		if(law[id]>0){
-			if(button & IN_ALT1)
-			{
-				button &= ~IN_ALT1;
-				set_uc(uc_handle, UC_Buttons, button);
-				//retrieve law loaded
-				if(!entity_get_int(law[id],EV_INT_iuser1)) return FMRES_IGNORED
-				if(!get_user_jet_rockets(id))
-				{
-					client_print(id, print_center, "You are out of rockets!")
-					return FMRES_IGNORED
-				}
-				make_rocket(id)
-				
-			}
-		}
-		else{
-			
-			client_print(id, print_center, "LAW is unnavailable. Please try again later.")
-			
-		}
-		
-		if(user_mg[id]>0){
-			if(button & IN_ATTACK)
-			{
-				button &= ~IN_ATTACK;
-				set_uc(uc_handle, UC_Buttons, button);
-				//retrieve gatling loaded
-				if(!entity_get_int(user_mg[id],EV_INT_iuser1)) return FMRES_IGNORED
-				if(!get_user_jet_shells(id))
-				{
-					client_print(id, print_center, "You are out of shells")
-					return FMRES_IGNORED
-				}
-				launch_shell(id)
-				
-			}
-		}
-		else{
-			
-			client_print(id, print_center, "MG is unnavailable. Please try again later.")
-			
-		}
-		if(button & IN_USE)
+		if(fire_laws_here)
 		{
-			button &= ~IN_USE;
-			set_uc(uc_handle, UC_Buttons, button);
-			if(!scan_loaded[id]) return FMRES_IGNORED
-			if(!get_user_jet_scans(id))
-			{
-				client_print(id, print_center, "You are out of scans!")
-				return FMRES_IGNORED
-			}
-			scan_loaded[id]=false
-			launch_scan(id)
-			set_user_jet_scans(id,get_user_jet_scans(id)-1)
-			set_task(RADIO_SCAN_PERIOD,"scan_reload",id+RADIO_RELOAD_TASKID)
-			
+			fire_laws(id)
+		}
+		if(fire_mgs_here)
+		{
+			fire_mgs(id)
+		}
+		if(fire_scanner_here)
+		{
+			fire_scanner(id)
 		}
 	}
-	
 	return FMRES_IGNORED;
 }
 
@@ -269,6 +255,43 @@ public ToggleNVG(id)
 	}
 
 	
+	Assign_BitVar(g_jetplane_user_controls_mask[id], jetplane_fov_viewer_on, !Get_BitVar(g_jetplane_user_controls_mask[id], jetplane_fov_viewer_on));
+
+
+	return PLUGIN_HANDLED
+}
+//-----------------------------------------------------------------------------------------------
+public stealth_trigger(id)
+{
+
+	if(!sh_get_id_bitmask_direct(SH_CONTROLLING_VEHICLE)){
+
+		return PLUGIN_HANDLED
+	}
+	
+	if(!has_map_ent_class(JETPLANE_FUSELAGE_CLASSNAME)){
+
+		return PLUGIN_HANDLED
+		
+	}
+
+	if(!Get_BitVar(g_jetplane_deployed_mask, id)){
+		return PLUGIN_HANDLED
+	}
+
+	if ( !sh_is_active() ||  !is_user_alive(id) ){
+	
+		return PLUGIN_HANDLED
+	
+	}
+
+	if(sh_get_stun(id)){
+		
+		return PLUGIN_HANDLED
+	
+	}
+
+	
 	Assign_BitVar(g_jetplane_user_controls_mask[id], jetplane_stealth_camo_on, !Get_BitVar(g_jetplane_user_controls_mask[id], jetplane_stealth_camo_on));
 	if(!Get_BitVar(g_jetplane_user_controls_mask[id], jetplane_stealth_camo_on)){
 		set_pev(g_jetplane[id], pev_renderamt, 255.0)
@@ -309,9 +332,10 @@ public kickstand_trigger(id)
 	}
 
 	
-	teleport_entity_ahead(g_jetplane[id],
-									15.0,
-									Float:{0.0,0.0,1.0})
-
+	if((entity_get_int(g_jetplane[id],EV_INT_flags)&FL_ONGROUND)&&!Get_BitVar(g_jetplane_user_controls_mask[id],jetplane_is_flying)){
+		teleport_entity_ahead(g_jetplane[id],
+										15.0,
+										Float:{0.0,0.0,1.0})
+	}
 	return PLUGIN_HANDLED
 }

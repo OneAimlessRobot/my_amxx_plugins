@@ -222,7 +222,7 @@ public fire_disk(id)
     engfunc(EngFunc_SetModel,NewEnt, "models/shmod/frieza_friezadisc.mdl") 
 
     //This will set the origin of the entity 
-    entity_set_origin(NewEnt, fOrigin) 
+    entity_set_origin( NewEnt, fOrigin) 
 
     //This will set the movetype of the entity 
     entity_set_int(NewEnt,EV_INT_movetype, MOVETYPE_NOCLIP) 

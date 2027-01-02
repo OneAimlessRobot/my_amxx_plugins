@@ -81,7 +81,7 @@ form_field(id)
 	
 	entity_set_edict(Ent, EV_ENT_owner, id)
 	entity_set_float(Ent,EV_FL_fuser1,0.0)
-	entity_set_origin(Ent,Origin);
+	entity_set_origin( Ent,Origin);
 	g_flora_curr_charging[id]=Ent;
 	
 	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
@@ -151,7 +151,7 @@ public field_deploy_task(id,field_id){
 
 	entity_get_vector(field_id,EV_VEC_origin,origin)
 	origin[2]+=10.0
-	entity_set_origin(field_id, origin)
+	entity_set_origin( field_id, origin)
 	
 
 
@@ -502,7 +502,7 @@ form_merged_fields(id, field_one, field_two){
 	framerate = max_macro(MIN_FRAMERATE,BASE_FRAMERATE/(float(final_size)))
 
 	entity_set_float(field_two, EV_FL_framerate, framerate)
-	entity_set_origin(field_two, ground_midpoint)
+	entity_set_origin( field_two, ground_midpoint)
 	engfunc(EngFunc_DropToFloor,field_two)
 
 	sh_chat_message(id,gHeroID,"This spore is close to another one of yours! A bigger one will be formed between them.")

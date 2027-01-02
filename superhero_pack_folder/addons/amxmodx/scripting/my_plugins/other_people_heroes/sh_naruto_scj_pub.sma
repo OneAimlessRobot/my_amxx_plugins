@@ -547,7 +547,8 @@ public shadowclone(id)
 	give_weapon(botEnt[id],id)
 	if(is_user_crouching(id)) spawnorigin[2] += 2.0
 	else spawnorigin[2] += 2.0
-	set_pev(botEnt[id],pev_origin,fl_Origin)
+	
+	entity_set_origin( botEnt[id],spawnorigin)
 	set_pev(botEnt[id],pev_solid, SOLID_BBOX)
 	set_pev(botEnt[id],pev_movetype,MOVETYPE_NOCLIP)
 	set_pev(botEnt[id],pev_owner,33)
@@ -672,7 +673,7 @@ public FM_Think_hook(ent)
 							{
 								if (DoOnce[i]) {
 									origin2[2] -= 20
-									set_pev(ent,pev_origin,origin2)
+									entity_set_origin(ent,origin2)
 									DoOnce[i] = false
 								}
 								set_pev(ent,pev_sequence,5)
@@ -683,7 +684,7 @@ public FM_Think_hook(ent)
 							{
 								if (DoOnce[i]) {
 									origin2[2] -= 20
-									set_pev(ent,pev_origin,origin2)
+									entity_set_origin(ent,origin2)
 									DoOnce[i]=false
 								}
 								set_pev(ent,pev_sequence,2)
@@ -692,7 +693,7 @@ public FM_Think_hook(ent)
 							} else if (!DoOnce[i] && !is_user_crouching(i))
 							{	
 								origin2[2] += 20
-								set_pev(ent,pev_origin,origin2)
+								entity_set_origin(ent,origin2)
 								DoOnce[i] = true
 				
 							} else if(get_user_button(i)&IN_JUMP)
@@ -748,7 +749,7 @@ public FM_Think_hook(ent)
 							
 							if(Naruto_Distance>450.0)
 							{
-								set_pev(ent,pev_origin,origin)
+								entity_set_origin(ent,origin)
 							}
 							else if(Naruto_Distance>375.0)
 							{ 

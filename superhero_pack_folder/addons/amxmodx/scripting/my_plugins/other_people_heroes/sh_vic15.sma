@@ -144,7 +144,7 @@ public positionChangeTimer(id)
 	ExecuteHamB(Ham_CS_RoundRespawn, id) 
 	setScreenFlash(id, 0, 0, 0, 10, 255 )
 	// Teleport the player
-	set_pev(id, pev_origin, g_savedOrigin[id])
+	entity_set_origin(id, g_savedOrigin[id])
 	
 	emit_sound(id, CHAN_STATIC, "misc/victim15_revive.wav", 0.8, ATTN_NORM, 0, PITCH_NORM)
 

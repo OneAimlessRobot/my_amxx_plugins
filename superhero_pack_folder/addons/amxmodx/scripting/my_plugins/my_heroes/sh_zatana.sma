@@ -264,7 +264,7 @@ public zatana_camera_think(camera_ent_id){
     multiply_3d_vector_by_scalar(tg_velocity,-1.0,tg_velocity2)
     vector_to_angle(tg_velocity2,tg_velocity2)
     entity_set_vector(camera[owner], EV_VEC_angles, tg_velocity2)
-    entity_set_origin(camera[owner],  tg_origin)
+    entity_set_origin( camera[owner],  tg_origin)
 
     entity_set_float(camera[owner], EV_FL_fuser1, online_time_left - ZATANA_CAMERA_THINK_PERIOD)
     entity_set_float(camera[owner], EV_FL_nextthink, get_gametime()+ ZATANA_CAMERA_THINK_PERIOD)
@@ -332,7 +332,7 @@ zatana_spawn_enemy_camera(owner){
         multiply_3d_vector_by_scalar(tg_velocity,-1.0,tg_velocity2)
         vector_to_angle(tg_velocity2,tg_velocity2)
         entity_set_vector(camera[owner], EV_VEC_angles, tg_velocity2)
-        entity_set_origin(camera[owner],  tg_origin)
+        entity_set_origin( camera[owner],  tg_origin)
         
         
         attach_view(owner, camera[owner])
@@ -366,7 +366,7 @@ regulate_user_float(id){
 
         entity_set_vector( id, EV_VEC_velocity, NULL_VECTOR )
 
-        entity_set_origin(id,g_zatana_charging_origin[id])
+        entity_set_origin( id,g_zatana_charging_origin[id])
 
         set_user_gravity(id,0.01)
 

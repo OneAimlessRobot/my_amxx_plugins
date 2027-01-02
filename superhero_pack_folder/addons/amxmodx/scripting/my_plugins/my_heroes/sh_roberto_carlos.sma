@@ -24,14 +24,11 @@
 #define round_win  "shmod/roberto_carlos/cheers/round_win.wav"
 #define round_lose  "shmod/roberto_carlos/cheers/round_lose.wav"
 
-stock const BALL_BOUNCE_GROUND[ ] = "shmod/roberto_carlos/kickball/bounce.wav";
-stock const g_szBallModel[ ]     = "models/shmod/roberto_carlos/kickball/ball.mdl";
+#define BALL_BOUNCE_GROUND "shmod/roberto_carlos/kickball/bounce.wav"
+
+#define g_szBallModel "models/shmod/roberto_carlos/kickball/ball.mdl"
 
 #define kicked  "shmod/roberto_carlos/kickball/superkick.wav"
-#define gotball  "shmod/roberto_carlos/kickball/gotball.wav"
-
-stock beamspr
-stock ballbeam[3] = { 20,50,255 }
 
 
 #define BALL_RETRIEVE true
@@ -44,7 +41,6 @@ stock ballbeam[3] = { 20,50,255 }
 
 #define BALL_KNOCKBACK 600.0
 
-#define AVG_FACTOR 3
 
 #define BALL_REM_TIME 20.0
 #define BALL_THINK_TIME 0.05
@@ -78,11 +74,13 @@ new pcvar_num_balls
 new pcvar_ball_cooldown
 
 
-//----------------------------------------------------------------------------------------------
-public plugin_init()
-{
-	// Plugin Info
-	register_plugin("SUPERHERO Roberto", "1.0", AUTHOR)
+
+new PLUGIN_ID_HERE
+
+public plugin_init(){
+	
+	
+	PLUGIN_ID_HERE = register_plugin("SUPERHERO Roberto", "1.0", AUTHOR)
 	
 	
 	create_cvar("roberto_level", "8")
@@ -242,81 +240,104 @@ public ball_touch_player(Ball, Player ) {
 
 }
 
-kick_the_ball(id)
+public ball_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_speed_flag){
+
+
+if(!is_valid_ent(Ent)){
+
+	return
+}
+
+
+static Float:Origin[3]
+
+entity_get_vector(Ent,EV_VEC_origin, Origin)
+
+
+entity_set_float(  Ent, EV_FL_framerate, 1.0 );
+
+entity_set_int(  Ent , EV_INT_sequence, 0 );
+
+
+entity_set_edict(Ent, EV_ENT_euser1, id)
+
+engfunc(EngFunc_DropToFloor,Ent)
+
+
+set_pev(Ent, pev_vuser1, Velocity)
+
+static balls_left;
+balls_left = sh_dec_id_custom_weapon_ammo_ammount(id, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)
+
+if(!is_user_bot(id)){
+	client_print(id,print_center,"You have %d balls left!",balls_left)
+}
+
+entity_set_vector(Ent, EV_VEC_vuser2, Velocity)
+
+
+//set removal timer
+entity_set_float( Ent, EV_FL_fuser1, BALL_REM_TIME);
+//set pickability status
+entity_set_int( Ent, EV_INT_iuser2, false);
+//set the enemy hit bitmask to zero
+entity_set_int( Ent, EV_INT_iuser3, 0);
+
+					
+glow(Ent,LineColors[GREEN][0],LineColors[GREEN][1],LineColors[GREEN][2],255,10)
+create_fired_shot_disk(Origin,id,false)
+
+trail(Ent,GREEN,10,5)
+
+modified_speed_flag = true
+
+}
+bool:kick_the_ball(id)
 {
 
-	if(!sh_get_user_has_hero(id,gHeroID)||!is_user_alive(id)||!is_user_connected(id)) return false
-	
-	if(sh_get_id_custom_weapon_ammo_ammount(id, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)<=0){
-		
-		client_print(id,print_center,"You ran out of balls")
-		return false
-		
-	}
-	static Float:Origin[3], Float:Velocity[3], Float:vAngle[3], Ent
-	
-	entity_get_vector(id, EV_VEC_origin , Origin)
-	entity_get_vector(id, EV_VEC_v_angle, vAngle)
-	
 
-	Ent = create_entity("info_target")
-	
-	if (!Ent){
-		sh_chat_message(id,gHeroID,"Ball failure!");
-		return false
-	}
-	
-	entity_set_string(  Ent, EV_SZ_classname, BALL_CLASSNAME );
-	entity_set_int(  Ent , EV_INT_solid, SOLID_BBOX);
-	entity_set_int( Ent, EV_INT_movetype, MOVETYPE_BOUNCE );
-	engfunc(EngFunc_SetModel,  Ent , g_szBallModel );
-	engfunc(EngFunc_SetSize,  Ent, Float:{ -15.0, -15.0, 0.0 }, Float:{ 15.0, 15.0, 12.0 } );
-	
-	entity_set_float(  Ent, EV_FL_framerate, 1.0 );
-	entity_set_int(  Ent , EV_INT_sequence, 0 );
-	
-	
-	entity_set_vector(Ent, EV_VEC_angles, vAngle)
-	
-	entity_set_edict(Ent, EV_ENT_euser1, id)
-	engfunc(EngFunc_DropToFloor,Ent)
-	my_velocity_by_aim(id, BALL_SPEED , Velocity)
+if(!sh_get_user_has_hero(id,gHeroID)||!is_user_alive(id)||!is_user_connected(id)) return false
 
-	static Float:mini_Velocity[3];
-	multiply_3d_vector_by_scalar(Velocity,1.0/BALL_SPEED,mini_Velocity);
-	multiply_3d_vector_by_scalar(mini_Velocity,50.0,mini_Velocity);
-	Origin[2]+=10.0
-	add_3d_vectors(Origin,mini_Velocity,Origin);
-	entity_set_origin(Ent, Origin)
-	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
+if(sh_get_id_custom_weapon_ammo_ammount(id, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)<=0){
 	
-	set_pev(Ent, pev_vuser1, Velocity)
+	client_print(id,print_center,"You ran out of balls")
+	return false
 	
-	static balls_left;
-	balls_left = sh_dec_id_custom_weapon_ammo_ammount(id, SH_ROBERTO_CARLOS_SOCCER_BALL_KICK)
+}
 
-	if(!is_user_bot(id)){
-		client_print(id,print_center,"You have %d balls left!",balls_left)
-	}
-	
-	orient_entity_with_move_vector(Ent, EV_VEC_vuser2)
-	
-	//set removal timer
-	entity_set_float( Ent, EV_FL_fuser1, BALL_REM_TIME);
-	//set pickability status
-	entity_set_int( Ent, EV_INT_iuser2, false);
-	//set the enemy hit bitmask to zero
-	entity_set_int( Ent, EV_INT_iuser3, 0);
+static func_id = -1;
 
-						
-	emit_sound(id, CHAN_WEAPON, kicked, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-	glow(Ent,LineColors[GREEN][0],LineColors[GREEN][1],LineColors[GREEN][2],255,10)
-	create_fired_shot_disk(Origin,id,false)
-	entity_set_float( Ent, EV_FL_nextthink, get_gametime( ) + BALL_THINK_TIME );
-	trail(Ent,GREEN,10,5)
+if(func_id<0){
+
+	func_id = get_func_id("ball_post_launch_callback",PLUGIN_ID_HERE)
+}
+
+
+emit_sound(id, CHAN_WEAPON, kicked, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+
+launch_projectile_native(id,id,id,
+							BALL_SPEED,
+							BALL_THINK_TIME,
+							BALL_CLASSNAME,
+							g_szBallModel,
+							"info_target",
+							Float:{ -15.0, -15.0, 0.0 },
+							Float:{ 15.0, 15.0, 12.0 },
+							10.0,
+							50.0,
+							true,
+							SOLID_BBOX,
+							MOVETYPE_BOUNCE,
+							EF_MUZZLEFLASH,
+							1.0*BALL_GRAVITY_MULT,
+							PLUGIN_ID_HERE,
+							func_id)
+
 	
 	
-	return true
+return true
+
+
 }
 
 
@@ -545,7 +566,6 @@ public plugin_precache()
 	engfunc(EngFunc_PrecacheSound, BALL_BOUNCE_GROUND );
 	
 	engfunc(EngFunc_PrecacheSound,kicked)
-	engfunc(EngFunc_PrecacheSound, gotball)
 	engfunc(EngFunc_PrecacheSound, cheers)
 	engfunc(EngFunc_PrecacheSound, GENERIC_PICKUP_AMMO_SOUND)
 	

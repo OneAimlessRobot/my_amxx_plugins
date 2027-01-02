@@ -290,7 +290,7 @@ public user_fly(parm[])
 		xAngles[0] = -45.0 
 		xAngles[1] -= 45 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -310,7 +310,7 @@ public user_fly(parm[])
 		xAngles[0] = 45.0 
 		xAngles[1] -= 45 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -330,7 +330,7 @@ public user_fly(parm[])
 		xAngles[0] = -45.0 
 		xAngles[1] += 45 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -350,7 +350,7 @@ public user_fly(parm[])
 		xAngles[0] = 45.0 
 		xAngles[1] += 45 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -370,7 +370,7 @@ public user_fly(parm[])
 		xAngles[0] = -45.0 
 		xAngles[1] -= 135 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -390,7 +390,7 @@ public user_fly(parm[])
 		xAngles[0] = 45.0 
 		xAngles[1] -= 135 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -410,7 +410,7 @@ public user_fly(parm[])
 		xAngles[0] = -45.0 
 		xAngles[1] += 135 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -430,7 +430,7 @@ public user_fly(parm[])
 		xAngles[0] = 45.0 
 		xAngles[1] += 135 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -450,7 +450,7 @@ public user_fly(parm[])
 		xAngles[0] = 0.0 
 		xAngles[1] -= 45 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -470,7 +470,7 @@ public user_fly(parm[])
 		xAngles[0] = 0.0 
 		xAngles[1] -= 135 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -490,7 +490,7 @@ public user_fly(parm[])
 		xAngles[0] = 0.0 
 		xAngles[1] += 45 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -510,7 +510,7 @@ public user_fly(parm[])
 		xAngles[0] = 0.0 
 		xAngles[1] += 135 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -529,7 +529,7 @@ public user_fly(parm[])
 		
 		xAngles[0] = -45.0 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -548,7 +548,7 @@ public user_fly(parm[])
 		
 		xAngles[0] = 45.0 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -568,7 +568,7 @@ public user_fly(parm[])
 		xAngles[0] = -45.0 
 		xAngles[1] += 180 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -588,7 +588,7 @@ public user_fly(parm[])
 		xAngles[0] = 45.0 
 		xAngles[1] += 180 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -608,7 +608,7 @@ public user_fly(parm[])
 		xAngles[0] = -45.0 
 		xAngles[1] -= 90 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -628,7 +628,7 @@ public user_fly(parm[])
 		xAngles[0] = 45.0 
 		xAngles[1] -= 90 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -648,7 +648,7 @@ public user_fly(parm[])
 		xAngles[0] = -45.0 
 		xAngles[1] += 90 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -668,7 +668,7 @@ public user_fly(parm[])
 		xAngles[0] = 45.0 
 		xAngles[1] += 90 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -704,7 +704,7 @@ public user_fly(parm[])
 		xAngles[0] = 0.0 
 		xAngles[1] -= 90 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 
@@ -724,7 +724,7 @@ public user_fly(parm[])
 		xAngles[0] = 0.0 
 		xAngles[1] += 90 
 		
-		entity_set_origin(xEnt, xOrigin) 
+		entity_set_origin( xEnt, xOrigin) 
 		entity_set_vector(xEnt, EV_VEC_v_angle, xAngles) 
 		
 		velocity_by_aim(xEnt, get_cvar_num("neo_flyspeed"), Velocity[id]) 

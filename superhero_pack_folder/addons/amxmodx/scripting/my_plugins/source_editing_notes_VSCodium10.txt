@@ -277,13 +277,6 @@ public _jet_loaded(iPlugin,iParams){
 	
 	
 }
-public _jet_deployed(iPlugin,iParams){
-	new id=get_param(1)
-	
-	return Get_BitVar(g_jetplane_deployed_mask, id)
-	
-	
-}
 public _grief_drive_jet_charge_user(iPlugin, iParams){
 	
 	new id= get_param(1)
@@ -411,13 +404,6 @@ public jet_itself_Damage(this, idinflictor, idattacker, Float:damage, damagebits
 	return HAM_IGNORED;
 }
 
-public _grief_drive_jet_uncharge_user(iPlugin,iParams){
-	new id=get_param(1)
-	
-	uncharge_user(id)
-	
-	
-}
 uncharge_user(id){
 	
 	if(!Get_BitVar(g_jetplane_armed_mask, id)){
@@ -1294,7 +1280,7 @@ disengage_user_jet_throttle(owner){
 		kill_all_entity_beams(g_jetplane[owner])
 	}
 }
-public _jet_destroy(iPlugin,iParams){
+jet_destroy(iPlugin,iParams){
 	
 	new id= get_param(1),
 		bool:kill_user= bool:get_param(2),

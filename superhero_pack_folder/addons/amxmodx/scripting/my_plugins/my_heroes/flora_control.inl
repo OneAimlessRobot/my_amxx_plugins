@@ -76,7 +76,7 @@ public apply_teleport(id,field_inside) {
 				sh_chat_message(id, gHeroID, "You will get stuck. Dont do it")
 				return
 			}
-			entity_set_origin( id,  other_field_origin );
+			entity_set_origin(  id,  other_field_origin );
 			emit_sound(id, CHAN_AUTO, FIELD_TELEPORT, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 			static entlist[33];
 			

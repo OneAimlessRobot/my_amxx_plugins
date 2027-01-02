@@ -236,7 +236,7 @@ set_pev(launcher, pev_health, LAUNCHER_DEAD_HP + cvar_val(float, pcvar_ksun_laun
 engfunc(EngFunc_SetSize, launcher, Float:{-LAUNCHER_SIZE, -LAUNCHER_SIZE,-LAUNCHER_SIZE}, Float:{LAUNCHER_SIZE, LAUNCHER_SIZE, LAUNCHER_SIZE})
 b_orig[2]+=UNITS_ABOVE
 
-entity_set_origin(launcher, b_orig)
+entity_set_origin( launcher, b_orig)
 
 //Sets who the owner of the entity is
 entity_set_edict(launcher, EV_ENT_euser1,id)

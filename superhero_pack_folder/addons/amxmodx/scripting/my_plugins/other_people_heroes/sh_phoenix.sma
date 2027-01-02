@@ -156,7 +156,7 @@ public positionChangeTimer(id)
 	ExecuteHamB(Ham_CS_RoundRespawn, id)
 
 	// Teleport the player
-	set_pev(id, pev_origin, g_savedOrigin[id])
+	entity_set_origin(id, g_savedOrigin[id])
 
 	emit_sound(id, CHAN_STATIC, "ambience/port_suckin1.wav", 1.0, ATTN_NORM, 0, PITCH_NORM)
 

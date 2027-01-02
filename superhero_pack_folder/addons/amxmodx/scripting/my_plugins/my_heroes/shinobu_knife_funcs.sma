@@ -163,14 +163,14 @@ bool:shinobu_teleport(id,attacker)
 
 	if(!sh_hull_vacant(attacker, g_shinobu_dst_positions[attacker],HULL_HUMAN)){
 
-		entity_set_origin(attacker,g_shinobu_positions[attacker])
+		entity_set_origin( attacker,g_shinobu_positions[attacker])
 		orient_user(attacker,g_shinobu_v_angles[attacker])
 		sh_chat_message(attacker,gHeroID,"Finalizing teleport would have gotten you stuck! Aborting...")
 		return false
 	}
 
 	orient_user(attacker,g_shinobu_dst_v_angles[attacker])
-	entity_set_origin(attacker,g_shinobu_dst_positions[attacker])
+	entity_set_origin( attacker,g_shinobu_dst_positions[attacker])
 	
 
 	return finalize_teleport(id, attacker)

@@ -166,7 +166,7 @@ stock my_set_user_origin(index, const Float:origin[3]){
 	pev(index, pev_maxs, maxs);
 	engfunc(EngFunc_SetSize, index, mins, maxs)
 
-	return engfunc(EngFunc_SetOrigin, index, origin)
+	return entity_set_origin( index, origin)
 }
 
 stock my_cs_user_spawn(index) {
@@ -666,7 +666,7 @@ stock Float:get_entity_velocity(ent, Float:in_out_vec[3] = {0.0,0.0,0.0}){
 		return -1.0
 	}
 
-	pev(ent,pev_velocity,in_out_vec)
+	entity_get_vector(ent,EV_VEC_velocity,in_out_vec)
 	return vector_length_3d(in_out_vec)
 
 

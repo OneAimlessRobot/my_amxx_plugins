@@ -71,7 +71,7 @@ spawn_scanner(id){
 	entity_set_float(scanner, EV_FL_fuser2, cvar_val(float, pcvar_ksun_track_min_radius));
 	entity_set_edict(scanner, EV_ENT_owner, id)
 	b_orig[2]+=UNITS_ABOVE
-	entity_set_origin(scanner, b_orig)
+	entity_set_origin( scanner, b_orig)
 	g_player_scanner[id]=scanner
 	entity_set_float(scanner, EV_FL_nextthink, get_gametime()+SCAN_LOOP_PERIOD);
 	emit_sound(id, CHAN_STATIC, LAUNCHER_SCAN_SFX, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)	

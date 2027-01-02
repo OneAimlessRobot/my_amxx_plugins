@@ -574,7 +574,7 @@ if(func_id<0){
 
 emit_sound(id, CHAN_WEAPON, SALOME_L96_SHOTSOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
-launch_projectile_native(id,
+launch_projectile_native(id,id,id,
 	SALOME_PROJECTILE_SPEED,
 	SALOME_PROJECTILE_PHYS_UPDATE_TIME,
 	SALOME_PROJECTILE_CLASSNAME,

@@ -95,7 +95,7 @@ stock put_object_on_wall_from_aimer(aimer_id,ent_id, const Float:imput_mins[3], 
 		}
 	}
 
-	engfunc(EngFunc_SetOrigin, ent_id, in_and_out_vec)
+	entity_set_origin( ent_id, in_and_out_vec)
 	entity_set_vector(ent_id,EV_VEC_vuser2,in_and_out_vec)
 }
 stock multiply_3d_vector_by_scalar(Float:in_vec[],Float:scalar,Float:out_vec[],vec_size=3){

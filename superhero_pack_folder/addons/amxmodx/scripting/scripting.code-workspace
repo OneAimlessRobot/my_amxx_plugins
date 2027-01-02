@@ -11,6 +11,9 @@
 		},
 		{
 			"path": "../data"
+		},
+		{
+			"path": "../plugins"
 		}
 	],
 	"settings": {}

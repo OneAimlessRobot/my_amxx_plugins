@@ -347,7 +347,7 @@ regulate_user_float(id){
 
         entity_set_vector( id, EV_VEC_velocity, NULL_VECTOR )
 
-        entity_set_origin(id,g_sequoia_charging_origin[id])
+        entity_set_origin( id,g_sequoia_charging_origin[id])
 
         set_user_gravity(id,0.01)
 
@@ -939,7 +939,7 @@ sequoia_summon_beam(id){
     add_3d_vectors(owner_origin,terminal_advance,owner_origin)
 
 
-    entity_set_origin(ent_id, owner_origin)
+    entity_set_origin( ent_id, owner_origin)
 
     //make "touched player bitmask" be exhausted at the start!
     entity_set_int(ent_id,EV_INT_iuser1,exhausted_bitsum)
@@ -1056,7 +1056,7 @@ public sequoia_beam_terminal_think(ent_id){
 
     my_get_aim_origin(owner,aim_dest_coords)
 
-    entity_set_origin(ent_id,aim_dest_coords)
+    entity_set_origin( ent_id,aim_dest_coords)
     static bool:is_held; is_held= bool:((Get_BitVar(user_is_keydown_mask,owner))&&(g_sequoia_look_direction[owner][0]>=0.0)&&(floatround(g_sequoia_damage_battery[owner])>0))&&sh_is_inround();
     
 

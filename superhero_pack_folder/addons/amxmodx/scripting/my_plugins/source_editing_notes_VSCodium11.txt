@@ -1,0 +1,94 @@
+
+
+launch_shell(id,which_mg=0)
+{
+
+if(!is_valid_ent(user_mg[id][which_mg])) return
+
+
+emit_sound(user_mg[id][which_mg], CHAN_WEAPON, MACHINE_GUN_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
+
+
+static Ent;
+Ent = launch_projectile_native(id,g_jetplane[id],user_mg[id][which_mg],
+							cvar_val(float, pcvar_jetplane_mg_bulletspeed),
+							MG_SHELL_THINK_PERIOD,
+							JETPLANE_SHELL_CLASSNAME,
+							GUN_SHELL,
+							"info_target",
+							Float:{-1.0, -1.0, -1.0},
+							Float:{1.0, 1.0, 1.0},
+							0.0,
+							LAUNCH_SAFETY_DIST,
+							true,
+							SOLID_BBOX,
+							MOVETYPE_TOSS,
+							0,
+							1.0)
+							
+
+if(!is_valid_ent(Ent)){
+
+	return
+}
+set_user_jet_shells(id,get_user_jet_shells(id)-1)
+
+//set gatling loaded
+entity_set_int(user_mg[id][which_mg],EV_INT_iuser1,0)
+//set gatling loading timeout
+entity_set_float(user_mg[id][which_mg],EV_FL_fuser1,MG_SHELL_PERIOD)
+
+//the life
+entity_set_float(Ent,EV_FL_fuser2, MG_SHELL_LIFE)
+
+
+
+trail(Ent,PINK,10,2)
+
+entity_set_vector(Ent, EV_VEC_vuser2, Velocity)
+
+}
+
+public jetrocket_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_speed_flag){
+
+
+
+	
+	entity_set_float(Ent, EV_FL_framerate, 1.0)
+	set_user_jet_rockets(id,get_user_jet_rockets(id)-1)
+
+	//set law loaded
+	entity_set_int(law[id],EV_INT_iuser1,0)
+	//set law loading timeout
+	entity_set_float(law[id],EV_FL_fuser1,ROCKET_SHOOT_PERIOD)
+
+	trail(Ent,PINK,10,5)
+
+}
+
+make_rocket(id,which_law=0)
+{
+
+
+if(!is_valid_ent(law[id][which_law])) return
+
+static func_id = -1;
+
+if(func_id<0){
+
+	func_id = get_func_id("jetrocket_post_launch_callback",PLUGIN_ID_HERE)
+}
+
+
+
+	if ( (mg_health<1000.0)) {
+		mg_destroy(owner)
+		sh_chat_message(owner,gHeroID,"jet mg died!")
+
+		return
+	}
+
+
+	set_pev(mg_id,pev_health,1250.0)
+	num_to_str(MAT_METAL,material,127)
+	DispatchKeyValue(  mg_id , "material", material );

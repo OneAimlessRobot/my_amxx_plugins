@@ -516,7 +516,7 @@ set_camera_aiming(other_ent,cam_id,bool:change_origin=true){
 		vNewOrigin[0] = vTraceResult[0] + (vNormal[0] * walldist)
 		vNewOrigin[1] = vTraceResult[1] + (vNormal[1] * walldist)
 		vNewOrigin[2] = vTraceResult[2] + (vNormal[2] * walldist)
-		engfunc(EngFunc_SetOrigin, cam_id, vNewOrigin)
+		entity_set_origin( cam_id, vNewOrigin)
 	}
 	else{
 

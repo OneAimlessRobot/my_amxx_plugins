@@ -307,7 +307,7 @@ public make_beam(id)
 
 
 
-	entity_set_origin(NewEnt, vOrigin)
+	entity_set_origin( NewEnt, vOrigin)
 	entity_set_vector(NewEnt, EV_VEC_angles, vAngles)	
 	entity_set_int(NewEnt, EV_INT_solid, SOLID_BBOX)
 	entity_set_int(NewEnt, EV_INT_effects, 64)

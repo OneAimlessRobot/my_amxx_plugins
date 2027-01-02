@@ -78,7 +78,6 @@ new generic_dmg_source_freezing = -1
 
 new const DEBUG = 0
 
-new PLUGIN_ID_HERE
 
 #define GIRLB_MONITOR_PROXIMITY_THINKER_ENTITY_CLASSNAME "girlB_Monitor_Proximity_Entity"
 #define GIRLB_MONITOR_SKATING_THINKER_ENTITY_CLASSNAME "girlB_Monitor_Skating_Entity"
@@ -89,7 +88,10 @@ new girlb_monitor_proximity_thinker_entity = -1,
 new proximity_forward_id = -1,
 	skating_forward_id = -1
 
+new PLUGIN_ID_HERE
+
 public plugin_init(){
+
 	PLUGIN_ID_HERE = register_plugin(PLUGIN, VERSION, AUTHOR);
 
 
@@ -676,7 +678,7 @@ public _launch_ice_glob(iPlugin,iParams)
 
 		func_id = get_func_id("girlb_glob_post_launch_callback",PLUGIN_ID_HERE)
 	}
-	launch_projectile_native(id,
+	launch_projectile_native(id,id,id,
 		GLOB_SPEED,
 		GLOB_THINK_PERIOD,
 		GLOB_CLASSNAME,

@@ -797,7 +797,7 @@ launch_spear(id)
 		func_id = get_func_id("spear_post_launch_callback",PLUGIN_ID_HERE)
 	}
 
-	launch_projectile_native(id,
+	launch_projectile_native(id,id,id,
 		SPEAR_SPEED*(get_charge_index_from_id(id)),
 		SPEAR_PROJECTILE_PHYS_UPDATE_TIME,
 		SPEAR_CLASSNAME,

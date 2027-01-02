@@ -27,7 +27,7 @@ public charge_iteration(owner,field_id){
 	entity_get_vector(owner, EV_VEC_origin, vOrigin)
 	
 	vOrigin[2]-=10.0
-	entity_set_origin(field_id, vOrigin)
+	entity_set_origin( field_id, vOrigin)
 	entity_get_vector(owner, EV_VEC_velocity, velocity)
 	entity_set_vector(field_id, EV_VEC_velocity,  velocity)
 	

@@ -804,7 +804,7 @@ public positionChangeTimer(id)
 		}
 
 		// Teleport the player
-		set_pev(id, pev_origin,g_saved_coords[id])
+		entity_set_origin( id,g_saved_coords[id])
 
 		sh_set_godmode(id,ESTER_REBORN_EXPLOSION_DELAY_TIME*0.5)
 

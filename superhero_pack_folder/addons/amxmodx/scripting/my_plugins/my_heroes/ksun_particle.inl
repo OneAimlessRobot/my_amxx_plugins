@@ -351,7 +351,7 @@ public spawn_spore(id){
 	set_pev(spore, pev_takedamage, DAMAGE_YES)
 	set_pev(spore, pev_solid, SOLID_BBOX)
 	entity_set_int(spore,EV_INT_movetype, MOVETYPE_FLY)
-	entity_set_origin(spore, b_orig)
+	entity_set_origin( spore, b_orig)
 
 	engfunc(EngFunc_SetSize, spore, Float:{-SPORE_RADIUS, -SPORE_RADIUS,-SPORE_RADIUS}, Float:{SPORE_RADIUS, SPORE_RADIUS, SPORE_RADIUS})
 
@@ -501,7 +501,7 @@ multiply_3d_vector_by_scalar(velocity,
 
 add_3d_vectors(origin,bump_reverse,new_origin)
 
-entity_set_origin(spore,new_origin)
+entity_set_origin( spore,new_origin)
 
 }
 //----------------------------------------------------------------------------------------------

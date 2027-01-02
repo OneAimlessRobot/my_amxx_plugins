@@ -124,9 +124,10 @@ public init_fwd_ret_id:sh_hero_init_pre(id,heroID, sh_init_mode:mode){
 	if(mode==SH_HERO_ADD){
 
 		
-		new flags_of_player = get_user_flags(id)
 
-		if(!(flags_of_player & sh_pickable_hero_struct_arr[heroID][required_user_flags])||
+		if(((sh_pickable_hero_struct_arr[heroID][required_user_flags]>0)&&
+					(!(get_user_flags(id) & sh_pickable_hero_struct_arr[heroID][required_user_flags])))
+						||
 					(sh_pickable_hero_struct_arr[heroID][times_pickable_left]<=0)){
 
 
@@ -169,9 +170,9 @@ public sh_hero_init(id,heroID, sh_init_mode:mode){
 		return
 	}
 	if(mode==SH_HERO_ADD){
-		new flags_of_player = get_user_flags(id)
 
-		if((flags_of_player & sh_pickable_hero_struct_arr[heroID][required_user_flags])){
+		if(((sh_pickable_hero_struct_arr[heroID][required_user_flags]>0)&&
+					(!(get_user_flags(id) & sh_pickable_hero_struct_arr[heroID][required_user_flags])))){
 
 
 
@@ -186,7 +187,7 @@ public sh_hero_init(id,heroID, sh_init_mode:mode){
 		}
 
 	}
-	else{
+	else if(sh_pickable_hero_struct_arr[heroID][required_user_flags]>0){
 
 		
 

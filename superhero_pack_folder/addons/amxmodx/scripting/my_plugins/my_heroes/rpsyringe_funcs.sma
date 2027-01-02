@@ -222,7 +222,7 @@ engfunc(EngFunc_SetModel,NewEnt, "models/rpgrocket.mdl")
 static Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0},Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
 
 
-entity_set_origin(NewEnt, vOrigin)
+entity_set_origin( NewEnt, vOrigin)
 entity_set_vector(NewEnt, EV_VEC_angles, vAngles)
 entity_set_int(NewEnt, EV_INT_effects, 64)
 entity_set_int(NewEnt, EV_INT_solid, SOLID_BBOX)

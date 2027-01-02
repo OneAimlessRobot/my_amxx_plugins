@@ -115,7 +115,7 @@ public test_target(id)
 	
 	new Float:fl_Origin[3]
 	entity_get_vector(id, EV_VEC_origin, fl_Origin)
-	entity_set_origin(TestEnt[Testnr], fl_Origin)
+	entity_set_origin( TestEnt[Testnr], fl_Origin)
 	
 	new Float:MinBox[3] = {-10.0, -10.0, -32.0}		
 	new Float:MaxBox[3] = {10.0, 10.0, 32.0}
@@ -145,7 +145,7 @@ public jaws_create(id)
 	JawsEnt = create_entity("info_target")
 	entity_set_string(JawsEnt, EV_SZ_classname, "jaws")
 	engfunc(EngFunc_SetModel,JawsEnt, "models/shmod/jaws.mdl")
-	entity_set_origin(JawsEnt, StartOrigin)
+	entity_set_origin( JawsEnt, StartOrigin)
 
 	// Make jaws drop to the ground and let the HL engine take care of the physics
 	entity_set_int(JawsEnt, EV_INT_solid, SOLID_SLIDEBOX)

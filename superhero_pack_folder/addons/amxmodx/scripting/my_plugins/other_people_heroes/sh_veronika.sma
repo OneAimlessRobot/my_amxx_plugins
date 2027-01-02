@@ -273,7 +273,7 @@ public launch_nade(id)
 	multiply_3d_vector_by_scalar(Velocity,1.0/float(VERONIKA_GRENADE_SPEED),mini_Velocity);
 	multiply_3d_vector_by_scalar(mini_Velocity,30.0,mini_Velocity);
 	add_3d_vectors(Origin,mini_Velocity,Origin);
-	entity_set_origin(Ent, Origin)
+	entity_set_origin( Ent, Origin)
 	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
 	
 	emit_sound(id,CHAN_VOICE,"shmod/glauncher.wav", 1.0, ATTN_NORM, 0, PITCH_NORM)

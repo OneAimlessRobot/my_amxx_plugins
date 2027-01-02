@@ -64,20 +64,25 @@ launch_scan(id){
 	
 	}
 	
-	static Float:fOrigin[3];
-	entity_get_vector( id, EV_VEC_origin, fOrigin);
+	static entlist[33],
+			numfound,
+			CsTeams:idTeam,
+			Float:fOrigin[3];
 	
+	entity_get_vector( id, EV_VEC_origin, fOrigin);
+
 
 	make_shockwave(fOrigin,cvar_val(float, pcvar_jetplane_scan_radius),LineColors[PINK])
+
 	
-	static entlist[33];
-	new numfound = find_sphere_class(id,"player", cvar_val(float, pcvar_jetplane_scan_radius) ,entlist, 32);
-	
-	new CsTeams:idTeam = cs_get_user_team(id)
+	numfound = find_sphere_class(id,"player", cvar_val(float, pcvar_jetplane_scan_radius) ,entlist, 32);
+
+	idTeam = cs_get_user_team(id)
 		
 	for (new i=0; i < numfound; i++)
 	{		
-		new pid = entlist[i];
+		static pid;
+		pid = entlist[i];
 		if(cs_get_user_team(pid)==idTeam){
 			rh_emit_sound2(g_jetplane[id],pid,CHAN_VOICE,
 											FRIEND_WAV
@@ -104,3 +109,20 @@ id-=RADIO_RELOAD_TASKID
 scan_loaded[id] = true
 }
 //---------------------------------------------------------------------------------------------- 
+
+fire_scanner(id){
+
+	if(scan_loaded[id]){
+		if(!get_user_jet_scans(id))
+		{
+			client_print(id, print_center, "You are out of scans!")
+		}
+		else{
+		
+			scan_loaded[id]=false
+			launch_scan(id)
+			set_user_jet_scans(id,get_user_jet_scans(id)-1)
+			set_task(RADIO_SCAN_PERIOD,"scan_reload",id+RADIO_RELOAD_TASKID)
+		}
+	}
+}

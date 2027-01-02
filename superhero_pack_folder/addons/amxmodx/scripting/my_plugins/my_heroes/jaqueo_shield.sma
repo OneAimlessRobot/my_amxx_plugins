@@ -204,7 +204,7 @@ public shield_think(ent)
 		notFloat_vOrigin[1] = floatround(vOrigin[1])
 		notFloat_vOrigin[2] = floatround(vOrigin[2])
 		
-		entity_set_origin(g_jaqueo_shield[owner], vOrigin)
+		entity_set_origin( g_jaqueo_shield[owner], vOrigin)
 		entity_set_vector(g_jaqueo_shield[owner], EV_VEC_angles, vAngles)
 		entity_get_vector(owner, EV_VEC_velocity, velocity)
 		entity_set_vector(g_jaqueo_shield[owner], EV_VEC_velocity,  velocity)
@@ -277,7 +277,7 @@ public _shield_charge_user(iPlugin, iParams){
 	set_pev(NewEnt,pev_renderamt,float(alpha))
 	set_pev(g_jaqueo_shield[id],pev_euser1,id)
 
-	entity_set_origin(g_jaqueo_shield[id], Origin)
+	entity_set_origin( g_jaqueo_shield[id], Origin)
 
 	new parm[2]
 	parm[0]=id
@@ -346,7 +346,7 @@ public charge_task(parm[],id){
 	if(!is_valid_ent(g_jaqueo_shield[id])||(g_jaqueo_shield[id] == 0)) {
 		return
 	}
-	entity_set_origin(g_jaqueo_shield[id], vOrigin)
+	entity_set_origin( g_jaqueo_shield[id], vOrigin)
 	entity_set_vector(g_jaqueo_shield[id], EV_VEC_angles, vAngles)
 	entity_get_vector(id, EV_VEC_velocity, velocity)
 	entity_set_vector(g_jaqueo_shield[id], EV_VEC_velocity,  velocity)

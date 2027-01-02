@@ -23,7 +23,7 @@ stock my_give_item(index, const item[]) {
 
 	static Float:origin[3];
 	pev(index, pev_origin, origin);
-	set_pev(ent, pev_origin, origin);
+	entity_set_origin(ent, origin);
 	set_pev(ent, pev_spawnflags, pev(ent, pev_spawnflags) | SF_NORESPAWN);
 	dllfunc(DLLFunc_Spawn, ent);
 

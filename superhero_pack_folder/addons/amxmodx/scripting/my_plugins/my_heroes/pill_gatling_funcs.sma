@@ -116,9 +116,13 @@ new YAKUI_CHARGING_SPEED_TASKID
 
 new Float:windup_time
 new const g_guns_events[][] = {"events/m249.sc"}
-public plugin_init(){
 
-	register_plugin(PLUGIN, VERSION, AUTHOR);
+new PLUGIN_ID_HERE
+
+public plugin_init(){
+	
+	
+	PLUGIN_ID_HERE = register_plugin(PLUGIN, VERSION, AUTHOR);
 
 	create_cvar("yakui_windup_time", "2.0")
 
@@ -639,75 +643,82 @@ fire_mode(id,entity, fire_mode_enum:type) {
 		}
 	}
 }
+public pill_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_speed_flag){
+
+
+if(!is_valid_ent(Ent)){
+
+	return
+}
+
+
+randomize_vector_using_last_player_weapon_attack(id,Velocity,
+
+										(get_user_curr_speed_ratio(id)*PILLGATLING_SHOOT_RANDOMNESS)
+													+
+										PILLGATLING_SHOOT_RANDOMNESS*0.5,
+										sh_get_id_custom_weapon_next_attack(id, SH_PILLGATLING),
+										PILL_SHOOT_PERIOD,
+										my_weapon_ids:YAKUI_WEAPON_CLASSID,
+										false)
+
+
+set_pev(Ent, pev_vuser1, Velocity)
+
+
+sh_dec_id_custom_weapon_ammo_ammount(id, SH_PILLGATLING)
+
+static fx_id:fx_num;
+fx_num = sh_gen_effect()
+
+//this will store the fx num in the pill ent
+entity_set_int(Ent,EV_INT_iuser3,fx_num)
+static color[3]
+sh_get_pill_color(fx_num,id,color)
+
+aura(id,color,3,1)
+
+trail_custom(Ent,color,10,5)
+
+modified_speed_flag = true
+
+}
 launch_pill(id)
 {
 
-	static Float:Origin[3], Float:Velocity[3], Float:vAngle[3], Ent
+if(!client_is_weapon_user(id, SH_TRANQ_DART_GUN)){
 
-	entity_get_vector(id, EV_VEC_origin , Origin)
-	entity_get_vector(id, EV_VEC_v_angle, vAngle)
+	return
+}
 
+static func_id = -1;
 
-	Ent = create_entity("info_target")
+if(func_id<0){
 
-	if (!Ent) return PLUGIN_HANDLED
+	func_id = get_func_id("pill_post_launch_callback",PLUGIN_ID_HERE)
+}
 
-	entity_set_string(Ent, EV_SZ_classname, PILL_CLASSNAME)
-	engfunc(EngFunc_SetModel,Ent, "models/shell.mdl")
+emit_sound(id, CHAN_WEAPON, m_SOUND[0], VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
-
-	entity_set_origin(Ent, Origin)
-	entity_set_vector(Ent, EV_VEC_angles, vAngle)
-
-	entity_set_int(Ent, EV_INT_effects, EF_MUZZLEFLASH)
-	entity_set_int(Ent, EV_INT_solid, SOLID_BBOX)
-
-	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
-	entity_set_float(Ent,EV_FL_gravity, PILL_GRAVITY_MULT)
-
-	engfunc(EngFunc_SetSize,Ent, Float:{-1.0, -1.0, -1.0},Float:{1.0, 1.0, 1.0})
-
-	entity_set_edict(Ent, EV_ENT_owner, id)
-
-	my_velocity_by_aim(id, (PILL_SPEED) , Velocity)
-
-
-
-	randomize_vector_using_last_player_weapon_attack(id,Velocity,
-	
-											(get_user_curr_speed_ratio(id)*PILLGATLING_SHOOT_RANDOMNESS)
-														+
-											PILLGATLING_SHOOT_RANDOMNESS*0.5,
-											sh_get_id_custom_weapon_next_attack(id, SH_PILLGATLING),
-											PILL_SHOOT_PERIOD,
-											my_weapon_ids:YAKUI_WEAPON_CLASSID,
-											false)
-
-	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
-
-	set_pev(Ent, pev_vuser1, Velocity)
-	
-
-	sh_dec_id_custom_weapon_ammo_ammount(id, SH_PILLGATLING)
-
-	new fx_id:fx_num=sh_gen_effect()
-	
-	//this will store the fx num in the pill ent
-	entity_set_int(Ent,EV_INT_iuser3,fx_num)
-	static color[3]
-	sh_get_pill_color(fx_num,id,color)
-
-	aura(id,color,3,1)
-	emit_sound(id, CHAN_WEAPON, m_SOUND[0], VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-	
-	trail_custom(Ent,color,10,5)
-	
-	orient_entity_with_move_vector(Ent)
+launch_projectile_native(id,id,id,
+	PILL_SPEED,
+	PILL_PHYS_UPDATE_TIME,
+	PILL_CLASSNAME,
+	"models/shell.mdl",
+	"info_target",
+	Float:{-1.0, -1.0, -1.0},
+	Float:{1.0, 1.0, 1.0},
+	4.0,
+	5.0,
+	true,
+	SOLID_BBOX,
+	MOVETYPE_TOSS,
+	EF_MUZZLEFLASH,
+	PILL_GRAVITY_MULT,
+	PLUGIN_ID_HERE,
+	func_id)
 
 
-	entity_set_float( Ent, EV_FL_nextthink, get_gametime( ) + PILL_PHYS_UPDATE_TIME );
-
-	return PLUGIN_CONTINUE
 }
 
 	//----------------------------------------------------------------------------------------------

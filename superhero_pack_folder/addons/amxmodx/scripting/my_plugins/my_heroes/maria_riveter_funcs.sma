@@ -107,10 +107,13 @@ enum maria_riveter_anims
 	maria_riveter_anim_shoot2,
 	maria_riveter_anim_shoot3
 }
+
+new PLUGIN_ID_HERE
+
 public plugin_init(){
 	
-
-	register_plugin(PLUGIN_NAME, PLUGIN_VER, AUTHOR);
+	
+	PLUGIN_ID_HERE = register_plugin(PLUGIN_NAME, PLUGIN_VER, AUTHOR);
 
 	register_forward(FM_CmdStart, "CmdStart");
 	
@@ -480,42 +483,19 @@ public fw_Weapon_PrimaryAttack_Post(Ent)
 									RIVETER_RECOIL_STACK,
 									RIVETER_MAX_RECOIL)
 }
-launch_rivet(id)
-{
 
-if(!client_is_weapon_user(id, SH_RIVETER)){
-		
-	return PLUGIN_CONTINUE
+public rivet_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_speed_flag){
+
+
+if(!is_valid_ent(Ent)){
+
+	return
 }
-static Float:Origin[3], Float:Velocity[3], Float:vAngle[3], Ent
 
-entity_get_vector(id, EV_VEC_origin , Origin)
-entity_get_vector(id, EV_VEC_v_angle, vAngle)
+static Float:Origin[3]
 
+entity_get_vector(Ent,EV_VEC_origin, Origin)
 
-Ent = create_entity("info_target")
-
-if (!Ent){
-	return PLUGIN_HANDLED
-}
-entity_set_string(Ent, EV_SZ_classname, MARIA_PROJECTILE_CLASSNAME)
-engfunc(EngFunc_SetModel,Ent, "models/grenade.mdl")
-
-static Float:MinBox[3] = {-1.0, -1.0, -1.0},
-	Float:MaxBox[3] = {1.0, 1.0, 1.0}
-
-engfunc(EngFunc_SetSize,Ent, MinBox,MaxBox)
-
-entity_set_origin(Ent, Origin)
-entity_set_vector(Ent, EV_VEC_angles, vAngle)
-
-entity_set_int(Ent, EV_INT_effects, 0)
-entity_set_int(Ent, EV_INT_solid, SOLID_BBOX)
-entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
-entity_set_float(Ent,EV_FL_gravity, 1.0*MARIA_PROJECTILE_GRAVITY_MULT)
-entity_set_edict(Ent, EV_ENT_owner, id)
-
-my_velocity_by_aim(id, MARIA_PROJECTILE_SPEED , Velocity)
 
 static Float:mult_to_use,
 	bool:was_semi_auto;
@@ -535,19 +515,53 @@ randomize_vector_using_last_player_weapon_attack(id,Velocity,
 										my_weapon_ids:MARIA_WEAPON_CLASSID,
 										false)
 
-entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
+entity_set_vector(Ent,EV_VEC_vuser1,Origin)
 
 
 sh_dec_id_custom_weapon_ammo_ammount(id, SH_RIVETER)
 
-//rivet launch pos
-entity_set_vector(Ent,EV_VEC_vuser1,Origin)
+
+trail(Ent,LTGREEN,3,5)
+
+
+modified_speed_flag = true
+
+}
+launch_rivet(id)
+{
+
+if(!client_is_weapon_user(id, SH_RIVETER)){
+		
+	return PLUGIN_CONTINUE
+}
+
+static func_id = -1;
+
+if(func_id<0){
+
+	func_id = get_func_id("rivet_post_launch_callback",PLUGIN_ID_HERE)
+}
 
 emit_sound(id, CHAN_WEAPON, MARIA_RIVETER_SHOTSOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
-orient_entity_with_move_vector(Ent)
-trail(Ent,LTGREEN,3,5)
-entity_set_float( Ent, EV_FL_nextthink, floatadd(get_gametime( ) ,MARIA_PROJECTILE_PHYS_UPDATE_TIME));
+launch_projectile_native(id,id,id,
+	MARIA_PROJECTILE_SPEED,
+	MARIA_PROJECTILE_PHYS_UPDATE_TIME,
+	MARIA_PROJECTILE_CLASSNAME,
+	"models/grenade.mdl",
+	"info_target",
+	Float:{-1.0, -1.0, -1.0},
+	Float:{1.0, 1.0, 1.0},
+	4.0,
+	5.0,
+	true,
+	SOLID_BBOX,
+	MOVETYPE_TOSS,
+	0,
+	1.0*MARIA_PROJECTILE_GRAVITY_MULT,
+	PLUGIN_ID_HERE,
+	func_id)
+
 
 return PLUGIN_CONTINUE
 }

@@ -158,7 +158,7 @@ plant_bomb(id)
 	pev(id, pev_origin, PlayerOrigin)
 
 	engfunc(EngFunc_SetSize, bombent, Float:{-4.0, -4.0, 2.0}, Float:{4.0, 4.0, 10.0})
-	engfunc(EngFunc_SetOrigin, bombent, PlayerOrigin)
+	entity_set_origin( bombent, PlayerOrigin)
 	set_pev(bombent, pev_solid, SOLID_NOT)		//Maybe change this to SOLID_BBOX later
 	set_pev(bombent, pev_movetype, MOVETYPE_TOSS)
 	set_pev(bombent, pev_owner, id)

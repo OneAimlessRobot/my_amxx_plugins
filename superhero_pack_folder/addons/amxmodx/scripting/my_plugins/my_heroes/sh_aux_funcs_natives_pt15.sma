@@ -286,6 +286,7 @@ public bool:_sh_get_player_has_hero_projectile_weapon(iPLugin,iParams){
 
 	parms
 	owner: id
+	velocity_entity: vel_ent_id
 	launch_speed: floatround(SPEAR_SPEED*(curr_charge[id]/max_charge_time))
 	think_period: SPEAR_SHOOT_PERIOD
 	entity_family: "info_target"
@@ -312,6 +313,7 @@ public bool:_sh_get_player_has_hero_projectile_weapon(iPLugin,iParams){
 	return: entity_id on success, -1 on failure
 
 launch_projectile_native(id,   1
+					vel_ent_id,
 					Float:launch_speed,  2
 					Float:think_period,  3
 					const new_classname[128],  4
@@ -331,17 +333,52 @@ launch_projectile_native(id,   1
 */
 public _launch_projectile_native(iPlugins, iParams){
 
-	static id;
-	id = get_param(1)
+	static ent_id,
+			vel_ent_id,
+			origin_ent_id,
+			bool:ent_is_player,
+			bool:vel_ent_is_alive,
+			bool:vel_ent_is_player,
+			bool:vel_ent_is_valid_player
 
-	if(!is_user_alive(id)){
+	
+	ent_id = get_param(1)
+
+	vel_ent_id = get_param(2)
+
+	origin_ent_id = get_param(3)
+
+	if(!is_valid_ent(ent_id)){
+
+		return -1
+	}
+	
+	if(!is_valid_ent(origin_ent_id)){
+
+		return -1
+	}
+	
+	if(!is_valid_ent(vel_ent_id)){
 
 		return -1
 	}
 
+	ent_is_player=((bool:is_user_connected(ent_id))&&(client_is_within_range(ent_id)))
+
+
+	vel_ent_is_valid_player=((bool:is_user_connected(vel_ent_id))&&(client_is_within_range(vel_ent_id)))
+
+	if(vel_ent_is_player){
+
+		vel_ent_is_alive = (bool:is_user_alive(vel_ent_id))
+
+		vel_ent_is_valid_player = (vel_ent_is_player&&vel_ent_is_alive);
+
+	}
+
 	static Float:launch_speed;
 	
-	launch_speed = get_param_f(2)
+	launch_speed = get_param_f(4)
 	
 	
 	launch_speed = max_macro(launch_speed,dummy_val_speed)
@@ -349,7 +386,7 @@ public _launch_projectile_native(iPlugins, iParams){
 
 	static Float:think_period;
 	
-	think_period = get_param_f(3)
+	think_period = get_param_f(5)
 
 
 	think_period = max_macro(think_period,think_period_dummy_val)
@@ -361,13 +398,13 @@ public _launch_projectile_native(iPlugins, iParams){
 			Float:box_maxs[3]
 		
 	
-	get_string(4,new_classname,charsmax(new_classname))
-	get_string(5,model_filename,charsmax(model_filename))
-	get_string(6,entity_family,charsmax(entity_family))
+	get_string(6,new_classname,charsmax(new_classname))
+	get_string(7,model_filename,charsmax(model_filename))
+	get_string(8,entity_family,charsmax(entity_family))
 
 
-	get_array_f(7,box_mins,sizeof(box_mins))
-	get_array_f(8,box_maxs,sizeof(box_maxs))
+	get_array_f(9,box_mins,sizeof(box_mins))
+	get_array_f(10,box_maxs,sizeof(box_maxs))
 
 
 	static Float:launch_height_offset,
@@ -381,22 +418,24 @@ public _launch_projectile_native(iPlugins, iParams){
 		post_launch_callback_id
 
 
-	launch_height_offset = get_param_f(9)
-	launch_advance = get_param_f(10)
-	stack_player_move_velocity = bool:get_param(11)
-	solid_type = get_param(12)
-	move_type = get_param(13)
-	effects = get_param(14)
-	gravity = get_param_f(15)
-	post_launch_callback_plugin_id = get_param(16)
-	post_launch_callback_id = get_param(17)
+	launch_height_offset = get_param_f(11)
+	launch_advance = get_param_f(12)
+	stack_player_move_velocity = bool:get_param(13)
+	solid_type = get_param(14)
+	move_type = get_param(15)
+	effects = get_param(16)
+	gravity = get_param_f(17)
+	post_launch_callback_plugin_id = get_param(18)
+	post_launch_callback_id = get_param(19)
 
 
 
 	if(DEBUG){
 
 
-		server_print("Projectile owner id obtained: %d^n", id)
+		server_print("Projectile owner id obtained: %d^n", ent_id)
+		server_print("Projectile velocity reference entity id obtained: %d^n", vel_ent_id)
+		server_print("Projectile origin reference entity id obtained: %d^n", origin_ent_id)
 		server_print("Projectile launch speed obtained: %0.2f^n", launch_speed)
 		server_print("Projectile think period obtained: %0.2f^n", think_period)
 		server_print("Projectile classname to apply: %s^n", new_classname)
@@ -426,10 +465,10 @@ public _launch_projectile_native(iPlugins, iParams){
 	static Float:Origin[3], Float:Velocity[3], Float:vAngle[3], Ent, Float:launcher_ent_view_ofs[3], Float:the_launch_advance[3],Float:user_vel[3]
 
 	
-	entity_get_vector(id, EV_VEC_origin , Origin)
-	entity_get_vector(id, EV_VEC_v_angle, vAngle)
+	entity_get_vector(origin_ent_id, EV_VEC_origin , Origin)
+	entity_get_vector(origin_ent_id, EV_VEC_view_ofs, launcher_ent_view_ofs)
+	entity_get_vector(vel_ent_id, ent_is_player?EV_VEC_v_angle:EV_VEC_angles, vAngle)
 
-	entity_get_vector(id, EV_VEC_view_ofs,launcher_ent_view_ofs)
 
 	Ent = create_entity(entity_family)
 
@@ -444,20 +483,23 @@ public _launch_projectile_native(iPlugins, iParams){
 
 	if(launch_advance > 0.0){
 
-
-		my_velocity_by_aim(id,launch_advance,the_launch_advance)
+		
+		my_velocity_by_aim(origin_ent_id,launch_advance,the_launch_advance)
 
 		add_3d_vectors(Origin,the_launch_advance,Origin)
 		
 
 	}
-	if(launch_height_offset>0.0){
+	if(!float_is_unusable(launch_height_offset)){
 		add_3d_vectors(Origin,launcher_ent_view_ofs,Origin)
 
 		Origin[2]+=launch_height_offset
 	
 	}
-	entity_set_origin(Ent, Origin)
+	entity_set_origin( Ent, Origin)
+
+	vAngle[0]*=(vel_ent_is_valid_player?-1.0:1.0)
+
 	entity_set_vector(Ent, EV_VEC_angles, vAngle)
 
 	entity_set_int(Ent, EV_INT_effects, effects)
@@ -468,13 +510,13 @@ public _launch_projectile_native(iPlugins, iParams){
 	engfunc(EngFunc_SetSize,Ent, box_mins,box_maxs)
 
 
-	entity_set_edict(Ent,EV_ENT_owner,id)
+	entity_set_edict(Ent,EV_ENT_owner,ent_id)
 	
-	my_velocity_by_aim(id, launch_speed , Velocity)
+	my_velocity_by_aim(vel_ent_id, launch_speed , Velocity)
 	
-	if(stack_player_move_velocity){
+	if(!float_is_unusable(stack_player_move_velocity)){
 
-		entity_get_vector(id, EV_VEC_velocity, user_vel)
+		entity_get_vector(vel_ent_id, EV_VEC_velocity, user_vel)
 
 		add_3d_vectors(Velocity,user_vel,Velocity)
 	
@@ -498,7 +540,7 @@ public _launch_projectile_native(iPlugins, iParams){
 		
 		callfunc_begin_i(post_launch_callback_id,post_launch_callback_plugin_id)
 		callfunc_push_int(Ent)
-		callfunc_push_int(id)
+		callfunc_push_int(ent_id)
 		callfunc_push_array(_:modded_speed, sizeof modded_speed, true)
 		callfunc_push_intrf(_:modified_speed_flag)
 		callfunc_end()
@@ -524,15 +566,15 @@ public _launch_projectile_native(iPlugins, iParams){
 
 		}
 
-		orient_entity_with_move_vector_aux(Ent)
 
 	}
 	else{
 
 		entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
 	}
+	orient_entity_with_move_vector_aux(Ent)
 
-	entity_set_float( Ent, EV_FL_nextthink, floatadd(get_gametime( ) ,think_period));
+	(think_period>0.0)?entity_set_float( Ent, EV_FL_nextthink, floatadd(get_gametime( ) ,think_period)):0;
 
 	return Ent
 
@@ -960,7 +1002,7 @@ public _teleport_entity_ahead(iPlugins, iParams){
 	add_3d_vectors(old_origin,direction_vector,old_origin)
 
 
-	entity_set_origin(the_entity_id,old_origin)
+	entity_set_origin( the_entity_id,old_origin)
 
 
 }

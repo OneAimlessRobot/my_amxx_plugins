@@ -716,7 +716,7 @@ entity_set_string(g_discID[id], EV_SZ_classname, "pred_disc")
 
 engfunc(EngFunc_SetModel,g_discID[id], "models/shmod/predgun/preddisc.mdl")
 
-entity_set_origin(g_discID[id], b_orig)
+entity_set_origin( g_discID[id], b_orig)
 //entity_set_float(g_discID[id],EV_FL_health,500.0)
 //entity_set_float(g_discID[id], EV_FL_takedamage, 1.0)
 

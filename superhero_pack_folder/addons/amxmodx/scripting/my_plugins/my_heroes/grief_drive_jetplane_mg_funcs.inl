@@ -2,7 +2,7 @@
 
 #define LAUNCH_SAFETY_DIST 100.0
 
-#define P_MACHINEGUN_MODEL "models/shmod/grief_drive/jetplane/gunz/mountgun/mountgun.mdl"
+#define P_MACHINEGUN_MODEL "models/shmod/grief_drive/jetplane/gunz/mountgun/mountgun_3.mdl"
 #define GUN_SHELL "models/shmod/grief_drive/jetplane/projectiles/rshell.mdl"
 #define MACHINE_GUN_SOUND "shmod/grief_drive/jetsounds/weapons/mg/m60-1.wav"
 
@@ -14,20 +14,25 @@
 
 #define JETPLANE_SHELL_CLASSNAME "grief_drive_bullet"
 
-#define MG_SHELL_PERIOD 0.05
-#define MG_SHELL_THINK_PERIOD 0.05
+#define MG_PROJECTILE_CAR 0.21
+#define MG_PROJECTILE_DIAMETER 1.0
+#define MG_PROJECTILE_AREA ((MG_PROJECTILE_DIAMETER*MG_PROJECTILE_DIAMETER)*M_PI)
+#define MG_AIR_RESISTANCE 0.67
+#define MG_PROJECTILE_DRAG_CONST (MG_PROJECTILE_AREA*MG_PROJECTILE_CAR*MG_AIR_RESISTANCE)
+
+
+#define MG_SHELL_PERIOD 0.1
+#define MG_SHELL_THINK_PERIOD 0.5
 
 #define MG_SHELL_LIFE 10.0
 
+#define MG_SIDE_OFFSET 25.0
 
-#define MG_SHELL_HEADSHOT_DIST_THRESHOLD 30.0
+stock Float:jetplane_mg_min_dims[3]={-5.0,-5.0,-5.0}
+stock Float:jetplane_mg_max_dims[3]={5.0,5.0,5.0}
 
-stock Float:jetplane_mg_min_dims[3]={-21.0,-21.0,-21.0}
-stock Float:jetplane_mg_max_dims[3]={21.0,21.0,21.0}
 
-stock const Float:jetplane_origin_mg_offsets[3]={0.0,0.0,7.0}
-
-new user_mg[SH_MAXSLOTS+1]
+new user_mg[SH_MAXSLOTS+1][NUM_WEAPON_SLOTS_JETPLANE_IN_EACH_CATEGORY]
 
 
 new pcvar_jetplane_mg_dmg,
@@ -65,8 +70,7 @@ jetplane_mg_init(){
 
 get_jet_shells(jet_id){
 
-	new num_shells=pev(jet_id,pev_iuser2)
-	return num_shells;
+	return pev(jet_id,pev_iuser2)
 	
 }
 set_jet_shells(jet_id, the_shells){
@@ -87,39 +91,57 @@ set_user_jet_shells(id, the_shells){
 	set_jet_shells(g_jetplane[id],the_shells)
 	
 }
-spawn_jetplane_mg(id){
+spawn_jetplane_mg(id,which_one = 0){
 	
 
-	new jetplane_id=g_jetplane[id]
+	static material[128],
+			Float:jetplane_orig[3]
+	pev(g_jetplane[id],pev_origin,jetplane_orig)
+	static mg_id;
+
+	mg_id = create_entity( "func_breakable" );
 	
-	
-	static material[128]
-	static Float:jetplane_orig[3]
-	pev(jetplane_id,pev_origin,jetplane_orig)
-	new mg_id = create_entity( "func_breakable" );
 	if(!is_valid_ent(mg_id)||(mg_id <= 0)) {
 		
 		sh_chat_message(id,gHeroID,"Mg failed to spawn")
 		return
 	}
-	user_mg[id]=mg_id
+	user_mg[id][which_one]=mg_id
 	set_pev(mg_id,pev_owner,id)
 	set_pev(mg_id, pev_takedamage, DAMAGE_YES)
 	set_pev(mg_id, pev_solid, SOLID_TRIGGER)
+	set_pev(mg_id,pev_movetype, MOVETYPE_NONE)
 	set_pev(mg_id , pev_classname, JETPLANE_MG_CLASSNAME)
 	engfunc(EngFunc_SetModel, mg_id , P_MACHINEGUN_MODEL)
+	
 	set_pev(mg_id,pev_health,1250.0)
-	num_to_str(2,material,127)
+	num_to_str(MAT_METAL,material,charsmax(material))
 	DispatchKeyValue(  mg_id , "material", material );
+
+	/*
+	
 	set_pev(mg_id,pev_rendermode,kRenderTransAlpha)
+	
 	set_pev(mg_id,pev_renderfx,kRenderFxGlowShell)
-	new alpha=255;
-	set_pev(mg_id,pev_renderamt,float(alpha))
+		
+	set_pev(mg_id,pev_renderamt,float(120))
+	
+	*/
+	
+
+	set_pev(mg_id, pev_effects, EF_NODRAW)
+
+
+	
+
+	entity_set_int(mg_id,EV_INT_iuser2,which_one)
+
+	refresh_weapon_origin(id,mg_id,MG_SIDE_OFFSET)
+
+
 	engfunc(EngFunc_SetSize,mg_id, jetplane_mg_min_dims,jetplane_mg_max_dims)
-	jetplane_orig[0]+=jetplane_origin_mg_offsets[0]
-	jetplane_orig[1]+=jetplane_origin_mg_offsets[1]
-	jetplane_orig[2]+=jetplane_origin_mg_offsets[2]
-	set_pev(mg_id,pev_origin,jetplane_orig)
+	
+
 	set_pev(mg_id, pev_nextthink, get_gametime() + MG_THINK_PERIOD)
 }
 public shell_think(ent){
@@ -127,7 +149,8 @@ public shell_think(ent){
 
 	if (!is_valid_ent(ent)) return
 	
-	new owner=entity_get_edict(ent, EV_ENT_owner)
+	static owner;
+	owner = entity_get_edict(ent, EV_ENT_owner)
 
 	if(!is_user_connected(owner)){
 
@@ -147,6 +170,8 @@ public shell_think(ent){
 
 	orient_entity_with_move_vector(ent, EV_VEC_vuser2)
 
+	projectile_air_drag_update_speed(ent,MG_PROJECTILE_DRAG_CONST, 1.0, MG_SHELL_THINK_PERIOD)
+
 	entity_set_float(ent, EV_FL_fuser2, life_time_curr_here- MG_SHELL_THINK_PERIOD)
 
 	entity_set_float( ent, EV_FL_nextthink, floatadd(get_gametime( ) ,MG_SHELL_THINK_PERIOD));
@@ -159,41 +184,38 @@ public mg_think(ent)
 	if ( !is_valid_ent(ent) ) return
 	
 	
-	static Float:vEnd[3], Float:gametime,Float:Pos[3]
+	static Float:Pos[3], Float:gametime
 	pev(ent, pev_origin, Pos)
-	pev(ent, pev_vuser1, vEnd)
+	set_pev(ent, pev_vuser1, Pos)
 	gametime = get_gametime()
-	new owner=pev(ent,pev_owner)
-	new bool:jet_deployed_here = bool:Get_BitVar(g_jetplane_deployed_mask, owner)
-	new Float:mg_health
+	static owner,
+		bool:jet_deployed_here,
+		Float:mg_hp
 	
-	pev(ent,pev_health,mg_health)
-
-
 	
-	if ( (mg_health<1000.0)) {
-		mg_destroy(owner)
+	owner = pev(ent,pev_owner)
+	jet_deployed_here = bool:Get_BitVar(g_jetplane_deployed_mask, owner)
+
+	pev(ent,pev_health,mg_hp)
+
+	if ( (mg_hp<1000.0)) {
+
+		destroy_one_weapon(user_mg[owner], entity_get_int(ent, EV_INT_iuser2))
 		sh_chat_message(owner,gHeroID,"jet mg died!")
 
 		return
 	}
 	if(jet_deployed_here){
-		static Float:vOrigin[3],
-				Float:angles[3],
+		static Float:angles[3],
 				user_jet;
 		
 		user_jet=g_jetplane[owner]
-		
-		entity_get_vector(user_jet, EV_VEC_origin, vOrigin)
-		vOrigin[0]+=jetplane_origin_mg_offsets[0]
-		vOrigin[1]+=jetplane_origin_mg_offsets[1]
-		vOrigin[2]+=jetplane_origin_mg_offsets[2]
-		entity_set_origin(ent, vOrigin)
+
+		refresh_weapon_origin(owner,ent,MG_SIDE_OFFSET)
 		
 		
 		entity_get_vector(user_jet, EV_VEC_angles, angles)
 		entity_set_vector(ent, EV_VEC_angles, angles)
-		entity_set_vector(ent, EV_VEC_velocity, NULL_VECTOR)
 		
 		static Float:current_mg_loading_time;
 		
@@ -209,80 +231,77 @@ public mg_think(ent)
 
 			}
 		}
+
+		if(BBOX_DEBUG){
+
+
+			draw_bbox(ent,0)
+		}
 	}
 	set_pev(ent, pev_nextthink, gametime + MG_THINK_PERIOD)
 }
 
-launch_shell(id)
+public jetgatling_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_speed_flag){
+
+
+	entity_set_vector(Ent, EV_VEC_vuser2, Velocity)
+
+
+}
+
+launch_shell(id,which_mg=0)
 {
-	
-	if(!is_valid_ent(user_mg[id])) return PLUGIN_HANDLED
 
-	static Float:Origin[3], Float:vAngle[3], Ent
+if(!is_valid_ent(user_mg[id][which_mg])) return
 
-	entity_get_vector(user_mg[id], EV_VEC_origin , Origin)
-	entity_get_vector(id, EV_VEC_v_angle, vAngle)
-	
-	Origin[2]+=(jetplane_mg_max_dims[2]+10.0)
-	
-	Ent = create_entity("info_target")
-	
-	if (!Ent){
-		sh_chat_message(id,gHeroID,"shell failed!");
-		return PLUGIN_HANDLED
-	}
-	entity_set_string(Ent, EV_SZ_classname, JETPLANE_SHELL_CLASSNAME)
-	engfunc(EngFunc_SetModel,Ent, GUN_SHELL)
-	
-	static Float:MinBox[3] = {-1.0, -1.0, -1.0},
-		Float:MaxBox[3] = {1.0, 1.0, 1.0}
+static func_id = -1;
 
-	
-	
-	entity_set_origin(Ent, Origin)
-	entity_set_vector(Ent, EV_VEC_angles, vAngle)
-	
-	entity_set_int(Ent, EV_INT_solid, SOLID_BBOX)
-	entity_set_int(Ent, EV_INT_movetype, MOVETYPE_TOSS)
-	entity_set_edict(Ent, EV_ENT_owner, id)
-	
+if(func_id<0){
 
-	engfunc(EngFunc_SetSize,Ent, MinBox,MaxBox)
+	func_id = get_func_id("jetrocket_post_launch_callback",PLUGIN_ID_HERE)
+}
 
-	static Float:bullet_place_dir_vec[3],
-			Float:Velocity[3],
-			Float:dest_origin[3]
-	new user_jet=g_jetplane[id]
-	my_velocity_by_aim(user_jet, LAUNCH_SAFETY_DIST, bullet_place_dir_vec)
-	
-	add_3d_vectors(Origin,bullet_place_dir_vec,dest_origin)
+emit_sound(user_mg[id][which_mg], CHAN_WEAPON, MACHINE_GUN_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
-	entity_set_origin(Ent, dest_origin)
 
-	my_velocity_by_aim(user_jet, cvar_val(float, pcvar_jetplane_mg_bulletspeed), Velocity)
-	
+static Ent;
+Ent = launch_projectile_native(id,user_mg[id][which_mg],user_mg[id][which_mg],
+							cvar_val(float, pcvar_jetplane_mg_bulletspeed),
+							MG_SHELL_THINK_PERIOD,
+							JETPLANE_SHELL_CLASSNAME,
+							GUN_SHELL,
+							"info_target",
+							Float:{-1.0, -1.0, -1.0},
+							Float:{1.0, 1.0, 1.0},
+							0.0,
+							LAUNCH_SAFETY_DIST,
+							true,
+							SOLID_BBOX,
+							MOVETYPE_TOSS,
+							0,
+							1.0,
+							PLUGIN_ID_HERE,
+							func_id)
+							
 
-	entity_set_vector(Ent, EV_VEC_velocity ,Velocity)
-	
-	set_user_jet_shells(id,get_user_jet_shells(id)-1)
+if(!is_valid_ent(Ent)){
 
-	//set gatling loaded
-	entity_set_int(user_mg[id],EV_INT_iuser1,0)
-	//set gatling loading timeout
-	entity_set_float(user_mg[id],EV_FL_fuser1,MG_SHELL_PERIOD)
-	
-	//the life
-	entity_set_float(Ent,EV_FL_fuser2, MG_SHELL_LIFE)
+	return
+}
+set_user_jet_shells(id,get_user_jet_shells(id)-1)
+
+//set gatling loaded
+entity_set_int(user_mg[id][which_mg],EV_INT_iuser1,0)
+//set gatling loading timeout
+entity_set_float(user_mg[id][which_mg],EV_FL_fuser1,MG_SHELL_PERIOD)
+
+//the life
+entity_set_float(Ent,EV_FL_fuser2, MG_SHELL_LIFE)
 
 
 
-	emit_sound(id, CHAN_WEAPON, MACHINE_GUN_SOUND , VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-	trail(Ent,PINK,10,2)
-	
-	orient_entity_with_move_vector(Ent, EV_VEC_vuser2)
-	
-	entity_set_float( Ent, EV_FL_nextthink, floatadd(get_gametime( ) ,MG_SHELL_THINK_PERIOD));
-	return PLUGIN_CONTINUE
+trail(Ent,PINK,10,2)
+
 }
 
 public shell_hit_wall(pToucher, pTouched){
@@ -310,7 +329,8 @@ public shell_hit_wall(pToucher, pTouched){
 				
 		entity_get_vector(pToucher,EV_VEC_vuser1,bullet_launch_pos)
 
-		new owner=entity_get_edict(pToucher,EV_ENT_owner)
+		static owner;
+		owner = entity_get_edict(pToucher,EV_ENT_owner)
 		
 		ExecuteHamB(Ham_TakeDamage, pTouched, pToucher, owner,
 				cvar_val(float, pcvar_jetplane_mg_dmg),
@@ -436,7 +456,13 @@ public shell_hit_jet(pToucher, pTouched)
 
 	if(!is_valid_ent(pToucher)) return
 
-	new the_owner=entity_get_edict(pToucher,EV_ENT_owner)
+	static CsTeams:att_team,
+				CsTeams:vic_team,
+				the_owner,
+				jet_owner;
+
+	the_owner = entity_get_edict(pToucher,EV_ENT_owner)
+	
 	if((pTouched==g_jetplane[the_owner])){
 
 		remove_entity_safe(pToucher)
@@ -444,11 +470,13 @@ public shell_hit_jet(pToucher, pTouched)
 
 	}
 
-	new jet_owner=entity_get_edict(pTouched,EV_ENT_owner)
+	jet_owner = entity_get_edict(pTouched,EV_ENT_owner)
 
 	if(is_user_alive(jet_owner)){
-		new CsTeams:att_team=cs_get_user_team(the_owner),
-			CsTeams:vic_team=cs_get_user_team(jet_owner);
+
+		att_team=cs_get_user_team(the_owner),
+		vic_team=cs_get_user_team(jet_owner);
+		
 		if(att_team!=vic_team){
 			jet_hurt_user_jet(jet_owner,the_owner,pToucher,cvar_val(float, pcvar_jetplane_mg_dmg))
 		}
@@ -456,10 +484,22 @@ public shell_hit_jet(pToucher, pTouched)
 	remove_entity_safe(pToucher)
 }
 
-mg_destroy(id){
-	
-	if(is_valid_ent(user_mg[id])){
-		remove_entity_safe(user_mg[id]);
+fire_mgs(id){
+
+	for(new i=0;i<sizeof user_mg[];i++){
+		if(user_mg[id][i]>0){
+			//retrieve law loaded
+			if(entity_get_int(user_mg[id][i],EV_INT_iuser1)){
+				
+				if(!get_user_jet_shells(id))
+				{
+					client_print(id, print_center, "You are out of shells")
+					break;
+				}
+				else{
+					launch_shell(id,i)
+				}
+			}
+		}
 	}
-	user_mg[id]=-1;
 }

@@ -366,7 +366,7 @@ public ion_planted(id)
 	pev(id, pev_origin, fl_Origin)
 	fl_Origin[2] += 6.0
 
-	engfunc(EngFunc_SetOrigin, TargetEnt, fl_Origin)
+	entity_set_origin( TargetEnt, fl_Origin)
 
 	ion_beacon(id)
 	set_task(5.0, "ion_startup", id)

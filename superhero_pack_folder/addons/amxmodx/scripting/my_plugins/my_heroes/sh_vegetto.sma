@@ -399,7 +399,7 @@ public create_power(id)
 	engfunc(EngFunc_SetModel,newEnt, entModel)
 
 
-	entity_set_origin(newEnt, vOrigin)
+	entity_set_origin( newEnt, vOrigin)
 	entity_set_vector(newEnt, EV_VEC_angles, vAngles)
 	entity_set_vector(newEnt, EV_VEC_v_angle, vAngle)
 

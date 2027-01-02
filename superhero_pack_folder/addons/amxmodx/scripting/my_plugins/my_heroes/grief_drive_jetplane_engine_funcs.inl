@@ -19,8 +19,7 @@ enum{
 	jetplane_fov_viewer_on,
 	jetplane_skip_think_start,
 	jetplane_skip_think_end,
-	jetplane_stealth_camo_on,
-	jetplane_on_the_ground
+	jetplane_stealth_camo_on
 
 }
 

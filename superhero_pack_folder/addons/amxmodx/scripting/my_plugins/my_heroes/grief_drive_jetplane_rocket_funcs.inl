@@ -7,7 +7,7 @@
 #define ROCKET_MODEL "models/shmod/cod_models/cod_predator.mdl"
 
 
-#define LAW_THINK_PERIOD 0.1
+#define LAW_THINK_PERIOD 0.05
 #define JETPLANE_LAW_CLASSNAME "grief_drive_law"
 
 #define JETPLANE_LAW_FIRE_SOUND "shmod/grief_drive/jetsounds/weapons/law/rocketfire1.wav"
@@ -15,21 +15,17 @@
 
 #define ROCKET_EXPLODE_SOUND "weapons/explode3.wav"
 
-#define JETROCKET_FALLOFF_DIST 1.0
 
-#define ROCKET_SHOOT_PERIOD 6.0
+#define ROCKET_SHOOT_PERIOD 0.75
 
-#define ROCKET_RADIUS 500.0
 
-#define ROCKET_SPEED 2000.0
-
-stock Float:jetplane_law_min_dims[3]={-14.0,-3.5,-3.5}
+stock Float:jetplane_law_min_dims[3]={-3.0,-1.0,-3.5}
 stock Float:jetplane_law_max_dims[3]={14.0,3.5,3.5}
 
-
-stock const Float:jetplane_origin_law_offsets[3]={0.0,0.0,21.0}
-
 #define LAUNCH_SAFETY_DIST 100.0
+
+#define ROCKET_SIDE_DISTANCE 50.0
+
 
 new pcvar_jetplane_law_radius,
 pcvar_jetplane_law_rocketspeed,
@@ -37,7 +33,7 @@ pcvar_jetplane_law_dmg,
 pcvar_jetplane_law_ammo;
 
 
-new law[SH_MAXSLOTS+1]
+new law[SH_MAXSLOTS+1][NUM_WEAPON_SLOTS_JETPLANE_IN_EACH_CATEGORY]
 
 //cvar_val(float, pcvar_
 //----------------------------------------------------------------------------------------------
@@ -81,118 +77,123 @@ set_user_jet_rockets(id, the_rockets){
 	set_jet_rockets(g_jetplane[id],the_rockets)
 
 }
-spawn_jetplane_law(id){
+spawn_jetplane_law(id,which_one=0){
 
 	
-	static jetplane_id;
 	
-	jetplane_id = g_jetplane[id]
 	
 	
 	static material[128]
 	static Float:jetplane_orig[3]
-	pev(jetplane_id,pev_origin,jetplane_orig)
-	new law_id = create_entity( "func_breakable" );
+	pev(g_jetplane[id],pev_origin,jetplane_orig)
+	static law_id;
+	law_id = create_entity( "func_breakable" );
 	if(!is_valid_ent(law_id)||(law_id == 0)) {
 		
 		sh_chat_message(id,gHeroID,"LAW failed to spawn")
 		return
 	}
-	law[id]=law_id
+	law[id][which_one]=law_id
+
 	set_pev(law_id,pev_owner,id)
 	set_pev(law_id, pev_takedamage, DAMAGE_YES)
 	set_pev(law_id, pev_solid, SOLID_TRIGGER)
-	set_pev(law_id,pev_movetype, MOVETYPE_FOLLOW)
-	set_pev(law_id,pev_aiment, jetplane_id)
+	set_pev(law_id,pev_movetype, MOVETYPE_NONE)
 	set_pev(law_id , pev_classname, JETPLANE_LAW_CLASSNAME)
 	engfunc(EngFunc_SetModel, law_id , P_ROCKET_LAUNCHER_MODEL)
-	set_pev(law_id,pev_health,1050.0)
-
+	
+	set_pev(law_id,pev_health,1100.0)
 	num_to_str(MAT_METAL,material,charsmax(material))
 	DispatchKeyValue(  law_id , "material", material );
-	set_pev(law_id,pev_rendermode,kRenderTransAlpha)
-	set_pev(law_id,pev_renderfx,kRenderFxGlowShell)
-	new alpha=190;
-	set_pev(law_id,pev_renderamt,float(alpha))
+
+
+	set_pev(law_id, pev_effects, EF_NODRAW)
 	
+
+	
+	entity_set_int(law_id,EV_INT_iuser2,which_one)
+
+
+	refresh_weapon_origin(id,law_id,ROCKET_SIDE_DISTANCE)
+
+
 	engfunc(EngFunc_SetSize,law_id, jetplane_law_min_dims,jetplane_law_max_dims)
-	jetplane_orig[0]+=jetplane_origin_law_offsets[0]
-	jetplane_orig[1]+=jetplane_origin_law_offsets[1]
-	jetplane_orig[2]+=jetplane_origin_law_offsets[2]
-	set_pev(law_id,pev_origin,jetplane_orig)
+
 	set_pev(law_id, pev_nextthink, get_gametime() + LAW_THINK_PERIOD)
 }
-//----------------------------------------------------------------------------------------------
-//make_rocket(userindex,commandtype,missilespeed,antimissleid)
-make_rocket(id)
-{
 
-static Float:vOrigin[3],
-		Float:vAngles[3]
-if(!is_valid_ent(law[id])) return PLUGIN_HANDLED
-entity_get_vector(law[id], EV_VEC_origin , vOrigin)
-entity_get_vector(law[id], EV_VEC_angles, vAngles)
-
-vOrigin[0]+=(jetplane_law_max_dims[0]+10.0)
+public jetrocket_post_launch_callback(Ent, id, Float:Velocity[3], &bool:modified_speed_flag){
 
 
-static NewEnt
-NewEnt = create_entity("info_target")
-if(NewEnt == 0) {
-client_print(id,print_chat,"[SH](Yandere Mk II): rocket failure")
-return PLUGIN_HANDLED
+	entity_set_vector(Ent, EV_VEC_vuser2, Velocity)
+
+
 }
 
-entity_set_string(NewEnt, EV_SZ_classname, JETPLANE_ROCKET_CLASSNAME)
-engfunc(EngFunc_SetModel,NewEnt,ROCKET_MODEL)
-
-static Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0},
-	Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
-
-engfunc(EngFunc_SetSize,NewEnt, fl_vecminsx,fl_vecmaxsx)
+make_rocket(id,which_law=0)
+{
 
 
-entity_set_vector(NewEnt, EV_VEC_angles, vAngles)
-entity_set_int(NewEnt, EV_INT_effects, 64)
-entity_set_int(NewEnt, EV_INT_solid, SOLID_TRIGGER)
+if(!is_valid_ent(law[id][which_law])) return
 
-entity_set_int(NewEnt, EV_INT_movetype, 5)
+static func_id = -1;
+
+if(func_id<0){
+
+	func_id = get_func_id("jetrocket_post_launch_callback",PLUGIN_ID_HERE)
+}
 
 
-entity_set_edict(NewEnt, EV_ENT_owner, id)
+emit_sound(law[id][which_law], CHAN_WEAPON, JETPLANE_LAW_FIRE_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
 
 
-static Float:fl_iNewVelocity[3],
-	Float:rocket_place_dir_vec[3],
-	Float:dest_origin[3]
+static Ent;
+Ent = launch_projectile_native(id,law[id][which_law],law[id][which_law],
+							cvar_val(float, pcvar_jetplane_law_rocketspeed),
+							_,
+							JETPLANE_ROCKET_CLASSNAME,
+							ROCKET_MODEL,
+							"info_target",
+							Float:{-1.0, -1.0, -1.0},
+							Float:{1.0, 1.0, 1.0},
+							0.0,
+							LAUNCH_SAFETY_DIST,
+							true,
+							SOLID_BBOX,
+							MOVETYPE_FLY,
+							64,
+							_,
+							PLUGIN_ID_HERE,
+							func_id)
 
-new user_jet=g_jetplane[id]
+if(!is_valid_ent(Ent)){
 
-my_velocity_by_aim(user_jet, LAUNCH_SAFETY_DIST, rocket_place_dir_vec)
+	return
+}
 
-add_3d_vectors(vOrigin,rocket_place_dir_vec,dest_origin)
-
-entity_set_origin(NewEnt, dest_origin)
-my_velocity_by_aim(user_jet, cvar_val(float, pcvar_jetplane_law_rocketspeed), fl_iNewVelocity)
-
-entity_set_vector(NewEnt, EV_VEC_velocity, fl_iNewVelocity)
-
-entity_set_float(NewEnt, EV_FL_framerate, 1.0)
+entity_set_float(Ent, EV_FL_framerate, 1.0)
 set_user_jet_rockets(id,get_user_jet_rockets(id)-1)
 
 //set law loaded
-entity_set_int(law[id],EV_INT_iuser1,0)
+entity_set_int(law[id][which_law],EV_INT_iuser1,0)
 //set law loading timeout
-entity_set_float(law[id],EV_FL_fuser1,ROCKET_SHOOT_PERIOD)
+entity_set_float(law[id][which_law],EV_FL_fuser1,ROCKET_SHOOT_PERIOD)
 
-trail(NewEnt,PINK,10,5)
-orient_entity_with_move_vector(NewEnt)
-emit_sound(law[id], CHAN_VOICE, JETPLANE_LAW_FIRE_SOUND, VOL_NORM, ATTN_NORM, 0, PITCH_NORM)
-return PLUGIN_HANDLED
+trail(Ent,PINK,10,5)
+
 }
 public rocket_hit(pToucher, pTouched) {
 
-new the_owner=entity_get_edict(pToucher,EV_ENT_owner)
+if(!is_valid_ent(pToucher)) return
+
+static the_owner;
+the_owner = entity_get_edict(pToucher,EV_ENT_owner)
+if(!client_is_within_range(the_owner)){
+
+	remove_entity_safe(pToucher)
+	return
+
+}
 if((pTouched==g_jetplane[the_owner])){
 
 	remove_entity_safe(pToucher)
@@ -245,34 +246,23 @@ public law_think(ent)
 	pev(ent,pev_health,law_health)
 	
 	if ( (law_health<1000.0)) {
-		law_destroy(owner)
+
+		destroy_one_weapon(law[owner], entity_get_int(ent, EV_INT_iuser2))
 		sh_chat_message(owner,gHeroID,"jet law died!")
 		return
 	}
 	if(jet_deployed_here){
 		
-		static Float:ref_pos[3],
-				Float:spawn_pos[3],
-				user_jet
+		static user_jet
 		
 		user_jet = g_jetplane[owner]
-		// Get the origin (position) of the reference entity
 		
-		
-		// Set the spawn position to the left*/
-	
-
-		pev(user_jet, pev_origin, ref_pos)
-
-		spawn_pos[0] = ref_pos[0]
-		spawn_pos[1] = ref_pos[1]
-		spawn_pos[2] = ref_pos[2] + jetplane_origin_law_offsets[2]
-		
-		set_pev(ent,pev_origin,spawn_pos)
+		refresh_weapon_origin(owner,ent,ROCKET_SIDE_DISTANCE)
 		
 		static Float:angles[3]
-		entity_get_vector(user_jet, EV_VEC_v_angle, angles)
+		entity_get_vector(user_jet, EV_VEC_angles, angles)
 		entity_set_vector(ent, EV_VEC_angles, angles)
+		entity_set_vector(ent, EV_VEC_velocity, NULL_VECTOR)
 		
 		
 		static Float:current_law_loading_time;
@@ -290,14 +280,32 @@ public law_think(ent)
 			}
 		}
 
+		if(BBOX_DEBUG){
+
+
+			draw_bbox(ent,0)
+		}
 	}
 	set_pev(ent, pev_nextthink, gametime + LAW_THINK_PERIOD)
 }
 
-law_destroy(id){
+fire_laws(id){
 
-	if(is_valid_ent(law[id])&&law[id]){
-		remove_entity_safe(law[id]);
-		law[id]=0
+	for(new i=0;i<sizeof law[];i++){
+
+		if(law[id][i]>0){
+			//retrieve law loaded
+			if(entity_get_int(law[id][i],EV_INT_iuser1)){
+				
+				if(!get_user_jet_rockets(id))
+				{
+					client_print(id, print_center, "You are out of rockets!")
+					break;
+				}
+				else{
+					make_rocket(id,i)
+				}
+			}
+		}
 	}
 }

@@ -411,7 +411,7 @@ public wildcard_burstfx(id,Float:xcoord,Float:zcoord,Float:ycoord)
 		fl_Origin[2] += dv[2]+ycoord
 	
 		// Set entity postion and angles
-		engfunc(EngFunc_SetOrigin, newEnt, fl_Origin)
+		entity_set_origin( newEnt, fl_Origin)
 		entity_set_vector(newEnt, EV_VEC_angles, viewing_angles)
 
 

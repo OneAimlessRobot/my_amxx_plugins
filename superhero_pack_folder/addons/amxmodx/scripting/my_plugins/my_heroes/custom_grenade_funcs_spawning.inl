@@ -226,7 +226,7 @@ form_merged_fields(id, field_one, field_two){
 		sh_chat_message(id,_,"Host size is: %d", field_two_size)
 
 	}
-	entity_set_origin(field_two, ground_midpoint)
+	entity_set_origin( field_two, ground_midpoint)
 	
 	if(will_print){
 	
@@ -329,7 +329,7 @@ bool:spawn_grenade_entity_field(owner_ent,Float:gren_origin[3], sh_grenade_type:
 	entity_set_float(field_ent, EV_FL_fuser1, sh_grenade_structs_arr[the_gren_type][effect_field_duration])
 	
 	gren_origin[2] += FIELD_BBOX_SIZE*1.0
-	entity_set_origin(field_ent,gren_origin)
+	entity_set_origin( field_ent,gren_origin)
 
 
 
@@ -453,7 +453,7 @@ USER_IS_LANCIRANO_ON_CURRENT_NADE(id)
 		copy(the_model_name_here, charsmax(the_model_name_here), sh_grenade_structs_arr[the_type][sh_grenade_modelname])
 
 		
-launch_projectile_native(id,
+launch_projectile_native(id,id,id,
 	(USER_IS_LANCIRANO_ON_CURRENT_NADE(id)?cvar_val(float, pcvar_lancirano_speed_mult):1.0)*sh_grenade_structs_arr[the_type][sh_grenade_throw_speed]*
 				(curr_grenade_charge[id][curr_charge_time]/sh_grenade_structs_arr[the_type][max_charge_time]),
 	GRENADE_REAL_THINK_TIME,

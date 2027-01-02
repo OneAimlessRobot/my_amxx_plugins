@@ -2,6 +2,7 @@
 #define I_WANT_CONSTANTS
 #define I_WANT_MISC_FUNCS
 #define I_WANT_MISC_FUNCS_2
+#define I_WANT_MISC_FUNCS_3
 #define I_WANT_BASIC_MACROS
 #define I_WANT_CUSTOM_WEAPONS
 #define I_WANT_PDATA_ALIASES
@@ -10,25 +11,37 @@
 #define I_WANT_ENTITY_VECTORS
 #define I_WANT_PRECACHE_UTILITIES
 #define I_WANT_INIT_UTILITIES
+#define I_WANT_MATH_FUNCS
+#define AUX_STUFF_GIVE_REAPI
+
+
 #include "../my_include/superheromod.inc"
+#include "../task_allocator_inc/task_allocator_aux_stuff.inc"
 #include "sh_aux_stuff/sh_aux_inc.inc"
-#include "grief_drive_inc/sh_grief_drive_psychosis.inc"
-#include "jetplane_inc/sh_jetplane_funcs.inc"
+#include "hallucinate_fx_inc/hallucinate_fx.inc"
 #include "jetplane_inc/sh_grief_drive_get_set.inc"
 #include "sh_aux_stuff/sh_pokemon_dmg_framework.inc"
 #include "./superheromod_help_files_includes/superheromod_help_files.inc"
 #include "bleed_knife_inc/sh_bknife_fx.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt14.inc"
+#include "track_fx_inc/track_fx.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt1.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt2.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt3.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt4.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt9.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt12.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt15.inc"
+#include "sh_aux_stuff/sh_aux_stuff_natives_pt14.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt16.inc"
 #include "sh_aux_stuff/sh_aux_stuff_natives_pt17.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt4.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt9.inc"
 #include "../my_include/my_author_header.inc"
-#include "sh_aux_stuff/sh_aux_stuff_natives_pt5.inc"
+
+
+
+
+
+
 
 
 stock num_sentences = 0
@@ -42,7 +55,7 @@ new grief_drive_sentences[][]={
 
 
 
-static const DEBUG = 0
+static const GRIEF_GIRL_DEBUG = 0
 
 
 #define GRIEF_DRIVE_CYCLE "shmod/grief_drive/grief_drive_cycle3.wav"
@@ -163,7 +176,19 @@ new grief_drive_super_monitor_entity_id = -1,
 new super_angry_forward_id = -1,
 	grief_drive_transform_forward_id = -1,
 	grief_drive_team_count_forward_id = -1
-	
+
+
+
+#include "grief_drive_psychosis_fx.inl"
+
+
+#define JETPLANE_FUSELAGE_CLASSNAME "grief_drive_jet"
+
+#define NUM_WEAPON_SLOTS_JETPLANE_IN_EACH_CATEGORY 3
+
+#include "grief_drive_jetplane_funcs.inl"
+
+
 //----------------------------------------------------------------------------------------------
 public plugin_init()
 {
@@ -192,11 +217,11 @@ public plugin_init()
 	sh_assign_hero_bit(gHeroID,SH_EXPLOSION_POWERS, true)
 
 
-	sh_register_admin_only_hero(gHeroID,ADMIN_IMMUNITY,13,
+	sh_register_admin_only_hero(gHeroID,ADMIN_ALL,13,
 				"No access was granted")
 
 
-	superheromod_help_link_hero(gHeroID, 4)
+	superheromod_help_link_hero(gHeroID, 5)
 	
 	sh_register_superheromod_model(gHeroID,
 								"models/player/yanderu/yanderu.mdl",
@@ -261,12 +286,15 @@ public plugin_init()
 											grief_drive_team_count_monitor_entity_id,
 											grief_drive_team_count_forward_id)
 
+	jetplane_init()
+	psychosis_init()
+
 }
 
 
 public plugin_natives(){
 
-	register_native("grief_drive_get_is_super","_grief_drive_get_is_super");
+
 	register_native("grief_drive_get_hero_id","_grief_drive_get_hero_id");
 
 
@@ -275,13 +303,6 @@ public plugin_natives(){
 public _grief_drive_get_hero_id(iPlugin,iParams){
 	
 	return gHeroID
-
-}
-public _grief_drive_get_is_super(iPlugin,iParams){
-	new id= get_param(1)
-	
-	//return gSuperAngry[id]
-	return Get_BitVar(gSuperAngryMask,id)
 
 }
 
@@ -411,7 +432,7 @@ public grief_drive_team_count_monitor_callback(entity_id){
 		else{
 
 			UnSet_BitVar(gTransTimerStartedMask,id)
-			if(DEBUG){
+			if(GRIEF_GIRL_DEBUG){
 				sh_chat_message(id,gHeroID,"Timer interrupted?")
 			}
 		}
@@ -671,7 +692,7 @@ public grief_drive_timer_transform(id){
 
 public client_disconnected(id){
 
-
+	jetplane_disconnected(id)
 	killgrief_drive(id,true)
 
 	
@@ -680,6 +701,8 @@ public client_disconnected(id){
 //----------------------------------------------------------------------------------------------
 public plugin_cfg()
 {
+jetplane_cfg()
+
 loadCVARS();
 }
 //----------------------------------------------------------------------------------------------
@@ -697,12 +720,24 @@ init_monitor_entity_based_global(GRIEF_DRIVE_SUPER_ANGRY_MONITOR_ENTITY_CLASSNAM
 //----------------------------------------------------------------------------------------------
 public sh_client_spawn(id, bool:newRound)
 {	
+
+	if(client_is_within_range(id)){
+	
+		remove_task(id+RADIO_RELOAD_TASKID)
+		remove_task(id+BOMB_RELOAD_TASKID)
+		has_bomb[id] = 1
+		scan_loaded[id] = true
+	
+	}
+
 	if(is_user_alive(id) && sh_is_active()){
 		g_is_cursed_masks[id]=0
 		if ( sh_get_user_has_hero(id,gHeroID) ) {
 			
 			sh_drop_weapon(id, GRIEF_DRIVE_WEAPON_CLASSID,true)
-			grief_drive_unpsychosis_user(id)
+			if(gPsychosisTime[id]>0.0){
+				psychosis_off(id)
+			}
 			sh_end_cooldown(id+SH_COOLDOWN_TASKID);
 			UnSet_BitVar(gSuperAngryMask,id);
 			UnSet_BitVar(gPlayedSoundMask,id);
@@ -829,28 +864,30 @@ public grief_drive_damage(id, idinflictor, attacker, Float:damage, damagebits)
 public plugin_precache()
 {
 
+	psychosis_precache()
 
+	jetplane_precache()
 
 
 	num_sentences = count_null_terminated_string_array(grief_drive_sentences,
 															"grief_drive rambling sentences",
 															"Sentence",
-															DEBUG)
+															GRIEF_GIRL_DEBUG)
 
 	num_warcries = count_null_terminated_string_array(GRIEF_DRIVE_WARCRIES,
 															"grief_drive warcry sounds",
 															"Filename",
-															DEBUG)
+															GRIEF_GIRL_DEBUG)
 
-	precache_null_terminated_resource_list(GRIEF_DRIVE_WARCRIES,PRECACHE_SOUNDS, DEBUG)
+	precache_null_terminated_resource_list(GRIEF_DRIVE_WARCRIES,PRECACHE_SOUNDS, GRIEF_GIRL_DEBUG)
 	
 
 	num_melancholy_sounds = count_null_terminated_string_array(melancholy_sounds,
 															"grief_drive melancholy sounds",
 															"Filename",
-															DEBUG)
+															GRIEF_GIRL_DEBUG)
 
-	precache_null_terminated_resource_list(melancholy_sounds,PRECACHE_SOUNDS, DEBUG)
+	precache_null_terminated_resource_list(melancholy_sounds,PRECACHE_SOUNDS, GRIEF_GIRL_DEBUG)
 
 	engfunc(EngFunc_PrecacheSound,GRIEF_DRIVE_CYCLE)
 	engfunc(EngFunc_PrecacheSound,GRIEF_DRIVE_PAIN)
@@ -905,13 +942,13 @@ public grief_drive_kd(id)
 		static client_name[128]
 		get_user_name(id,client_name,charsmax(client_name))
 		sh_chat_message(0,gHeroID,"%s LOST IT!!!!!",client_name)
-		grief_drive_psychosis_user(id)
+		psychosis_on(id)
 	}
 	else{
 		
 		if(can_jet_here){
-			new bool:jet_deployed_here=bool:jet_deployed(id)
-			if(!jet_loaded(id)&&!jet_deployed_here){
+
+			if(!Get_BitVar(g_jetplane_loaded_mask, id)&&!Get_BitVar(g_jetplane_deployed_mask, id)){
 
 				if(!is_user_bot(id)){
 					sh_sound_deny(id)
@@ -920,7 +957,7 @@ public grief_drive_kd(id)
 				
 			}
 
-			if(jet_deployed_here){
+			if(Get_BitVar(g_jetplane_deployed_mask, id)){
 				
 				jet_destroy(id,true,id)
 				
@@ -948,6 +985,11 @@ public grief_drive_kd(id)
 		}
 	}
 }
+public client_connect(id){
+	
+	jetplane_connect(id)
+
+}
 //----------------------------------------------------------------------------------------------
 public grief_drive_ku(id)
 {
@@ -959,15 +1001,29 @@ public grief_drive_ku(id)
 		return
 	}
 	
-	if(!jet_deployed(id)){
+	if(!Get_BitVar(g_jetplane_deployed_mask, id)){
 		
-		grief_drive_jet_uncharge_user(id)
+		uncharge_user(id)
 	}
+}
+public sh_round_new(){
+
+	if(can_jet_here){
+
+		jetplane_round_new()
+	
+	}
+
 }
 public sh_round_end(){
 	
+
+
 	if(can_jet_here){
 		
+		jetplane_round_end()
+
+
 		static the_players[SH_MAXSLOTS], pnum, id
 
 		get_players(the_players, pnum, "ah")
@@ -983,7 +1039,7 @@ public sh_round_end(){
 		
 		}
 	}
-	new total_alive,total_dead;
+	static total_alive,total_dead;
 	sh_get_player_counts(0,0,total_alive,total_dead)
 	
 	if(total_alive>1){
@@ -1022,6 +1078,13 @@ public grief_drive_fire_Weapon(Victim, Attacker, Float:Damage, Float:Direction[3
 killgrief_drive(id,bool:dropping=false){
 	
 	if(!is_user_connected(id)||!sh_is_active()) return
+	
+	if(gPsychosisTime[id]>0.0){
+	
+		psychosis_off(id)
+	
+	}
+	
 	if(sh_get_user_has_hero(id,gHeroID) ||dropping){
 		
 		if(Get_BitVar(gSuperAngryMask,id)){
@@ -1035,10 +1098,10 @@ killgrief_drive(id,bool:dropping=false){
 				UnSet_BitVar(g_is_cursed_masks[i],id)
 			}
 			if(sh_get_id_bit(id,SH_IS_PSYCHOSIS)){
-				grief_drive_unpsychosis_user(id)
+				psychosis_off(id)
 			}
 		}
-		else if(jet_deployed(id)&&can_jet_here){
+		else if(Get_BitVar(g_jetplane_deployed_mask, id)&&can_jet_here){
 			
 			jet_destroy(id);
 		}
@@ -1067,6 +1130,7 @@ public sh_client_death(id){
 
 	notify_grief_drives_about_life(id, true)
 	killgrief_drive(id)
+
 }
 
 //----------------------------------------------------------------------------------------------

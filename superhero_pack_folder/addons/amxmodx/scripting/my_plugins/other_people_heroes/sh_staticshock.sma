@@ -156,7 +156,7 @@ public shock_loop(id)
 		b_orig[1] = float(aimvec[1]); 
 		b_orig[2] = float(aimvec[2]); 
 		
-		entity_set_origin(ice[id], b_orig)
+		entity_set_origin( ice[id], b_orig)
 
 
 		get_user_origin(id, origin, 1)
@@ -296,7 +296,7 @@ public make_trail(id,origin2[3])
 	entity_set_vector(ice[id], EV_VEC_mins, MinBox) 
 	entity_set_vector(ice[id], EV_VEC_maxs, MaxBox)
    
-	entity_set_origin(ice[id], Origin)
+	entity_set_origin( ice[id], Origin)
 	entity_set_vector(ice[id], EV_VEC_angles, vAngle)
 
 	entity_set_int(ice[id], EV_INT_solid, 0) 

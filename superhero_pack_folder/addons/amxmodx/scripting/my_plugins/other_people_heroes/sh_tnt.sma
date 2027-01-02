@@ -74,7 +74,7 @@ public spawn_mine(id) {
 	pev(id, pev_origin, origin); //get player origin
 	origin[2] = 0.0; //set on ground not in air
 	
-	engfunc(EngFunc_SetOrigin, mine, origin); //set origin of mine
+	entity_set_origin( mine, origin); //set origin of mine
 	engfunc(EngFunc_SetSize, mine, Float:{0.0,0.0,0.0}, Float:{9.0,9.0,9.0}); //set size of mine
 	
 	set_pev(mine, pev_classname, "tnt_mine"); //set classname

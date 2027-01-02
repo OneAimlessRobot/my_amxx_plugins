@@ -61,9 +61,9 @@ enum weapon_recoil_struct{
 
 
 }
-native launch_projectile_native(id,
+native launch_projectile_native(id,vel_ent_id,origin_ent_id,
 						Float:launch_speed,
-						Float:think_period,
+						Float:think_period=-1.0,
 						const new_classname[128],
 						const model_filename[128],
 						const entity_family[128] = "info_target",

@@ -167,7 +167,7 @@ create_mine(id)
 	vNewOrigin[2] = vTraceResult[2] + (vNormal[2] * 8.0)
 
 	engfunc(EngFunc_SetSize, NewEnt, Float:{-8.0, -8.0, -8.0}, Float:{8.0, 8.0, 8.0})
-	engfunc(EngFunc_SetOrigin, NewEnt, vNewOrigin)
+	entity_set_origin( NewEnt, vNewOrigin)
 
 	vector_to_angle(vNormal, vEntAngles)
 	set_pev(NewEnt, pev_angles, vEntAngles)

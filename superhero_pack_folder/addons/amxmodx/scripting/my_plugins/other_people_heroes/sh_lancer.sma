@@ -211,7 +211,7 @@ public create_power(id)
 	fl_Origin[2] += 6
 
 	// Set entity postion and angles
-	entity_set_origin(newEnt, fl_Origin)
+	entity_set_origin( newEnt, fl_Origin)
 	entity_set_vector(newEnt, EV_VEC_angles, fl_Angles)
 	entity_set_vector(newEnt, EV_VEC_v_angle, fl_vAngle)
 

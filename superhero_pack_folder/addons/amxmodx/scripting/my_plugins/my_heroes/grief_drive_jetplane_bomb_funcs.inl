@@ -63,49 +63,36 @@ set_user_jet_bombs(id, the_bombs){
 make_bomb(id)
 {
 
-static Float:vOrigin[3],
-		Float:vAngles[3]
-entity_get_vector(id, EV_VEC_origin, vOrigin)
-entity_get_vector(id, EV_VEC_v_angle, vAngles)
-vOrigin[2]+=(jetplane_min_dims[2]-50.0)
+static Ent;
 
+Ent = launch_projectile_native(id,g_jetplane[id],id,
+							0.1,
+							_,
+							JETPLANE_BOMB_CLASSNAME,
+							BOMB_MODEL,
+							"info_target",
+							Float:{-1.0, -1.0, -1.0},
+							Float:{1.0, 1.0, 1.0},
+							(jetplane_min_dims[2]-50.0),
+							_,
+							true,
+							SOLID_BBOX,
+							MOVETYPE_TOSS,
+							2,
+							0.25)
 
-static NewEnt
-NewEnt = create_entity("info_target")
-if(NewEnt == 0) {
-client_print(id,print_chat,"[SH](grief_drive Mk II): bomb failure")
-return PLUGIN_HANDLED
+if(!is_valid_ent(Ent)){
+
+	return
 }
 
-entity_set_string(NewEnt, EV_SZ_classname, JETPLANE_BOMB_CLASSNAME)
-engfunc(EngFunc_SetModel,NewEnt, BOMB_MODEL)
+if(BBOX_DEBUG){
 
-entity_set_int(NewEnt, EV_INT_effects, 2)
-entity_set_int(NewEnt, EV_INT_solid, SOLID_BBOX)
+	draw_bbox(Ent,0)
+}
+emit_sound(Ent,CHAN_WEAPON,GENERIC_GRAVITY_BOMB_DROP_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
 
-entity_set_int(NewEnt, EV_INT_movetype, MOVETYPE_TOSS)
-
-static Float:fl_vecminsx[3] = {-1.0, -1.0, -1.0},
-		Float:fl_vecmaxsx[3] = {1.0, 1.0, 1.0}
-
-
-entity_set_origin(NewEnt, vOrigin)
-
-entity_set_edict(NewEnt, EV_ENT_owner, id)
-
-engfunc(EngFunc_SetSize,NewEnt, fl_vecminsx,fl_vecmaxsx)
-
-static Float:jet_velocity[3]
-static user_jet;
-user_jet = g_jetplane[id]
-pev(user_jet,pev_velocity,jet_velocity);
-static Float:jet_velocity_num;
-jet_velocity_num = vector_length_3d(jet_velocity);
-
-static Float:fl_NewVelocity[3]
-my_velocity_by_aim( user_jet, jet_velocity_num, fl_NewVelocity)
-entity_set_vector(NewEnt, EV_VEC_velocity, fl_NewVelocity)
-
+	
 has_bomb[id] = 0
 
 set_user_jet_bombs(id,get_user_jet_bombs(id)-1)
@@ -113,12 +100,7 @@ set_user_jet_bombs(id,get_user_jet_bombs(id)-1)
 
 set_task(BOMB_DROP_PERIOD,"bomb_reload",id+BOMB_RELOAD_TASKID)
 
-emit_sound(NewEnt,CHAN_WEAPON,GENERIC_GRAVITY_BOMB_DROP_SOUND,VOL_NORM,ATTN_NORM,0,PITCH_NORM)
-entity_set_float(NewEnt, EV_FL_gravity, 0.25)
 
-orient_entity_with_move_vector(NewEnt)
-
-return PLUGIN_HANDLED
 }
 //----------------------------------------------------------------------------------------------
 public bomb_reload(id)
@@ -130,7 +112,14 @@ public bomb_hit(pToucher, pTouched) {
 
 if(!is_valid_ent(pToucher)) return
 
-new the_owner=entity_get_edict(pToucher,EV_ENT_owner)
+static the_owner;
+the_owner = entity_get_edict(pToucher,EV_ENT_owner)
+if(!client_is_within_range(the_owner)){
+
+	remove_entity_safe(pToucher)
+	return
+
+}
 if((pTouched==g_jetplane[the_owner])){
 
 	remove_entity_safe(pToucher)
@@ -158,4 +147,17 @@ explosion_custom_entity(pToucher,
 	
 remove_entity_safe(pToucher)
 
+}
+drop_bomb(id){
+
+	if((is_user_alive(id))&&has_bomb[id]){
+			
+		if(!get_user_jet_bombs(id))
+		{
+			client_print(id, print_center, "You are out of bombs!")
+		}
+		else{
+			make_bomb(id)
+		}
+	}
 }
